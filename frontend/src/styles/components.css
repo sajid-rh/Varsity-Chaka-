@@ -787,7 +787,7 @@ textarea.form-control {
 
 .auth-split-card {
   display: flex;
-  max-width: 980px;
+  max-width: 1040px;
   width: 100%;
   min-height: 580px;
   background: #ffffff;
@@ -799,7 +799,7 @@ textarea.form-control {
 
 /* Left Column: Visual Brand Experience */
 .auth-visual-panel {
-  flex: 0.95;
+  flex: 0.9;
   position: relative;
   min-height: 580px;
   background-color: var(--secondary);
@@ -810,7 +810,7 @@ textarea.form-control {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 2.5rem 2.25rem;
+  padding: 2.75rem 2.5rem;
   color: #ffffff;
   overflow: hidden;
 }
@@ -883,9 +883,10 @@ textarea.form-control {
 
 /* Right Column: Authentication Panel */
 .auth-form-panel {
-  flex: 1.05;
-  padding: 2.25rem 2.5rem;
-  background-color: #ffffff;
+  flex: 1.1;
+  padding: 2.25rem 2.75rem;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdfc 50%, #f0fdfa 100%);
+  border-left: 1px solid rgba(204, 251, 241, 0.4);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -925,6 +926,7 @@ textarea.form-control {
   padding: 4px;
   border-radius: var(--radius-md);
   margin-bottom: 1.25rem;
+  width: 100%;
 }
 
 .auth-tab {
@@ -956,7 +958,8 @@ textarea.form-control {
 }
 
 .auth-form-header {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.15rem;
+  width: 100%;
 }
 
 .auth-form-title {
@@ -976,15 +979,18 @@ textarea.form-control {
 
 .auth-field {
   margin-bottom: 0.85rem;
+  width: 100%;
 }
 
 .auth-field .form-label {
   font-size: 0.88rem;
   font-weight: 600;
   margin-bottom: 0.35rem;
+  display: block;
 }
 
 .auth-field .form-control {
+  width: 100%;
   padding: 0.65rem 0.9rem;
   font-size: 0.92rem;
   border-radius: var(--radius-sm);
@@ -994,6 +1000,7 @@ textarea.form-control {
   position: relative;
   display: flex;
   align-items: center;
+  width: 100%;
 }
 
 .auth-password-toggle {
@@ -1020,9 +1027,10 @@ textarea.form-control {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 0.75rem;
+  margin-top: 0.65rem;
   margin-bottom: 1.15rem;
   font-size: 0.85rem;
+  width: 100%;
 }
 
 .auth-forgot-link {
@@ -1051,13 +1059,114 @@ textarea.form-control {
   gap: 0.45rem;
 }
 
-.auth-dev-helper {
+/* Multi-Step Sign Up Progress Bar */
+.signup-step-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  width: 100%;
+  position: relative;
+}
+
+.signup-step-bar::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  background-color: var(--border-subtle);
+  z-index: 1;
+  transform: translateY(-50%);
+}
+
+.signup-step-item {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  background-color: transparent;
+}
+
+.signup-step-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: all var(--transition-fast);
+}
+
+.signup-step-item.active .signup-step-dot {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.signup-step-item.completed .signup-step-dot {
+  background-color: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.signup-step-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-light);
+  white-space: nowrap;
+}
+
+.signup-step-item.active .signup-step-label {
+  color: var(--primary-hover);
+  font-weight: 700;
+}
+
+/* Student ID Upload Dropzone */
+.auth-upload-card {
+  border: 2px dashed #cbd5e1;
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  text-align: center;
+  background-color: rgba(248, 250, 252, 0.8);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  margin-top: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.auth-upload-card:hover {
+  border-color: var(--primary);
+  background-color: #f0fdfa;
+}
+
+.auth-upload-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--primary-light);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.4rem;
+}
+
+/* Step Action Buttons Row */
+.auth-step-actions {
+  display: flex;
+  gap: 0.65rem;
   margin-top: 1rem;
-  padding: 0.65rem 0.85rem;
-  background-color: var(--bg-subtle);
-  border-radius: var(--radius-sm);
-  border: 1px dashed var(--border-subtle);
-  font-size: 0.78rem;
+  width: 100%;
 }
 
 /* Responsive Behavior */

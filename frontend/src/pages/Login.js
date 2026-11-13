@@ -3,14 +3,14 @@ import { setAuth, isAuthenticated, getUser, getRoleRedirectPath } from "../utils
 /**
  * Premium Compact Split-Screen Authentication View
  * - Left: Varsity Chaka branding with the existing motorcycle background image
- * - Right: Compact tabbed authentication panel (Log In | Sign Up)
+ * - Right: Balanced, full-width authentication panel with Log In & Multi-Step Sign Up
  */
 export function renderLoginPage(initialTab = "login") {
   return `
     <div class="auth-page-container">
       <div class="auth-split-card">
         
-        <!-- LEFT SIDE: Simple & Focused Brand/Motorcycle Experience -->
+        <!-- LEFT SIDE: Existing Motorcycle Image & Brand Experience -->
         <div class="auth-visual-panel">
           <div class="auth-visual-overlay"></div>
 
@@ -47,7 +47,7 @@ export function renderLoginPage(initialTab = "login") {
           </div>
         </div>
 
-        <!-- RIGHT SIDE: Compact Tabbed Authentication Panel -->
+        <!-- RIGHT SIDE: Modern & Balanced Authentication Panel -->
         <div class="auth-form-panel">
           
           <!-- Topbar with Back to Home -->
@@ -59,7 +59,7 @@ export function renderLoginPage(initialTab = "login") {
               </svg>
               <span>Back to Home</span>
             </a>
-            <span style="font-size: 0.78rem; color: var(--text-light); font-weight: 600;">Safe Campus Commuting</span>
+            <span style="font-size: 0.78rem; color: var(--text-light); font-weight: 600;">Verified Campus Network</span>
           </div>
 
           <!-- Modern Tab Switcher -->
@@ -94,8 +94,8 @@ export function renderLoginPage(initialTab = "login") {
             </button>
           </div>
 
-          <!-- Alert / Info Box -->
-          <div id="auth-alert" class="form-feedback error" style="display: none; padding: 0.75rem 0.9rem; border-radius: var(--radius-sm); margin-bottom: 1rem; background-color: var(--danger-bg); border: 1px solid rgba(239, 68, 68, 0.2); font-size: 0.85rem;"></div>
+          <!-- Alert / Error Feedback Box -->
+          <div id="auth-alert" class="form-feedback error" style="display: none; padding: 0.75rem 0.9rem; border-radius: var(--radius-sm); margin-bottom: 1rem; background-color: var(--danger-bg); border: 1px solid rgba(239, 68, 68, 0.2); font-size: 0.85rem; width: 100%;"></div>
 
           <!-- ============================================== -->
           <!-- LOG IN SECTION                                  -->
@@ -106,7 +106,7 @@ export function renderLoginPage(initialTab = "login") {
               <p class="auth-form-subtitle">Sign in to continue to Varsity Chaka.</p>
             </div>
 
-            <form id="login-form" novalidate>
+            <form id="login-form" novalidate style="width: 100%;">
               <!-- Identifier -->
               <div class="auth-field">
                 <label class="form-label" for="login-ident">Username or University Email</label>
@@ -174,82 +174,209 @@ export function renderLoginPage(initialTab = "login") {
             </form>
 
             <!-- Verification helper if unverified -->
-            <div id="unverified-helper" style="display: none; margin-top: 1rem; padding: 0.75rem 0.85rem; background-color: var(--accent-light); border-radius: var(--radius-sm); font-size: 0.82rem; color: #92400e;">
-              <div style="font-weight: 600;">Email not verified yet?</div>
+            <div id="unverified-helper" style="display: none; margin-top: 1rem; padding: 0.75rem 0.85rem; background-color: var(--accent-light); border-radius: var(--radius-sm); font-size: 0.82rem; color: #92400e; width: 100%;">
+              <div style="font-weight: 600;">University email not verified yet?</div>
               <a id="unverified-link" href="#/verify-email" style="font-weight: 700; color: #b45309; text-decoration: underline; margin-top: 0.2rem; display: inline-block;">
-                Complete verification with code &rarr;
+                Complete verification with 6-digit code &rarr;
               </a>
-            </div>
-
-            <!-- Dev Quick Fill Helper -->
-            <div class="auth-dev-helper">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                <span style="font-weight: 700; color: var(--text-muted);">Quick-Fill Credentials (Dev):</span>
-              </div>
-              <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-                <button type="button" id="quick-admin-btn" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.55rem;">
-                  Admin (tarek)
-                </button>
-                <button type="button" id="quick-student-btn" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.55rem;">
-                  Student Demo
-                </button>
-              </div>
             </div>
           </div>
 
           <!-- ============================================== -->
-          <!-- SIGN UP SECTION                                 -->
+          <!-- SIGN UP SECTION (COMPACT MULTI-STEP FLOW)       -->
           <!-- ============================================== -->
           <div id="auth-signup-section" style="${initialTab === "signup" ? "display: block;" : "display: none;"}">
-            <div class="auth-form-header">
-              <h1 class="auth-form-title">Create Account</h1>
-              <p class="auth-form-subtitle">Join verified university students for safe cost-sharing commutes.</p>
+            
+            <!-- Step Indicator -->
+            <div class="signup-step-bar">
+              <div class="signup-step-item active" id="step-node-1">
+                <div class="signup-step-dot">1</div>
+                <span class="signup-step-label">Account</span>
+              </div>
+              <div class="signup-step-item" id="step-node-2">
+                <div class="signup-step-dot">2</div>
+                <span class="signup-step-label">Student ID</span>
+              </div>
+              <div class="signup-step-item" id="step-node-3">
+                <div class="signup-step-dot">3</div>
+                <span class="signup-step-label">Security</span>
+              </div>
             </div>
 
-            <form id="signup-form" novalidate>
-              <!-- Full Name -->
+            <!-- STEP 1: Personal & University Info -->
+            <div id="signup-step-1" class="signup-step-pane">
+              <div class="auth-form-header">
+                <h2 class="auth-form-title" style="font-size: 1.55rem;">Account Information</h2>
+                <p class="auth-form-subtitle">Enter your student name and authorized university email.</p>
+              </div>
+
               <div class="auth-field">
                 <label class="form-label" for="reg-name">Full Name <span style="color: var(--danger);">*</span></label>
                 <input type="text" id="reg-name" class="form-control" placeholder="e.g. Tanvir Ahmed" required />
                 <div class="form-feedback error" id="reg-name-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
               </div>
 
-              <!-- University Selector -->
+              <div class="auth-field">
+                <label class="form-label" for="reg-username">Username <span style="font-size: 0.78rem; color: var(--text-light);">(Optional)</span></label>
+                <input type="text" id="reg-username" class="form-control" placeholder="e.g. tanvir_cse" />
+                <div class="form-feedback error" id="reg-username-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
+              </div>
+
               <div class="auth-field">
                 <label class="form-label" for="reg-university">Select University <span style="color: var(--danger);">*</span></label>
                 <select id="reg-university" class="form-control" required>
                   <option value="" disabled selected>Loading universities...</option>
                 </select>
-                <div id="reg-domain-hint" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;"></div>
+                <div id="reg-domain-hint" style="font-size: 0.78rem; color: var(--primary); font-weight: 600; margin-top: 0.25rem;"></div>
                 <div class="form-feedback error" id="reg-uni-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
               </div>
 
-              <!-- Institutional Email -->
               <div class="auth-field">
                 <label class="form-label" for="reg-email">Institutional Email Address <span style="color: var(--danger);">*</span></label>
                 <input type="email" id="reg-email" class="form-control" placeholder="your.name@diu.edu.bd" required />
                 <div class="form-feedback error" id="reg-email-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
               </div>
 
-              <!-- Password & Confirm Password (Grid) -->
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                <div class="auth-field">
-                  <label class="form-label" for="reg-password">Password <span style="color: var(--danger);">*</span></label>
-                  <input type="password" id="reg-password" class="form-control" placeholder="At least 8 chars" required />
-                  <div class="form-feedback error" id="reg-password-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
-                </div>
-                <div class="auth-field">
-                  <label class="form-label" for="reg-confirm-password">Confirm Password <span style="color: var(--danger);">*</span></label>
-                  <input type="password" id="reg-confirm-password" class="form-control" placeholder="Re-type password" required />
-                  <div class="form-feedback error" id="reg-confirm-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
+              <div class="auth-step-actions">
+                <button type="button" id="btn-to-step-2" class="btn btn-primary auth-submit-btn">
+                  <span>Continue to Student Verification &rarr;</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: Student Identity Verification -->
+            <div id="signup-step-2" class="signup-step-pane" style="display: none;">
+              <div class="auth-form-header">
+                <h2 class="auth-form-title" style="font-size: 1.55rem;">Student Verification</h2>
+                <p class="auth-form-subtitle">Provide your campus details for community safety.</p>
+              </div>
+
+              <div class="auth-field">
+                <label class="form-label" for="reg-student-id">Student ID / University ID <span style="color: var(--danger);">*</span></label>
+                <input type="text" id="reg-student-id" class="form-control" placeholder="e.g. 201-15-1234" required />
+                <div class="form-feedback error" id="reg-student-id-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
+              </div>
+
+              <div class="auth-field">
+                <label class="form-label" for="reg-dept">Academic Department <span style="font-size: 0.78rem; color: var(--text-light);">(Optional)</span></label>
+                <input type="text" id="reg-dept" class="form-control" placeholder="e.g. CSE, SWE, EEE, BBA" />
+              </div>
+
+              <!-- Student ID Card Upload UI Area -->
+              <div class="auth-field">
+                <label class="form-label">University ID Card Verification</label>
+                <div class="auth-upload-card" id="reg-upload-card">
+                  <div class="auth-upload-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                      <circle cx="9" cy="10" r="2"></circle>
+                      <line x1="15" y1="8" x2="17" y2="8"></line>
+                      <line x1="15" y1="12" x2="17" y2="12"></line>
+                      <line x1="7" y1="16" x2="17" y2="16"></line>
+                    </svg>
+                  </div>
+                  <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);" id="upload-status-title">
+                    Upload Student ID Card Photo
+                  </div>
+                  <div style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.2rem;">
+                    Supported: JPG, PNG, PDF (Up to 5MB)
+                  </div>
+                  <div style="margin-top: 0.4rem; font-size: 0.72rem; color: #0284c7; background: #f0f9ff; display: inline-block; padding: 0.15rem 0.5rem; border-radius: var(--radius-full); border: 1px solid #bae6fd;">
+                    Status: Pending Verification
+                  </div>
+                  <input type="file" id="reg-id-card-input" accept="image/*,.pdf" style="display: none;" />
                 </div>
               </div>
 
-              <!-- Submit Button -->
-              <button type="submit" id="reg-submit-btn" class="btn btn-primary auth-submit-btn" style="margin-top: 0.5rem;">
-                <span>Sign Up &rarr;</span>
-              </button>
-            </form>
+              <!-- Unified Account Transparency Notice -->
+              <div style="padding: 0.65rem 0.8rem; background-color: #f0fdfa; border: 1px solid #ccfbf1; border-radius: var(--radius-sm); font-size: 0.78rem; color: #0f766e; margin-bottom: 0.85rem; line-height: 1.45;">
+                <strong>Single Unified Account:</strong> Your account provides Verified Passenger access by default. Once your university email is confirmed, you can activate Rider Mode anytime from your dashboard without creating a second account.
+              </div>
+
+              <div class="auth-step-actions">
+                <button type="button" id="btn-back-to-step-1" class="btn btn-outline" style="flex: 0.4; font-size: 0.9rem;">
+                  &larr; Back
+                </button>
+                <button type="button" id="btn-to-step-3" class="btn btn-primary auth-submit-btn" style="flex: 0.6;">
+                  <span>Continue to Security &rarr;</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: Security & Consent -->
+            <div id="signup-step-3" class="signup-step-pane" style="display: none;">
+              <div class="auth-form-header">
+                <h2 class="auth-form-title" style="font-size: 1.55rem;">Account Security</h2>
+                <p class="auth-form-subtitle">Set your password and agree to the campus safety charter.</p>
+              </div>
+
+              <form id="signup-form" novalidate style="width: 100%;">
+                <div class="auth-field">
+                  <label class="form-label" for="reg-password">Password <span style="color: var(--danger);">*</span></label>
+                  <div class="auth-input-wrapper">
+                    <input 
+                      type="password" 
+                      id="reg-password" 
+                      class="form-control" 
+                      placeholder="At least 8 characters" 
+                      autocomplete="new-password"
+                      style="padding-right: 2.5rem;" 
+                      required 
+                    />
+                    <button 
+                      type="button" 
+                      id="toggle-reg-pass-btn" 
+                      class="auth-password-toggle"
+                      aria-label="Toggle password visibility"
+                    >
+                      <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                      <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                        <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                        <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                        <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                        <line x1="2" y1="2" x2="22" y2="22"></line>
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="form-feedback error" id="reg-password-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
+                </div>
+
+                <div class="auth-field">
+                  <label class="form-label" for="reg-confirm-password">Confirm Password <span style="color: var(--danger);">*</span></label>
+                  <input 
+                    type="password" 
+                    id="reg-confirm-password" 
+                    class="form-control" 
+                    placeholder="Re-type your password" 
+                    autocomplete="new-password"
+                    required 
+                  />
+                  <div class="form-feedback error" id="reg-confirm-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
+                </div>
+
+                <!-- Terms and Safety Charter Checkbox -->
+                <div style="margin-top: 0.85rem; margin-bottom: 1.15rem;">
+                  <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; color: var(--text-muted); font-size: 0.82rem; line-height: 1.45;">
+                    <input type="checkbox" id="reg-terms" style="accent-color: var(--primary); width: 16px; height: 16px; margin-top: 2px; cursor: pointer;" required checked />
+                    <span>I agree to the Varsity Chaka <strong>Terms of Service</strong> and <strong>Campus Safety Charter</strong> for verified university ride-sharing.</span>
+                  </label>
+                  <div class="form-feedback error" id="reg-terms-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
+                </div>
+
+                <div class="auth-step-actions">
+                  <button type="button" id="btn-back-to-step-2" class="btn btn-outline" style="flex: 0.4; font-size: 0.9rem;">
+                    &larr; Back
+                  </button>
+                  <button type="submit" id="reg-submit-btn" class="btn btn-primary auth-submit-btn" style="flex: 0.6;">
+                    <span>Create Account &rarr;</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
           </div>
 
         </div>
@@ -268,7 +395,7 @@ export async function initLoginEvents(initialTab = "login") {
     return;
   }
 
-  // Determine tab from URL if present
+  // Determine initial tab from URL or argument
   const hash = window.location.hash;
   let activeTab = initialTab;
   if (hash.includes("tab=signup") || hash.startsWith("#/register")) {
@@ -323,7 +450,7 @@ export async function initLoginEvents(initialTab = "login") {
         alertBox.style.borderColor = "rgba(2, 132, 199, 0.3)";
         alertBox.style.color = "#0369a1";
         alertBox.innerHTML = `
-          <strong>Password Reset:</strong> For verified student privacy, credentials are tied to institutional identity. Please contact DIU campus administration or email <strong>support@varsitychaka.com</strong> to reset your login credentials.
+          <strong>Password Reset:</strong> To protect university student identity, password resets are processed via institutional verification. Please contact DIU campus administration or email <strong>support@varsitychaka.com</strong>.
         `;
       }
     });
@@ -348,7 +475,7 @@ export async function initLoginEvents(initialTab = "login") {
     loginIdent.value = prefill;
   }
 
-  // Toggle Password Visibility
+  // Toggle Login Password Visibility
   if (toggleLoginPass && loginPass) {
     toggleLoginPass.addEventListener("click", () => {
       const isPass = loginPass.type === "password";
@@ -359,25 +486,6 @@ export async function initLoginEvents(initialTab = "login") {
         eyeOpen.style.display = isPass ? "none" : "block";
         eyeClosed.style.display = isPass ? "block" : "none";
       }
-    });
-  }
-
-  // Quick-fill buttons
-  const quickAdmin = document.getElementById("quick-admin-btn");
-  if (quickAdmin && loginIdent && loginPass) {
-    quickAdmin.addEventListener("click", () => {
-      loginIdent.value = "tarek";
-      loginPass.value = "tarek12345";
-      clearFormErrors();
-    });
-  }
-
-  const quickStudent = document.getElementById("quick-student-btn");
-  if (quickStudent && loginIdent && loginPass) {
-    quickStudent.addEventListener("click", () => {
-      loginIdent.value = "student.lifecycle@diu.edu.bd";
-      loginPass.value = "SecurePassword123!";
-      clearFormErrors();
     });
   }
 
@@ -440,7 +548,7 @@ export async function initLoginEvents(initialTab = "login") {
         const data = await response.json();
 
         if (!response.ok) {
-          const errorMsg = data.error?.message || data.detail || "Authentication failed. Please check credentials.";
+          const errorMsg = data.error?.message || data.detail || "Authentication failed. Please verify credentials.";
           if (alertBox) {
             alertBox.className = "form-feedback error";
             alertBox.style.backgroundColor = "var(--danger-bg)";
@@ -481,16 +589,37 @@ export async function initLoginEvents(initialTab = "login") {
   }
 
   // ==========================================
-  // SIGN UP (REGISTRATION) FORM LOGIC
+  // MULTI-STEP SIGN UP LOGIC
   // ==========================================
-  const signupForm = document.getElementById("signup-form");
+  const step1 = document.getElementById("signup-step-1");
+  const step2 = document.getElementById("signup-step-2");
+  const step3 = document.getElementById("signup-step-3");
+
+  const node1 = document.getElementById("step-node-1");
+  const node2 = document.getElementById("step-node-2");
+  const node3 = document.getElementById("step-node-3");
+
+  const btnToStep2 = document.getElementById("btn-to-step-2");
+  const btnBackToStep1 = document.getElementById("btn-back-to-step-1");
+  const btnToStep3 = document.getElementById("btn-to-step-3");
+  const btnBackToStep2 = document.getElementById("btn-back-to-step-2");
+
   const regName = document.getElementById("reg-name");
+  const regUsername = document.getElementById("reg-username");
   const regUni = document.getElementById("reg-university");
   const domainHint = document.getElementById("reg-domain-hint");
   const regEmail = document.getElementById("reg-email");
+  const regStudentId = document.getElementById("reg-student-id");
   const regPass = document.getElementById("reg-password");
   const regConfirm = document.getElementById("reg-confirm-password");
+  const toggleRegPass = document.getElementById("toggle-reg-pass-btn");
+  const regTerms = document.getElementById("reg-terms");
+  const signupForm = document.getElementById("signup-form");
   const regSubmit = document.getElementById("reg-submit-btn");
+
+  const uploadCard = document.getElementById("reg-upload-card");
+  const uploadInput = document.getElementById("reg-id-card-input");
+  const uploadTitle = document.getElementById("upload-status-title");
 
   let universitiesLoaded = false;
 
@@ -523,7 +652,7 @@ export async function initLoginEvents(initialTab = "login") {
 
   function updateDomainHint(domain) {
     if (domainHint && domain) {
-      domainHint.innerHTML = `Authorized domain: <strong>@${domain}</strong>`;
+      domainHint.innerHTML = `Authorized institutional domain: <strong>@${domain}</strong>`;
     }
   }
 
@@ -535,16 +664,57 @@ export async function initLoginEvents(initialTab = "login") {
     });
   }
 
-  if (signupForm) {
-    signupForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearFormErrors();
+  // Toggle Registration Password Visibility
+  if (toggleRegPass && regPass) {
+    toggleRegPass.addEventListener("click", () => {
+      const isPass = regPass.type === "password";
+      regPass.type = isPass ? "text" : "password";
+      const eyeOpen = toggleRegPass.querySelector(".eye-open");
+      const eyeClosed = toggleRegPass.querySelector(".eye-closed");
+      if (eyeOpen && eyeClosed) {
+        eyeOpen.style.display = isPass ? "none" : "block";
+        eyeClosed.style.display = isPass ? "block" : "none";
+      }
+    });
+  }
 
-      const name = regName.value.trim();
-      const uniId = parseInt(regUni.value, 10);
-      const email = regEmail.value.trim().toLowerCase();
-      const password = regPass.value;
-      const confirmPassword = regConfirm.value;
+  // ID Card upload UI simulation
+  if (uploadCard && uploadInput) {
+    uploadCard.addEventListener("click", () => uploadInput.click());
+    uploadInput.addEventListener("change", () => {
+      if (uploadInput.files && uploadInput.files[0]) {
+        const file = uploadInput.files[0];
+        if (uploadTitle) {
+          uploadTitle.innerHTML = `Selected: <strong>${file.name}</strong> (${(file.size / 1024).toFixed(1)} KB)`;
+        }
+      }
+    });
+  }
+
+  function goToStep(stepNum) {
+    clearFormErrors();
+    [step1, step2, step3].forEach((pane, idx) => {
+      if (pane) pane.style.display = idx + 1 === stepNum ? "block" : "none";
+    });
+
+    [node1, node2, node3].forEach((node, idx) => {
+      if (!node) return;
+      node.classList.remove("active", "completed");
+      if (idx + 1 === stepNum) {
+        node.classList.add("active");
+      } else if (idx + 1 < stepNum) {
+        node.classList.add("completed");
+      }
+    });
+  }
+
+  // Step 1 Validation & Next
+  if (btnToStep2) {
+    btnToStep2.addEventListener("click", () => {
+      clearFormErrors();
+      const name = regName ? regName.value.trim() : "";
+      const uniId = regUni ? parseInt(regUni.value, 10) : null;
+      const email = regEmail ? regEmail.value.trim().toLowerCase() : "";
 
       let hasError = false;
 
@@ -558,7 +728,7 @@ export async function initLoginEvents(initialTab = "login") {
         hasError = true;
       }
 
-      const selectedOption = regUni.options[regUni.selectedIndex];
+      const selectedOption = regUni ? regUni.options[regUni.selectedIndex] : null;
       const expectedDomain = selectedOption ? selectedOption.getAttribute("data-domain") : "";
 
       if (!email || !email.includes("@")) {
@@ -568,6 +738,55 @@ export async function initLoginEvents(initialTab = "login") {
         showFieldError("reg-email-error", `Email must match your university domain (@${expectedDomain}).`);
         hasError = true;
       }
+
+      if (!hasError) {
+        goToStep(2);
+      }
+    });
+  }
+
+  // Step 2 Navigation & Validation
+  if (btnBackToStep1) {
+    btnBackToStep1.addEventListener("click", () => goToStep(1));
+  }
+
+  if (btnToStep3) {
+    btnToStep3.addEventListener("click", () => {
+      clearFormErrors();
+      const studentId = regStudentId ? regStudentId.value.trim() : "";
+
+      let hasError = false;
+      if (!studentId || studentId.length < 3) {
+        showFieldError("reg-student-id-error", "Please enter your official Student ID / University ID number.");
+        hasError = true;
+      }
+
+      if (!hasError) {
+        goToStep(3);
+      }
+    });
+  }
+
+  if (btnBackToStep2) {
+    btnBackToStep2.addEventListener("click", () => goToStep(2));
+  }
+
+  // Step 3 Submission
+  if (signupForm) {
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearFormErrors();
+
+      const name = regName.value.trim();
+      const username = regUsername && regUsername.value.trim() ? regUsername.value.trim() : null;
+      const uniId = parseInt(regUni.value, 10);
+      const email = regEmail.value.trim().toLowerCase();
+      const studentId = regStudentId.value.trim();
+      const password = regPass.value;
+      const confirmPassword = regConfirm.value;
+      const termsAccepted = regTerms ? regTerms.checked : true;
+
+      let hasError = false;
 
       if (!password || password.length < 8) {
         showFieldError("reg-password-error", "Password must be at least 8 characters long.");
@@ -579,11 +798,16 @@ export async function initLoginEvents(initialTab = "login") {
         hasError = true;
       }
 
+      if (!termsAccepted) {
+        showFieldError("reg-terms-error", "You must agree to the Terms of Service and Safety Charter.");
+        hasError = true;
+      }
+
       if (hasError) return;
 
       if (regSubmit) {
         regSubmit.disabled = true;
-        regSubmit.innerHTML = `<span>Registering...</span>`;
+        regSubmit.innerHTML = `<span>Creating Account...</span>`;
       }
 
       try {
@@ -592,9 +816,10 @@ export async function initLoginEvents(initialTab = "login") {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             full_name: name,
+            username: username,
             university_id: uniId,
             email: email,
-            student_id: null,
+            student_id: studentId || null,
             password: password,
           }),
         });
@@ -621,13 +846,13 @@ export async function initLoginEvents(initialTab = "login") {
       } catch (err) {
         if (alertBox) {
           alertBox.className = "form-feedback error";
-          alertBox.textContent = "Unable to connect to the server. Please check backend status.";
+          alertBox.textContent = "Unable to connect to registration server. Please check backend status.";
           alertBox.style.display = "block";
         }
       } finally {
         if (regSubmit) {
           regSubmit.disabled = false;
-          regSubmit.innerHTML = `<span>Sign Up &rarr;</span>`;
+          regSubmit.innerHTML = `<span>Create Account &rarr;</span>`;
         }
       }
     });

@@ -78,13 +78,25 @@ class UserService:
                 )
             )
 
-        # 3. Duplicate email check
+        # 3. Duplicate email and username checks
         existing_user = UserService.get_by_email(db, email_clean)
         if existing_user:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=f"An account with email '{email_clean}' already exists."
             )
+
+        clean_username = None
+        if reg_in.username:
+            clean_username = reg_in.username.strip().lower()
+            existing_user_by_name = db.scalars(
+                select(User).where(func.lower(User.username) == clean_username)
+            ).first()
+            if existing_user_by_name:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"The username '{clean_username}' is already taken."
+                )
 
         # 4. Hash password securely
         hashed_password = get_password_hash(reg_in.password)
@@ -98,6 +110,7 @@ class UserService:
         user = User(
             university_id=university.id,
             full_name=reg_in.full_name.strip(),
+            username=clean_username,
             email=email_clean,
             password_hash=hashed_password,
             student_id=reg_in.student_id.strip() if reg_in.student_id else None,

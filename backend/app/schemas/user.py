@@ -7,6 +7,7 @@ class UserBase(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=100, json_schema_extra={"example": "Tanvir Ahmed"})
     email: EmailStr = Field(..., json_schema_extra={"example": "tanvir.cse@diu.edu.bd"})
     university_id: int = Field(..., json_schema_extra={"example": 1})
+    username: Optional[str] = Field(None, max_length=50, json_schema_extra={"example": "tanvir_cse"})
     student_id: Optional[str] = Field(None, max_length=50, json_schema_extra={"example": "201-15-1234"})
 
 
