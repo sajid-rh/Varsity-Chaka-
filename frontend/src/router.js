@@ -17,16 +17,14 @@ import { renderLoginPage, initLoginEvents } from "./pages/Login.js";
 import { renderVerifyEmailPage, initVerifyEmailEvents } from "./pages/VerifyEmail.js";
 import { renderAccountPage, initAccountEvents } from "./pages/Account.js";
 
-// Admin Portal Pages (Phase 3)
+// Admin Portal Pages (Phase 3 Expanded)
 import { renderAdminLoginPage, initAdminLoginEvents } from "./pages/admin/AdminLogin.js";
 import { renderAdminDashboardPage, initAdminDashboardEvents } from "./pages/admin/AdminDashboard.js";
 import { renderAdminUsersPage, initAdminUsersEvents } from "./pages/admin/AdminUsers.js";
 import { renderAdminUniversitiesPage, initAdminUniversitiesEvents } from "./pages/admin/AdminUniversities.js";
-import {
-  renderAdminVerificationPage,
-  renderAdminSettingsPage,
-  initAdminPlaceholderEvents,
-} from "./pages/admin/AdminPlaceholders.js";
+import { renderAdminVerificationPage, initAdminVerificationEvents } from "./pages/admin/AdminVerification.js";
+import { renderAdminSettingsPage, initAdminSettingsEvents } from "./pages/admin/AdminSettings.js";
+import { renderAdminAuditLogsPage, initAdminAuditLogsEvents } from "./pages/admin/AdminAuditLogs.js";
 
 const routes = {
   // Public Pages (Phase 1)
@@ -104,7 +102,7 @@ const routes = {
     },
   },
 
-  // Admin Portal Routes (Phase 3)
+  // Admin Portal Routes (Phase 3 Expanded)
   "admin/login": {
     title: "Sign In | Varsity Chaka",
     render: () => {
@@ -122,26 +120,90 @@ const routes = {
   },
   "admin/users": {
     title: "User Directory | Varsity Chaka Admin",
-    render: renderAdminUsersPage,
+    render: () => renderAdminUsersPage("all"),
     adminProtected: true,
     init: () => {
-      initAdminUsersEvents();
+      initAdminUsersEvents("all");
+    },
+  },
+  "admin/users/students": {
+    title: "Students & Peers | Varsity Chaka Admin",
+    render: () => renderAdminUsersPage("students"),
+    adminProtected: true,
+    init: () => {
+      initAdminUsersEvents("students");
+    },
+  },
+  "admin/users/riders": {
+    title: "Campus Riders | Varsity Chaka Admin",
+    render: () => renderAdminUsersPage("riders"),
+    adminProtected: true,
+    init: () => {
+      initAdminUsersEvents("riders");
+    },
+  },
+  "admin/users/admins": {
+    title: "Platform Administrators | Varsity Chaka Admin",
+    render: () => renderAdminUsersPage("admins"),
+    adminProtected: true,
+    init: () => {
+      initAdminUsersEvents("admins");
     },
   },
   "admin/universities": {
     title: "University Tenants | Varsity Chaka Admin",
-    render: renderAdminUniversitiesPage,
+    render: () => renderAdminUniversitiesPage("list"),
     adminProtected: true,
     init: () => {
-      initAdminUniversitiesEvents();
+      initAdminUniversitiesEvents("list");
+    },
+  },
+  "admin/universities/domains": {
+    title: "Authorized Campus Domains | Varsity Chaka Admin",
+    render: () => renderAdminUniversitiesPage("domains"),
+    adminProtected: true,
+    init: () => {
+      initAdminUniversitiesEvents("domains");
     },
   },
   "admin/verification": {
     title: "Verification Center | Varsity Chaka Admin",
-    render: renderAdminVerificationPage,
+    render: () => renderAdminVerificationPage("overview"),
     adminProtected: true,
     init: () => {
-      initAdminPlaceholderEvents();
+      initAdminVerificationEvents("overview");
+    },
+  },
+  "admin/verification/pending": {
+    title: "Pending Verifications | Varsity Chaka Admin",
+    render: () => renderAdminVerificationPage("pending"),
+    adminProtected: true,
+    init: () => {
+      initAdminVerificationEvents("pending");
+    },
+  },
+  "admin/verification/students": {
+    title: "Student ID Verification | Varsity Chaka Admin",
+    render: () => renderAdminVerificationPage("students"),
+    adminProtected: true,
+    init: () => {
+      initAdminVerificationEvents("students");
+    },
+  },
+  "admin/verification/riders": {
+    title: "Rider Verification Queue | Varsity Chaka Admin",
+    render: () => renderAdminVerificationPage("riders"),
+    adminProtected: true,
+    init: () => {
+      initAdminVerificationEvents("riders");
+    },
+  },
+  "admin/verification/history": {
+    title: "Verification History | Varsity Chaka Admin",
+    render: () => renderAdminVerificationPage("history"),
+    adminProtected: true,
+    init: () => {
+      initAdminVerificationEvents("history");
     },
   },
   "admin/settings": {
@@ -149,15 +211,26 @@ const routes = {
     render: renderAdminSettingsPage,
     adminProtected: true,
     init: () => {
-      initAdminPlaceholderEvents();
+      initAdminSettingsEvents();
+    },
+  },
+  "admin/audit-logs": {
+    title: "Audit & Activity Logs | Varsity Chaka Admin",
+    render: renderAdminAuditLogsPage,
+    adminProtected: true,
+    init: () => {
+      initAdminAuditLogsEvents();
     },
   },
 };
 
 export function getActiveRouteKey() {
   const hash = window.location.hash.replace(/^#\/?/, "").split("?")[0];
+  if (hash in routes) {
+    return hash;
+  }
   if (hash.startsWith("admin/")) {
-    return hash in routes ? hash : "admin/dashboard";
+    return "admin/dashboard";
   }
   const firstPart = hash.split("/")[0];
   return firstPart in routes ? firstPart : "home";

@@ -11,7 +11,10 @@ from app.schemas.admin import (
     AdminLogin,
     AdminDashboardStats,
     AdminUserListItem,
+    AdminUserDetail,
     AdminUniversityListItem,
+    AdminUniversityDetail,
+    AdminVerificationSummary,
 )
 
 logger = logging.getLogger("varsity_chaka.admin_service")
@@ -155,4 +158,251 @@ class AdminService:
                 )
             )
         return results
+
+    @staticmethod
+    def get_user_by_id(db: Session, user_id: int) -> AdminUserDetail:
+        """
+        Retrieves detailed profile information for a specific user.
+        """
+        user = db.get(User, user_id)
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"User with ID {user_id} was not found."
+            )
+        return AdminUserDetail(
+            id=user.id,
+            full_name=user.full_name,
+            username=user.username,
+            email=user.email,
+            student_id=user.student_id,
+            university_id=user.university_id,
+            university_name=user.university.name if user.university else None,
+            university_slug=user.university.slug if user.university else None,
+            role=user.role,
+            is_rider=user.is_rider,
+            is_passenger=user.is_passenger,
+            is_email_verified=user.is_email_verified,
+            is_active=user.is_active,
+            created_at=user.created_at,
+            updated_at=user.updated_at,
+        )
+
+    @staticmethod
+    def update_user_status(
+        db: Session,
+        user_id: int,
+        is_active: bool,
+        current_admin: User
+    ) -> AdminUserDetail:
+        """
+        Activates or suspends a user account.
+        Prevents an administrator from deactivating their own active account.
+        """
+        user = db.get(User, user_id)
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"User with ID {user_id} was not found."
+            )
+
+        if user.id == current_admin.id and not is_active:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Security protection: You cannot deactivate your own administrative account."
+            )
+
+        user.is_active = is_active
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+        logger.info(
+            "Admin %s updated status of User ID %s to is_active=%s",
+            current_admin.email, user_id, is_active
+        )
+        return AdminService.get_user_by_id(db, user_id)
+
+    @staticmethod
+    def update_user_role(
+        db: Session,
+        user_id: int,
+        new_role: str,
+        current_admin: User
+    ) -> AdminUserDetail:
+        """
+        Updates a user's role (e.g. student -> admin, admin -> student).
+        Prevents an administrator from demoting their own account.
+        """
+        valid_roles = {
+            UserRole.STUDENT,
+            UserRole.ADMIN,
+            UserRole.UNIVERSITY_ADMIN,
+            UserRole.SUPER_ADMIN,
+        }
+        clean_role = new_role.strip().lower()
+        if clean_role not in valid_roles:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid role '{new_role}'. Valid roles are: {', '.join(sorted(valid_roles))}."
+            )
+
+        user = db.get(User, user_id)
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"User with ID {user_id} was not found."
+            )
+
+        if user.id == current_admin.id and clean_role == UserRole.STUDENT:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Security protection: You cannot demote your own administrative account."
+            )
+
+        user.role = clean_role
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+        logger.info(
+            "Admin %s changed role of User ID %s to %s",
+            current_admin.email, user_id, clean_role
+        )
+        return AdminService.get_user_by_id(db, user_id)
+
+    @staticmethod
+    def verify_user_email(
+        db: Session,
+        user_id: int,
+        current_admin: User
+    ) -> AdminUserDetail:
+        """
+        Manually verifies a user's institutional email by administrative action.
+        """
+        user = db.get(User, user_id)
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"User with ID {user_id} was not found."
+            )
+
+        user.is_email_verified = True
+        user.verification_code = None
+        user.verification_code_expires_at = None
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+        logger.info(
+            "Admin %s manually verified email for User ID %s",
+            current_admin.email, user_id
+        )
+        return AdminService.get_user_by_id(db, user_id)
+
+    @staticmethod
+    def get_university_detail(db: Session, university_id: int) -> AdminUniversityDetail:
+        """
+        Retrieves detailed statistics and metadata for a specific university tenant.
+        """
+        uni = db.get(University, university_id)
+        if not uni:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"University with ID {university_id} was not found."
+            )
+
+        total_users = db.scalar(
+            select(func.count(User.id)).where(User.university_id == uni.id)
+        ) or 0
+        total_students = db.scalar(
+            select(func.count(User.id)).where(
+                User.university_id == uni.id,
+                User.role == UserRole.STUDENT
+            )
+        ) or 0
+        total_riders = db.scalar(
+            select(func.count(User.id)).where(
+                User.university_id == uni.id,
+                User.is_rider.is_(True)
+            )
+        ) or 0
+        total_verified = db.scalar(
+            select(func.count(User.id)).where(
+                User.university_id == uni.id,
+                User.is_email_verified.is_(True)
+            )
+        ) or 0
+
+        return AdminUniversityDetail(
+            id=uni.id,
+            name=uni.name,
+            slug=uni.slug,
+            email_domain=uni.email_domain,
+            logo_url=uni.logo_url,
+            primary_color=uni.primary_color,
+            is_active=uni.is_active,
+            total_users=total_users,
+            total_students=total_students,
+            total_riders=total_riders,
+            total_verified=total_verified,
+            created_at=uni.created_at,
+        )
+
+    @staticmethod
+    def get_verification_summary(db: Session) -> AdminVerificationSummary:
+        """
+        Aggregates verification lifecycle metrics for the Verification Center.
+        """
+        total_users = db.scalar(select(func.count(User.id))) or 0
+        verified_students = db.scalar(
+            select(func.count(User.id)).where(
+                User.is_email_verified.is_(True),
+                User.role == UserRole.STUDENT
+            )
+        ) or 0
+        pending_email_verifications = db.scalar(
+            select(func.count(User.id)).where(User.is_email_verified.is_(False))
+        ) or 0
+        registered_riders = db.scalar(
+            select(func.count(User.id)).where(User.is_rider.is_(True))
+        ) or 0
+
+        recent_verified = db.scalars(
+            select(User)
+            .where(User.is_email_verified.is_(True))
+            .order_by(User.created_at.desc())
+            .limit(10)
+        ).all()
+
+        recent_items = [
+            AdminUserListItem(
+                id=u.id,
+                full_name=u.full_name,
+                username=u.username,
+                email=u.email,
+                student_id=u.student_id,
+                university_id=u.university_id,
+                university_name=u.university.name if u.university else None,
+                university_slug=u.university.slug if u.university else None,
+                role=u.role,
+                is_rider=u.is_rider,
+                is_passenger=u.is_passenger,
+                is_email_verified=u.is_email_verified,
+                is_active=u.is_active,
+                created_at=u.created_at,
+            )
+            for u in recent_verified
+        ]
+
+        return AdminVerificationSummary(
+            total_users=total_users,
+            verified_students=verified_students,
+            pending_email_verifications=pending_email_verifications,
+            registered_riders=registered_riders,
+            pending_rider_documents=0,
+            verified_riders=0,
+            recent_verifications=recent_items,
+        )
+
 

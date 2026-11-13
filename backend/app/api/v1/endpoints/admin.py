@@ -11,7 +11,12 @@ from app.schemas.admin import (
     AdminLogin,
     AdminDashboardStats,
     AdminUserListItem,
+    AdminUserDetail,
+    AdminUserStatusUpdate,
+    AdminUserRoleUpdate,
     AdminUniversityListItem,
+    AdminUniversityDetail,
+    AdminVerificationSummary,
 )
 from app.schemas.user import TokenResponse
 from app.services.admin_service import AdminService
@@ -77,4 +82,104 @@ def get_universities_list(
     db: Session = Depends(get_db)
 ):
     return AdminService.get_universities_overview(db)
+
+
+@router.get(
+    "/users/{user_id}",
+    response_model=AdminUserDetail,
+    summary="Get User Details",
+    description="Fetches full profile, university, and status details for a single user.",
+)
+def get_user_details(
+    user_id: int,
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db)
+):
+    return AdminService.get_user_by_id(db, user_id=user_id)
+
+
+@router.patch(
+    "/users/{user_id}/status",
+    response_model=AdminUserDetail,
+    summary="Toggle User Active/Suspended Status",
+    description="Suspends or reactivates a user account. Cannot deactivate current administrator.",
+)
+def update_user_status(
+    user_id: int,
+    status_in: AdminUserStatusUpdate,
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db)
+):
+    return AdminService.update_user_status(
+        db,
+        user_id=user_id,
+        is_active=status_in.is_active,
+        current_admin=current_admin
+    )
+
+
+@router.patch(
+    "/users/{user_id}/role",
+    response_model=AdminUserDetail,
+    summary="Update User Role",
+    description="Updates role between student, admin, etc. Cannot demote current administrator.",
+)
+def update_user_role(
+    user_id: int,
+    role_in: AdminUserRoleUpdate,
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db)
+):
+    return AdminService.update_user_role(
+        db,
+        user_id=user_id,
+        new_role=role_in.role,
+        current_admin=current_admin
+    )
+
+
+@router.post(
+    "/users/{user_id}/verify-email",
+    response_model=AdminUserDetail,
+    summary="Manually Verify User Email",
+    description="Manually sets email verified to true for an institutional user.",
+)
+def verify_user_email(
+    user_id: int,
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db)
+):
+    return AdminService.verify_user_email(
+        db,
+        user_id=user_id,
+        current_admin=current_admin
+    )
+
+
+@router.get(
+    "/universities/{university_id}",
+    response_model=AdminUniversityDetail,
+    summary="Get University Tenant Details",
+    description="Fetches comprehensive metadata and metrics for a specific university tenant.",
+)
+def get_university_details(
+    university_id: int,
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db)
+):
+    return AdminService.get_university_detail(db, university_id=university_id)
+
+
+@router.get(
+    "/verification/summary",
+    response_model=AdminVerificationSummary,
+    summary="Verification Center Summary",
+    description="Returns aggregate verification pipeline statistics and recent verifications.",
+)
+def get_verification_summary(
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db)
+):
+    return AdminService.get_verification_summary(db)
+
 

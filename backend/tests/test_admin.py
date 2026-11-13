@@ -157,6 +157,104 @@ def test_admin_dashboard_stats_and_overview():
     assert any(u["slug"] == "diu" for u in unis)
 
 
+def test_admin_user_mutations_and_security_guards():
+    # Admin login
+    admin_login = client.post(
+        "/api/v1/admin/login",
+        json={"username_or_email": "tarek", "password": "tarek12345"},
+    )
+    token = admin_login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Fetch tarek user detail
+    tarek_resp = client.get("/api/v1/auth/me", headers=headers)
+    assert tarek_resp.status_code == 200
+    tarek_id = tarek_resp.json()["id"]
+
+    # 1. Self-deactivation prevention
+    deact_resp = client.patch(
+        f"/api/v1/admin/users/{tarek_id}/status",
+        json={"is_active": False},
+        headers=headers,
+    )
+    assert deact_resp.status_code == 400
+    assert "cannot deactivate your own" in deact_resp.json()["error"]["message"]
+
+    # 2. Self-demotion prevention
+    demote_resp = client.patch(
+        f"/api/v1/admin/users/{tarek_id}/role",
+        json={"role": "student"},
+        headers=headers,
+    )
+    assert demote_resp.status_code == 400
+    assert "cannot demote your own" in demote_resp.json()["error"]["message"]
+
+    # 3. Create a test student user to safely test status and role mutations
+    db = SessionLocal()
+    diu = db.query(University).filter(University.slug == "diu").first()
+    student = db.query(User).filter(User.email == "student.tester@diu.edu.bd").first()
+    student_id = student.id
+    db.close()
+
+    # Toggle student status
+    toggle_resp = client.patch(
+        f"/api/v1/admin/users/{student_id}/status",
+        json={"is_active": False},
+        headers=headers,
+    )
+    assert toggle_resp.status_code == 200
+    assert toggle_resp.json()["is_active"] is False
+
+    # Restore active
+    restore_resp = client.patch(
+        f"/api/v1/admin/users/{student_id}/status",
+        json={"is_active": True},
+        headers=headers,
+    )
+    assert restore_resp.status_code == 200
+    assert restore_resp.json()["is_active"] is True
+
+    # Manual email verification endpoint test
+    verify_resp = client.post(
+        f"/api/v1/admin/users/{student_id}/verify-email",
+        headers=headers,
+    )
+    assert verify_resp.status_code == 200
+    assert verify_resp.json()["is_email_verified"] is True
+
+
+def test_admin_university_details_and_verification_summary():
+    admin_login = client.post(
+        "/api/v1/admin/login",
+        json={"username_or_email": "tarek", "password": "tarek12345"},
+    )
+    token = admin_login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # 1. University details
+    db = SessionLocal()
+    diu = db.query(University).filter(University.slug == "diu").first()
+    uni_id = diu.id
+    db.close()
+
+    uni_resp = client.get(f"/api/v1/admin/universities/{uni_id}", headers=headers)
+    assert uni_resp.status_code == 200
+    uni_data = uni_resp.json()
+    assert uni_data["slug"] == "diu"
+    assert uni_data["email_domain"] == "diu.edu.bd"
+    assert "total_users" in uni_data
+
+    # 2. Verification summary
+    verif_resp = client.get("/api/v1/admin/verification/summary", headers=headers)
+    assert verif_resp.status_code == 200
+    verif_data = verif_resp.json()
+    assert "total_users" in verif_data
+    assert "verified_students" in verif_data
+    assert "pending_email_verifications" in verif_data
+    assert "recent_verifications" in verif_data
+
+
+
 if __name__ == "__main__":
     setup_module()
     test_default_admin_seeded()

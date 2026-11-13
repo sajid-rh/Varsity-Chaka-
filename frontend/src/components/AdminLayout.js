@@ -1,43 +1,117 @@
 import { getUser, clearAuth, fetchWithAuth } from "../utils/auth.js";
 
 /**
- * Admin Layout Shell Component (Phase 3)
- * Provides sidebar, header, and container for all admin pages.
+ * Admin Layout Shell Component (Phase 3 Expanded)
+ * Provides organized grouped sidebar, header, and container for all admin management views.
  */
 export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard") {
   const user = getUser();
   const adminName = user ? user.username || user.full_name : "Admin";
 
-  const navLinks = [
+  const navigationSections = [
     {
-      id: "dashboard",
-      label: "Dashboard",
-      href: "#/admin/dashboard",
-      icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
+      title: "Main",
+      items: [
+        {
+          id: "dashboard",
+          label: "Dashboard",
+          href: "#/admin/dashboard",
+          icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
+        },
+      ],
     },
     {
-      id: "users",
-      label: "Users",
-      href: "#/admin/users",
-      icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`,
+      title: "Management",
+      items: [
+        {
+          id: "users",
+          label: "All Users",
+          href: "#/admin/users",
+          icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`,
+        },
+        {
+          id: "users-students",
+          label: "Students / Peers",
+          href: "#/admin/users/students",
+          isSub: true,
+        },
+        {
+          id: "users-riders",
+          label: "Riders",
+          href: "#/admin/users/riders",
+          isSub: true,
+        },
+        {
+          id: "users-admins",
+          label: "Administrators",
+          href: "#/admin/users/admins",
+          isSub: true,
+        },
+        {
+          id: "universities",
+          label: "All Universities",
+          href: "#/admin/universities",
+          icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`,
+        },
+        {
+          id: "universities-domains",
+          label: "Authorized Domains",
+          href: "#/admin/universities/domains",
+          isSub: true,
+        },
+      ],
     },
     {
-      id: "universities",
-      label: "Universities",
-      href: "#/admin/universities",
-      icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`,
+      title: "Verification",
+      items: [
+        {
+          id: "verification",
+          label: "Verification Center",
+          href: "#/admin/verification",
+          icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
+        },
+        {
+          id: "verification-pending",
+          label: "Pending Verification",
+          href: "#/admin/verification/pending",
+          isSub: true,
+        },
+        {
+          id: "verification-students",
+          label: "Student Verification",
+          href: "#/admin/verification/students",
+          isSub: true,
+        },
+        {
+          id: "verification-riders",
+          label: "Rider Verification",
+          href: "#/admin/verification/riders",
+          isSub: true,
+        },
+        {
+          id: "verification-history",
+          label: "Verification History",
+          href: "#/admin/verification/history",
+          isSub: true,
+        },
+      ],
     },
     {
-      id: "verification",
-      label: "Verification",
-      href: "#/admin/verification",
-      icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
-    },
-    {
-      id: "settings",
-      label: "System Settings",
-      href: "#/admin/settings",
-      icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`,
+      title: "System",
+      items: [
+        {
+          id: "settings",
+          label: "System Settings",
+          href: "#/admin/settings",
+          icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`,
+        },
+        {
+          id: "audit-logs",
+          label: "Audit & Activity Logs",
+          href: "#/admin/audit-logs",
+          icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>`,
+        },
+      ],
     },
   ];
 
@@ -65,20 +139,31 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
           </div>
         </div>
 
-        <ul class="admin-sidebar-menu">
-          ${navLinks
+        <div style="padding: 0.75rem 0.75rem 2rem 0.75rem; flex: 1;">
+          ${navigationSections
             .map(
-              (item) => `
-            <li class="admin-nav-item ${activeTab === item.id ? "active" : ""}">
-              <a href="${item.href}">
-                <span>${item.icon}</span>
-                <span>${item.label}</span>
-              </a>
-            </li>
+              (section) => `
+            <div class="admin-sidebar-section-title">${section.title}</div>
+            <ul class="admin-sidebar-menu" style="padding: 0; margin-bottom: 0.5rem;">
+              ${section.items
+                .map((item) => {
+                  const isActive = activeTab === item.id;
+                  const isSubClass = item.isSub ? "sub-item" : "";
+                  return `
+                    <li class="admin-nav-item ${isSubClass} ${isActive ? "active" : ""}">
+                      <a href="${item.href}">
+                        ${item.icon ? `<span>${item.icon}</span>` : ""}
+                        <span>${item.label}</span>
+                      </a>
+                    </li>
+                  `;
+                })
+                .join("")}
+            </ul>
           `
             )
             .join("")}
-        </ul>
+        </div>
 
         <div class="admin-sidebar-footer">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
@@ -156,4 +241,3 @@ export function initAdminLayoutEvents() {
     });
   }
 }
-
