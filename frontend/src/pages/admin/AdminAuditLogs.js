@@ -137,3 +137,4 @@ export function initAdminAuditLogsEvents() {
   if (searchInput) searchInput.addEventListener("input", filterLogs);
   if (categorySelect) categorySelect.addEventListener("change", filterLogs);
 }
+
