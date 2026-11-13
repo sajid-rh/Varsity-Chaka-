@@ -77,3 +77,4 @@ def get_universities_list(
     db: Session = Depends(get_db)
 ):
     return AdminService.get_universities_overview(db)
+

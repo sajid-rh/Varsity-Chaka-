@@ -19,14 +19,24 @@ export function getUser() {
   }
 }
 
-export function setAuth(token, user) {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+export function setAuth(token, user, remember = true) {
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+    if (!remember) {
+      sessionStorage.setItem("varsity_chaka_session_only", "true");
+    } else {
+      sessionStorage.removeItem("varsity_chaka_session_only");
+    }
+  }
+  if (user) {
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+  }
 }
 
 export function clearAuth() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  sessionStorage.removeItem("varsity_chaka_session_only");
 }
 
 export function isAuthenticated() {
@@ -37,6 +47,30 @@ export function isAdmin() {
   const user = getUser();
   if (!user || !user.role) return false;
   return ["admin", "super_admin", "university_admin"].includes(user.role);
+}
+
+/**
+ * Resolves the destination route based on the authenticated user's role.
+ * Scalable for future platform roles (student, rider, passenger, admin, super_admin).
+ */
+export function getRoleRedirectPath(user) {
+  if (!user || !user.role) return "#/account";
+  const role = String(user.role).toLowerCase();
+  switch (role) {
+    case "admin":
+    case "super_admin":
+    case "university_admin":
+      return "#/admin/dashboard";
+    case "rider":
+      // Reserved for Rider Dashboard in future phase; falls back to account
+      return "#/account";
+    case "passenger":
+      // Reserved for Passenger Dashboard in future phase; falls back to account
+      return "#/account";
+    case "student":
+    default:
+      return "#/account";
+  }
 }
 
 export async function fetchWithAuth(url, options = {}) {

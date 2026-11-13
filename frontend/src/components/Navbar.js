@@ -1,11 +1,14 @@
-import { isAuthenticated, getUser, clearAuth, fetchWithAuth } from "../utils/auth.js";
+import { isAuthenticated, isAdmin, getUser, clearAuth, fetchWithAuth } from "../utils/auth.js";
 
 /**
  * Navbar Component with Live Health Check, Responsive Navigation & Auth State
  */
 export function renderNavbar(activeRoute = "home") {
   const loggedIn = isAuthenticated();
+  const admin = isAdmin();
   const user = getUser();
+  const accountDest = admin ? "#/admin/dashboard" : "#/account";
+  const accountLabel = admin ? "Admin Portal" : "Account";
 
   const links = [
     { id: "home", label: "Home", href: "#/" },
@@ -18,7 +21,7 @@ export function renderNavbar(activeRoute = "home") {
   ];
 
   if (loggedIn) {
-    links.push({ id: "account", label: "Account", href: "#/account" });
+    links.push({ id: admin ? "admin" : "account", label: accountLabel, href: accountDest });
   }
 
   return `
@@ -56,7 +59,7 @@ export function renderNavbar(activeRoute = "home") {
             ${
               loggedIn
                 ? `
-                  <a href="#/account" class="btn btn-outline" style="width: 100%; margin-bottom: 0.5rem;">My Account</a>
+                  <a href="${accountDest}" class="btn btn-outline" style="width: 100%; margin-bottom: 0.5rem;">${accountLabel}</a>
                   <button id="mobile-logout-btn" class="btn btn-secondary" style="width: 100%;">Log Out</button>
                 `
                 : `
@@ -77,12 +80,12 @@ export function renderNavbar(activeRoute = "home") {
           ${
             loggedIn
               ? `
-                <a href="#/account" class="btn btn-outline btn-sm ${activeRoute === "account" ? "active" : ""}">
+                <a href="${accountDest}" class="btn btn-outline btn-sm">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
                     <circle cx="12" cy="7" r="4"></circle>
                   </svg>
-                  <span>${user ? user.full_name.split(" ")[0] : "Account"}</span>
+                  <span>${admin ? "Admin Dashboard" : (user ? user.full_name.split(" ")[0] : "Account")}</span>
                 </a>
                 <button id="nav-logout-btn" class="btn btn-secondary btn-sm" title="Log out">
                   Log Out

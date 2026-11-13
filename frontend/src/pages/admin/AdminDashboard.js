@@ -137,3 +137,4 @@ export async function initAdminDashboardEvents() {
     // If request fails
   }
 }
+

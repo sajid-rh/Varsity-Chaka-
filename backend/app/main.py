@@ -2,6 +2,7 @@ import logging
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
@@ -85,7 +86,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
             "error": {
                 "status_code": status.HTTP_422_UNPROCESSABLE_ENTITY,
                 "message": "Validation error in request parameters",
-                "details": exc.errors(),
+                "details": jsonable_encoder(exc.errors()),
                 "path": request.url.path,
             }
         },

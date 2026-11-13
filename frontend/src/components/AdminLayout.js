@@ -152,7 +152,8 @@ export function initAdminLayoutEvents() {
         // Proceed with client clear
       }
       clearAuth();
-      window.location.hash = "#/admin/login";
+      window.location.hash = "#/login";
     });
   }
 }
+

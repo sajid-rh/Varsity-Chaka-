@@ -193,6 +193,44 @@ def test_auth_full_lifecycle():
     assert len(dev_code_resp.json()["verification_code"]) == 6
 
 
+def test_unified_login_admin_and_student():
+    """Validates that the unified /api/v1/auth/login endpoint authenticates both admin and student users."""
+    # 1. Admin login via unified /api/v1/auth/login using username 'tarek'
+    admin_resp = client.post(
+        "/api/v1/auth/login",
+        json={"username_or_email": "tarek", "password": "tarek12345"},
+    )
+    assert admin_resp.status_code == 200
+    admin_data = admin_resp.json()
+    assert "access_token" in admin_data
+    assert admin_data["user"]["username"] == "tarek"
+    assert admin_data["user"]["role"] == "admin"
+
+    # 2. Admin login via unified /api/v1/auth/login using email
+    admin_email_resp = client.post(
+        "/api/v1/auth/login",
+        json={"username_or_email": "admin@varsitychaka.com", "password": "tarek12345"},
+    )
+    assert admin_email_resp.status_code == 200
+    assert admin_email_resp.json()["user"]["role"] == "admin"
+
+    # 3. Unified login with invalid credentials fails with 401
+    invalid_resp = client.post(
+        "/api/v1/auth/login",
+        json={"username_or_email": "tarek", "password": "wrong_password"},
+    )
+    assert invalid_resp.status_code == 401
+    assert "Invalid username/email or password" in invalid_resp.json()["error"]["message"]
+
+    # 4. Empty identifier fails with validation error (422)
+    empty_resp = client.post(
+        "/api/v1/auth/login",
+        json={"password": "some_password"},
+    )
+    assert empty_resp.status_code == 422
+
+
 if __name__ == "__main__":
     test_auth_full_lifecycle()
-    print("ALL PHASE 2 AUTHENTICATION INTEGRATION TESTS PASSED SUCCESSFULLY!")
+    test_unified_login_admin_and_student()
+    print("ALL AUTHENTICATION INTEGRATION TESTS PASSED SUCCESSFULLY!")

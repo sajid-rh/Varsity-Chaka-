@@ -49,3 +49,4 @@ export function renderAdminSettingsPage() {
 export function initAdminPlaceholderEvents() {
   initAdminLayoutEvents();
 }
+

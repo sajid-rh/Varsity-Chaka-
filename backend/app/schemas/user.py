@@ -1,13 +1,13 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 
 class UserBase(BaseModel):
-    full_name: str = Field(..., min_length=2, max_length=100, example="Tanvir Ahmed")
-    email: EmailStr = Field(..., example="tanvir.cse@diu.edu.bd")
-    university_id: int = Field(..., example=1)
-    student_id: Optional[str] = Field(None, max_length=50, example="201-15-1234")
+    full_name: str = Field(..., min_length=2, max_length=100, json_schema_extra={"example": "Tanvir Ahmed"})
+    email: EmailStr = Field(..., json_schema_extra={"example": "tanvir.cse@diu.edu.bd"})
+    university_id: int = Field(..., json_schema_extra={"example": 1})
+    student_id: Optional[str] = Field(None, max_length=50, json_schema_extra={"example": "201-15-1234"})
 
 
 class UserRegister(UserBase):
@@ -15,17 +15,25 @@ class UserRegister(UserBase):
 
 
 class UserLogin(BaseModel):
-    email: EmailStr = Field(..., example="tanvir.cse@diu.edu.bd")
+    username_or_email: Optional[str] = Field(None, min_length=1, json_schema_extra={"example": "tanvir.cse@diu.edu.bd"})
+    email: Optional[str] = Field(None, json_schema_extra={"example": "tanvir.cse@diu.edu.bd"})
     password: str = Field(..., min_length=1)
+    remember_me: Optional[bool] = Field(False)
+
+    @model_validator(mode="after")
+    def validate_identifier(self):
+        if not self.username_or_email and not self.email:
+            raise ValueError("Either 'username_or_email' or 'email' must be provided.")
+        return self
 
 
 class VerifyEmailRequest(BaseModel):
-    email: EmailStr = Field(..., example="tanvir.cse@diu.edu.bd")
-    code: str = Field(..., min_length=6, max_length=10, example="123456")
+    email: EmailStr = Field(..., json_schema_extra={"example": "tanvir.cse@diu.edu.bd"})
+    code: str = Field(..., min_length=6, max_length=10, json_schema_extra={"example": "123456"})
 
 
 class ResendVerificationRequest(BaseModel):
-    email: EmailStr = Field(..., example="tanvir.cse@diu.edu.bd")
+    email: EmailStr = Field(..., json_schema_extra={"example": "tanvir.cse@diu.edu.bd"})
 
 
 class UserResponse(BaseModel):

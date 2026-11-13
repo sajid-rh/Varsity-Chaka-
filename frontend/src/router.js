@@ -80,7 +80,7 @@ const routes = {
     },
   },
   login: {
-    title: "Student Log In | Varsity Chaka",
+    title: "Sign In | Varsity Chaka",
     render: renderLoginPage,
     init: () => {
       initLoginEvents();
@@ -104,10 +104,10 @@ const routes = {
 
   // Admin Portal Routes (Phase 3)
   "admin/login": {
-    title: "Admin Portal Sign In | Varsity Chaka",
-    render: renderAdminLoginPage,
-    init: () => {
-      initAdminLoginEvents();
+    title: "Sign In | Varsity Chaka",
+    render: () => {
+      window.location.hash = "#/login";
+      return "";
     },
   },
   "admin/dashboard": {
@@ -172,9 +172,15 @@ export function renderApp() {
   const activeKey = getActiveRouteKey();
   const route = routes[activeKey] || routes.home;
 
+  // Safe redirect for previous separate admin login route
+  if (activeKey === "admin/login") {
+    window.location.hash = "#/login";
+    return;
+  }
+
   // 1. Admin Route Protection Check
   if (route.adminProtected && !isAdmin()) {
-    window.location.hash = "#/admin/login";
+    window.location.hash = "#/login";
     return;
   }
 

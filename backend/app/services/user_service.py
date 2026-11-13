@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
-from sqlalchemy import select
+from sqlalchemy import select, or_, func
 
 from app.core.config import settings
 from app.core.security import (
@@ -205,16 +205,30 @@ class UserService:
     @staticmethod
     def authenticate_user(db: Session, login_in: UserLogin) -> User:
         """
-        Authenticates a user with email and password.
-        Rejects invalid credentials, inactive accounts, and unverified emails.
+        Authenticates any platform user (student, rider, passenger, admin)
+        with username or email and password.
+        Rejects invalid credentials, inactive accounts, and unverified student emails.
         """
-        email_clean = login_in.email.lower().strip()
-        user = UserService.get_by_email(db, email_clean)
+        identifier = (login_in.username_or_email or login_in.email or "").strip().lower()
+        if not identifier:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Username or email is required."
+            )
+
+        # Look up by username or email (case-insensitive)
+        query = select(User).where(
+            or_(
+                func.lower(User.email) == identifier,
+                func.lower(User.username) == identifier
+            )
+        )
+        user = db.scalars(query).first()
 
         if not user or not verify_password(login_in.password, user.password_hash):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid university email or password.",
+                detail="Invalid username/email or password.",
                 headers={"WWW-Authenticate": "Bearer"},
             )
 
