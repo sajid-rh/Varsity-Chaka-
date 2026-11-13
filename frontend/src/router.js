@@ -71,20 +71,21 @@ const routes = {
     },
   },
 
-  // Student Auth Pages (Phase 2)
+  // Unified Auth Pages (Log In | Sign Up)
   register: {
-    title: "Student Registration | Varsity Chaka",
-    render: renderRegisterPage,
+    title: "Sign Up | Varsity Chaka",
+    render: () => renderLoginPage("signup"),
+    standalone: true,
     init: () => {
-      initRegisterEvents();
+      initLoginEvents("signup");
     },
   },
   login: {
     title: "Sign In | Varsity Chaka",
-    render: renderLoginPage,
+    render: () => renderLoginPage("login"),
     standalone: true,
     init: () => {
-      initLoginEvents();
+      initLoginEvents("login");
     },
   },
   "verify-email": {
