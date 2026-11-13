@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 class UserRole:
     """System role constants for role-based capabilities."""
     STUDENT = "student"
+    ADMIN = "admin"
     UNIVERSITY_ADMIN = "university_admin"
     SUPER_ADMIN = "super_admin"
 
@@ -31,6 +32,7 @@ class User(Base):
         index=True
     )
     full_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    username: Mapped[Optional[str]] = mapped_column(String(50), unique=True, nullable=True, index=True)
     email: Mapped[str] = mapped_column(String(150), unique=True, nullable=False, index=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     student_id: Mapped[Optional[str]] = mapped_column(String(50), nullable=True, index=True)
@@ -68,3 +70,4 @@ class User(Base):
 
     def __repr__(self) -> str:
         return f"<User(id={self.id}, email='{self.email}', university_id={self.university_id}, role='{self.role}')>"
+

@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import decode_access_token
 from app.db.session import get_db
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.services.user_service import UserService
 
 security = HTTPBearer(auto_error=False)
@@ -66,3 +66,22 @@ def get_current_user(
         )
 
     return user
+
+
+def get_current_admin(
+    current_user: User = Depends(get_current_user)
+) -> User:
+    """
+    Validates that the authenticated user possesses an administrative role.
+    Allowed roles: admin, super_admin, university_admin.
+    Rejects standard students with HTTP 403 Forbidden.
+    """
+    allowed_roles = (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.UNIVERSITY_ADMIN)
+    if current_user.role not in allowed_roles:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access forbidden: Administrator privileges required.",
+        )
+    return current_user
+
+

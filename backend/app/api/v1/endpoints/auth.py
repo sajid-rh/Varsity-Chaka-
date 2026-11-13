@@ -32,6 +32,7 @@ def build_user_response(user: User) -> UserResponse:
         university_name=uni_name,
         university_slug=uni_slug,
         full_name=user.full_name,
+        username=user.username,
         email=user.email,
         student_id=user.student_id,
         role=user.role,
@@ -167,3 +168,4 @@ def get_dev_verification_code(
         "expires_at": user.verification_code_expires_at,
         "environment": "development"
     }
+

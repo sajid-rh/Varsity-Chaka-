@@ -1,9 +1,12 @@
 import logging
 from sqlalchemy.orm import Session
-from sqlalchemy import select
+from sqlalchemy import select, or_
 from app.db.base import Base
 from app.db.session import engine, SessionLocal
 from app.models.university import University
+from app.models.user import User, UserRole
+from app.core.config import settings
+from app.core.security import get_password_hash
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +25,8 @@ INITIAL_UNIVERSITIES = [
 
 def init_db(db: Session = None) -> None:
     """
-    Initializes database tables and seeds the first university tenant (DIU).
+    Initializes database tables, seeds the first university tenant (DIU),
+    and creates the default development administrator account.
     Safe to run repeatedly (idempotent).
     """
     # Ensure tables are created if running directly without alembic in dev
@@ -34,6 +38,8 @@ def init_db(db: Session = None) -> None:
         close_session = True
 
     try:
+        # 1. Seed Initial University Tenant (DIU)
+        primary_uni = None
         for u_data in INITIAL_UNIVERSITIES:
             existing = db.scalars(
                 select(University).where(University.slug == u_data["slug"])
@@ -51,9 +57,50 @@ def init_db(db: Session = None) -> None:
                 )
                 db.add(university)
                 db.commit()
+                db.refresh(university)
                 logger.info("Successfully seeded university: %s", u_data["slug"])
+                primary_uni = university
             else:
                 logger.info("University '%s' already exists in database.", u_data["slug"])
+                primary_uni = existing
+
+        # 2. Seed Default Development Admin Account (Part C)
+        admin_username = settings.ADMIN_USERNAME.strip().lower()
+        admin_email = settings.ADMIN_EMAIL.strip().lower()
+
+        existing_admin = db.scalars(
+            select(User).where(
+                or_(
+                    User.username == admin_username,
+                    User.email == admin_email
+                )
+            )
+        ).first()
+
+        if not existing_admin:
+            if not primary_uni:
+                primary_uni = db.scalars(select(University)).first()
+
+            logger.info("Seeding default development admin account: '%s'", admin_username)
+            admin_user = User(
+                university_id=primary_uni.id,
+                full_name="Tarek Administrator",
+                username=admin_username,
+                email=admin_email,
+                password_hash=get_password_hash(settings.ADMIN_PASSWORD),
+                student_id="ADMIN-001",
+                role=UserRole.ADMIN,
+                is_rider=False,
+                is_passenger=True,
+                is_email_verified=True,
+                is_active=True,
+            )
+            db.add(admin_user)
+            db.commit()
+            logger.info("Successfully created default development admin account: %s", admin_username)
+        else:
+            logger.info("Admin user '%s' already exists in database.", admin_username)
+
     except Exception as e:
         logger.error("Error during database initialization: %s", e)
         db.rollback()

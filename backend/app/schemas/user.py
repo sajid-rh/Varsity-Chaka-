@@ -34,6 +34,7 @@ class UserResponse(BaseModel):
     university_name: Optional[str] = None
     university_slug: Optional[str] = None
     full_name: str
+    username: Optional[str] = None
     email: str
     student_id: Optional[str] = None
     role: str
@@ -60,3 +61,4 @@ class RegisterResponse(BaseModel):
         None,
         description="Development-only verification code. Omitted in production environments."
     )
+

@@ -1,6 +1,6 @@
 # Varsity Chaka (ভার্সিটি চাকা)
 
-> **Phase 2: Authentication & User Account Foundation**  
+> **Phase 3: Admin Authentication & Admin Dashboard Foundation**  
 > Multi-university motorcycle ride-sharing and cost-sharing platform exclusively for verified university students.
 
 ---
@@ -13,7 +13,7 @@ This is a **mobility optimization and cost-sharing** platform. It is **NOT** a c
 
 - **Initial Launch Tenant:** Daffodil International University (DIU)
 - **Commute Hubs:** Daffodil Smart City (Ashulia) & Dhanmondi Campus
-- **Current Milestone:** Phase 2 (Authentication & User Account Foundation)
+- **Current Milestone:** Phase 3 (Admin Authentication & Admin Dashboard Foundation)
 
 ---
 
@@ -21,7 +21,7 @@ This is a **mobility optimization and cost-sharing** platform. It is **NOT** a c
 
 ### Backend:
 - **Framework:** Python 3.13 / FastAPI
-- **Security:** Salted `bcrypt` for password hashing, `pyjwt` for JWT bearer tokens
+- **Security:** Salted `bcrypt` for password hashing, `pyjwt` for JWT bearer tokens, RBAC dependencies (`get_current_admin`)
 - **ORM:** SQLAlchemy 2.0 (Declarative Base, portable typing)
 - **Migrations:** Alembic
 - **Validation:** Pydantic v2 & `email-validator`
@@ -35,7 +35,8 @@ This is a **mobility optimization and cost-sharing** platform. It is **NOT** a c
 - **Architecture:** Modern responsive Web Application
 - **Tooling:** Vite
 - **Design System:** Custom CSS Design Tokens (Plus Jakarta Sans & Outfit, Tech Emerald & Amber palette)
-- **Navigation:** Client-side hash routing with public and protected routes
+- **Navigation:** Client-side hash routing with public, student-protected, and admin-protected routes
+- **Layouts:** Public responsive shell + Dedicated isolated Admin Dashboard layout
 
 ---
 
@@ -48,37 +49,42 @@ Varsity Chaka/
 │   ├── alembic/                          # Alembic migration environment
 │   │   ├── versions/                     # Migration scripts
 │   │   │   ├── 2026_11_13_0001_initial_university.py
-│   │   │   └── 2026_11_13_0002_create_user_table.py
+│   │   │   ├── 2026_11_13_0002_create_user_table.py
+│   │   │   └── 2026_11_13_0003_add_username_column.py
 │   │   ├── env.py
 │   │   └── script.py.mako
 │   ├── app/
 │   │   ├── api/
-│   │   │   ├── deps.py                   # Auth dependencies (get_current_user)
+│   │   │   ├── deps.py                   # Auth dependencies (get_current_user, get_current_admin)
 │   │   │   └── v1/
 │   │   │       ├── endpoints/
+│   │   │       │   ├── admin.py          # Admin login, dashboard stats, users & universities lists
 │   │   │       │   ├── auth.py           # Register, login, verify, me, logout
 │   │   │       │   ├── health.py         # Health check endpoint
 │   │   │       │   └── universities.py   # Universities tenant endpoints
 │   │   │       └── api.py                # API router
 │   │   ├── core/
-│   │   │   ├── config.py                 # Settings (JWT secrets, DB, CORS)
+│   │   │   ├── config.py                 # Settings (JWT secrets, admin credentials, DB, CORS)
 │   │   │   └── security.py               # Bcrypt password hashing & JWT tokens
 │   │   ├── db/
 │   │   │   ├── base.py                   # Declarative Base
-│   │   │   ├── init_db.py                # Idempotent DB seeder (DIU initial data)
+│   │   │   ├── init_db.py                # Idempotent DB seeder (DIU tenant & default admin)
 │   │   │   └── session.py                # SQLAlchemy engine & session maker
 │   │   ├── models/
 │   │   │   ├── university.py             # University tenant model
-│   │   │   └── user.py                   # User model & role constants
+│   │   │   └── user.py                   # User model, UserRole constants, username column
 │   │   ├── schemas/
+│   │   │   ├── admin.py                  # AdminLogin, AdminDashboardStats, AdminUserListItem
 │   │   │   ├── common.py                 # Common response schemas
 │   │   │   ├── university.py             # University validation schemas
 │   │   │   └── user.py                   # Register, Login, Verify, Token, Profile schemas
 │   │   ├── services/
+│   │   │   ├── admin_service.py          # Admin authentication, platform metrics, user overviews
 │   │   │   ├── university_service.py     # University operations
 │   │   │   └── user_service.py           # Auth, domain validation, verification
 │   │   └── main.py                       # FastAPI application & lifecycle
 │   ├── tests/
+│   │   ├── test_admin.py                 # Phase 3 Admin auth & dashboard tests
 │   │   ├── test_api.py                   # Phase 1 public endpoints tests
 │   │   └── test_auth.py                  # Phase 2 complete auth lifecycle tests
 │   ├── alembic.ini                       # Alembic migration configuration
@@ -89,10 +95,17 @@ Varsity Chaka/
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
+│   │   │   ├── AdminLayout.js            # Dedicated Admin layout with sidebar & topbar
 │   │   │   ├── Navbar.js                 # Responsive navigation with auth state
 │   │   │   ├── Footer.js                 # Public footer with tenant details
 │   │   │   └── Phase2Modal.js            # Early access info modal
 │   │   ├── pages/
+│   │   │   ├── admin/
+│   │   │   │   ├── AdminDashboard.js     # Admin metric overview & tenant health
+│   │   │   │   ├── AdminLogin.js         # Dedicated Admin login page
+│   │   │   │   ├── AdminPlaceholders.js  # Verification & Settings phase placeholders
+│   │   │   │   ├── AdminUniversities.js  # University tenant overview & stats
+│   │   │   │   └── AdminUsers.js         # User roster table & search filter
 │   │   │   ├── Home.js                   # Landing page
 │   │   │   ├── About.js                  # About view
 │   │   │   ├── HowItWorks.js             # How It Works view
@@ -107,10 +120,10 @@ Varsity Chaka/
 │   │   ├── styles/
 │   │   │   ├── variables.css             # Design tokens & color variables
 │   │   │   ├── base.css                  # Base reset & typography
-│   │   │   └── components.css            # Reusable UI component styling
+│   │   │   └── components.css            # Reusable UI component & admin dashboard styling
 │   │   ├── utils/
-│   │   │   └── auth.js                   # Token & session state management
-│   │   ├── router.js                     # Client-side router & route protection
+│   │   │   └── auth.js                   # Token & session state management (isAdmin helper)
+│   │   ├── router.js                     # Client-side router & role-based route protection
 │   │   └── main.js                       # Frontend bootstrap entrypoint
 │   ├── index.html                        # Application HTML shell
 │   ├── package.json                      # Frontend scripts & Vite dependencies
@@ -119,7 +132,8 @@ Varsity Chaka/
 ├── docs/
 │   ├── architecture.md                   # System architecture & role foundation
 │   ├── phase1-overview.md                # Phase 1 deliverables & verification
-│   └── phase2-overview.md                # Phase 2 deliverables & verification
+│   ├── phase2-overview.md                # Phase 2 deliverables & verification
+│   └── phase3-overview.md                # Phase 3 deliverables & verification
 │
 ├── README.md                             # Project documentation
 └── .gitignore                            # Git exclusion rules
@@ -127,7 +141,21 @@ Varsity Chaka/
 
 ---
 
-## 4. Setup and Running Instructions
+## 4. Default Development Admin Account
+
+For local development and testing, a default administrative account is pre-configured via environment variables:
+
+- **Username:** `tarek`
+- **Email:** `admin@varsitychaka.com`
+- **Password:** `tarek12345`
+- **Role:** `admin`
+
+> [!IMPORTANT]
+> The plain password is **NEVER** stored in source code or the database. It is loaded strictly via environment variables (`ADMIN_PASSWORD`), salted, and hashed using `bcrypt` during `init_db.py`.
+
+---
+
+## 5. Setup and Running Instructions
 
 ### Prerequisites:
 - Python 3.10+ (tested with Python 3.13)
@@ -157,7 +185,7 @@ Varsity Chaka/
    pip install -r requirements.txt
    ```
 
-4. **Apply database migrations & seed initial tenant (DIU):**
+4. **Apply database migrations & seed initial tenant & admin:**
    ```bash
    alembic upgrade head
    python -m app.db.init_db
@@ -174,8 +202,7 @@ Varsity Chaka/
 
 7. **Run backend integration test suites:**
    ```bash
-   python tests/test_auth.py
-   python tests/test_api.py
+   pytest tests -v
    ```
 
 ---
@@ -198,30 +225,35 @@ Varsity Chaka/
    ```
 
 4. **Access the application in your browser:**
-   - [http://localhost:5173](http://localhost:5173)
-   - Register a new account at `#/register` using any `@diu.edu.bd` email.
-   - Complete 6-digit email verification in development mode.
-   - Log in at `#/login` and access your protected profile at `#/account`.
+   - Public Website: [http://localhost:5173](http://localhost:5173)
+   - Student Registration: [http://localhost:5173/#/register](http://localhost:5173/#/register)
+   - Student Login: [http://localhost:5173/#/login](http://localhost:5173/#/login)
+   - **Admin Login:** [http://localhost:5173/#/admin/login](http://localhost:5173/#/admin/login)
+   - **Admin Dashboard:** [http://localhost:5173/#/admin/dashboard](http://localhost:5173/#/admin/dashboard)
 
 ---
 
-## 5. Development Mode Verification Workflow
+## 6. Admin Authentication & Route Protection
 
-Because this is a local development environment:
-- When a student registers, a 6-digit verification code (e.g. `123456`) is generated and logged to the backend console.
-- In `development` mode, the verification code is also accessible via:
-  `GET /api/v1/auth/dev/code?email=<email>`
-- The frontend Email Verification page features an **"Auto-fill Code"** button to streamline local testing.
-- In production mode, this development helper is disabled, and codes will be dispatched through an official university SMTP / transactional email provider.
+1. **Admin Login (`#/admin/login`):**
+   - Accessible to administrators using username (`tarek`) or email (`admin@varsitychaka.com`).
+   - Rejects student credentials with an unauthorized error banner.
+2. **Admin Route Guard:**
+   - Direct navigation to any `admin/*` path checks both authentication status and the `admin` role.
+   - Non-administrators or unauthenticated users are redirected to `#/admin/login`.
+3. **Backend Authorization:**
+   - Enforced by FastAPI's `get_current_admin` dependency.
+   - Rejects unauthenticated calls with `HTTP 401 Unauthorized`.
+   - Rejects student tokens with `HTTP 403 Forbidden` (`{"detail": "Administrative privileges required"}`).
 
 ---
 
-## 6. Features Intentionally Deferred to Future Phases
+## 7. Features Intentionally Deferred to Future Phases
 
-To maintain strict adherence to Phase 2 boundaries, the following features remain intentionally **deferred**:
-- Rider driving license and motorcycle registration document upload & verification.
+To maintain strict adherence to Phase 3 boundaries, the following features remain intentionally **deferred**:
+- Rider driving license and motorcycle registration document upload & review pipeline.
 - Route creation, schedule posting, and seat booking workflows.
 - Live ride matching and search filters.
 - Real-time GPS location tracking and emergency alerts (SOS).
 - In-app digital payments (bKash/Nagad) and transaction escrow.
-- Full student and administrator dashboards.
+- Full student and rider self-service dashboards.

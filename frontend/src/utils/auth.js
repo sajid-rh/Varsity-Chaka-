@@ -33,6 +33,12 @@ export function isAuthenticated() {
   return Boolean(getToken());
 }
 
+export function isAdmin() {
+  const user = getUser();
+  if (!user || !user.role) return false;
+  return ["admin", "super_admin", "university_admin"].includes(user.role);
+}
+
 export async function fetchWithAuth(url, options = {}) {
   const token = getToken();
   const headers = {
@@ -54,3 +60,4 @@ export async function fetchWithAuth(url, options = {}) {
 
   return response;
 }
+

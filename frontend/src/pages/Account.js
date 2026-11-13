@@ -178,3 +178,4 @@ export async function initAccountEvents() {
     // Rely on cached localStorage data
   }
 }
+

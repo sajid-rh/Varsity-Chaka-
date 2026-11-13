@@ -1,7 +1,7 @@
 import { renderNavbar, initNavbarEvents } from "./components/Navbar.js";
 import { renderFooter } from "./components/Footer.js";
 import { renderPhase2Modal, initPhase2ModalEvents } from "./components/Phase2Modal.js";
-import { isAuthenticated } from "./utils/auth.js";
+import { isAuthenticated, isAdmin } from "./utils/auth.js";
 
 import { renderHomePage } from "./pages/Home.js";
 import { renderAboutPage } from "./pages/About.js";
@@ -17,7 +17,19 @@ import { renderLoginPage, initLoginEvents } from "./pages/Login.js";
 import { renderVerifyEmailPage, initVerifyEmailEvents } from "./pages/VerifyEmail.js";
 import { renderAccountPage, initAccountEvents } from "./pages/Account.js";
 
+// Admin Portal Pages (Phase 3)
+import { renderAdminLoginPage, initAdminLoginEvents } from "./pages/admin/AdminLogin.js";
+import { renderAdminDashboardPage, initAdminDashboardEvents } from "./pages/admin/AdminDashboard.js";
+import { renderAdminUsersPage, initAdminUsersEvents } from "./pages/admin/AdminUsers.js";
+import { renderAdminUniversitiesPage, initAdminUniversitiesEvents } from "./pages/admin/AdminUniversities.js";
+import {
+  renderAdminVerificationPage,
+  renderAdminSettingsPage,
+  initAdminPlaceholderEvents,
+} from "./pages/admin/AdminPlaceholders.js";
+
 const routes = {
+  // Public Pages (Phase 1)
   home: {
     title: "Varsity Chaka | University Motorcycle Ride-Sharing",
     render: renderHomePage,
@@ -58,7 +70,8 @@ const routes = {
       initContactEvents();
     },
   },
-  // Phase 2 Routes
+
+  // Student Auth Pages (Phase 2)
   register: {
     title: "Student Registration | Varsity Chaka",
     render: renderRegisterPage,
@@ -88,11 +101,64 @@ const routes = {
       initAccountEvents();
     },
   },
+
+  // Admin Portal Routes (Phase 3)
+  "admin/login": {
+    title: "Admin Portal Sign In | Varsity Chaka",
+    render: renderAdminLoginPage,
+    init: () => {
+      initAdminLoginEvents();
+    },
+  },
+  "admin/dashboard": {
+    title: "Admin Dashboard | Varsity Chaka",
+    render: renderAdminDashboardPage,
+    adminProtected: true,
+    init: () => {
+      initAdminDashboardEvents();
+    },
+  },
+  "admin/users": {
+    title: "User Directory | Varsity Chaka Admin",
+    render: renderAdminUsersPage,
+    adminProtected: true,
+    init: () => {
+      initAdminUsersEvents();
+    },
+  },
+  "admin/universities": {
+    title: "University Tenants | Varsity Chaka Admin",
+    render: renderAdminUniversitiesPage,
+    adminProtected: true,
+    init: () => {
+      initAdminUniversitiesEvents();
+    },
+  },
+  "admin/verification": {
+    title: "Verification Center | Varsity Chaka Admin",
+    render: renderAdminVerificationPage,
+    adminProtected: true,
+    init: () => {
+      initAdminPlaceholderEvents();
+    },
+  },
+  "admin/settings": {
+    title: "System Settings | Varsity Chaka Admin",
+    render: renderAdminSettingsPage,
+    adminProtected: true,
+    init: () => {
+      initAdminPlaceholderEvents();
+    },
+  },
 };
 
 export function getActiveRouteKey() {
-  const hash = window.location.hash.replace(/^#\/?/, "").split("?")[0].split("/")[0];
-  return hash in routes ? hash : "home";
+  const hash = window.location.hash.replace(/^#\/?/, "").split("?")[0];
+  if (hash.startsWith("admin/")) {
+    return hash in routes ? hash : "admin/dashboard";
+  }
+  const firstPart = hash.split("/")[0];
+  return firstPart in routes ? firstPart : "home";
 }
 
 export function navigateTo(routeKey) {
@@ -106,7 +172,13 @@ export function renderApp() {
   const activeKey = getActiveRouteKey();
   const route = routes[activeKey] || routes.home;
 
-  // Protected route check
+  // 1. Admin Route Protection Check
+  if (route.adminProtected && !isAdmin()) {
+    window.location.hash = "#/admin/login";
+    return;
+  }
+
+  // 2. Student Protected Route Check
   if (route.protected && !isAuthenticated()) {
     window.location.hash = "#/login";
     return;
@@ -114,6 +186,17 @@ export function renderApp() {
 
   document.title = route.title;
 
+  // 3. Render Admin Layout directly without student navbar/footer
+  if (activeKey.startsWith("admin/")) {
+    app.innerHTML = route.render();
+    if (typeof route.init === "function") {
+      route.init();
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return;
+  }
+
+  // 4. Render Public & Student Views
   app.innerHTML = `
     ${renderNavbar(activeKey)}
     <main id="main-content">
@@ -130,14 +213,6 @@ export function renderApp() {
   if (typeof route.init === "function") {
     route.init();
   }
-
-  // Bind any elements that link to registration/login
-  document.querySelectorAll("[data-action='register']").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      window.location.hash = "#/register";
-    });
-  });
 
   // Scroll handling: check for element anchor in hash, else scroll to top
   const anchorParts = window.location.hash.split("#");

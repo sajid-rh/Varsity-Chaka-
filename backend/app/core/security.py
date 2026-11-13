@@ -67,3 +67,4 @@ def decode_access_token(token: str) -> Optional[dict]:
 def generate_verification_code() -> str:
     """Generate a random 6-digit numeric verification code."""
     return "".join(random.choices(string.digits, k=6))
+

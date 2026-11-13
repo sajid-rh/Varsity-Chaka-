@@ -10,6 +10,12 @@ from app.schemas.user import (
     TokenResponse,
     RegisterResponse,
 )
+from app.schemas.admin import (
+    AdminLogin,
+    AdminDashboardStats,
+    AdminUserListItem,
+    AdminUniversityListItem,
+)
 
 __all__ = [
     "HealthResponse",
@@ -25,6 +31,11 @@ __all__ = [
     "UserResponse",
     "TokenResponse",
     "RegisterResponse",
+    "AdminLogin",
+    "AdminDashboardStats",
+    "AdminUserListItem",
+    "AdminUniversityListItem",
 ]
+
 
 

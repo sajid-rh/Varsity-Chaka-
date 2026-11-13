@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
     VERIFICATION_CODE_EXPIRE_HOURS: int = 24
 
+    # Default Development Admin Credentials (Part C)
+    ADMIN_USERNAME: str = "tarek"
+    ADMIN_PASSWORD: str = "tarek12345"
+    ADMIN_EMAIL: str = "admin@varsitychaka.com"
+
     # CORS settings
     BACKEND_CORS_ORIGINS: List[str] = [
         "http://localhost:3000",
