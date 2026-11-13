@@ -223,3 +223,4 @@ export function initAdminAnalyticsEvents() {
 export function initAdminContentEvents() {
   initAdminLayoutEvents();
 }
+

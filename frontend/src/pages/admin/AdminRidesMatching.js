@@ -202,3 +202,4 @@ export function initAdminRidesEvents() {
 export function initAdminMatchingEvents() {
   initAdminLayoutEvents();
 }
+

@@ -170,3 +170,4 @@ export function initAdminPaymentsEvents() {
 export function initAdminPromotionsEvents() {
   initAdminLayoutEvents();
 }
+

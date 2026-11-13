@@ -187,3 +187,4 @@ export function initAdminSafetyEvents() {
 export function initAdminSupportEvents() {
   initAdminLayoutEvents();
 }
+

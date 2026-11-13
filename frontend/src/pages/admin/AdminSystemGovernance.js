@@ -503,3 +503,4 @@ export async function initAdminHealthEvents() {
 export function initAdminConfigEvents() {
   initAdminLayoutEvents();
 }
+

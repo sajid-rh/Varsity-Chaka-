@@ -49,6 +49,7 @@ export function renderLoginPage(initialTab = "login") {
 
         <!-- RIGHT SIDE: Modern & Balanced Authentication Panel -->
         <div class="auth-form-panel">
+          <div class="auth-form-container">
           
           <!-- Topbar with Back to Home -->
           <div class="auth-form-topbar">
@@ -376,6 +377,8 @@ export function renderLoginPage(initialTab = "login") {
                 </div>
               </form>
             </div>
+
+          </div>
 
           </div>
 
