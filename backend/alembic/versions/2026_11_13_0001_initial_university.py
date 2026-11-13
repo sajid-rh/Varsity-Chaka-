@@ -1,0 +1,47 @@
+"""initial university tenant
+
+Revision ID: 0001_initial_university
+Revises: 
+Create Date: 2026-11-13 02:00:00.000000
+
+"""
+from typing import Sequence, Union
+
+from alembic import op
+import sqlalchemy as sa
+
+
+# revision identifiers, used by Alembic.
+revision: str = '0001_initial_university'
+down_revision: Union[str, None] = None
+branch_labels: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = None
+
+
+def upgrade() -> None:
+    op.create_table(
+        'universities',
+        sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+        sa.Column('name', sa.String(length=150), nullable=False),
+        sa.Column('slug', sa.String(length=50), nullable=False),
+        sa.Column('email_domain', sa.String(length=100), nullable=False),
+        sa.Column('logo_url', sa.String(length=255), nullable=True),
+        sa.Column('primary_color', sa.String(length=20), nullable=True),
+        sa.Column('is_active', sa.Boolean(), nullable=False, default=True),
+        sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.PrimaryKeyConstraint('id')
+    )
+    op.create_index(op.f('ix_universities_id'), 'universities', ['id'], unique=False)
+    op.create_index(op.f('ix_universities_name'), 'universities', ['name'], unique=True)
+    op.create_index(op.f('ix_universities_slug'), 'universities', ['slug'], unique=True)
+    op.create_index(op.f('ix_universities_email_domain'), 'universities', ['email_domain'], unique=True)
+
+
+def downgrade() -> None:
+    op.drop_index(op.f('ix_universities_email_domain'), table_name='universities')
+    op.drop_index(op.f('ix_universities_slug'), table_name='universities')
+    op.drop_index(op.f('ix_universities_name'), table_name='universities')
+    op.drop_index(op.f('ix_universities_id'), table_name='universities')
+    op.drop_table('universities')
+
