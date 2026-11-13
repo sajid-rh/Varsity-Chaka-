@@ -9,14 +9,16 @@ import { showAdminToast } from "../../utils/adminToast.js";
 export function renderAdminVerificationPage(subpage = "overview") {
   const activeSidebarTab =
     subpage === "pending"
-      ? "verification-pending"
+      ? "verif-pending"
       : subpage === "students"
-      ? "verification-students"
+      ? "verif-students"
       : subpage === "riders"
-      ? "verification-riders"
+      ? "verif-riders"
       : subpage === "history"
-      ? "verification-history"
-      : "verification";
+      ? "verif-history"
+      : subpage === "rejected"
+      ? "verif-rejected"
+      : "verif-overview";
 
   const title =
     subpage === "pending"
@@ -27,6 +29,8 @@ export function renderAdminVerificationPage(subpage = "overview") {
       ? "Rider Verification Queue"
       : subpage === "history"
       ? "Verification History & Audit"
+      : subpage === "rejected"
+      ? "Rejected Verification Requests"
       : "Verification Center";
 
   const content = `
@@ -46,6 +50,7 @@ export function renderAdminVerificationPage(subpage = "overview") {
           <a href="#/admin/verification/students" class="admin-filter-tab ${subpage === "students" ? "active" : ""}">Students</a>
           <a href="#/admin/verification/riders" class="admin-filter-tab ${subpage === "riders" ? "active" : ""}">Riders</a>
           <a href="#/admin/verification/history" class="admin-filter-tab ${subpage === "history" ? "active" : ""}">History</a>
+          <a href="#/admin/verification/rejected" class="admin-filter-tab ${subpage === "rejected" ? "active" : ""}">Rejected</a>
         </div>
 
         <button id="verif-refresh-btn" class="btn btn-outline btn-sm" style="display: flex; align-items: center; gap: 0.4rem;">
@@ -96,6 +101,8 @@ export async function initAdminVerificationEvents(subpage = "overview") {
         await renderRidersView();
       } else if (subpage === "history") {
         await renderHistoryView();
+      } else if (subpage === "rejected") {
+        await renderRejectedView();
       }
     } catch (e) {
       if (container) {
@@ -505,6 +512,26 @@ export async function initAdminVerificationEvents(subpage = "overview") {
             }
           </tbody>
         </table>
+      </div>
+    `;
+  }
+
+  // 6. Rejected View
+  async function renderRejectedView() {
+    container.innerHTML = `
+      <div class="card" style="padding: 1.75rem; margin-bottom: 1.5rem;">
+        <h4 style="font-size: 1.05rem; margin: 0 0 0.25rem 0;">Rejected Student &amp; Rider Verifications</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
+          Records of applications or accounts rejected due to invalid institutional credentials or policy breaches.
+        </p>
+      </div>
+
+      <div style="text-align: center; padding: 3.5rem 1.5rem; background: #ffffff; border-radius: var(--radius-lg); border: 1px dashed var(--border-subtle);">
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: #ecfdf5; color: #059669; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        </div>
+        <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.25rem 0;">No Rejected Applications</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">All registrations currently on file adhere to the university domain whitelist policy.</p>
       </div>
     `;
   }

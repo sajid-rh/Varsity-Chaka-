@@ -17,14 +17,60 @@ import { renderLoginPage, initLoginEvents } from "./pages/Login.js";
 import { renderVerifyEmailPage, initVerifyEmailEvents } from "./pages/VerifyEmail.js";
 import { renderAccountPage, initAccountEvents } from "./pages/Account.js";
 
-// Admin Portal Pages (Phase 3 Expanded)
+// Admin Portal Pages (Phase 3 Enterprise Architecture - 22 Areas)
 import { renderAdminLoginPage, initAdminLoginEvents } from "./pages/admin/AdminLogin.js";
 import { renderAdminDashboardPage, initAdminDashboardEvents } from "./pages/admin/AdminDashboard.js";
 import { renderAdminUsersPage, initAdminUsersEvents } from "./pages/admin/AdminUsers.js";
 import { renderAdminUniversitiesPage, initAdminUniversitiesEvents } from "./pages/admin/AdminUniversities.js";
 import { renderAdminVerificationPage, initAdminVerificationEvents } from "./pages/admin/AdminVerification.js";
-import { renderAdminSettingsPage, initAdminSettingsEvents } from "./pages/admin/AdminSettings.js";
-import { renderAdminAuditLogsPage, initAdminAuditLogsEvents } from "./pages/admin/AdminAuditLogs.js";
+import {
+  renderAdminRidersPage,
+  initAdminRidersEvents,
+  renderAdminPassengersPage,
+  initAdminPassengersEvents,
+} from "./pages/admin/AdminRidersPassengers.js";
+import {
+  renderAdminRidesPage,
+  initAdminRidesEvents,
+  renderAdminMatchingPage,
+  initAdminMatchingEvents,
+} from "./pages/admin/AdminRidesMatching.js";
+import {
+  renderAdminSafetyPage,
+  initAdminSafetyEvents,
+  renderAdminSupportPage,
+  initAdminSupportEvents,
+} from "./pages/admin/AdminSafetySupport.js";
+import {
+  renderAdminNotificationsPage,
+  renderAdminAnnouncementsPage,
+  renderAdminCommunicationPage,
+  initAdminCommunicationEvents,
+} from "./pages/admin/AdminCommunication.js";
+import {
+  renderAdminPaymentsPage,
+  initAdminPaymentsEvents,
+  renderAdminPromotionsPage,
+  initAdminPromotionsEvents,
+} from "./pages/admin/AdminFinancePromotions.js";
+import {
+  renderAdminAnalyticsPage,
+  initAdminAnalyticsEvents,
+  renderAdminContentPage,
+  initAdminContentEvents,
+} from "./pages/admin/AdminAnalyticsContent.js";
+import {
+  renderAdminAuditLogsPage,
+  initAdminAuditLogsEvents,
+  renderAdminSettingsPage,
+  initAdminSettingsEvents,
+  renderAdminAccessPage,
+  initAdminAccessEvents,
+  renderAdminHealthPage,
+  initAdminHealthEvents,
+  renderAdminConfigPage,
+  initAdminConfigEvents,
+} from "./pages/admin/AdminSystemGovernance.js";
 
 const routes = {
   // Public Pages (Phase 1)
@@ -102,7 +148,7 @@ const routes = {
     },
   },
 
-  // Admin Portal Routes (Phase 3 Expanded)
+  // Admin Portal Routes (Phase 3 Enterprise Architecture - 22 Areas)
   "admin/login": {
     title: "Sign In | Varsity Chaka",
     render: () => {
@@ -110,6 +156,7 @@ const routes = {
       return "";
     },
   },
+  // 1. Dashboard
   "admin/dashboard": {
     title: "Admin Dashboard | Varsity Chaka",
     render: renderAdminDashboardPage,
@@ -118,6 +165,7 @@ const routes = {
       initAdminDashboardEvents();
     },
   },
+  // 2. User Management
   "admin/users": {
     title: "User Directory | Varsity Chaka Admin",
     render: () => renderAdminUsersPage("all"),
@@ -127,7 +175,7 @@ const routes = {
     },
   },
   "admin/users/students": {
-    title: "Students & Peers | Varsity Chaka Admin",
+    title: "Students & Passengers | Varsity Chaka Admin",
     render: () => renderAdminUsersPage("students"),
     adminProtected: true,
     init: () => {
@@ -142,20 +190,54 @@ const routes = {
       initAdminUsersEvents("riders");
     },
   },
-  "admin/users/admins": {
+  "admin/users/administrators": {
     title: "Platform Administrators | Varsity Chaka Admin",
-    render: () => renderAdminUsersPage("admins"),
+    render: () => renderAdminUsersPage("administrators"),
     adminProtected: true,
     init: () => {
-      initAdminUsersEvents("admins");
+      initAdminUsersEvents("administrators");
     },
   },
-  "admin/universities": {
-    title: "University Tenants | Varsity Chaka Admin",
-    render: () => renderAdminUniversitiesPage("list"),
+  "admin/users/admins": {
+    title: "Platform Administrators | Varsity Chaka Admin",
+    render: () => renderAdminUsersPage("administrators"),
     adminProtected: true,
     init: () => {
-      initAdminUniversitiesEvents("list");
+      initAdminUsersEvents("administrators");
+    },
+  },
+  "admin/users/suspended": {
+    title: "Suspended Users | Varsity Chaka Admin",
+    render: () => renderAdminUsersPage("suspended"),
+    adminProtected: true,
+    init: () => {
+      initAdminUsersEvents("suspended");
+    },
+  },
+  "admin/users/activity": {
+    title: "User Account Activity | Varsity Chaka Admin",
+    render: () => renderAdminUsersPage("activity"),
+    adminProtected: true,
+    init: () => {
+      initAdminUsersEvents("activity");
+    },
+  },
+
+  // 3. University Management
+  "admin/universities": {
+    title: "University Tenants | Varsity Chaka Admin",
+    render: () => renderAdminUniversitiesPage("all"),
+    adminProtected: true,
+    init: () => {
+      initAdminUniversitiesEvents("all");
+    },
+  },
+  "admin/universities/new": {
+    title: "Add University Tenant | Varsity Chaka Admin",
+    render: () => renderAdminUniversitiesPage("new"),
+    adminProtected: true,
+    init: () => {
+      initAdminUniversitiesEvents("new");
     },
   },
   "admin/universities/domains": {
@@ -166,6 +248,24 @@ const routes = {
       initAdminUniversitiesEvents("domains");
     },
   },
+  "admin/universities/campuses": {
+    title: "Campus Locations | Varsity Chaka Admin",
+    render: () => renderAdminUniversitiesPage("campuses"),
+    adminProtected: true,
+    init: () => {
+      initAdminUniversitiesEvents("campuses");
+    },
+  },
+  "admin/universities/status": {
+    title: "University Tenant Status | Varsity Chaka Admin",
+    render: () => renderAdminUniversitiesPage("status"),
+    adminProtected: true,
+    init: () => {
+      initAdminUniversitiesEvents("status");
+    },
+  },
+
+  // 4. Verification Center
   "admin/verification": {
     title: "Verification Center | Varsity Chaka Admin",
     render: () => renderAdminVerificationPage("overview"),
@@ -206,20 +306,792 @@ const routes = {
       initAdminVerificationEvents("history");
     },
   },
+  "admin/verification/rejected": {
+    title: "Rejected Verifications | Varsity Chaka Admin",
+    render: () => renderAdminVerificationPage("rejected"),
+    adminProtected: true,
+    init: () => {
+      initAdminVerificationEvents("rejected");
+    },
+  },
+
+  // 5. Rider Management
+  "admin/riders": {
+    title: "All Campus Riders | Varsity Chaka Admin",
+    render: () => renderAdminRidersPage("all"),
+    adminProtected: true,
+    init: () => {
+      initAdminRidersEvents("all");
+    },
+  },
+  "admin/riders/active": {
+    title: "Active Riders | Varsity Chaka Admin",
+    render: () => renderAdminRidersPage("active"),
+    adminProtected: true,
+    init: () => {
+      initAdminRidersEvents("active");
+    },
+  },
+  "admin/riders/pending": {
+    title: "Pending Rider Approvals | Varsity Chaka Admin",
+    render: () => renderAdminRidersPage("pending"),
+    adminProtected: true,
+    init: () => {
+      initAdminRidersEvents("pending");
+    },
+  },
+  "admin/riders/suspended": {
+    title: "Suspended Riders | Varsity Chaka Admin",
+    render: () => renderAdminRidersPage("suspended"),
+    adminProtected: true,
+    init: () => {
+      initAdminRidersEvents("suspended");
+    },
+  },
+  "admin/riders/performance": {
+    title: "Rider Performance | Varsity Chaka Admin",
+    render: () => renderAdminRidersPage("performance"),
+    adminProtected: true,
+    init: () => {
+      initAdminRidersEvents("performance");
+    },
+  },
+
+  // 6. Passenger Management
+  "admin/passengers": {
+    title: "All Passengers | Varsity Chaka Admin",
+    render: () => renderAdminPassengersPage("all"),
+    adminProtected: true,
+    init: () => {
+      initAdminPassengersEvents("all");
+    },
+  },
+  "admin/passengers/active": {
+    title: "Active Passengers | Varsity Chaka Admin",
+    render: () => renderAdminPassengersPage("active"),
+    adminProtected: true,
+    init: () => {
+      initAdminPassengersEvents("active");
+    },
+  },
+  "admin/passengers/new": {
+    title: "New Passenger Registrations | Varsity Chaka Admin",
+    render: () => renderAdminPassengersPage("new"),
+    adminProtected: true,
+    init: () => {
+      initAdminPassengersEvents("new");
+    },
+  },
+  "admin/passengers/suspended": {
+    title: "Suspended Passengers | Varsity Chaka Admin",
+    render: () => renderAdminPassengersPage("suspended"),
+    adminProtected: true,
+    init: () => {
+      initAdminPassengersEvents("suspended");
+    },
+  },
+  "admin/passengers/activity": {
+    title: "Passenger Commuter Activity | Varsity Chaka Admin",
+    render: () => renderAdminPassengersPage("activity"),
+    adminProtected: true,
+    init: () => {
+      initAdminPassengersEvents("activity");
+    },
+  },
+
+  // 7. Ride Management
+  "admin/rides": {
+    title: "All Campus Rides | Varsity Chaka Admin",
+    render: () => renderAdminRidesPage("all"),
+    adminProtected: true,
+    init: () => {
+      initAdminRidesEvents();
+    },
+  },
+  "admin/rides/active": {
+    title: "Active Rides | Varsity Chaka Admin",
+    render: () => renderAdminRidesPage("active"),
+    adminProtected: true,
+    init: () => {
+      initAdminRidesEvents();
+    },
+  },
+  "admin/rides/scheduled": {
+    title: "Scheduled Rides | Varsity Chaka Admin",
+    render: () => renderAdminRidesPage("scheduled"),
+    adminProtected: true,
+    init: () => {
+      initAdminRidesEvents();
+    },
+  },
+  "admin/rides/completed": {
+    title: "Completed Rides | Varsity Chaka Admin",
+    render: () => renderAdminRidesPage("completed"),
+    adminProtected: true,
+    init: () => {
+      initAdminRidesEvents();
+    },
+  },
+  "admin/rides/cancelled": {
+    title: "Cancelled Rides | Varsity Chaka Admin",
+    render: () => renderAdminRidesPage("cancelled"),
+    adminProtected: true,
+    init: () => {
+      initAdminRidesEvents();
+    },
+  },
+  "admin/rides/history": {
+    title: "Ride History | Varsity Chaka Admin",
+    render: () => renderAdminRidesPage("history"),
+    adminProtected: true,
+    init: () => {
+      initAdminRidesEvents();
+    },
+  },
+
+  // 8. Ride Matching
+  "admin/matching": {
+    title: "Matching Engine Overview | Varsity Chaka Admin",
+    render: () => renderAdminMatchingPage("overview"),
+    adminProtected: true,
+    init: () => {
+      initAdminMatchingEvents();
+    },
+  },
+  "admin/matching/active": {
+    title: "Active Corridor Matches | Varsity Chaka Admin",
+    render: () => renderAdminMatchingPage("active"),
+    adminProtected: true,
+    init: () => {
+      initAdminMatchingEvents();
+    },
+  },
+  "admin/matching/pending": {
+    title: "Pending Match Requests | Varsity Chaka Admin",
+    render: () => renderAdminMatchingPage("pending"),
+    adminProtected: true,
+    init: () => {
+      initAdminMatchingEvents();
+    },
+  },
+  "admin/matching/history": {
+    title: "Match History | Varsity Chaka Admin",
+    render: () => renderAdminMatchingPage("history"),
+    adminProtected: true,
+    init: () => {
+      initAdminMatchingEvents();
+    },
+  },
+  "admin/matching/rules": {
+    title: "Matching Rules & Algorithms | Varsity Chaka Admin",
+    render: () => renderAdminMatchingPage("rules"),
+    adminProtected: true,
+    init: () => {
+      initAdminMatchingEvents();
+    },
+  },
+
+  // 9. Safety Center
+  "admin/safety": {
+    title: "Safety Center Overview | Varsity Chaka Admin",
+    render: () => renderAdminSafetyPage("overview"),
+    adminProtected: true,
+    init: () => {
+      initAdminSafetyEvents();
+    },
+  },
+  "admin/safety/reports": {
+    title: "Safety Reports | Varsity Chaka Admin",
+    render: () => renderAdminSafetyPage("reports"),
+    adminProtected: true,
+    init: () => {
+      initAdminSafetyEvents();
+    },
+  },
+  "admin/safety/reported-users": {
+    title: "Reported Users | Varsity Chaka Admin",
+    render: () => renderAdminSafetyPage("reported-users"),
+    adminProtected: true,
+    init: () => {
+      initAdminSafetyEvents();
+    },
+  },
+  "admin/safety/incidents": {
+    title: "Incident Management | Varsity Chaka Admin",
+    render: () => renderAdminSafetyPage("incidents"),
+    adminProtected: true,
+    init: () => {
+      initAdminSafetyEvents();
+    },
+  },
+  "admin/safety/emergency-contacts": {
+    title: "Campus Emergency Contacts | Varsity Chaka Admin",
+    render: () => renderAdminSafetyPage("emergency-contacts"),
+    adminProtected: true,
+    init: () => {
+      initAdminSafetyEvents();
+    },
+  },
+  "admin/safety/history": {
+    title: "Safety Audit History | Varsity Chaka Admin",
+    render: () => renderAdminSafetyPage("history"),
+    adminProtected: true,
+    init: () => {
+      initAdminSafetyEvents();
+    },
+  },
+
+  // 10. Support Center
+  "admin/support": {
+    title: "Support Center Overview | Varsity Chaka Admin",
+    render: () => renderAdminSupportPage("overview"),
+    adminProtected: true,
+    init: () => {
+      initAdminSupportEvents();
+    },
+  },
+  "admin/support/tickets": {
+    title: "Support Tickets | Varsity Chaka Admin",
+    render: () => renderAdminSupportPage("tickets"),
+    adminProtected: true,
+    init: () => {
+      initAdminSupportEvents();
+    },
+  },
+  "admin/support/open": {
+    title: "Open Support Tickets | Varsity Chaka Admin",
+    render: () => renderAdminSupportPage("open"),
+    adminProtected: true,
+    init: () => {
+      initAdminSupportEvents();
+    },
+  },
+  "admin/support/resolved": {
+    title: "Resolved Support Tickets | Varsity Chaka Admin",
+    render: () => renderAdminSupportPage("resolved"),
+    adminProtected: true,
+    init: () => {
+      initAdminSupportEvents();
+    },
+  },
+  "admin/support/faqs": {
+    title: "FAQ Management | Varsity Chaka Admin",
+    render: () => renderAdminSupportPage("faqs"),
+    adminProtected: true,
+    init: () => {
+      initAdminSupportEvents();
+    },
+  },
+  "admin/support/contact-requests": {
+    title: "Contact Requests | Varsity Chaka Admin",
+    render: () => renderAdminSupportPage("contact-requests"),
+    adminProtected: true,
+    init: () => {
+      initAdminSupportEvents();
+    },
+  },
+
+  // 11. Notification Management
+  "admin/notifications": {
+    title: "Notification Overview | Varsity Chaka Admin",
+    render: () => renderAdminNotificationsPage("overview"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+  "admin/notifications/all": {
+    title: "All Notifications | Varsity Chaka Admin",
+    render: () => renderAdminNotificationsPage("all"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+  "admin/notifications/send": {
+    title: "Send Notification | Varsity Chaka Admin",
+    render: () => renderAdminNotificationsPage("send"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+  "admin/notifications/templates": {
+    title: "Notification Templates | Varsity Chaka Admin",
+    render: () => renderAdminNotificationsPage("templates"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+  "admin/notifications/history": {
+    title: "Notification History | Varsity Chaka Admin",
+    render: () => renderAdminNotificationsPage("history"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+
+  // 12. Announcement Management
+  "admin/announcements": {
+    title: "All Announcements | Varsity Chaka Admin",
+    render: () => renderAdminAnnouncementsPage("all"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+  "admin/announcements/new": {
+    title: "Create Announcement | Varsity Chaka Admin",
+    render: () => renderAdminAnnouncementsPage("new"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+  "admin/announcements/active": {
+    title: "Active Announcements | Varsity Chaka Admin",
+    render: () => renderAdminAnnouncementsPage("active"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+  "admin/announcements/archived": {
+    title: "Archived Announcements | Varsity Chaka Admin",
+    render: () => renderAdminAnnouncementsPage("archived"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+
+  // 13. University Communication
+  "admin/communication": {
+    title: "Communication Overview | Varsity Chaka Admin",
+    render: () => renderAdminCommunicationPage("overview"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+  "admin/communication/notices": {
+    title: "University Notices | Varsity Chaka Admin",
+    render: () => renderAdminCommunicationPage("notices"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+  "admin/communication/announcements": {
+    title: "Campus Announcements | Varsity Chaka Admin",
+    render: () => renderAdminCommunicationPage("announcements"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+  "admin/communication/history": {
+    title: "Communication History | Varsity Chaka Admin",
+    render: () => renderAdminCommunicationPage("history"),
+    adminProtected: true,
+    init: () => {
+      initAdminCommunicationEvents();
+    },
+  },
+
+  // 14. Payment & Cost Management
+  "admin/payments": {
+    title: "Financial Overview | Varsity Chaka Admin",
+    render: () => renderAdminPaymentsPage("overview"),
+    adminProtected: true,
+    init: () => {
+      initAdminPaymentsEvents();
+    },
+  },
+  "admin/payments/cost-sharing": {
+    title: "Cost Sharing Records | Varsity Chaka Admin",
+    render: () => renderAdminPaymentsPage("cost-sharing"),
+    adminProtected: true,
+    init: () => {
+      initAdminPaymentsEvents();
+    },
+  },
+  "admin/payments/history": {
+    title: "Payment History | Varsity Chaka Admin",
+    render: () => renderAdminPaymentsPage("history"),
+    adminProtected: true,
+    init: () => {
+      initAdminPaymentsEvents();
+    },
+  },
+  "admin/payments/pending": {
+    title: "Pending Payments | Varsity Chaka Admin",
+    render: () => renderAdminPaymentsPage("pending"),
+    adminProtected: true,
+    init: () => {
+      initAdminPaymentsEvents();
+    },
+  },
+  "admin/payments/refunds": {
+    title: "Refund Management | Varsity Chaka Admin",
+    render: () => renderAdminPaymentsPage("refunds"),
+    adminProtected: true,
+    init: () => {
+      initAdminPaymentsEvents();
+    },
+  },
+  "admin/payments/settings": {
+    title: "Financial Settings | Varsity Chaka Admin",
+    render: () => renderAdminPaymentsPage("settings"),
+    adminProtected: true,
+    init: () => {
+      initAdminPaymentsEvents();
+    },
+  },
+
+  // 15. Promotions & Coupons
+  "admin/promotions": {
+    title: "Promotion Overview | Varsity Chaka Admin",
+    render: () => renderAdminPromotionsPage("overview"),
+    adminProtected: true,
+    init: () => {
+      initAdminPromotionsEvents();
+    },
+  },
+  "admin/promotions/active": {
+    title: "Active Promotions | Varsity Chaka Admin",
+    render: () => renderAdminPromotionsPage("active"),
+    adminProtected: true,
+    init: () => {
+      initAdminPromotionsEvents();
+    },
+  },
+  "admin/promotions/coupons": {
+    title: "Coupons | Varsity Chaka Admin",
+    render: () => renderAdminPromotionsPage("coupons"),
+    adminProtected: true,
+    init: () => {
+      initAdminPromotionsEvents();
+    },
+  },
+  "admin/promotions/history": {
+    title: "Campaign History | Varsity Chaka Admin",
+    render: () => renderAdminPromotionsPage("history"),
+    adminProtected: true,
+    init: () => {
+      initAdminPromotionsEvents();
+    },
+  },
+
+  // 16. Reports & Analytics
+  "admin/analytics": {
+    title: "Analytics Overview | Varsity Chaka Admin",
+    render: () => renderAdminAnalyticsPage("overview"),
+    adminProtected: true,
+    init: () => {
+      initAdminAnalyticsEvents();
+    },
+  },
+  "admin/analytics/users": {
+    title: "User Reports | Varsity Chaka Admin",
+    render: () => renderAdminAnalyticsPage("users"),
+    adminProtected: true,
+    init: () => {
+      initAdminAnalyticsEvents();
+    },
+  },
+  "admin/analytics/rides": {
+    title: "Ride Reports | Varsity Chaka Admin",
+    render: () => renderAdminAnalyticsPage("rides"),
+    adminProtected: true,
+    init: () => {
+      initAdminAnalyticsEvents();
+    },
+  },
+  "admin/analytics/universities": {
+    title: "University Reports | Varsity Chaka Admin",
+    render: () => renderAdminAnalyticsPage("universities"),
+    adminProtected: true,
+    init: () => {
+      initAdminAnalyticsEvents();
+    },
+  },
+  "admin/analytics/verification": {
+    title: "Verification Reports | Varsity Chaka Admin",
+    render: () => renderAdminAnalyticsPage("verification"),
+    adminProtected: true,
+    init: () => {
+      initAdminAnalyticsEvents();
+    },
+  },
+  "admin/analytics/safety": {
+    title: "Safety Reports | Varsity Chaka Admin",
+    render: () => renderAdminAnalyticsPage("safety"),
+    adminProtected: true,
+    init: () => {
+      initAdminAnalyticsEvents();
+    },
+  },
+
+  // 17. Audit & Activity Logs
+  "admin/audit-logs": {
+    title: "Audit & Activity Logs | Varsity Chaka Admin",
+    render: () => renderAdminAuditLogsPage("system"),
+    adminProtected: true,
+    init: () => {
+      initAdminAuditLogsEvents();
+    },
+  },
+  "admin/audit-logs/admins": {
+    title: "Admin Activity | Varsity Chaka Admin",
+    render: () => renderAdminAuditLogsPage("admins"),
+    adminProtected: true,
+    init: () => {
+      initAdminAuditLogsEvents();
+    },
+  },
+  "admin/audit-logs/users": {
+    title: "User Activity | Varsity Chaka Admin",
+    render: () => renderAdminAuditLogsPage("users"),
+    adminProtected: true,
+    init: () => {
+      initAdminAuditLogsEvents();
+    },
+  },
+  "admin/audit-logs/security": {
+    title: "Security Events | Varsity Chaka Admin",
+    render: () => renderAdminAuditLogsPage("security"),
+    adminProtected: true,
+    init: () => {
+      initAdminAuditLogsEvents();
+    },
+  },
+  "admin/audit-logs/system": {
+    title: "System Events | Varsity Chaka Admin",
+    render: () => renderAdminAuditLogsPage("system"),
+    adminProtected: true,
+    init: () => {
+      initAdminAuditLogsEvents();
+    },
+  },
+
+  // 18. Content Management
+  "admin/content": {
+    title: "Content Overview | Varsity Chaka Admin",
+    render: () => renderAdminContentPage("overview"),
+    adminProtected: true,
+    init: () => {
+      initAdminContentEvents();
+    },
+  },
+  "admin/content/home": {
+    title: "Homepage Content | Varsity Chaka Admin",
+    render: () => renderAdminContentPage("home"),
+    adminProtected: true,
+    init: () => {
+      initAdminContentEvents();
+    },
+  },
+  "admin/content/faq": {
+    title: "FAQ Content | Varsity Chaka Admin",
+    render: () => renderAdminContentPage("faq"),
+    adminProtected: true,
+    init: () => {
+      initAdminContentEvents();
+    },
+  },
+  "admin/content/safety": {
+    title: "Safety Content | Varsity Chaka Admin",
+    render: () => renderAdminContentPage("safety"),
+    adminProtected: true,
+    init: () => {
+      initAdminContentEvents();
+    },
+  },
+  "admin/content/about": {
+    title: "About Content | Varsity Chaka Admin",
+    render: () => renderAdminContentPage("about"),
+    adminProtected: true,
+    init: () => {
+      initAdminContentEvents();
+    },
+  },
+
+  // 19. System Settings
   "admin/settings": {
     title: "System Settings | Varsity Chaka Admin",
-    render: renderAdminSettingsPage,
+    render: () => renderAdminSettingsPage("general"),
     adminProtected: true,
     init: () => {
       initAdminSettingsEvents();
     },
   },
-  "admin/audit-logs": {
-    title: "Audit & Activity Logs | Varsity Chaka Admin",
-    render: renderAdminAuditLogsPage,
+  "admin/settings/platform": {
+    title: "Platform Settings | Varsity Chaka Admin",
+    render: () => renderAdminSettingsPage("platform"),
     adminProtected: true,
     init: () => {
-      initAdminAuditLogsEvents();
+      initAdminSettingsEvents();
+    },
+  },
+  "admin/settings/auth": {
+    title: "Authentication Settings | Varsity Chaka Admin",
+    render: () => renderAdminSettingsPage("auth"),
+    adminProtected: true,
+    init: () => {
+      initAdminSettingsEvents();
+    },
+  },
+  "admin/settings/university": {
+    title: "University Settings | Varsity Chaka Admin",
+    render: () => renderAdminSettingsPage("university"),
+    adminProtected: true,
+    init: () => {
+      initAdminSettingsEvents();
+    },
+  },
+  "admin/settings/ride": {
+    title: "Ride Settings | Varsity Chaka Admin",
+    render: () => renderAdminSettingsPage("ride"),
+    adminProtected: true,
+    init: () => {
+      initAdminSettingsEvents();
+    },
+  },
+  "admin/settings/security": {
+    title: "Security Settings | Varsity Chaka Admin",
+    render: () => renderAdminSettingsPage("security"),
+    adminProtected: true,
+    init: () => {
+      initAdminSettingsEvents();
+    },
+  },
+
+  // 20. Administration & Access Control
+  "admin/admins": {
+    title: "Administrator Management | Varsity Chaka Admin",
+    render: () => renderAdminAccessPage("overview"),
+    adminProtected: true,
+    init: () => {
+      initAdminAccessEvents();
+    },
+  },
+  "admin/admins/all": {
+    title: "All Administrators | Varsity Chaka Admin",
+    render: () => renderAdminAccessPage("all"),
+    adminProtected: true,
+    init: () => {
+      initAdminAccessEvents();
+    },
+  },
+  "admin/admins/roles": {
+    title: "Roles & Permissions | Varsity Chaka Admin",
+    render: () => renderAdminAccessPage("roles"),
+    adminProtected: true,
+    init: () => {
+      initAdminAccessEvents();
+    },
+  },
+  "admin/admins/activity": {
+    title: "Admin Activity | Varsity Chaka Admin",
+    render: () => renderAdminAccessPage("activity"),
+    adminProtected: true,
+    init: () => {
+      initAdminAccessEvents();
+    },
+  },
+  "admin/admins/access": {
+    title: "Access History | Varsity Chaka Admin",
+    render: () => renderAdminAccessPage("access"),
+    adminProtected: true,
+    init: () => {
+      initAdminAccessEvents();
+    },
+  },
+
+  // 21. System Health
+  "admin/health": {
+    title: "System Overview | Varsity Chaka Admin",
+    render: () => renderAdminHealthPage("overview"),
+    adminProtected: true,
+    init: () => {
+      initAdminHealthEvents();
+    },
+  },
+  "admin/health/api": {
+    title: "API Health | Varsity Chaka Admin",
+    render: () => renderAdminHealthPage("api"),
+    adminProtected: true,
+    init: () => {
+      initAdminHealthEvents();
+    },
+  },
+  "admin/health/db": {
+    title: "Database Status | Varsity Chaka Admin",
+    render: () => renderAdminHealthPage("db"),
+    adminProtected: true,
+    init: () => {
+      initAdminHealthEvents();
+    },
+  },
+  "admin/health/integrations": {
+    title: "Integration Status | Varsity Chaka Admin",
+    render: () => renderAdminHealthPage("integrations"),
+    adminProtected: true,
+    init: () => {
+      initAdminHealthEvents();
+    },
+  },
+  "admin/health/errors": {
+    title: "Error Monitoring | Varsity Chaka Admin",
+    render: () => renderAdminHealthPage("errors"),
+    adminProtected: true,
+    init: () => {
+      initAdminHealthEvents();
+    },
+  },
+
+  // 22. Platform Configuration
+  "admin/configuration": {
+    title: "Platform Configuration | Varsity Chaka Admin",
+    render: () => renderAdminConfigPage("overview"),
+    adminProtected: true,
+    init: () => {
+      initAdminConfigEvents();
+    },
+  },
+  "admin/configuration/features": {
+    title: "Feature Controls | Varsity Chaka Admin",
+    render: () => renderAdminConfigPage("features"),
+    adminProtected: true,
+    init: () => {
+      initAdminConfigEvents();
+    },
+  },
+  "admin/configuration/launch": {
+    title: "Launch Configuration | Varsity Chaka Admin",
+    render: () => renderAdminConfigPage("launch"),
+    adminProtected: true,
+    init: () => {
+      initAdminConfigEvents();
+    },
+  },
+  "admin/configuration/env": {
+    title: "Environment Overview | Varsity Chaka Admin",
+    render: () => renderAdminConfigPage("env"),
+    adminProtected: true,
+    init: () => {
+      initAdminConfigEvents();
+    },
+  },
+  "admin/configuration/maintenance": {
+    title: "Maintenance Mode | Varsity Chaka Admin",
+    render: () => renderAdminConfigPage("maintenance"),
+    adminProtected: true,
+    init: () => {
+      initAdminConfigEvents();
     },
   },
 };
