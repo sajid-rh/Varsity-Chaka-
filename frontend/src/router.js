@@ -82,6 +82,7 @@ const routes = {
   login: {
     title: "Sign In | Varsity Chaka",
     render: renderLoginPage,
+    standalone: true,
     init: () => {
       initLoginEvents();
     },
@@ -192,8 +193,8 @@ export function renderApp() {
 
   document.title = route.title;
 
-  // 3. Render Admin Layout directly without student navbar/footer
-  if (activeKey.startsWith("admin/")) {
+  // 3. Render Standalone (split-screen auth) or Admin Layout views directly without student navbar/footer
+  if (route.standalone || activeKey.startsWith("admin/")) {
     app.innerHTML = route.render();
     if (typeof route.init === "function") {
       route.init();
