@@ -64,3 +64,38 @@ def mark_all_notifications_read(
     db.commit()
     return MessageResponse(message="All notifications marked as read.")
 
+
+@router.delete("/{notif_id}", response_model=MessageResponse, summary="Delete Notification")
+def delete_notification(
+    notif_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Deletes a single notification for the authenticated user."""
+    notif = db.get(Notification, notif_id)
+    if not notif or notif.user_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Notification not found.")
+
+    db.delete(notif)
+    db.commit()
+    return MessageResponse(message="Notification deleted successfully.")
+
+
+@router.delete("", response_model=MessageResponse, summary="Clear Read Notifications")
+def clear_read_notifications(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Deletes all read notifications for current user."""
+    read_notifs = db.scalars(
+        select(Notification).where(
+            Notification.user_id == current_user.id,
+            Notification.is_read == True
+        )
+    ).all()
+    count = len(read_notifs)
+    for n in read_notifs:
+        db.delete(n)
+    db.commit()
+    return MessageResponse(message=f"Cleared {count} read notifications.")
+
