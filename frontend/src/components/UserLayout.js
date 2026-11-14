@@ -57,7 +57,7 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
         {
           id: "my-motorcycles",
           label: t("nav_my_motorcycles") || "My Motorcycles",
-          href: "#/motorcycles",
+          href: "#/my-motorcycles",
           icon: "🏍️",
         },
         {
@@ -80,7 +80,7 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
         {
           id: "become-a-rider",
           label: t("nav_become_rider") || "Become a Rider",
-          href: "#/become-rider",
+          href: "#/become-a-rider",
           icon: "🛡️",
         },
         {
@@ -149,7 +149,8 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
                   const isActive = activeRoute === item.id || 
                     (item.id === "dashboard" && activeRoute === "dashboard") ||
                     (item.id === "my-motorcycles" && (activeRoute === "motorcycles" || activeRoute === "my-motorcycles")) ||
-                    (item.id === "become-a-rider" && (activeRoute === "become-rider" || activeRoute === "become-a-rider"));
+                    (item.id === "become-a-rider" && (activeRoute === "become-rider" || activeRoute === "become-a-rider")) ||
+                    (item.id === "find-ride" && (activeRoute === "find-ride" || activeRoute === "rides/details"));
 
                   return `
                     <li>
@@ -316,3 +317,4 @@ export function initUserLayoutEvents() {
       .catch(() => {});
   }
 }
+

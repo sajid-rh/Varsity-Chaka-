@@ -97,7 +97,7 @@ export function renderDashboardPage() {
                 🔍 <span>${t('dash_btn_find_ride')}</span>
               </a>
 
-              <a href="${isRiderOrAdmin ? '#/offer-ride' : '#/become-rider'}" class="btn" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; backdrop-filter: blur(4px);">
+              <a href="${isRiderOrAdmin ? '#/offer-ride' : '#/become-a-rider'}" class="btn" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; backdrop-filter: blur(4px);">
                 ${isRiderOrAdmin ? '➕ <span>' + t('dash_btn_offer_ride') + '</span>' : '🏍️ <span>' + t('dash_btn_become_rider') + '</span>'}
               </a>
             </div>
@@ -193,7 +193,7 @@ export function renderDashboardPage() {
             </a>
 
             <!-- 4. Become a Rider / My Motorcycle -->
-            <a href="${isRiderOrAdmin ? '#/motorcycles' : '#/become-rider'}" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s;">
+            <a href="${isRiderOrAdmin ? '#/my-motorcycles' : '#/become-a-rider'}" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s;">
               <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(20,184,166,0.12); color: #14b8a6; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
                   ${isRiderOrAdmin ? '🏍️' : '🛡️'}

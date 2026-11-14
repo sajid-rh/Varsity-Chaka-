@@ -187,7 +187,23 @@ const routes = {
       initBecomeRiderEvents();
     },
   },
+  "become-rider": {
+    title: "Apply to Become a Verified Rider | Varsity Chaka",
+    render: renderBecomeRiderPage,
+    protected: true,
+    init: () => {
+      initBecomeRiderEvents();
+    },
+  },
   "my-motorcycles": {
+    title: "My Registered Motorcycles | Varsity Chaka",
+    render: renderMotorcyclesPage,
+    protected: true,
+    init: () => {
+      initMotorcyclesEvents();
+    },
+  },
+  motorcycles: {
     title: "My Registered Motorcycles | Varsity Chaka",
     render: renderMotorcyclesPage,
     protected: true,
@@ -1252,6 +1268,7 @@ export function renderApp() {
     "motorcycles",
     "offer-ride",
     "find-ride",
+    "rides/details",
     "my-rides",
     "notifications",
     "account"
