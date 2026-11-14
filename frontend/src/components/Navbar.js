@@ -195,125 +195,140 @@ export function renderNavbar(activeRoute = "home") {
                 ${
                   loggedIn
                     ? `
-                      <div class="account-popover-header">
-                        <div class="account-popover-name">${userName}</div>
-                        <div class="account-popover-email">${user && user.email ? user.email : ""}</div>
-                        <div class="account-popover-badge">${userRoleText}</div>
+                      <div class="account-popover-header" style="padding: 1.25rem 1.25rem 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.5rem;">
+                          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: linear-gradient(135deg, #059669, #0d9488); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; flex-shrink: 0; box-shadow: 0 4px 10px rgba(5,150,105,0.25);">
+                            ${userInitial}
+                          </div>
+                          <div style="min-width: 0;">
+                            <div class="account-popover-name" style="font-size: 0.95rem; font-weight: 800; color: var(--text-main); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                              ${userName}
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.35rem; margin-top: 0.2rem;">
+                              <span style="display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #10b981;"></span>
+                              <span style="font-size: 0.72rem; font-weight: 700; color: #10b981;">
+                                ${user && user.is_verified ? t("dash_verified_badge") : (admin ? t("nav_admin_user") : t("dash_pending_badge"))}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                          🏛️ ${user && user.university_name ? user.university_name : "Daffodil International University (DIU)"}
+                        </div>
                       </div>
+                      
                       <div class="account-popover-divider"></div>
-                      <ul class="account-popover-links">
-                        ${
-                          admin
-                            ? `
-                              <li>
-                                <a href="#/admin/dashboard" class="account-popover-link">
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="3" width="7" height="7"></rect>
-                                    <rect x="14" y="3" width="7" height="7"></rect>
-                                    <rect x="14" y="14" width="7" height="7"></rect>
-                                    <rect x="3" y="14" width="7" height="7"></rect>
-                                  </svg>
-                                  <span>${t("nav_admin")}</span>
-                                </a>
-                              </li>
-                              <li>
-                                <a href="#/admin/verification" class="account-popover-link">
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                                    <polyline points="9 12 11 14 15 10"></polyline>
-                                  </svg>
-                                  <span>Verification Center</span>
-                                </a>
-                              </li>
-                            `
-                            : `
-                              <li>
-                                <a href="#/dashboard" class="account-popover-link">
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="3" width="7" height="7"></rect>
-                                    <rect x="14" y="3" width="7" height="7"></rect>
-                                    <rect x="14" y="14" width="7" height="7"></rect>
-                                    <rect x="3" y="14" width="7" height="7"></rect>
-                                  </svg>
-                                  <span>${t("nav_dashboard")}</span>
-                                </a>
-                              </li>
-                              <li>
-                                <a href="#/profile" class="account-popover-link">
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="12" cy="7" r="4"></circle>
-                                  </svg>
-                                  <span>${t("nav_my_profile")}</span>
-                                </a>
-                              </li>
-                              <li>
-                                <a href="#/my-rides" class="account-popover-link">
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                                  </svg>
-                                  <span>${t("nav_my_rides")}</span>
-                                </a>
-                              </li>
-                              <li>
-                                <a href="#/find-ride" class="account-popover-link">
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="11" cy="11" r="8"></circle>
-                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                                  </svg>
-                                  <span>${t("nav_find_ride")}</span>
-                                </a>
-                              </li>
-                              <li>
-                                <a href="#/offer-ride" class="account-popover-link">
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="6" cy="17" r="4"></circle>
-                                    <circle cx="18" cy="17" r="4"></circle>
-                                    <path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path>
-                                  </svg>
-                                  <span>${t("nav_offer_ride")}</span>
-                                </a>
-                              </li>
-                              <li>
-                                <a href="#/my-motorcycles" class="account-popover-link">
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                                  </svg>
-                                  <span>${t("nav_my_motorcycles")}</span>
-                                </a>
-                              </li>
-                              <li>
-                                <a href="#/notifications" class="account-popover-link">
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                                  </svg>
-                                  <span>${t("nav_notifications")}</span>
-                                </a>
-                              </li>
-                            `
-                        }
-                        <li>
-                          <a href="#/safety" class="account-popover-link">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            </svg>
-                            <span>${t("nav_safety")}</span>
-                          </a>
-                        </li>
-                      </ul>
+                      
+                      ${
+                        admin
+                          ? `
+                            <!-- ADMIN EXCLUSIVE NAVIGATION -->
+                            <div style="padding: 0.5rem 0.75rem;">
+                              <ul class="account-popover-links">
+                                <li>
+                                  <a href="#/admin/dashboard" class="account-popover-link">
+                                    <span style="font-size: 1.1rem;">📊</span>
+                                    <span>${t("nav_admin")}</span>
+                                  </a>
+                                </li>
+                                <li>
+                                  <a href="#/admin/verification" class="account-popover-link">
+                                    <span style="font-size: 1.1rem;">🛡️</span>
+                                    <span>Verification Center</span>
+                                  </a>
+                                </li>
+                                <li>
+                                  <a href="#/admin/users" class="account-popover-link">
+                                    <span style="font-size: 1.1rem;">👥</span>
+                                    <span>User Governance</span>
+                                  </a>
+                                </li>
+                              </ul>
+                            </div>
+                          `
+                          : `
+                            <!-- STUDENT / USER STRUCTURED NAVIGATION -->
+                            <div style="padding: 0.4rem 0.65rem;">
+                              <!-- Group 1: Core Mobility Space -->
+                              <ul class="account-popover-links">
+                                <li>
+                                  <a href="#/dashboard" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">🏠</span>
+                                    <span>${t("nav_dashboard")}</span>
+                                  </a>
+                                </li>
+                                <li>
+                                  <a href="#/profile" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">👤</span>
+                                    <span>${t("nav_my_profile")}</span>
+                                  </a>
+                                </li>
+                                <li>
+                                  <a href="#/motorcycles" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">🏍️</span>
+                                    <span>${t("nav_my_motorcycles")}</span>
+                                  </a>
+                                </li>
+                                <li>
+                                  <a href="#/become-rider" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">🛡️</span>
+                                    <span>${t("nav_become_rider")}</span>
+                                  </a>
+                                </li>
+                              </ul>
+
+                              <div class="account-popover-divider" style="margin: 0.4rem 0;"></div>
+
+                              <!-- Group 2: Ride Actions -->
+                              <ul class="account-popover-links">
+                                <li>
+                                  <a href="#/find-ride" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">🔍</span>
+                                    <span>${t("nav_find_ride")}</span>
+                                  </a>
+                                </li>
+                                <li>
+                                  <a href="#/offer-ride" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">➕</span>
+                                    <span>${t("nav_offer_ride")}</span>
+                                  </a>
+                                </li>
+                                <li>
+                                  <a href="#/my-rides" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">🛣️</span>
+                                    <span>${t("nav_my_rides")}</span>
+                                  </a>
+                                </li>
+                              </ul>
+
+                              <div class="account-popover-divider" style="margin: 0.4rem 0;"></div>
+
+                              <!-- Group 3: Alerts & Settings -->
+                              <ul class="account-popover-links">
+                                <li>
+                                  <a href="#/notifications" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">🔔</span>
+                                    <span>${t("nav_notifications")}</span>
+                                  </a>
+                                </li>
+                                <li>
+                                  <a href="#/account" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">⚙️</span>
+                                    <span>${t("nav_account_settings")}</span>
+                                  </a>
+                                </li>
+                              </ul>
+                            </div>
+                          `
+                      }
+
                       <div class="account-popover-divider"></div>
-                      <button id="account-logout-btn" class="account-popover-logout">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                          <polyline points="16 17 21 12 16 7"></polyline>
-                          <line x1="21" y1="12" x2="9" y2="12"></line>
-                        </svg>
-                        <span>${t("nav_logout")}</span>
-                      </button>
+                      <div style="padding: 0.4rem 0.65rem;">
+                        <button id="account-logout-btn" class="account-popover-logout" style="width: 100%; display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.85rem; border-radius: 0.6rem; color: #ef4444; font-weight: 700; font-size: 0.85rem; border: none; background: transparent; cursor: pointer; transition: background 0.2s;">
+                          <span style="font-size: 1.05rem;">🚪</span>
+                          <span>${t("nav_logout")}</span>
+                        </button>
+                      </div>
                     `
                     : `
                       <div class="account-popover-header">
@@ -401,11 +416,21 @@ export function renderNavbar(activeRoute = "home") {
               ${
                 loggedIn
                   ? `
-                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; text-align: center;">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; text-align: center;">
                       ${t("nav_signed_in_as")} <strong>${userName}</strong>
                     </div>
-                    <a href="${accountDest}" class="btn btn-outline" style="width: 100%; margin-bottom: 0.5rem;">${accountLabel}</a>
-                    <button id="mobile-logout-btn" class="btn btn-secondary" style="width: 100%;">${t("nav_logout")}</button>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem;">
+                      ${
+                        admin
+                          ? `<a href="#/admin/dashboard" class="btn btn-outline" style="width: 100%; text-align: center;">📊 ${t("nav_admin")}</a>`
+                          : `<a href="#/dashboard" class="btn btn-primary" style="width: 100%; text-align: center;">🏠 ${t("nav_dashboard")}</a>
+                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                               <a href="#/find-ride" class="btn btn-outline btn-sm" style="text-align: center;">🔍 ${t("nav_find_ride")}</a>
+                               <a href="#/offer-ride" class="btn btn-outline btn-sm" style="text-align: center;">➕ ${t("nav_offer_ride")}</a>
+                             </div>`
+                      }
+                    </div>
+                    <button id="mobile-logout-btn" class="btn btn-secondary" style="width: 100%;">🚪 ${t("nav_logout")}</button>
                   `
                   : `
                     <a href="#/login" class="btn btn-outline" style="width: 100%; margin-bottom: 0.5rem;">${t("nav_login")}</a>
