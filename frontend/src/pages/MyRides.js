@@ -1,0 +1,483 @@
+import { getUser, fetchWithAuth, isAuthenticated } from "../utils/auth.js";
+import { t } from "../utils/i18n.js";
+
+/**
+ * Phase 4: My Rides Dashboard (Offered & Requested Rides)
+ */
+export function renderMyRidesPage() {
+  if (!isAuthenticated()) {
+    return `
+      <section class="section text-center" style="padding: 5rem 1rem;">
+        <div class="container" style="max-width: 500px;">
+          <h2>${t("auth_required_title")}</h2>
+          <p style="margin: 1rem 0 1.5rem;">${t("auth_required_desc")}</p>
+          <a href="#/login" class="btn btn-primary">${t("nav_login")}</a>
+        </div>
+      </section>
+    `;
+  }
+
+  return `
+    <div class="my-rides-page" style="padding: 3rem 0 5rem;">
+      <div class="container" style="max-width: 1040px;">
+        
+        <!-- Header Banner -->
+        <div class="card" style="padding: 2.25rem 2.5rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+              <span class="badge badge-primary">🎒 ${t("myrides_badge_mobility")}</span>
+              <span class="badge badge-live">Live Commute Management</span>
+            </div>
+            <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
+              ${t("myrides_page_title")}
+            </h1>
+            <p style="color: var(--text-light); font-size: 0.92rem; margin: 0;">
+              ${t("myrides_page_desc")}
+            </p>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem;">
+            <a href="#/find-ride" class="btn btn-outline btn-sm">${t("dash_btn_find_ride")}</a>
+            <a href="#/offer-ride" class="btn btn-primary btn-sm">${t("dash_btn_offer_ride")}</a>
+          </div>
+        </div>
+
+        <div id="myrides-alert" style="display: none; padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.92rem;"></div>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs-nav" style="display: flex; gap: 0.5rem; border-bottom: 2px solid var(--border-subtle); margin-bottom: 2rem;">
+          <button id="tab-offered-btn" class="tab-btn active" style="padding: 0.75rem 1.5rem; font-weight: 700; font-size: 0.95rem; border: none; background: none; cursor: pointer; color: var(--primary); border-bottom: 3px solid var(--primary); margin-bottom: -2px;">
+            🏍️ ${t("myrides_tab_offered")} (<span id="offered-count">0</span>)
+          </button>
+          <button id="tab-requested-btn" class="tab-btn" style="padding: 0.75rem 1.5rem; font-weight: 600; font-size: 0.95rem; border: none; background: none; cursor: pointer; color: var(--text-light); border-bottom: 3px solid transparent; margin-bottom: -2px;">
+            🎒 ${t("myrides_tab_requested")} (<span id="requested-count">0</span>)
+          </button>
+        </div>
+
+        <!-- Tab 1: Offered Rides (Rider) -->
+        <div id="tab-offered-content">
+          <div style="text-align: center; padding: 3rem; color: var(--text-light);">
+            <div class="spinner" style="margin: 0 auto 1rem;"></div>
+            <p>${t("myrides_loading")}</p>
+          </div>
+        </div>
+
+        <!-- Tab 2: Requested Rides (Passenger) -->
+        <div id="tab-requested-content" style="display: none;">
+          <div style="text-align: center; padding: 3rem; color: var(--text-light);">
+            <div class="spinner" style="margin: 0 auto 1rem;"></div>
+            <p>${t("myrides_loading")}</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Review & Rating Modal -->
+    <div id="review-modal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
+      <div class="card" style="width: 100%; max-width: 480px; padding: 2.25rem; box-shadow: var(--shadow-2xl);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin: 0;">
+            ${t("myrides_modal_review_title")}
+          </h2>
+          <button id="review-modal-close" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light);">&times;</button>
+        </div>
+
+        <form id="review-submit-form">
+          <input type="hidden" id="rev-ride-id">
+          <input type="hidden" id="rev-reviewee-id">
+
+          <div style="margin-bottom: 1.5rem; text-align: center;">
+            <label class="form-label" style="display: block; margin-bottom: 0.5rem;">${t("myrides_lbl_star_rating")}</label>
+            <div style="font-size: 2rem; cursor: pointer; display: flex; justify-content: center; gap: 0.5rem;" id="star-rating-group">
+              <span class="star-rating-item" data-value="1">★</span>
+              <span class="star-rating-item" data-value="2">★</span>
+              <span class="star-rating-item" data-value="3">★</span>
+              <span class="star-rating-item" data-value="4">★</span>
+              <span class="star-rating-item" data-value="5">★</span>
+            </div>
+            <input type="hidden" id="rev-rating-value" value="5">
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <label class="form-label">${t("myrides_lbl_feedback_comment")}</label>
+            <textarea id="rev-comment" class="form-input" rows="3" placeholder="${t("myrides_placeholder_review")}"></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+            <button type="button" id="review-modal-cancel" class="btn btn-outline">${t("btn_cancel")}</button>
+            <button type="submit" id="review-submit-btn" class="btn btn-primary">${t("myrides_btn_submit_review")}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+export function initMyRidesEvents() {
+  if (!isAuthenticated()) return;
+
+  const tabOfferedBtn = document.getElementById("tab-offered-btn");
+  const tabRequestedBtn = document.getElementById("tab-requested-btn");
+  const tabOfferedContent = document.getElementById("tab-offered-content");
+  const tabRequestedContent = document.getElementById("tab-requested-content");
+  const alertBox = document.getElementById("myrides-alert");
+
+  const showAlert = (msg, isErr = false) => {
+    if (!alertBox) return;
+    alertBox.style.display = "block";
+    alertBox.style.background = isErr ? "rgba(239, 68, 68, 0.15)" : "rgba(22, 163, 74, 0.15)";
+    alertBox.style.color = isErr ? "#ef4444" : "#16a34a";
+    alertBox.textContent = msg;
+    window.scrollTo({ top: 100, behavior: "smooth" });
+  };
+
+  // Switch tabs
+  tabOfferedBtn?.addEventListener("click", () => {
+    tabOfferedBtn.classList.add("active");
+    tabOfferedBtn.style.color = "var(--primary)";
+    tabOfferedBtn.style.borderBottom = "3px solid var(--primary)";
+    tabRequestedBtn.classList.remove("active");
+    tabRequestedBtn.style.color = "var(--text-light)";
+    tabRequestedBtn.style.borderBottom = "3px solid transparent";
+    tabOfferedContent.style.display = "block";
+    tabRequestedContent.style.display = "none";
+  });
+
+  tabRequestedBtn?.addEventListener("click", () => {
+    tabRequestedBtn.classList.add("active");
+    tabRequestedBtn.style.color = "var(--primary)";
+    tabRequestedBtn.style.borderBottom = "3px solid var(--primary)";
+    tabOfferedBtn.classList.remove("active");
+    tabOfferedBtn.style.color = "var(--text-light)";
+    tabOfferedBtn.style.borderBottom = "3px solid transparent";
+    tabOfferedContent.style.display = "none";
+    tabRequestedContent.style.display = "block";
+  });
+
+  // Load Data
+  const loadDashboard = async () => {
+    try {
+      const res = await fetchWithAuth("/api/v1/my-rides");
+      const data = await res.json();
+      if (!res.ok) throw new Error();
+
+      const offeredRides = data.offered_rides || [];
+      const requestedRides = data.passenger_requests || [];
+
+      document.getElementById("offered-count").textContent = offeredRides.length;
+      document.getElementById("requested-count").textContent = requestedRides.length;
+
+      // 1. Render Offered Rides (As Rider)
+      if (offeredRides.length === 0) {
+        tabOfferedContent.innerHTML = `
+          <div class="card" style="padding: 3rem 1.5rem; text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">🏍️</div>
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">${t("myrides_no_offered_title")}</h3>
+            <p style="color: var(--text-light); max-width: 450px; margin: 0 auto 1.5rem;">${t("myrides_no_offered_desc")}</p>
+            <a href="#/offer-ride" class="btn btn-primary">${t("dash_btn_offer_ride")}</a>
+          </div>
+        `;
+      } else {
+        tabOfferedContent.innerHTML = `
+          <div style="display: flex; flex-direction: column; gap: 1.75rem;">
+            ${offeredRides.map(ride => `
+              <div class="card" style="padding: 2rem; border: 1px solid var(--border-subtle);">
+                
+                <!-- Ride Header -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                      <span class="badge badge-primary">${ride.corridor}</span>
+                      <span class="badge ${ride.status === 'completed' ? 'badge-primary' : ride.status === 'booked' ? 'badge-live' : ''}">${ride.status.toUpperCase()}</span>
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.25rem;">
+                      ${ride.origin} &rarr; ${ride.destination}
+                    </h3>
+                    <div style="font-size: 0.85rem; color: var(--text-light);">
+                      📅 ${new Date(ride.departure_time).toLocaleDateString()} at ${new Date(ride.departure_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} • Contribution: <strong>৳${ride.contribution_bdt}</strong>
+                    </div>
+                  </div>
+
+                  <!-- Rider Lifecycle Actions -->
+                  <div style="display: flex; gap: 0.5rem;">
+                    ${
+                      ride.status === 'active' || ride.status === 'booked'
+                        ? `
+                          <button class="btn btn-sm btn-outline mark-completed-btn" data-id="${ride.id}">
+                            ✓ ${t("myrides_btn_complete")}
+                          </button>
+                          <button class="btn btn-sm cancel-ride-btn" data-id="${ride.id}" style="color: var(--danger); border: 1px solid var(--border-subtle);">
+                            ✕ ${t("myrides_btn_cancel_ride")}
+                          </button>
+                        `
+                        : ''
+                    }
+                  </div>
+                </div>
+
+                <!-- Incoming Passenger Booking Requests Section -->
+                <div style="background: var(--bg-surface); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border-subtle);">
+                  <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>👥</span> ${t("myrides_passenger_requests_title")} (${(ride.requests || []).length})
+                  </div>
+
+                  ${
+                    (!ride.requests || ride.requests.length === 0)
+                      ? `<p style="font-size: 0.82rem; color: var(--text-light); margin: 0;">${t("myrides_no_passenger_requests_yet")}</p>`
+                      : `
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                          ${ride.requests.map(req => `
+                            <div style="padding: 0.85rem 1rem; background: var(--card-bg); border-radius: 6px; border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+                              <div>
+                                <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main);">
+                                  ${req.passenger?.full_name || "Student"}
+                                  <span class="badge ${req.status === 'accepted' ? 'badge-primary' : ''}" style="font-size: 0.72rem; margin-left: 0.5rem;">${req.status.toUpperCase()}</span>
+                                </div>
+                                <div style="font-size: 0.8rem; color: var(--text-light);">
+                                  📍 <strong>Pickup:</strong> ${req.pickup_point} ${req.note ? `• "${req.note}"` : ''}
+                                </div>
+                                ${req.passenger?.phone && req.status === 'accepted' ? `<div style="font-size: 0.8rem; color: #16a34a; font-weight: 600; margin-top: 0.2rem;">📞 Phone: ${req.passenger.phone}</div>` : ''}
+                              </div>
+
+                              <!-- Action Buttons for Request -->
+                              ${
+                                req.status === 'pending'
+                                  ? `
+                                    <div style="display: flex; gap: 0.5rem;">
+                                      <button class="btn btn-primary btn-sm accept-req-btn" data-id="${req.id}">${t("myrides_btn_accept")}</button>
+                                      <button class="btn btn-outline btn-sm decline-req-btn" data-id="${req.id}">${t("myrides_btn_decline")}</button>
+                                    </div>
+                                  `
+                                  : ''
+                              }
+                            </div>
+                          `).join("")}
+                        </div>
+                      `
+                  }
+                </div>
+
+              </div>
+            `).join("")}
+          </div>
+        `;
+
+        // Attach Rider Actions
+        tabOfferedContent.querySelectorAll(".accept-req-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const reqId = btn.getAttribute("data-id");
+            try {
+              const r = await fetchWithAuth(`/api/v1/ride-requests/${reqId}/accept`, { method: "POST" });
+              if (r.ok) {
+                showAlert(t("myrides_request_accepted"));
+                loadDashboard();
+              }
+            } catch (e) {
+              showAlert("Error accepting request", true);
+            }
+          });
+        });
+
+        tabOfferedContent.querySelectorAll(".decline-req-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const reqId = btn.getAttribute("data-id");
+            try {
+              const r = await fetchWithAuth(`/api/v1/ride-requests/${reqId}/decline`, { method: "POST" });
+              if (r.ok) {
+                showAlert(t("myrides_request_declined"));
+                loadDashboard();
+              }
+            } catch (e) {
+              showAlert("Error declining request", true);
+            }
+          });
+        });
+
+        tabOfferedContent.querySelectorAll(".mark-completed-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const rId = btn.getAttribute("data-id");
+            try {
+              const r = await fetchWithAuth(`/api/v1/rides/${rId}/complete`, { method: "PUT" });
+              if (r.ok) {
+                showAlert(t("myrides_ride_completed"));
+                loadDashboard();
+              }
+            } catch (e) {
+              showAlert("Error completing ride", true);
+            }
+          });
+        });
+
+        tabOfferedContent.querySelectorAll(".cancel-ride-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!confirm(t("myrides_confirm_cancel_ride"))) return;
+            const rId = btn.getAttribute("data-id");
+            try {
+              const r = await fetchWithAuth(`/api/v1/rides/${rId}/cancel`, { method: "PUT" });
+              if (r.ok) {
+                showAlert(t("myrides_ride_cancelled"));
+                loadDashboard();
+              }
+            } catch (e) {
+              showAlert("Error cancelling ride", true);
+            }
+          });
+        });
+      }
+
+      // 2. Render Requested Rides (As Passenger)
+      if (requestedRides.length === 0) {
+        tabRequestedContent.innerHTML = `
+          <div class="card" style="padding: 3rem 1.5rem; text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">🎒</div>
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">${t("myrides_no_requested_title")}</h3>
+            <p style="color: var(--text-light); max-width: 450px; margin: 0 auto 1.5rem;">${t("myrides_no_requested_desc")}</p>
+            <a href="#/find-ride" class="btn btn-primary">${t("dash_btn_find_ride")}</a>
+          </div>
+        `;
+      } else {
+        tabRequestedContent.innerHTML = `
+          <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            ${requestedRides.map(req => `
+              <div class="card" style="padding: 1.75rem; border: 1px solid var(--border-subtle);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                      <span class="badge badge-primary">${req.ride?.corridor || "Corridor"}</span>
+                      <span class="badge ${req.status === 'accepted' ? 'badge-primary' : req.status === 'declined' ? 'badge-danger' : ''}">${req.status.toUpperCase()}</span>
+                    </div>
+                    <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.25rem;">
+                      ${req.ride?.origin} &rarr; ${req.ride?.destination}
+                    </h3>
+                    <div style="font-size: 0.85rem; color: var(--text-light);">
+                      📅 ${req.ride?.departure_time ? new Date(req.ride.departure_time).toLocaleDateString() : ''} at ${req.ride?.departure_time ? new Date(req.ride.departure_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : ''} • Fuel Share: <strong>৳${req.ride?.contribution_bdt || 0}</strong>
+                    </div>
+                  </div>
+
+                  <!-- Actions for Passenger -->
+                  <div style="display: flex; gap: 0.5rem;">
+                    ${
+                      req.status === 'pending' || req.status === 'accepted'
+                        ? `<button class="btn btn-outline btn-sm cancel-req-btn" data-id="${req.id}">${t("myrides_btn_cancel_request")}</button>`
+                        : ''
+                    }
+                    ${
+                      req.ride?.status === 'completed'
+                        ? `<button class="btn btn-primary btn-sm open-review-btn" data-ride="${req.ride.id}" data-rider="${req.ride.rider_id}">⭐ ${t("myrides_btn_rate_rider")}</button>`
+                        : ''
+                    }
+                  </div>
+                </div>
+
+                <div style="padding: 1rem; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border-subtle); font-size: 0.85rem;">
+                  <div><strong>Pickup Spot:</strong> ${req.pickup_point}</div>
+                  ${
+                    req.status === 'accepted' && req.ride?.rider
+                      ? `
+                        <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle); color: #16a34a; font-weight: 600;">
+                          ✓ Confirmed with ${req.ride.rider.full_name} (${req.ride.motorcycle ? `${req.ride.motorcycle.brand} ${req.ride.motorcycle.model} - ${req.ride.motorcycle.color}` : 'Bike'})
+                        </div>
+                      `
+                      : ''
+                  }
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+
+        // Attach cancel request listener
+        tabRequestedContent.querySelectorAll(".cancel-req-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!confirm(t("myrides_confirm_cancel_req"))) return;
+            const rId = btn.getAttribute("data-id");
+            try {
+              const r = await fetchWithAuth(`/api/v1/ride-requests/${rId}/cancel`, { method: "POST" });
+              if (r.ok) {
+                showAlert(t("myrides_request_cancelled"));
+                loadDashboard();
+              }
+            } catch (e) {
+              showAlert("Error cancelling request", true);
+            }
+          });
+        });
+
+        // Attach Review Modal listener
+        tabRequestedContent.querySelectorAll(".open-review-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const rideId = btn.getAttribute("data-ride");
+            const riderId = btn.getAttribute("data-rider");
+            document.getElementById("rev-ride-id").value = rideId;
+            document.getElementById("rev-reviewee-id").value = riderId;
+            document.getElementById("review-modal").style.display = "flex";
+          });
+        });
+      }
+
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  loadDashboard();
+
+  // Review Modal Events
+  const reviewModal = document.getElementById("review-modal");
+  const closeRev = document.getElementById("review-modal-close");
+  const cancelRev = document.getElementById("review-modal-cancel");
+  const revForm = document.getElementById("review-submit-form");
+  const starItems = document.querySelectorAll(".star-rating-item");
+
+  const closeReviewModal = () => {
+    if (reviewModal) reviewModal.style.display = "none";
+    if (revForm) revForm.reset();
+  };
+  closeRev?.addEventListener("click", closeReviewModal);
+  cancelRev?.addEventListener("click", closeReviewModal);
+
+  // Star selector
+  starItems.forEach(star => {
+    star.addEventListener("click", () => {
+      const val = parseInt(star.getAttribute("data-value"), 10);
+      document.getElementById("rev-rating-value").value = val;
+      starItems.forEach(s => {
+        const v = parseInt(s.getAttribute("data-value"), 10);
+        s.style.color = v <= val ? "#ca8a04" : "var(--text-light)";
+      });
+    });
+  });
+
+  // Submit Review
+  revForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const submitBtn = document.getElementById("review-submit-btn");
+    if (submitBtn) submitBtn.disabled = true;
+
+    const payload = {
+      ride_id: parseInt(document.getElementById("rev-ride-id").value, 10),
+      reviewee_id: parseInt(document.getElementById("rev-reviewee-id").value, 10),
+      rating: parseInt(document.getElementById("rev-rating-value").value, 10) || 5,
+      comment: document.getElementById("rev-comment").value.trim() || null,
+    };
+
+    try {
+      const res = await fetchWithAuth("/api/v1/reviews", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        closeReviewModal();
+        showAlert(t("myrides_review_submitted"));
+      } else {
+        const err = await res.json();
+        showAlert(err.detail || "Failed to submit review", true);
+      }
+    } catch (e) {
+      showAlert("Error submitting review", true);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}

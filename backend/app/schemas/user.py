@@ -37,6 +37,33 @@ class ResendVerificationRequest(BaseModel):
     email: EmailStr = Field(..., json_schema_extra={"example": "tanvir.cse@diu.edu.bd"})
 
 
+class UserProfileUpdate(BaseModel):
+    full_name: Optional[str] = Field(None, min_length=2, max_length=100)
+    phone: Optional[str] = Field(None, max_length=20)
+    department: Optional[str] = Field(None, max_length=100)
+    batch: Optional[str] = Field(None, max_length=50)
+    bio: Optional[str] = Field(None, max_length=255)
+    emergency_contact_name: Optional[str] = Field(None, max_length=100)
+    emergency_contact_phone: Optional[str] = Field(None, max_length=20)
+    gender: Optional[str] = Field(None, max_length=20)
+    profile_photo: Optional[str] = Field(None, description="Base64 or image URL")
+
+
+class RiderApplyRequest(BaseModel):
+    driving_license_number: str = Field(..., min_length=4, max_length=100)
+    driving_license_expiry: str = Field(..., min_length=4, max_length=50)
+    motorcycle_brand: str = Field(..., min_length=2, max_length=50)
+    motorcycle_model: str = Field(..., min_length=2, max_length=50)
+    license_plate: str = Field(..., min_length=3, max_length=50)
+    motorcycle_color: str = Field(..., min_length=2, max_length=30)
+    motorcycle_cc: Optional[int] = Field(None)
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str = Field(..., min_length=1)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
 class UserResponse(BaseModel):
     id: int
     university_id: int
@@ -46,11 +73,26 @@ class UserResponse(BaseModel):
     username: Optional[str] = None
     email: str
     student_id: Optional[str] = None
+    phone: Optional[str] = None
+    department: Optional[str] = None
+    batch: Optional[str] = None
+    bio: Optional[str] = None
+    profile_photo: Optional[str] = None
+    emergency_contact_name: Optional[str] = None
+    emergency_contact_phone: Optional[str] = None
+    gender: Optional[str] = None
     role: str
     is_rider: bool
     is_passenger: bool
+    rider_verification_status: str = "unverified"
+    driving_license_number: Optional[str] = None
+    driving_license_expiry: Optional[str] = None
+    student_id_verified: bool = False
+    rating_avg: float = 5.0
+    rating_count: int = 0
     is_email_verified: bool
     is_active: bool
+    profile_completion_percentage: int = 40
     created_at: datetime
     updated_at: datetime
 

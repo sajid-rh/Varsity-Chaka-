@@ -1,11 +1,12 @@
 from datetime import datetime
-from typing import Optional, TYPE_CHECKING
-from sqlalchemy import String, Boolean, DateTime, Integer, ForeignKey, func
+from typing import Optional, List, TYPE_CHECKING
+from sqlalchemy import String, Boolean, DateTime, Integer, Float, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 if TYPE_CHECKING:
     from app.models.university import University
+    from app.models.motorcycle import Motorcycle
 
 
 class UserRole:
@@ -37,11 +38,31 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     student_id: Mapped[Optional[str]] = mapped_column(String(50), nullable=True, index=True)
 
+    # Extended Profile Information (Phase 4)
+    phone: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    department: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    batch: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    bio: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    profile_photo: Mapped[Optional[str]] = mapped_column(String(2048), nullable=True)
+    emergency_contact_name: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    emergency_contact_phone: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    gender: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+
     # Role and capability foundation
     # Default: "student". Students are passenger-capable by default and can later become verified riders
     role: Mapped[str] = mapped_column(String(30), default=UserRole.STUDENT, nullable=False)
     is_rider: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_passenger: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+
+    # Rider Verification and Credentials
+    rider_verification_status: Mapped[str] = mapped_column(String(20), default="unverified", nullable=False)
+    driving_license_number: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    driving_license_expiry: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    student_id_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+    # Community Ratings & Reviews stats
+    rating_avg: Mapped[float] = mapped_column(Float, default=5.0, nullable=False)
+    rating_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     # Verification and status
     is_email_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
@@ -65,9 +86,11 @@ class User(Base):
         nullable=False
     )
 
-    # Relationship to University tenant
+    # Relationships
     university: Mapped["University"] = relationship("University", back_populates="users")
+    motorcycles: Mapped[List["Motorcycle"]] = relationship("Motorcycle", back_populates="user", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<User(id={self.id}, email='{self.email}', university_id={self.university_id}, role='{self.role}')>"
+
 

@@ -18,6 +18,18 @@ import { renderLoginPage, initLoginEvents } from "./pages/Login.js";
 import { renderVerifyEmailPage, initVerifyEmailEvents } from "./pages/VerifyEmail.js";
 import { renderAccountPage, initAccountEvents } from "./pages/Account.js";
 
+// Phase 4: Functional University Motorcycle Ride-Sharing Platform
+import { renderDashboardPage, initDashboardEvents } from "./pages/Dashboard.js";
+import { renderProfilePage, initProfileEvents } from "./pages/Profile.js";
+import { renderBecomeRiderPage, initBecomeRiderEvents } from "./pages/BecomeRider.js";
+import { renderMotorcyclesPage, initMotorcyclesEvents } from "./pages/Motorcycles.js";
+import { renderOfferRidePage, initOfferRideEvents } from "./pages/OfferRide.js";
+import { renderFindRidePage, initFindRideEvents } from "./pages/FindRide.js";
+import { renderRideDetailsPage, initRideDetailsEvents } from "./pages/RideDetails.js";
+import { renderMyRidesPage, initMyRidesEvents } from "./pages/MyRides.js";
+import { renderNotificationsPage, initNotificationsEvents } from "./pages/Notifications.js";
+
+
 // Admin Portal Pages (Phase 3 Enterprise Architecture - 22 Areas)
 import { renderAdminLoginPage, initAdminLoginEvents } from "./pages/admin/AdminLogin.js";
 import { renderAdminDashboardPage, initAdminDashboardEvents } from "./pages/admin/AdminDashboard.js";
@@ -148,6 +160,79 @@ const routes = {
       initAccountEvents();
     },
   },
+
+  // Phase 4: Student & Rider Platform Routes
+  dashboard: {
+    title: "Student Mobility Dashboard | Varsity Chaka",
+    render: renderDashboardPage,
+    protected: true,
+    init: () => {
+      initDashboardEvents();
+    },
+  },
+  profile: {
+    title: "My Profile & Verification | Varsity Chaka",
+    render: renderProfilePage,
+    protected: true,
+    init: () => {
+      initProfileEvents();
+    },
+  },
+  "become-a-rider": {
+    title: "Apply to Become a Verified Rider | Varsity Chaka",
+    render: renderBecomeRiderPage,
+    protected: true,
+    init: () => {
+      initBecomeRiderEvents();
+    },
+  },
+  "my-motorcycles": {
+    title: "My Registered Motorcycles | Varsity Chaka",
+    render: renderMotorcyclesPage,
+    protected: true,
+    init: () => {
+      initMotorcyclesEvents();
+    },
+  },
+  "offer-ride": {
+    title: "Offer a Campus Ride | Varsity Chaka",
+    render: renderOfferRidePage,
+    protected: true,
+    init: () => {
+      initOfferRideEvents();
+    },
+  },
+  "find-ride": {
+    title: "Find a University Ride | Varsity Chaka",
+    render: renderFindRidePage,
+    init: () => {
+      initFindRideEvents();
+    },
+  },
+  "rides/details": {
+    title: "Ride Details | Varsity Chaka",
+    render: renderRideDetailsPage,
+    init: () => {
+      initRideDetailsEvents();
+    },
+  },
+  "my-rides": {
+    title: "My Rides & Requests | Varsity Chaka",
+    render: renderMyRidesPage,
+    protected: true,
+    init: () => {
+      initMyRidesEvents();
+    },
+  },
+  notifications: {
+    title: "Notifications | Varsity Chaka",
+    render: renderNotificationsPage,
+    protected: true,
+    init: () => {
+      initNotificationsEvents();
+    },
+  },
+
 
   // Admin Portal Routes (Phase 3 Enterprise Architecture - 22 Areas)
   "admin/login": {
@@ -1104,6 +1189,9 @@ export function getActiveRouteKey() {
   }
   if (hash.startsWith("admin/")) {
     return "admin/dashboard";
+  }
+  if (hash.startsWith("rides/")) {
+    return "rides/details";
   }
   const firstPart = hash.split("/")[0];
   return firstPart in routes ? firstPart : "home";

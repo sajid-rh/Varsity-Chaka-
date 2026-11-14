@@ -23,9 +23,23 @@ router = APIRouter()
 
 
 def build_user_response(user: User) -> UserResponse:
-    """Helper to assemble a clean, safe UserResponse populated with university details."""
+    """Helper to assemble a clean, safe UserResponse populated with university details and profile completion."""
     uni_name = user.university.name if user.university else None
     uni_slug = user.university.slug if user.university else None
+
+    score = 0
+    if getattr(user, "is_email_verified", False):
+        score += 20
+    if getattr(user, "phone", None):
+        score += 20
+    if getattr(user, "student_id", None):
+        score += 20
+    if getattr(user, "emergency_contact_name", None) and getattr(user, "emergency_contact_phone", None):
+        score += 20
+    if getattr(user, "profile_photo", None) or getattr(user, "bio", None):
+        score += 20
+    pct = max(20, min(100, score))
+
     return UserResponse(
         id=user.id,
         university_id=user.university_id,
@@ -35,11 +49,26 @@ def build_user_response(user: User) -> UserResponse:
         username=user.username,
         email=user.email,
         student_id=user.student_id,
+        phone=getattr(user, "phone", None),
+        department=getattr(user, "department", None),
+        batch=getattr(user, "batch", None),
+        bio=getattr(user, "bio", None),
+        profile_photo=getattr(user, "profile_photo", None),
+        emergency_contact_name=getattr(user, "emergency_contact_name", None),
+        emergency_contact_phone=getattr(user, "emergency_contact_phone", None),
+        gender=getattr(user, "gender", None),
         role=user.role,
         is_rider=user.is_rider,
         is_passenger=user.is_passenger,
+        rider_verification_status=getattr(user, "rider_verification_status", "unverified"),
+        driving_license_number=getattr(user, "driving_license_number", None),
+        driving_license_expiry=getattr(user, "driving_license_expiry", None),
+        student_id_verified=getattr(user, "student_id_verified", False),
+        rating_avg=getattr(user, "rating_avg", 5.0),
+        rating_count=getattr(user, "rating_count", 0),
         is_email_verified=user.is_email_verified,
         is_active=user.is_active,
+        profile_completion_percentage=pct,
         created_at=user.created_at,
         updated_at=user.updated_at,
     )

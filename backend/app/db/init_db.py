@@ -23,6 +23,38 @@ INITIAL_UNIVERSITIES = [
 ]
 
 
+def _migrate_columns():
+    """Idempotently add new Phase 4 columns to existing tables if needed."""
+    from sqlalchemy import inspect, text
+    inspector = inspect(engine)
+    if "users" in inspector.get_table_names():
+        existing_cols = {col["name"] for col in inspector.get_columns("users")}
+        columns_to_add = [
+            ("phone", "VARCHAR(20)"),
+            ("department", "VARCHAR(100)"),
+            ("batch", "VARCHAR(50)"),
+            ("bio", "VARCHAR(255)"),
+            ("profile_photo", "TEXT"),
+            ("emergency_contact_name", "VARCHAR(100)"),
+            ("emergency_contact_phone", "VARCHAR(20)"),
+            ("gender", "VARCHAR(20)"),
+            ("rider_verification_status", "VARCHAR(20) DEFAULT 'unverified'"),
+            ("driving_license_number", "VARCHAR(100)"),
+            ("driving_license_expiry", "VARCHAR(50)"),
+            ("student_id_verified", "BOOLEAN DEFAULT 0"),
+            ("rating_avg", "FLOAT DEFAULT 5.0"),
+            ("rating_count", "INTEGER DEFAULT 0"),
+        ]
+        with engine.begin() as conn:
+            for col_name, col_type in columns_to_add:
+                if col_name not in existing_cols:
+                    try:
+                        conn.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_type}"))
+                        logger.info("Migrated users table: added column %s", col_name)
+                    except Exception as err:
+                        logger.warning("Could not add column %s to users table: %s", col_name, err)
+
+
 def init_db(db: Session = None) -> None:
     """
     Initializes database tables, seeds the first university tenant (DIU),
@@ -31,6 +63,7 @@ def init_db(db: Session = None) -> None:
     """
     # Ensure tables are created if running directly without alembic in dev
     Base.metadata.create_all(bind=engine)
+    _migrate_columns()
 
     close_session = False
     if db is None:

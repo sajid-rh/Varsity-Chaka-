@@ -137,6 +137,21 @@ export function renderNavbar(activeRoute = "home") {
               }
             </button>
 
+            ${
+              loggedIn
+                ? `
+                  <!-- NOTIFICATIONS BELL -->
+                  <a href="#/notifications" class="nav-icon-btn nav-notif-btn" id="nav-notif-btn" title="${t("nav_notifications")}" aria-label="Notifications" style="position: relative;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span id="nav-notif-badge" style="display: none; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; border: 2px solid var(--card-bg);"></span>
+                  </a>
+                `
+                : ""
+            }
+
             <!-- ACCOUNT / PROFILE AREA -->
             <div class="nav-account-dropdown" id="nav-account-wrapper">
               ${
@@ -187,20 +202,20 @@ export function renderNavbar(activeRoute = "home") {
                       </div>
                       <div class="account-popover-divider"></div>
                       <ul class="account-popover-links">
-                        <li>
-                          <a href="${accountDest}" class="account-popover-link">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                              <rect x="3" y="3" width="7" height="7"></rect>
-                              <rect x="14" y="3" width="7" height="7"></rect>
-                              <rect x="14" y="14" width="7" height="7"></rect>
-                              <rect x="3" y="14" width="7" height="7"></rect>
-                            </svg>
-                            <span>${admin ? t("nav_admin") : t("nav_account")}</span>
-                          </a>
-                        </li>
                         ${
                           admin
                             ? `
+                              <li>
+                                <a href="#/admin/dashboard" class="account-popover-link">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="7" height="7"></rect>
+                                    <rect x="14" y="3" width="7" height="7"></rect>
+                                    <rect x="14" y="14" width="7" height="7"></rect>
+                                    <rect x="3" y="14" width="7" height="7"></rect>
+                                  </svg>
+                                  <span>${t("nav_admin")}</span>
+                                </a>
+                              </li>
                               <li>
                                 <a href="#/admin/verification" class="account-popover-link">
                                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -211,7 +226,75 @@ export function renderNavbar(activeRoute = "home") {
                                 </a>
                               </li>
                             `
-                            : ""
+                            : `
+                              <li>
+                                <a href="#/dashboard" class="account-popover-link">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="7" height="7"></rect>
+                                    <rect x="14" y="3" width="7" height="7"></rect>
+                                    <rect x="14" y="14" width="7" height="7"></rect>
+                                    <rect x="3" y="14" width="7" height="7"></rect>
+                                  </svg>
+                                  <span>${t("nav_dashboard")}</span>
+                                </a>
+                              </li>
+                              <li>
+                                <a href="#/profile" class="account-popover-link">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                  </svg>
+                                  <span>${t("nav_my_profile")}</span>
+                                </a>
+                              </li>
+                              <li>
+                                <a href="#/my-rides" class="account-popover-link">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                  </svg>
+                                  <span>${t("nav_my_rides")}</span>
+                                </a>
+                              </li>
+                              <li>
+                                <a href="#/find-ride" class="account-popover-link">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                  </svg>
+                                  <span>${t("nav_find_ride")}</span>
+                                </a>
+                              </li>
+                              <li>
+                                <a href="#/offer-ride" class="account-popover-link">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="6" cy="17" r="4"></circle>
+                                    <circle cx="18" cy="17" r="4"></circle>
+                                    <path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path>
+                                  </svg>
+                                  <span>${t("nav_offer_ride")}</span>
+                                </a>
+                              </li>
+                              <li>
+                                <a href="#/my-motorcycles" class="account-popover-link">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                  </svg>
+                                  <span>${t("nav_my_motorcycles")}</span>
+                                </a>
+                              </li>
+                              <li>
+                                <a href="#/notifications" class="account-popover-link">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                  </svg>
+                                  <span>${t("nav_notifications")}</span>
+                                </a>
+                              </li>
+                            `
                         }
                         <li>
                           <a href="#/safety" class="account-popover-link">
@@ -434,6 +517,20 @@ export function initNavbarEvents() {
 
   // Backend Health Check
   checkBackendHealth();
+
+  // Check unread notifications for logged-in user
+  if (isAuthenticated()) {
+    fetchWithAuth("/api/v1/notifications")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((notifs) => {
+        const unread = (notifs || []).filter((n) => !n.is_read).length;
+        const badge = document.getElementById("nav-notif-badge");
+        if (badge && unread > 0) {
+          badge.style.display = "block";
+        }
+      })
+      .catch(() => {});
+  }
 }
 
 async function checkBackendHealth() {

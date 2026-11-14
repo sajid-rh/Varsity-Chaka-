@@ -2902,5 +2902,65 @@ textarea.form-control {
   }
 }
 
+/* ==========================================================================
+   Phase 4: Functional University Ride-Sharing UI Styles
+   ========================================================================== */
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border-subtle);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ride-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(22, 163, 74, 0.4) !important;
+}
+
+.notif-card {
+  transition: all 0.2s ease;
+}
+
+.notif-card:hover {
+  transform: translateX(2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.star-rating-item {
+  transition: transform 0.15s ease, color 0.15s ease;
+  user-select: none;
+  color: #ca8a04;
+}
+
+.star-rating-item:hover {
+  transform: scale(1.2);
+}
+
+@media (max-width: 768px) {
+  .dashboard-header-card {
+    padding: 1.5rem !important;
+  }
+  .grid-4, .grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+  .grid-3 > div {
+    grid-column: span 1 !important;
+  }
+  .tabs-nav {
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+
 
 

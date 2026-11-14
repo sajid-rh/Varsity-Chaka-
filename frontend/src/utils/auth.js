@@ -54,7 +54,7 @@ export function isAdmin() {
  * Scalable for future platform roles (student, rider, passenger, admin, super_admin).
  */
 export function getRoleRedirectPath(user) {
-  if (!user || !user.role) return "#/account";
+  if (!user || !user.role) return "#/dashboard";
   const role = String(user.role).toLowerCase();
   switch (role) {
     case "admin":
@@ -62,14 +62,10 @@ export function getRoleRedirectPath(user) {
     case "university_admin":
       return "#/admin/dashboard";
     case "rider":
-      // Reserved for Rider Dashboard in future phase; falls back to account
-      return "#/account";
     case "passenger":
-      // Reserved for Passenger Dashboard in future phase; falls back to account
-      return "#/account";
     case "student":
     default:
-      return "#/account";
+      return "#/dashboard";
   }
 }
 
