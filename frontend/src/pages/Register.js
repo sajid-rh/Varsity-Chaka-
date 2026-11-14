@@ -1,4 +1,5 @@
 import { t } from "../utils/i18n.js";
+import { apiFetch } from "../utils/api.js";
 
 /**
  * Register Page View (Fully Bilingual)
@@ -104,9 +105,9 @@ export async function initRegisterEvents() {
   let universities = [];
 
   try {
-    const res = await fetch("/api/v1/universities/");
-    if (res.ok) {
-      universities = await res.json();
+    const res = await apiFetch("/api/v1/universities/");
+    if (res.ok && Array.isArray(res.data)) {
+      universities = res.data;
       if (uniSelect) {
         uniSelect.innerHTML = universities
           .map((u) => `<option value="${u.id}" data-domain="${u.email_domain}">${u.name} (@${u.email_domain})</option>`)
@@ -202,9 +203,9 @@ export async function initRegisterEvents() {
       }
 
       try {
-        const response = await fetch("/api/v1/auth/register", {
+        const result = await apiFetch("/api/v1/auth/register", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          skipAuthRedirect: true,
           body: JSON.stringify({
             full_name: name,
             university_id: uniId,
@@ -214,17 +215,17 @@ export async function initRegisterEvents() {
           }),
         });
 
-        const data = await response.json();
-
-        if (!response.ok) {
-          const errorMsg = data.error?.message || data.detail || t("auth_err_connect");
+        if (!result.ok) {
+          const errorMsg = result.isNetworkError
+            ? t("auth_err_backend_offline") || t("auth_err_connect")
+            : (result.error || t("auth_err_connect"));
           if (alertBox) {
             alertBox.textContent = errorMsg;
             alertBox.style.display = "block";
           }
         } else {
-          if (data.dev_verification_code) {
-            sessionStorage.setItem("last_dev_code", data.dev_verification_code);
+          if (result.data?.dev_verification_code) {
+            sessionStorage.setItem("last_dev_code", result.data.dev_verification_code);
           }
           sessionStorage.setItem("verify_email", email);
           window.location.hash = `#/verify-email?email=${encodeURIComponent(email)}`;

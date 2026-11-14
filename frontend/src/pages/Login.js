@@ -1,4 +1,5 @@
 import { setAuth, isAuthenticated, getUser, getRoleRedirectPath } from "../utils/auth.js";
+import { apiFetch, checkBackendHealth } from "../utils/api.js";
 import { t, getLang, toggleLang } from "../utils/i18n.js";
 
 /**
@@ -550,9 +551,9 @@ export async function initLoginEvents(initialTab = "login") {
       }
 
       try {
-        const response = await fetch("/api/v1/auth/login", {
+        const result = await apiFetch("/api/v1/auth/login", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          skipAuthRedirect: true,
           body: JSON.stringify({
             username_or_email: usernameOrEmail,
             password: password,
@@ -560,10 +561,22 @@ export async function initLoginEvents(initialTab = "login") {
           }),
         });
 
-        const data = await response.json();
+        if (!result.ok) {
+          let errorMsg = "";
+          if (result.isNetworkError) {
+            errorMsg = t("auth_err_backend_offline") || t("auth_err_connect");
+          } else if (result.status === 401) {
+            errorMsg = result.error || t("auth_err_invalid_creds");
+          } else if (result.status === 403) {
+            errorMsg = result.error || t("auth_err_unverified");
+          } else if (result.status === 503) {
+            errorMsg = result.error || t("auth_err_backend_offline");
+          } else if (result.status >= 500) {
+            errorMsg = result.error || t("auth_err_server");
+          } else {
+            errorMsg = result.error || t("auth_err_connect");
+          }
 
-        if (!response.ok) {
-          const errorMsg = data.error?.message || data.detail || t("auth_err_connect");
           if (alertBox) {
             alertBox.className = "form-feedback error";
             alertBox.style.backgroundColor = "var(--danger-bg)";
@@ -574,6 +587,7 @@ export async function initLoginEvents(initialTab = "login") {
           }
 
           if (
+            result.status === 403 ||
             errorMsg.toLowerCase().includes("not been verified") ||
             errorMsg.toLowerCase().includes("unverified")
           ) {
@@ -584,8 +598,8 @@ export async function initLoginEvents(initialTab = "login") {
           }
         } else {
           // Persist session and perform role-based redirect
-          setAuth(data.access_token, data.user, rememberMe);
-          const targetRoute = getRoleRedirectPath(data.user);
+          setAuth(result.data.access_token, result.data.user, rememberMe);
+          const targetRoute = getRoleRedirectPath(result.data.user);
           window.location.hash = targetRoute;
         }
       } catch (err) {
@@ -640,9 +654,9 @@ export async function initLoginEvents(initialTab = "login") {
   async function loadUniversities() {
     if (universitiesLoaded || !regUni) return;
     try {
-      const res = await fetch("/api/v1/universities/");
-      if (res.ok) {
-        const universities = await res.json();
+      const res = await apiFetch("/api/v1/universities/");
+      if (res.ok && Array.isArray(res.data)) {
+        const universities = res.data;
         regUni.innerHTML = universities
           .map(
             (u) =>
@@ -825,9 +839,9 @@ export async function initLoginEvents(initialTab = "login") {
       }
 
       try {
-        const response = await fetch("/api/v1/auth/register", {
+        const result = await apiFetch("/api/v1/auth/register", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          skipAuthRedirect: true,
           body: JSON.stringify({
             full_name: name,
             username: username,
@@ -838,10 +852,15 @@ export async function initLoginEvents(initialTab = "login") {
           }),
         });
 
-        const data = await response.json();
-
-        if (!response.ok) {
-          const errorMsg = data.error?.message || data.detail || t("auth_err_connect");
+        if (!result.ok) {
+          let errorMsg = "";
+          if (result.isNetworkError) {
+            errorMsg = t("auth_err_backend_offline") || t("auth_err_connect");
+          } else if (result.status === 503) {
+            errorMsg = result.error || t("auth_err_backend_offline");
+          } else {
+            errorMsg = result.error || t("auth_err_connect");
+          }
           if (alertBox) {
             alertBox.className = "form-feedback error";
             alertBox.style.backgroundColor = "var(--danger-bg)";
@@ -851,8 +870,8 @@ export async function initLoginEvents(initialTab = "login") {
             alertBox.style.display = "block";
           }
         } else {
-          if (data.dev_verification_code) {
-            sessionStorage.setItem("last_dev_code", data.dev_verification_code);
+          if (result.data?.dev_verification_code) {
+            sessionStorage.setItem("last_dev_code", result.data.dev_verification_code);
           }
           sessionStorage.setItem("verify_email", email);
           window.location.hash = `#/verify-email?email=${encodeURIComponent(email)}`;

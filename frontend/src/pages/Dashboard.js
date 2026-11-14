@@ -96,40 +96,14 @@ export function renderDashboardPage() {
               </div>
             </div>
 
-            <!-- Right: Mode Switcher & Primary Action Buttons -->
-            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.85rem; flex-wrap: wrap;">
-              
-              <!-- Segmented Control Mode Switcher -->
-              <div class="dash-mode-switcher-wrap" role="group" aria-label="${t('dash_mode_switcher_label')}">
-                <button type="button" id="btn-mode-passenger" class="dash-mode-btn ${!isRiderActive ? 'active' : ''}">
-                  <span>🧑🎓</span>
-                  <span>${t('dash_mode_passenger')}</span>
-                </button>
-                <button type="button" id="btn-mode-rider" class="dash-mode-btn ${isRiderActive ? 'active' : ''}">
-                  <span>🏍️</span>
-                  <span>${t('dash_mode_rider')}</span>
-                </button>
-              </div>
-
-              <!-- Contextual Action Buttons depending on Mode -->
-              <div id="dash-hero-actions-container" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                ${isRiderActive ? `
-                  <a href="#/offer-ride" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: #10b981; border: 1px solid #34d399; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); text-decoration: none; color: #fff;">
-                    ➕ <span>${t('dash_btn_offer_ride')}</span>
-                  </a>
-                  <a href="#/my-motorcycles" class="btn" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; backdrop-filter: blur(4px);">
-                    🏍️ <span>${t('nav_my_motorcycles')}</span>
-                  </a>
-                ` : `
-                  <a href="#/find-ride" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: #10b981; border: 1px solid #34d399; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); text-decoration: none; color: #fff;">
-                    🔍 <span>${t('dash_btn_find_ride')}</span>
-                  </a>
-                  <a href="${isApprovedRider ? '#/offer-ride' : '#/become-a-rider'}" class="btn" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; backdrop-filter: blur(4px);">
-                    ${isApprovedRider ? '➕ <span>' + t('dash_btn_offer_ride') + '</span>' : '🏍️ <span>' + t('dash_btn_become_rider') + '</span>'}
-                  </a>
-                `}
-              </div>
-
+            <!-- Right: Primary CTAs -->
+            <div id="dash-hero-actions-container" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <a href="#/find-ride" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: #10b981; border: 1px solid #34d399; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); text-decoration: none; color: #fff;">
+                🔍 <span>${t('dash_btn_find_ride')}</span>
+              </a>
+              <a href="${isApprovedRider ? '#/offer-ride' : '#/become-a-rider'}" class="btn" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; backdrop-filter: blur(4px);">
+                ${isApprovedRider ? '➕ <span>' + t('dash_btn_offer_ride') + '</span>' : '🏍️ <span>' + t('dash_btn_become_rider') + '</span>'}
+              </a>
             </div>
 
           </div>
@@ -149,7 +123,7 @@ export function renderDashboardPage() {
                 ${completionPoints < 100 ? t('dash_complete_profile') : t('dash_edit_profile')} →
               </a>
               <span style="opacity: 0.35;">•</span>
-              <span>${isRiderActive ? t('dash_mode_rider_active_tip') : t('dash_mode_passenger_active_tip')}</span>
+              <span>${t('dash_safety_verified_label')}</span>
             </div>
           </div>
         </div>

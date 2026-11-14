@@ -385,6 +385,10 @@ export const translations = {
     auth_unverified_btn: "Complete verification with 6-digit code →",
     auth_reset_notice: "Password Reset: To protect university student identity, password resets are processed via institutional verification. Please contact DIU campus administration or email support@varsitychaka.com.",
     auth_err_connect: "Unable to connect to authentication server. Please check backend status.",
+    auth_err_backend_offline: "Backend server is unreachable (http://127.0.0.1:8000). Please start the backend server: uvicorn app.main:app",
+    auth_err_invalid_creds: "Invalid username, email, or password. Please verify your credentials and try again.",
+    auth_err_unverified: "Your university email has not been verified yet. Please complete verification before logging in.",
+    auth_err_server: "Authentication service encountered an unexpected error. Please try again shortly.",
     auth_err_ident: "Please enter your username or university email.",
     auth_err_pass: "Please enter your password.",
 
@@ -1329,6 +1333,10 @@ export const translations = {
     auth_unverified_btn: "৬ ডিজিটের কোড দিয়ে ভেরিফিকেশন সম্পন্ন করুন →",
     auth_reset_notice: "পাসওয়ার্ড রিসেট: বিশ্ববিদ্যালয়ের শিক্ষার্থীদের নিরাপত্তা রক্ষার্থে পাসওয়ার্ড রিসেট প্রাতিষ্ঠানিক যাচাইয়ের মাধ্যমে হয়। অনুগ্রহ করে ক্যাম্পাসের সহায়তা ডেস্কে যোগাযোগ করুন অথবা support@varsitychaka.com এ ইমেইল পাঠান।",
     auth_err_connect: "অথেনটিকেশন সার্ভারে সংযোগ করা সম্ভব হচ্ছে না। অনুগ্রহ করে ব্যাকএন্ড স্ট্যাটাস পরীক্ষা করুন।",
+    auth_err_backend_offline: "ব্যাকএন্ড সার্ভারে সংযোগ স্থাপন করা যাচ্ছে না (http://127.0.0.1:8000)। অনুগ্রহ করে ব্যাকএন্ড সার্ভার চালু আছে কি না পরীক্ষা করুন।",
+    auth_err_invalid_creds: "ইউজারনেম/ইমেইল অথবা পাসওয়ার্ড সঠিক নয়। অনুগ্রহ করে তথ্য যাচাই করে পুনরায় চেষ্টা করুন।",
+    auth_err_unverified: "আপনার প্রাতিষ্ঠানিক ইমেইল এখনো যাচাই করা হয়নি। লগইন করার পূর্বে অনুগ্রহ করে ভেরিফিকেশন সম্পন্ন করুন।",
+    auth_err_server: "অথেনটিকেশন সার্ভিসে একটি অপ্রত্যাশিত সমস্যা দেখা দিয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
     auth_err_ident: "অনুগ্রহ করে আপনার ইউজারনেম বা প্রাতিষ্ঠানিক ইমেইল দিন।",
     auth_err_pass: "অনুগ্রহ করে আপনার পাসওয়ার্ড দিন।",
 

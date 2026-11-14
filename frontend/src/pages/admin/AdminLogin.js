@@ -1,4 +1,5 @@
 import { setAuth } from "../../utils/auth.js";
+import { apiFetch } from "../../utils/api.js";
 
 /**
  * Admin Login Page View (Phase 3)
@@ -115,25 +116,30 @@ export function initAdminLoginEvents() {
     }
 
     try {
-      const res = await fetch("/api/v1/admin/login", {
+      const result = await apiFetch("/api/v1/admin/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        skipAuthRedirect: true,
         body: JSON.stringify({
           username_or_email: ident,
           password: pass,
         }),
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        const msg = data.error?.message || data.detail || "Authentication failed. Invalid administrator credentials.";
+      if (!result.ok) {
+        let msg = "";
+        if (result.isNetworkError) {
+          msg = "Unable to connect to the backend server (http://127.0.0.1:8000). Please verify it is running.";
+        } else if (result.status === 401) {
+          msg = result.error || "Authentication failed. Invalid administrator credentials.";
+        } else {
+          msg = result.error || "Authentication failed. Please check backend status.";
+        }
         if (alertBox) {
           alertBox.textContent = msg;
           alertBox.style.display = "block";
         }
       } else {
-        setAuth(data.access_token, data.user);
+        setAuth(result.data.access_token, result.data.user);
         window.location.hash = "#/admin/dashboard";
       }
     } catch (err) {

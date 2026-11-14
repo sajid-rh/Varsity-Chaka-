@@ -1,4 +1,5 @@
 import { t } from "../utils/i18n.js";
+import { apiFetch } from "../utils/api.js";
 
 /**
  * Email Verification Page View (Fully Bilingual)
@@ -116,11 +117,10 @@ export async function initVerifyEmailEvents() {
     if (!curEmail) return;
 
     try {
-      const res = await fetch(`/api/v1/auth/dev/code?email=${encodeURIComponent(curEmail)}`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.verification_code) {
-          devCode = data.verification_code;
+      const res = await apiFetch(`/api/v1/auth/dev/code?email=${encodeURIComponent(curEmail)}`);
+      if (res.ok && res.data) {
+        if (res.data.verification_code) {
+          devCode = res.data.verification_code;
           if (devCodeDisplay) devCodeDisplay.textContent = `Code: ${devCode}`;
         }
       }
@@ -180,16 +180,16 @@ export async function initVerifyEmailEvents() {
       }
 
       try {
-        const res = await fetch("/api/v1/auth/verify-email", {
+        const res = await apiFetch("/api/v1/auth/verify-email", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          skipAuthRedirect: true,
           body: JSON.stringify({ email, code }),
         });
 
-        const data = await res.json();
-
         if (!res.ok) {
-          const msg = data.error?.message || data.detail || t("auth_err_connect");
+          const msg = res.isNetworkError
+            ? t("auth_err_backend_offline") || t("verify_err_connect")
+            : (res.error || t("auth_err_connect"));
           showAlert(msg);
         } else {
           sessionStorage.removeItem("last_dev_code");
@@ -229,16 +229,15 @@ export async function initVerifyEmailEvents() {
       resendBtn.textContent = "...";
 
       try {
-        const res = await fetch("/api/v1/auth/resend-verification", {
+        const res = await apiFetch("/api/v1/auth/resend-verification", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          skipAuthRedirect: true,
           body: JSON.stringify({ email }),
         });
 
-        const data = await res.json();
         if (res.ok) {
           if (resendFeedback) {
-            resendFeedback.textContent = data.message || "New verification code has been issued.";
+            resendFeedback.textContent = res.data?.message || "New verification code has been issued.";
             resendFeedback.className = "form-feedback success";
             resendFeedback.style.display = "block";
           }

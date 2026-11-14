@@ -2,6 +2,8 @@
  * Authentication and Session State Manager for Varsity Chaka
  */
 
+import { buildApiUrl } from "./api.js";
+
 const TOKEN_KEY = "varsity_chaka_token";
 const USER_KEY = "varsity_chaka_user";
 
@@ -98,6 +100,7 @@ export function getRoleRedirectPath(user) {
 
 export async function fetchWithAuth(url, options = {}) {
   const token = getToken();
+  const resolvedUrl = buildApiUrl(url);
   const headers = {
     "Content-Type": "application/json",
     ...(options.headers || {}),
@@ -107,7 +110,7 @@ export async function fetchWithAuth(url, options = {}) {
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const response = await fetch(url, { ...options, headers });
+  const response = await fetch(resolvedUrl, { ...options, headers });
 
   if (response.status === 401) {
     // Token expired or invalid

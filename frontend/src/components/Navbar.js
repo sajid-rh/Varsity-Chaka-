@@ -1,4 +1,5 @@
 import { isAuthenticated, isAdmin, getUser, clearAuth, fetchWithAuth } from "../utils/auth.js";
+import { checkBackendHealth as verifyApiHealth } from "../utils/api.js";
 import { getTheme, toggleTheme } from "../utils/theme.js";
 import { getLang, toggleLang, t } from "../utils/i18n.js";
 
@@ -565,20 +566,16 @@ async function checkBackendHealth() {
   if (!healthText) return;
 
   try {
-    const res = await fetch("/api/health");
-    if (res.ok) {
-      const data = await res.json();
-      if (data.status === "healthy") {
-        healthText.textContent = t("nav_health_live");
-        if (healthPill) healthPill.className = "badge badge-live nav-health-badge";
-      } else {
-        healthText.textContent = t("nav_health_offline");
-      }
+    const health = await verifyApiHealth();
+    if (health.isOnline) {
+      healthText.textContent = t("nav_health_live");
+      if (healthPill) healthPill.className = "badge badge-live nav-health-badge";
     } else {
       healthText.textContent = t("nav_health_offline");
-      if (healthPill) healthPill.style.borderColor = "var(--border-subtle)";
+      if (healthPill) healthPill.className = "badge nav-health-badge";
     }
   } catch (err) {
-    healthText.textContent = t("nav_health_live");
+    healthText.textContent = t("nav_health_offline");
+    if (healthPill) healthPill.className = "badge nav-health-badge";
   }
 }

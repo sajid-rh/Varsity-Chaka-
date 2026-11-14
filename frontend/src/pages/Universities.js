@@ -1,4 +1,5 @@
 import { t } from "../utils/i18n.js";
+import { apiFetch } from "../utils/api.js";
 
 /**
  * Universities Page View (Fully Bilingual)
@@ -130,9 +131,9 @@ export async function initUniversitiesEvents() {
 
   // Attempt to fetch universities dynamically from the backend
   try {
-    const res = await fetch("/api/v1/universities");
-    if (res.ok) {
-      const universities = await res.json();
+    const res = await apiFetch("/api/v1/universities");
+    if (res.ok && Array.isArray(res.data)) {
+      const universities = res.data;
       if (indicator) {
         indicator.innerHTML = `<span class="pulse-dot"></span><span>${t("uni_tenants_online", { count: universities.length, plural: universities.length > 1 ? "s" : "" })}</span>`;
         indicator.className = "badge badge-live";

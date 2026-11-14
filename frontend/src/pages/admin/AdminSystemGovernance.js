@@ -1,6 +1,7 @@
 import { renderAdminLayout, initAdminLayoutEvents } from "../../components/AdminLayout.js";
 import { getUser, fetchWithAuth } from "../../utils/auth.js";
 import { showAdminToast } from "../../utils/adminToast.js";
+import { checkBackendHealth } from "../../utils/api.js";
 import {
   renderPageHeader,
   renderFilterBar,
@@ -487,11 +488,11 @@ export async function initAdminHealthEvents() {
     checkBtn.addEventListener("click", async () => {
       showAdminToast("Testing backend endpoints...", "info");
       try {
-        const res = await fetch("/api/v1/health");
-        if (res.ok) {
-          showAdminToast("Backend API verified operational (200 OK).", "success");
+        const health = await checkBackendHealth();
+        if (health.isOnline) {
+          showAdminToast(`Backend API operational (${health.status || "healthy"}). DB: ${health.database || "connected"}`, "success");
         } else {
-          showAdminToast("API responded with status: " + res.status, "warning");
+          showAdminToast(`API health check failed: ${health.error || health.status}`, "warning");
         }
       } catch (e) {
         showAdminToast("API health check failed.", "error");
