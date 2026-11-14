@@ -1,6 +1,5 @@
 # Varsity Chaka (ভার্সিটি চাকা)
 
-> **Phase 3: Admin Authentication & Admin Dashboard Foundation**  
 > Multi-university motorcycle ride-sharing and cost-sharing platform exclusively for verified university students.
 
 ---
