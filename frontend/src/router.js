@@ -1157,11 +1157,17 @@ export function renderApp() {
     </main>
     ${renderFooter()}
     ${renderPhase2Modal()}
+    <button id="back-to-top-btn" class="back-to-top-btn" aria-label="Back to Top" title="Back to Top">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    </button>
   `;
 
   // Initialize interactive components
   initNavbarEvents();
   initPhase2ModalEvents();
+  initBackToTopButton();
 
   if (typeof route.init === "function") {
     route.init();
@@ -1177,6 +1183,30 @@ export function renderApp() {
     }
   }
   window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function initBackToTopButton() {
+  const btn = document.getElementById("back-to-top-btn");
+  if (!btn) return;
+
+  const handleScroll = () => {
+    if (window.scrollY > 280) {
+      btn.classList.add("visible");
+    } else {
+      btn.classList.remove("visible");
+    }
+  };
+
+  if (window._bttScrollHandler) {
+    window.removeEventListener("scroll", window._bttScrollHandler);
+  }
+  window._bttScrollHandler = handleScroll;
+  window.addEventListener("scroll", handleScroll, { passive: true });
+  handleScroll();
+
+  btn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 }
 
 export function initRouter() {

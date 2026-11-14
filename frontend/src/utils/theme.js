@@ -35,3 +35,4 @@ export function initTheme() {
   const initial = getTheme();
   document.documentElement.setAttribute("data-theme", initial);
 }
+
