@@ -3926,3 +3926,192 @@ textarea.form-control {
     padding: 0 1rem;
   }
 }
+
+/* ==========================================================================
+   OFFER RIDE PREMIUM POLISH
+   ========================================================================== */
+.offer-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.offer-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.offer-input,
+.offer-select,
+.offer-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--text-main);
+  background: #ffffff;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 0.65rem;
+  padding: 0.75rem 1rem;
+  min-height: 46px;
+  line-height: 1.4;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+[data-theme="dark"] .offer-input,
+[data-theme="dark"] .offer-select,
+[data-theme="dark"] .offer-textarea {
+  background: var(--bg-card, #1e293b);
+  border-color: var(--border-subtle, rgba(255, 255, 255, 0.12));
+  color: #f1f5f9;
+}
+
+.offer-input:focus,
+.offer-select:focus,
+.offer-textarea:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.18);
+  background: #ffffff;
+}
+
+[data-theme="dark"] .offer-input:focus,
+[data-theme="dark"] .offer-select:focus,
+[data-theme="dark"] .offer-textarea:focus {
+  background: #1e293b;
+  border-color: #10b981;
+  box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.28);
+}
+
+.offer-input::placeholder,
+.offer-textarea::placeholder {
+  color: var(--text-light);
+  opacity: 0.65;
+}
+
+.offer-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.1rem;
+  padding-right: 2.75rem;
+  cursor: pointer;
+}
+
+.offer-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.offer-helper {
+  font-size: 0.77rem;
+  color: var(--text-light);
+  line-height: 1.35;
+  margin-top: 0.15rem;
+}
+
+.offer-currency-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.offer-currency-symbol {
+  position: absolute;
+  left: 1rem;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #10b981;
+  pointer-events: none;
+  user-select: none;
+}
+
+.offer-currency-input {
+  padding-left: 2.25rem !important;
+  font-weight: 700;
+  font-size: 0.98rem !important;
+}
+
+/* Seats Info Box */
+.offer-seats-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 1rem;
+  min-height: 46px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(20, 184, 166, 0.04));
+  border: 1.5px solid rgba(16, 185, 129, 0.28);
+  border-radius: 0.65rem;
+  color: var(--text-main);
+}
+
+/* Safety Equipment Option Card */
+.offer-safety-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  min-height: 46px;
+  box-sizing: border-box;
+  background: var(--bg-surface, #f8fafc);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 0.65rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+[data-theme="dark"] .offer-safety-card {
+  background: var(--bg-card, #1e293b);
+}
+
+.offer-safety-card:hover {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.04);
+}
+
+.offer-safety-card input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: #10b981;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+/* Responsive Two-Column Grid */
+.offer-grid-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .offer-grid-two {
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem !important;
+  }
+
+  .offer-footer-actions {
+    flex-direction: column-reverse !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+  }
+
+  .offer-footer-actions a,
+  .offer-footer-actions button {
+    width: 100% !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+}
+
