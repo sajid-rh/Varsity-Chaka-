@@ -66,7 +66,7 @@ export function renderMyRidesPage() {
         <div id="myrides-alert" style="display: none; padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.92rem;"></div>
 
         <!-- Tabs Navigation -->
-        <div class="tabs-nav" style="display: flex; gap: 0.5rem; border-bottom: 2px solid var(--border-subtle); margin-bottom: 2rem;">
+        <div class="tabs-nav" style="display: flex; gap: 0.5rem; border-bottom: 2px solid var(--border-subtle); margin-bottom: 2rem; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; white-space: nowrap;">
           <button id="tab-offered-btn" class="tab-btn active" style="padding: 0.75rem 1.5rem; font-weight: 700; font-size: 0.95rem; border: none; background: none; cursor: pointer; color: var(--primary); border-bottom: 3px solid var(--primary); margin-bottom: -2px;">
             🏍️ ${t("myrides_tab_offered")} (<span id="offered-count">0</span>)
           </button>

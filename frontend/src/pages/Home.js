@@ -540,7 +540,7 @@ function initSlider() {
 
   let currentIndex = 0;
   const totalSlides = slides.length;
-  const slideDuration = 1800; // 1.8 seconds auto-slide
+  const slideDuration = 4500; // 4.5 seconds auto-slide (smooth readability)
 
   function goToSlide(index) {
     currentIndex = (index + totalSlides) % totalSlides;

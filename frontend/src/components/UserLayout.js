@@ -210,7 +210,7 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
 
             <!-- Return to Public Site -->
             <a href="#/" class="user-header-portal-link" title="Visit Public Home">
-              🌐 <span class="hidden sm:inline">Campus Public Site</span>
+              🌐 <span class="user-portal-text">Campus Public Site</span>
             </a>
 
             <!-- ========================================================
