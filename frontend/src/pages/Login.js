@@ -96,7 +96,7 @@ export function renderLoginPage(initialTab = "login") {
           </div>
 
           <!-- Alert / Error Feedback Box -->
-          <div id="auth-alert" class="form-feedback error" style="display: none; padding: 0.75rem 0.9rem; border-radius: var(--radius-sm); margin-bottom: 1rem; background-color: var(--danger-bg); border: 1px solid rgba(239, 68, 68, 0.2); font-size: 0.85rem; width: 100%;"></div>
+          <div id="auth-alert" class="form-feedback error" style="display: none; padding: 0.55rem 0.85rem; border-radius: var(--radius-sm); margin-bottom: 0.75rem; background-color: var(--danger-bg); border: 1px solid rgba(239, 68, 68, 0.2); font-size: 0.82rem; width: 100%; line-height: 1.4;"></div>
 
           <!-- ============================================== -->
           <!-- LOG IN SECTION                                  -->
