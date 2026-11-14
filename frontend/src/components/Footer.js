@@ -73,7 +73,7 @@ export function renderFooter() {
               &copy; ${new Date().getFullYear()} ${t("footer_copyright")}
             </div>
             <div class="footer-credit">
-              Design & Developed by <a href="https://daffodilvarsity.edu.bd/" target="_blank" rel="noopener noreferrer" class="footer-diu-link" title="Daffodil International University (Official Website)">DIU</a> Student
+              ${t("footer_developed_by")} <a href="https://daffodilvarsity.edu.bd/" target="_blank" rel="noopener noreferrer" class="footer-diu-link" title="Daffodil International University (Official Website)">DIU</a> ${t("footer_student")}
             </div>
           </div>
         </div>

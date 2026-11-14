@@ -2,6 +2,7 @@ import { renderNavbar, initNavbarEvents } from "./components/Navbar.js";
 import { renderFooter } from "./components/Footer.js";
 import { renderPhase2Modal, initPhase2ModalEvents } from "./components/Phase2Modal.js";
 import { isAuthenticated, isAdmin } from "./utils/auth.js";
+import { t } from "./utils/i18n.js";
 
 import { renderHomePage, initHomePageEvents } from "./pages/Home.js";
 import { renderAboutPage } from "./pages/About.js";
@@ -1137,7 +1138,9 @@ export function renderApp() {
     return;
   }
 
-  document.title = route.title;
+  const titleKey = `title_${activeKey.replace(/[\/-]/g, "_")}`;
+  const translatedTitle = t(titleKey);
+  document.title = (translatedTitle && translatedTitle !== titleKey) ? translatedTitle : route.title;
 
   // 3. Render Standalone (split-screen auth) or Admin Layout views directly without student navbar/footer
   if (route.standalone || activeKey.startsWith("admin/")) {
@@ -1211,5 +1214,6 @@ function initBackToTopButton() {
 
 export function initRouter() {
   window.addEventListener("hashchange", renderApp);
+  window.addEventListener("languageChanged", renderApp);
   renderApp();
 }

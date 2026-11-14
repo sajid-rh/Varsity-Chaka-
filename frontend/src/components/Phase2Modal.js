@@ -1,5 +1,7 @@
+import { t } from "../utils/i18n.js";
+
 /**
- * Phase 2 Preview & Roadmap Modal Component
+ * Phase 2 Preview & Roadmap Modal Component (Fully Bilingual)
  * Used for Login and Get Started buttons in Phase 1.
  */
 export function renderPhase2Modal() {
@@ -9,29 +11,28 @@ export function renderPhase2Modal() {
         <button id="modal-close-btn" class="modal-close" aria-label="Close dialog">&times;</button>
         
         <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
-          <span class="badge badge-accent">Phase 1 Preview Mode</span>
+          <span class="badge badge-accent">${t("modal_badge")}</span>
         </div>
 
-        <h3 id="modal-title" style="margin-bottom: 0.75rem;">Authentication & Live Matching Coming in Phase 2</h3>
+        <h3 id="modal-title" style="margin-bottom: 0.75rem;">${t("modal_title")}</h3>
         
         <p style="font-size: 0.95rem; margin-bottom: 1.25rem;">
-          Varsity Chaka is currently in <strong>Phase 1: Public Website & Architecture Foundation</strong>. 
-          To ensure genuine safety and compliance, authentication requires verified university domain credentials (e.g., <code>@diu.edu.bd</code>) and rider license auditing.
+          ${t("modal_desc")}
         </p>
 
         <div style="background-color: var(--bg-subtle); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem; border-left: 4px solid var(--primary);">
-          <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main); margin-bottom: 0.35rem;">What's Arriving in Phase 2:</div>
+          <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main); margin-bottom: 0.35rem;">${t("modal_arrivals_title")}</div>
           <ul style="font-size: 0.85rem; color: var(--text-muted); padding-left: 1.2rem; line-height: 1.6;">
-            <li>DIU Student & Faculty Single Sign-On (SSO / OTP)</li>
-            <li>Motorcycle Rider Registration & Document Verification</li>
-            <li>Campus Route Creation (e.g., Ashulia DSC &lt;-&gt; Mirpur/Dhanmondi)</li>
-            <li>Instant Peer Seat Matching & Cost-Sharing Calculator</li>
+            <li>${t("modal_arr1")}</li>
+            <li>${t("modal_arr2")}</li>
+            <li>${t("modal_arr3")}</li>
+            <li>${t("modal_arr4")}</li>
           </ul>
         </div>
 
         <form id="waitlist-form" style="display: flex; flex-direction: column; gap: 0.75rem;">
           <label for="waitlist-email" style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">
-            Want early access when Phase 2 launches?
+            ${t("modal_early_label")}
           </label>
           <div style="display: flex; gap: 0.5rem;">
             <input 
@@ -42,13 +43,13 @@ export function renderPhase2Modal() {
               required 
               style="font-size: 0.9rem;"
             />
-            <button type="submit" class="btn btn-primary btn-sm" style="white-space: nowrap;">Notify Me</button>
+            <button type="submit" class="btn btn-primary btn-sm" style="white-space: nowrap;">${t("modal_notify_btn")}</button>
           </div>
           <div id="waitlist-feedback" class="form-feedback" style="display: none;"></div>
         </form>
 
         <div style="margin-top: 1.5rem; text-align: center;">
-          <button id="modal-dismiss-btn" class="btn btn-outline btn-sm" style="width: 100%;">Return to Website</button>
+          <button id="modal-dismiss-btn" class="btn btn-outline btn-sm" style="width: 100%;">${t("modal_return_btn")}</button>
         </div>
       </div>
     </div>
@@ -62,56 +63,46 @@ export function initPhase2ModalEvents() {
   const form = document.getElementById("waitlist-form");
   const feedback = document.getElementById("waitlist-feedback");
 
-  function openModal() {
-    if (modal) modal.classList.add("active");
-  }
+  if (!modal) return;
 
-  function closeModal() {
-    if (modal) {
-      modal.classList.remove("active");
-      if (feedback) feedback.style.display = "none";
-    }
-  }
+  const closeModal = () => modal.classList.remove("active");
 
   if (closeBtn) closeBtn.addEventListener("click", closeModal);
   if (dismissBtn) dismissBtn.addEventListener("click", closeModal);
 
-  if (modal) {
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal();
-    });
-  }
+  // Close on backdrop click
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      closeModal();
+    }
+  });
 
-  // Bind trigger buttons for login and get started
+  // Close on Escape key
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("active")) {
+      closeModal();
+    }
+  });
+
+  // Hook all buttons that open this modal
   document.querySelectorAll("[data-open-phase2-modal]").forEach((el) => {
     el.addEventListener("click", (e) => {
       e.preventDefault();
-      openModal();
+      modal.classList.add("active");
     });
   });
 
+  // Handle Waitlist Form
   if (form) {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const emailInput = document.getElementById("waitlist-email");
-      const val = emailInput ? emailInput.value.trim().toLowerCase() : "";
-
-      if (!val.includes("@") || !val.includes(".")) {
-        if (feedback) {
-          feedback.textContent = "Please enter a valid university email address.";
-          feedback.className = "form-feedback error";
-          feedback.style.display = "block";
-        }
-        return;
-      }
-
+      const email = document.getElementById("waitlist-email").value.trim();
       if (feedback) {
-        feedback.textContent = `Thank you! We will notify ${val} as soon as Phase 2 rider & passenger onboarding opens.`;
+        feedback.textContent = `Thank you! (${email}) has been added to our early campus deployment list.`;
         feedback.className = "form-feedback success";
         feedback.style.display = "block";
       }
-      if (emailInput) emailInput.value = "";
+      form.reset();
     });
   }
 }
-

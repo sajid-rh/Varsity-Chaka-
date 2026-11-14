@@ -1,5 +1,7 @@
+import { t } from "../utils/i18n.js";
+
 /**
- * Contact Page View
+ * Contact Page View (Fully Bilingual)
  * Frontend contact form with validation and campus support details
  */
 export function renderContactPage() {
@@ -7,10 +9,10 @@ export function renderContactPage() {
     <!-- HEADER -->
     <section class="section section-muted" style="padding-top: 4rem; padding-bottom: 3.5rem;">
       <div class="container text-center" style="max-width: 800px;">
-        <span class="badge badge-primary">Get in Touch</span>
-        <h1 style="margin: 1rem 0 1.25rem 0;">Campus Support & Inquiries</h1>
+        <span class="badge badge-primary">${t("contact_badge")}</span>
+        <h1 style="margin: 1rem 0 1.25rem 0;">${t("contact_title")}</h1>
         <p style="font-size: 1.15rem;">
-          Have questions about the pilot launch, student verification, or campus routes? Our campus coordination team is here to assist.
+          ${t("contact_desc")}
         </p>
       </div>
     </section>
@@ -22,10 +24,10 @@ export function renderContactPage() {
           
           <!-- Contact Information & Campus Hubs -->
           <div>
-            <span class="badge badge-accent">Direct Assistance</span>
-            <h2 style="margin: 0.75rem 0 1.25rem 0;">We're Here on Campus</h2>
+            <span class="badge badge-accent">${t("contact_assist_badge")}</span>
+            <h2 style="margin: 0.75rem 0 1.25rem 0;">${t("contact_assist_title")}</h2>
             <p style="margin-bottom: 2rem;">
-              Varsity Chaka works directly with student communities. You can connect with our campus coordinators or reach out via our student support desk.
+              ${t("contact_assist_desc")}
             </p>
 
             <div style="display: flex; flex-direction: column; gap: 1.75rem;">
@@ -39,9 +41,9 @@ export function renderContactPage() {
                   </svg>
                 </div>
                 <div>
-                  <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">DIU Daffodil Smart City Hub</h3>
-                  <p style="font-size: 0.92rem; margin-bottom: 0.2rem;">Ashulia, Birulia, Savar, Dhaka</p>
-                  <span style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">Student Affairs & Innovation Zone</span>
+                  <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">${t("contact_hub1_title")}</h3>
+                  <p style="font-size: 0.92rem; margin-bottom: 0.2rem;">${t("contact_hub1_addr")}</p>
+                  <span style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">${t("contact_hub1_role")}</span>
                 </div>
               </div>
 
@@ -54,9 +56,9 @@ export function renderContactPage() {
                   </svg>
                 </div>
                 <div>
-                  <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">DIU Dhanmondi Campus Hub</h3>
-                  <p style="font-size: 0.92rem; margin-bottom: 0.2rem;">Sobhanbag / Shukrabad, Dhanmondi, Dhaka</p>
-                  <span style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">Information Desk & Transit Help</span>
+                  <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">${t("contact_hub2_title")}</h3>
+                  <p style="font-size: 0.92rem; margin-bottom: 0.2rem;">${t("contact_hub2_addr")}</p>
+                  <span style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">${t("contact_hub2_role")}</span>
                 </div>
               </div>
 
@@ -69,9 +71,9 @@ export function renderContactPage() {
                   </svg>
                 </div>
                 <div>
-                  <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">Electronic Support Desk</h3>
-                  <p style="font-size: 0.92rem; margin-bottom: 0.2rem;">support@varsitychaka.com</p>
-                  <span style="font-size: 0.85rem; color: var(--text-light);">Response window: Typically within 24 hours</span>
+                  <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">${t("contact_hub3_title")}</h3>
+                  <p style="font-size: 0.92rem; margin-bottom: 0.2rem;">${t("contact_hub3_addr")}</p>
+                  <span style="font-size: 0.85rem; color: var(--text-light);">${t("contact_hub3_role")}</span>
                 </div>
               </div>
 
@@ -80,47 +82,47 @@ export function renderContactPage() {
 
           <!-- Contact Form Card -->
           <div class="card" style="padding: 2.5rem;">
-            <h3 style="margin-bottom: 0.5rem;">Send a Message</h3>
-            <p style="font-size: 0.92rem; margin-bottom: 1.5rem;">Fill out the form below and our campus team will get back to you.</p>
+            <h3 style="margin-bottom: 0.5rem;">${t("contact_form_title")}</h3>
+            <p style="font-size: 0.92rem; margin-bottom: 1.5rem;">${t("contact_form_desc")}</p>
 
             <form id="contact-form" novalidate>
               <div class="form-group">
-                <label class="form-label" for="contact-name">Full Name <span style="color: var(--danger);">*</span></label>
-                <input type="text" id="contact-name" class="form-control" placeholder="e.g. Tanvir Ahmed" required />
+                <label class="form-label" for="contact-name">${t("contact_name_label")} <span style="color: var(--danger);">*</span></label>
+                <input type="text" id="contact-name" class="form-control" placeholder="${t("contact_name_ph")}" required />
                 <div class="form-feedback error" id="name-error" style="display: none;"></div>
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="contact-email">University Email <span style="color: var(--danger);">*</span></label>
-                <input type="email" id="contact-email" class="form-control" placeholder="tanvir.cse@diu.edu.bd" required />
+                <label class="form-label" for="contact-email">${t("contact_email_label")} <span style="color: var(--danger);">*</span></label>
+                <input type="email" id="contact-email" class="form-control" placeholder="${t("contact_email_ph")}" required />
                 <div class="form-feedback error" id="email-error" style="display: none;"></div>
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="contact-role">Role / Campus Affiliation</label>
+                <label class="form-label" for="contact-role">${t("contact_role_label")}</label>
                 <select id="contact-role" class="form-control">
-                  <option value="student">DIU Student</option>
-                  <option value="faculty">Faculty / Teacher</option>
-                  <option value="staff">Administrative Staff</option>
-                  <option value="other_uni">Student from Another University</option>
-                  <option value="other">General Inquirer</option>
+                  <option value="student">${t("contact_role_student")}</option>
+                  <option value="faculty">${t("contact_role_faculty")}</option>
+                  <option value="staff">${t("contact_role_staff")}</option>
+                  <option value="other_uni">${t("contact_role_other_uni")}</option>
+                  <option value="other">${t("contact_role_other")}</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="contact-subject">Subject <span style="color: var(--danger);">*</span></label>
-                <input type="text" id="contact-subject" class="form-control" placeholder="e.g. Inquiry about Mirpur-Ashulia route" required />
+                <label class="form-label" for="contact-subject">${t("contact_subject_label")} <span style="color: var(--danger);">*</span></label>
+                <input type="text" id="contact-subject" class="form-control" placeholder="${t("contact_subject_ph")}" required />
                 <div class="form-feedback error" id="subject-error" style="display: none;"></div>
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="contact-message">Message <span style="color: var(--danger);">*</span></label>
-                <textarea id="contact-message" class="form-control" placeholder="Please write your question or feedback..." required></textarea>
+                <label class="form-label" for="contact-message">${t("contact_message_label")} <span style="color: var(--danger);">*</span></label>
+                <textarea id="contact-message" class="form-control" placeholder="${t("contact_message_ph")}" required></textarea>
                 <div class="form-feedback error" id="message-error" style="display: none;"></div>
               </div>
 
               <button type="submit" class="btn btn-primary" style="width: 100%;">
-                <span>Submit Message</span>
+                <span>${t("contact_btn_submit")}</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="22" y1="2" x2="11" y2="13"></line>
                   <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -159,22 +161,22 @@ export function initContactEvents() {
     });
 
     if (!name.value.trim()) {
-      showError("name-error", "Please provide your full name.");
+      showError("name-error", t("contact_err_name"));
       hasError = true;
     }
 
     if (!email.value.trim() || !email.value.includes("@") || !email.value.includes(".")) {
-      showError("email-error", "Please enter a valid email address (preferably your university address).");
+      showError("email-error", t("contact_err_email"));
       hasError = true;
     }
 
     if (!subject.value.trim()) {
-      showError("subject-error", "Please enter a subject.");
+      showError("subject-error", t("contact_err_subject"));
       hasError = true;
     }
 
     if (!message.value.trim() || message.value.trim().length < 10) {
-      showError("message-error", "Please write a message of at least 10 characters.");
+      showError("message-error", t("contact_err_message"));
       hasError = true;
     }
 
@@ -182,7 +184,7 @@ export function initContactEvents() {
 
     // Show simulated success feedback
     if (successBox) {
-      successBox.textContent = `Thank you, ${name.value.trim()}! Your message has been received. Our campus support desk will reply to ${email.value.trim()} shortly.`;
+      successBox.textContent = t("contact_success", { name: name.value.trim(), email: email.value.trim() });
       successBox.style.display = "block";
     }
 
@@ -197,4 +199,3 @@ export function initContactEvents() {
     }
   }
 }
-

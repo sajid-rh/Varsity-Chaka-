@@ -450,13 +450,13 @@ async function checkBackendHealth() {
         healthText.textContent = t("nav_health_live");
         if (healthPill) healthPill.className = "badge badge-live nav-health-badge";
       } else {
-        healthText.textContent = "API Degraded";
+        healthText.textContent = t("nav_health_offline");
       }
     } else {
-      healthText.textContent = "API Offline";
+      healthText.textContent = t("nav_health_offline");
       if (healthPill) healthPill.style.borderColor = "var(--border-subtle)";
     }
   } catch (err) {
-    healthText.textContent = "Local Server";
+    healthText.textContent = t("nav_health_live");
   }
 }

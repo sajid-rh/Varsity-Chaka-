@@ -1,11 +1,14 @@
 import { setAuth, isAuthenticated, getUser, getRoleRedirectPath } from "../utils/auth.js";
+import { t, getLang, toggleLang } from "../utils/i18n.js";
 
 /**
- * Premium Compact Split-Screen Authentication View
+ * Premium Compact Split-Screen Authentication View (Fully Bilingual)
  * - Left: Varsity Chaka branding with the existing motorcycle background image
  * - Right: Balanced, full-width authentication panel with Log In & Multi-Step Sign Up
  */
 export function renderLoginPage(initialTab = "login") {
+  const currentLang = getLang();
+
   return `
     <div class="auth-page-container">
       <div class="auth-split-card">
@@ -30,18 +33,18 @@ export function renderLoginPage(initialTab = "login") {
                 <div class="auth-visual-brand-text">Varsity<span>Chaka</span></div>
               </a>
               <span class="badge" style="background: rgba(15, 23, 42, 0.65); color: #2dd4bf; border: 1px solid rgba(45, 212, 191, 0.3); font-size: 0.75rem; padding: 0.25rem 0.6rem;">
-                DIU Launch Tenant
+                ${t("auth_visual_tenant")}
               </span>
             </div>
 
             <!-- Headline & Minimal Copy -->
             <div style="margin-top: auto;">
               <h2 class="auth-visual-headline">
-                Ride Smarter.<br />
-                <span>Travel Together.</span>
+                ${t("auth_visual_title1")}<br />
+                <span>${t("auth_visual_title2")}</span>
               </h2>
               <p class="auth-visual-subtitle">
-                Connect with verified university students and make your daily campus commute safer, simpler, and more affordable.
+                ${t("auth_visual_subtitle")}
               </p>
             </div>
           </div>
@@ -51,16 +54,27 @@ export function renderLoginPage(initialTab = "login") {
         <div class="auth-form-panel">
           <div class="auth-form-container">
           
-          <!-- Topbar with Back to Home -->
+          <!-- Topbar with Back to Home & Language Switcher -->
           <div class="auth-form-topbar">
-            <a href="#/" class="auth-back-link" title="Return to public homepage">
+            <a href="#/" class="auth-back-link" title="${t("auth_back_to_home")}">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
-              <span>Back to Home</span>
+              <span>${t("auth_back_to_home")}</span>
             </a>
-            <span style="font-size: 0.78rem; color: var(--text-light); font-weight: 600;">Verified Campus Network</span>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <button 
+                type="button" 
+                id="auth-lang-btn" 
+                class="lang-toggle-btn" 
+                style="padding: 0.25rem 0.55rem; font-size: 0.78rem; font-weight: 700; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-card); cursor: pointer; color: var(--text-main); display: inline-flex; align-items: center; gap: 0.35rem;" 
+                title="Switch Language / ভাষা পরিবর্তন"
+              >
+                <span>${currentLang === "en" ? "বাংলা" : "ENG"}</span>
+              </button>
+              <span style="font-size: 0.78rem; color: var(--text-light); font-weight: 600;">${t("auth_campus_network")}</span>
+            </div>
           </div>
 
           <!-- Modern Tab Switcher -->
@@ -76,7 +90,7 @@ export function renderLoginPage(initialTab = "login") {
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
               </svg>
-              <span>Log In</span>
+              <span>${t("auth_tab_login")}</span>
             </button>
             <button 
               type="button" 
@@ -91,7 +105,7 @@ export function renderLoginPage(initialTab = "login") {
                 <line x1="19" y1="8" x2="19" y2="14"></line>
                 <line x1="22" y1="11" x2="16" y2="11"></line>
               </svg>
-              <span>Sign Up</span>
+              <span>${t("auth_tab_signup")}</span>
             </button>
           </div>
 
@@ -103,19 +117,19 @@ export function renderLoginPage(initialTab = "login") {
           <!-- ============================================== -->
           <div id="auth-login-section" style="${initialTab === "login" ? "display: block;" : "display: none;"}">
             <div class="auth-form-header">
-              <h1 class="auth-form-title">Welcome Back</h1>
-              <p class="auth-form-subtitle">Sign in to continue to Varsity Chaka.</p>
+              <h1 class="auth-form-title">${t("auth_login_title")}</h1>
+              <p class="auth-form-subtitle">${t("auth_login_subtitle")}</p>
             </div>
 
             <form id="login-form" novalidate style="width: 100%;">
               <!-- Identifier -->
               <div class="auth-field">
-                <label class="form-label" for="login-ident">Username or University Email</label>
+                <label class="form-label" for="login-ident">${t("auth_login_ident_label")}</label>
                 <input 
                   type="text" 
                   id="login-ident" 
                   class="form-control" 
-                  placeholder="your.name@diu.edu.bd or username" 
+                  placeholder="${t("auth_login_ident_ph")}" 
                   autocomplete="username" 
                   required 
                 />
@@ -124,13 +138,13 @@ export function renderLoginPage(initialTab = "login") {
 
               <!-- Password -->
               <div class="auth-field">
-                <label class="form-label" for="login-password">Password</label>
+                <label class="form-label" for="login-password">${t("auth_login_pass_label")}</label>
                 <div class="auth-input-wrapper">
                   <input 
                     type="password" 
                     id="login-password" 
                     class="form-control" 
-                    placeholder="Enter your password" 
+                    placeholder="${t("auth_login_pass_ph")}" 
                     autocomplete="current-password"
                     style="padding-right: 2.5rem;" 
                     required 
@@ -161,24 +175,24 @@ export function renderLoginPage(initialTab = "login") {
               <div class="auth-options-row">
                 <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; color: var(--text-muted); user-select: none;">
                   <input type="checkbox" id="login-remember" style="accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer;" checked />
-                  <span>Remember me</span>
+                  <span>${t("auth_login_remember")}</span>
                 </label>
                 <a href="javascript:void(0)" id="login-forgot-link" class="auth-forgot-link">
-                  Forgot password?
+                  ${t("auth_login_forgot")}
                 </a>
               </div>
 
               <!-- Submit Button -->
               <button type="submit" id="login-submit-btn" class="btn btn-primary auth-submit-btn">
-                <span>Log In &rarr;</span>
+                <span>${t("auth_login_btn")}</span>
               </button>
             </form>
 
             <!-- Verification helper if unverified -->
             <div id="unverified-helper" style="display: none; margin-top: 1rem; padding: 0.75rem 0.85rem; background-color: var(--accent-light); border-radius: var(--radius-sm); font-size: 0.82rem; color: #92400e; width: 100%;">
-              <div style="font-weight: 600;">University email not verified yet?</div>
+              <div style="font-weight: 600;">${t("auth_unverified_title")}</div>
               <a id="unverified-link" href="#/verify-email" style="font-weight: 700; color: #b45309; text-decoration: underline; margin-top: 0.2rem; display: inline-block;">
-                Complete verification with 6-digit code &rarr;
+                ${t("auth_unverified_btn")}
               </a>
             </div>
           </div>
@@ -192,55 +206,55 @@ export function renderLoginPage(initialTab = "login") {
             <div class="signup-step-bar">
               <div class="signup-step-item active" id="step-node-1">
                 <div class="signup-step-dot">1</div>
-                <span class="signup-step-label">Account</span>
+                <span class="signup-step-label">${t("auth_step1_label")}</span>
               </div>
               <div class="signup-step-item" id="step-node-2">
                 <div class="signup-step-dot">2</div>
-                <span class="signup-step-label">Student ID</span>
+                <span class="signup-step-label">${t("auth_step2_label")}</span>
               </div>
               <div class="signup-step-item" id="step-node-3">
                 <div class="signup-step-dot">3</div>
-                <span class="signup-step-label">Security</span>
+                <span class="signup-step-label">${t("auth_step3_label")}</span>
               </div>
             </div>
 
             <!-- STEP 1: Personal & University Info -->
             <div id="signup-step-1" class="signup-step-pane">
               <div class="auth-form-header">
-                <h2 class="auth-form-title" style="font-size: 1.55rem;">Account Information</h2>
-                <p class="auth-form-subtitle">Enter your student name and authorized university email.</p>
+                <h2 class="auth-form-title" style="font-size: 1.55rem;">${t("auth_reg_step1_title")}</h2>
+                <p class="auth-form-subtitle">${t("auth_reg_step1_subtitle")}</p>
               </div>
 
               <div class="auth-field">
-                <label class="form-label" for="reg-name">Full Name <span style="color: var(--danger);">*</span></label>
-                <input type="text" id="reg-name" class="form-control" placeholder="e.g. Tanvir Ahmed" required />
+                <label class="form-label" for="reg-name">${t("auth_reg_name_label")} <span style="color: var(--danger);">*</span></label>
+                <input type="text" id="reg-name" class="form-control" placeholder="${t("auth_reg_name_ph")}" required />
                 <div class="form-feedback error" id="reg-name-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
               </div>
 
               <div class="auth-field">
-                <label class="form-label" for="reg-username">Username <span style="font-size: 0.78rem; color: var(--text-light);">(Optional)</span></label>
-                <input type="text" id="reg-username" class="form-control" placeholder="e.g. tanvir_cse" />
+                <label class="form-label" for="reg-username">${t("auth_reg_username_label")}</label>
+                <input type="text" id="reg-username" class="form-control" placeholder="${t("auth_reg_username_ph")}" />
                 <div class="form-feedback error" id="reg-username-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
               </div>
 
               <div class="auth-field">
-                <label class="form-label" for="reg-university">Select University <span style="color: var(--danger);">*</span></label>
+                <label class="form-label" for="reg-university">${t("auth_reg_uni_label")} <span style="color: var(--danger);">*</span></label>
                 <select id="reg-university" class="form-control" required>
-                  <option value="" disabled selected>Loading universities...</option>
+                  <option value="" disabled selected>${t("auth_reg_uni_loading")}</option>
                 </select>
                 <div id="reg-domain-hint" style="font-size: 0.78rem; color: var(--primary); font-weight: 600; margin-top: 0.25rem;"></div>
                 <div class="form-feedback error" id="reg-uni-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
               </div>
 
               <div class="auth-field">
-                <label class="form-label" for="reg-email">Institutional Email Address <span style="color: var(--danger);">*</span></label>
-                <input type="email" id="reg-email" class="form-control" placeholder="your.name@diu.edu.bd" required />
+                <label class="form-label" for="reg-email">${t("auth_reg_email_label")} <span style="color: var(--danger);">*</span></label>
+                <input type="email" id="reg-email" class="form-control" placeholder="${t("auth_reg_email_ph")}" required />
                 <div class="form-feedback error" id="reg-email-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
               </div>
 
               <div class="auth-step-actions">
                 <button type="button" id="btn-to-step-2" class="btn btn-primary auth-submit-btn">
-                  <span>Continue to Student Verification &rarr;</span>
+                  <span>${t("auth_reg_btn_next_id")}</span>
                 </button>
               </div>
             </div>
@@ -248,24 +262,24 @@ export function renderLoginPage(initialTab = "login") {
             <!-- STEP 2: Student Identity Verification -->
             <div id="signup-step-2" class="signup-step-pane" style="display: none;">
               <div class="auth-form-header">
-                <h2 class="auth-form-title" style="font-size: 1.55rem;">Student Verification</h2>
-                <p class="auth-form-subtitle">Provide your campus details for community safety.</p>
+                <h2 class="auth-form-title" style="font-size: 1.55rem;">${t("auth_reg_step2_title")}</h2>
+                <p class="auth-form-subtitle">${t("auth_reg_step2_subtitle")}</p>
               </div>
 
               <div class="auth-field">
-                <label class="form-label" for="reg-student-id">Student ID / University ID <span style="color: var(--danger);">*</span></label>
-                <input type="text" id="reg-student-id" class="form-control" placeholder="e.g. 201-15-1234" required />
+                <label class="form-label" for="reg-student-id">${t("auth_reg_id_label")} <span style="color: var(--danger);">*</span></label>
+                <input type="text" id="reg-student-id" class="form-control" placeholder="${t("auth_reg_id_ph")}" required />
                 <div class="form-feedback error" id="reg-student-id-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
               </div>
 
               <div class="auth-field">
-                <label class="form-label" for="reg-dept">Academic Department <span style="font-size: 0.78rem; color: var(--text-light);">(Optional)</span></label>
-                <input type="text" id="reg-dept" class="form-control" placeholder="e.g. CSE, SWE, EEE, BBA" />
+                <label class="form-label" for="reg-dept">${t("auth_reg_dept_label")}</label>
+                <input type="text" id="reg-dept" class="form-control" placeholder="${t("auth_reg_dept_ph")}" />
               </div>
 
               <!-- Student ID Card Upload UI Area -->
               <div class="auth-field">
-                <label class="form-label">University ID Card Verification</label>
+                <label class="form-label">${t("auth_reg_card_label")}</label>
                 <div class="auth-upload-card" id="reg-upload-card">
                   <div class="auth-upload-icon">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -277,29 +291,21 @@ export function renderLoginPage(initialTab = "login") {
                     </svg>
                   </div>
                   <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);" id="upload-status-title">
-                    Upload Student ID Card Photo
+                    ${t("auth_reg_card_prompt")}
                   </div>
                   <div style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.2rem;">
-                    Supported: JPG, PNG, PDF (Up to 5MB)
-                  </div>
-                  <div style="margin-top: 0.4rem; font-size: 0.72rem; color: #0284c7; background: #f0f9ff; display: inline-block; padding: 0.15rem 0.5rem; border-radius: var(--radius-full); border: 1px solid #bae6fd;">
-                    Status: Pending Verification
+                    ${t("auth_reg_card_format")}
                   </div>
                   <input type="file" id="reg-id-card-input" accept="image/*,.pdf" style="display: none;" />
                 </div>
               </div>
 
-              <!-- Unified Account Transparency Notice -->
-              <div style="padding: 0.65rem 0.8rem; background-color: #f0fdfa; border: 1px solid #ccfbf1; border-radius: var(--radius-sm); font-size: 0.78rem; color: #0f766e; margin-bottom: 0.85rem; line-height: 1.45;">
-                <strong>Single Unified Account:</strong> Your account provides Verified Passenger access by default. Once your university email is confirmed, you can activate Rider Mode anytime from your dashboard without creating a second account.
-              </div>
-
               <div class="auth-step-actions">
                 <button type="button" id="btn-back-to-step-1" class="btn btn-outline" style="flex: 0.4; font-size: 0.9rem;">
-                  &larr; Back
+                  ${t("auth_reg_btn_back")}
                 </button>
                 <button type="button" id="btn-to-step-3" class="btn btn-primary auth-submit-btn" style="flex: 0.6;">
-                  <span>Continue to Security &rarr;</span>
+                  <span>${t("auth_reg_btn_next_sec")}</span>
                 </button>
               </div>
             </div>
@@ -307,19 +313,19 @@ export function renderLoginPage(initialTab = "login") {
             <!-- STEP 3: Security & Consent -->
             <div id="signup-step-3" class="signup-step-pane" style="display: none;">
               <div class="auth-form-header">
-                <h2 class="auth-form-title" style="font-size: 1.55rem;">Account Security</h2>
-                <p class="auth-form-subtitle">Set your password and agree to the campus safety charter.</p>
+                <h2 class="auth-form-title" style="font-size: 1.55rem;">${t("auth_reg_step3_title")}</h2>
+                <p class="auth-form-subtitle">${t("auth_reg_step3_subtitle")}</p>
               </div>
 
               <form id="signup-form" novalidate style="width: 100%;">
                 <div class="auth-field">
-                  <label class="form-label" for="reg-password">Password <span style="color: var(--danger);">*</span></label>
+                  <label class="form-label" for="reg-password">${t("auth_reg_pass_label")} <span style="color: var(--danger);">*</span></label>
                   <div class="auth-input-wrapper">
                     <input 
                       type="password" 
                       id="reg-password" 
                       class="form-control" 
-                      placeholder="At least 8 characters" 
+                      placeholder="${t("auth_reg_pass_ph")}" 
                       autocomplete="new-password"
                       style="padding-right: 2.5rem;" 
                       required 
@@ -346,13 +352,13 @@ export function renderLoginPage(initialTab = "login") {
                 </div>
 
                 <div class="auth-field">
-                  <label class="form-label" for="reg-confirm-password">Confirm Password <span style="color: var(--danger);">*</span></label>
+                  <label class="form-label" for="reg-confirm-password">${t("auth_reg_pass_conf_label")} <span style="color: var(--danger);">*</span></label>
                   <input 
                     type="password" 
                     id="reg-confirm-password" 
                     class="form-control" 
-                    placeholder="Re-type your password" 
-                    autocomplete="new-password"
+                    placeholder="${t("auth_reg_pass_conf_ph")}" 
+                    autocomplete="new-password" 
                     required 
                   />
                   <div class="form-feedback error" id="reg-confirm-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
@@ -362,17 +368,17 @@ export function renderLoginPage(initialTab = "login") {
                 <div style="margin-top: 0.85rem; margin-bottom: 1.15rem;">
                   <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; color: var(--text-muted); font-size: 0.82rem; line-height: 1.45;">
                     <input type="checkbox" id="reg-terms" style="accent-color: var(--primary); width: 16px; height: 16px; margin-top: 2px; cursor: pointer;" required checked />
-                    <span>I agree to the Varsity Chaka <strong>Terms of Service</strong> and <strong>Campus Safety Charter</strong> for verified university ride-sharing.</span>
+                    <span>${t("auth_reg_agree")}</span>
                   </label>
                   <div class="form-feedback error" id="reg-terms-error" style="display: none; margin-top: 0.25rem; font-size: 0.8rem;"></div>
                 </div>
 
                 <div class="auth-step-actions">
                   <button type="button" id="btn-back-to-step-2" class="btn btn-outline" style="flex: 0.4; font-size: 0.9rem;">
-                    &larr; Back
+                    ${t("auth_reg_btn_back")}
                   </button>
                   <button type="submit" id="reg-submit-btn" class="btn btn-primary auth-submit-btn" style="flex: 0.6;">
-                    <span>Create Account &rarr;</span>
+                    <span>${t("auth_reg_btn_submit")}</span>
                   </button>
                 </div>
               </form>
@@ -410,6 +416,14 @@ export async function initLoginEvents(initialTab = "login") {
   const loginSection = document.getElementById("auth-login-section");
   const signupSection = document.getElementById("auth-signup-section");
   const alertBox = document.getElementById("auth-alert");
+
+  // Handle Auth Language Toggle Button
+  const authLangBtn = document.getElementById("auth-lang-btn");
+  if (authLangBtn) {
+    authLangBtn.addEventListener("click", () => {
+      toggleLang();
+    });
+  }
 
   function switchTab(tab) {
     activeTab = tab;
@@ -452,9 +466,7 @@ export async function initLoginEvents(initialTab = "login") {
         alertBox.style.backgroundColor = "var(--info-bg)";
         alertBox.style.borderColor = "rgba(2, 132, 199, 0.3)";
         alertBox.style.color = "#0369a1";
-        alertBox.innerHTML = `
-          <strong>Password Reset:</strong> To protect university student identity, password resets are processed via institutional verification. Please contact DIU campus administration or email <strong>support@varsitychaka.com</strong>.
-        `;
+        alertBox.innerHTML = t("auth_reset_notice");
       }
     });
   }
@@ -521,12 +533,12 @@ export async function initLoginEvents(initialTab = "login") {
       let hasError = false;
 
       if (!usernameOrEmail) {
-        showFieldError("login-ident-error", "Please enter your username or university email.");
+        showFieldError("login-ident-error", t("auth_err_ident"));
         hasError = true;
       }
 
       if (!password) {
-        showFieldError("login-password-error", "Please enter your password.");
+        showFieldError("login-password-error", t("auth_err_pass"));
         hasError = true;
       }
 
@@ -534,7 +546,7 @@ export async function initLoginEvents(initialTab = "login") {
 
       if (loginSubmit) {
         loginSubmit.disabled = true;
-        loginSubmit.innerHTML = `<span>Signing In...</span>`;
+        loginSubmit.innerHTML = `<span>${t("auth_login_signing_in")}</span>`;
       }
 
       try {
@@ -551,7 +563,7 @@ export async function initLoginEvents(initialTab = "login") {
         const data = await response.json();
 
         if (!response.ok) {
-          const errorMsg = data.error?.message || data.detail || "Authentication failed. Please verify credentials.";
+          const errorMsg = data.error?.message || data.detail || t("auth_err_connect");
           if (alertBox) {
             alertBox.className = "form-feedback error";
             alertBox.style.backgroundColor = "var(--danger-bg)";
@@ -579,13 +591,13 @@ export async function initLoginEvents(initialTab = "login") {
       } catch (err) {
         if (alertBox) {
           alertBox.className = "form-feedback error";
-          alertBox.textContent = "Unable to connect to authentication server. Please check backend status.";
+          alertBox.textContent = t("auth_err_connect");
           alertBox.style.display = "block";
         }
       } finally {
         if (loginSubmit) {
           loginSubmit.disabled = false;
-          loginSubmit.innerHTML = `<span>Log In &rarr;</span>`;
+          loginSubmit.innerHTML = `<span>${t("auth_login_btn")}</span>`;
         }
       }
     });
@@ -597,7 +609,6 @@ export async function initLoginEvents(initialTab = "login") {
   const step1 = document.getElementById("signup-step-1");
   const step2 = document.getElementById("signup-step-2");
   const step3 = document.getElementById("signup-step-3");
-
   const node1 = document.getElementById("step-node-1");
   const node2 = document.getElementById("step-node-2");
   const node3 = document.getElementById("step-node-3");
@@ -655,7 +666,7 @@ export async function initLoginEvents(initialTab = "login") {
 
   function updateDomainHint(domain) {
     if (domainHint && domain) {
-      domainHint.innerHTML = `Authorized institutional domain: <strong>@${domain}</strong>`;
+      domainHint.innerHTML = `${t("uni_domain_label")} <strong>@${domain}</strong>`;
     }
   }
 
@@ -722,12 +733,12 @@ export async function initLoginEvents(initialTab = "login") {
       let hasError = false;
 
       if (!name || name.length < 2) {
-        showFieldError("reg-name-error", "Please enter your full name (minimum 2 characters).");
+        showFieldError("reg-name-error", t("contact_err_name"));
         hasError = true;
       }
 
       if (!uniId) {
-        showFieldError("reg-uni-error", "Please select your university.");
+        showFieldError("reg-uni-error", t("auth_reg_uni_label"));
         hasError = true;
       }
 
@@ -735,10 +746,10 @@ export async function initLoginEvents(initialTab = "login") {
       const expectedDomain = selectedOption ? selectedOption.getAttribute("data-domain") : "";
 
       if (!email || !email.includes("@")) {
-        showFieldError("reg-email-error", "Please enter a valid institutional email.");
+        showFieldError("reg-email-error", t("contact_err_email"));
         hasError = true;
       } else if (expectedDomain && !email.endsWith("@" + expectedDomain) && !email.endsWith("." + expectedDomain)) {
-        showFieldError("reg-email-error", `Email must match your university domain (@${expectedDomain}).`);
+        showFieldError("reg-email-error", `Email must match @${expectedDomain}`);
         hasError = true;
       }
 
@@ -760,7 +771,7 @@ export async function initLoginEvents(initialTab = "login") {
 
       let hasError = false;
       if (!studentId || studentId.length < 3) {
-        showFieldError("reg-student-id-error", "Please enter your official Student ID / University ID number.");
+        showFieldError("reg-student-id-error", t("auth_reg_id_label"));
         hasError = true;
       }
 
@@ -792,17 +803,17 @@ export async function initLoginEvents(initialTab = "login") {
       let hasError = false;
 
       if (!password || password.length < 8) {
-        showFieldError("reg-password-error", "Password must be at least 8 characters long.");
+        showFieldError("reg-password-error", t("auth_reg_pass_ph"));
         hasError = true;
       }
 
       if (password !== confirmPassword) {
-        showFieldError("reg-confirm-error", "Passwords do not match.");
+        showFieldError("reg-confirm-error", t("auth_reg_pass_conf_label"));
         hasError = true;
       }
 
       if (!termsAccepted) {
-        showFieldError("reg-terms-error", "You must agree to the Terms of Service and Safety Charter.");
+        showFieldError("reg-terms-error", t("auth_reg_agree"));
         hasError = true;
       }
 
@@ -810,7 +821,7 @@ export async function initLoginEvents(initialTab = "login") {
 
       if (regSubmit) {
         regSubmit.disabled = true;
-        regSubmit.innerHTML = `<span>Creating Account...</span>`;
+        regSubmit.innerHTML = `<span>${t("auth_reg_registering")}</span>`;
       }
 
       try {
@@ -830,7 +841,7 @@ export async function initLoginEvents(initialTab = "login") {
         const data = await response.json();
 
         if (!response.ok) {
-          const errorMsg = data.error?.message || data.detail || "Registration failed. Please check your inputs.";
+          const errorMsg = data.error?.message || data.detail || t("auth_err_connect");
           if (alertBox) {
             alertBox.className = "form-feedback error";
             alertBox.style.backgroundColor = "var(--danger-bg)";
@@ -849,13 +860,13 @@ export async function initLoginEvents(initialTab = "login") {
       } catch (err) {
         if (alertBox) {
           alertBox.className = "form-feedback error";
-          alertBox.textContent = "Unable to connect to registration server. Please check backend status.";
+          alertBox.textContent = t("auth_err_connect");
           alertBox.style.display = "block";
         }
       } finally {
         if (regSubmit) {
           regSubmit.disabled = false;
-          regSubmit.innerHTML = `<span>Create Account &rarr;</span>`;
+          regSubmit.innerHTML = `<span>${t("auth_reg_btn_submit")}</span>`;
         }
       }
     });

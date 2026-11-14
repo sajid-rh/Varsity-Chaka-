@@ -1,5 +1,7 @@
+import { t } from "../utils/i18n.js";
+
 /**
- * Email Verification Page View
+ * Email Verification Page View (Fully Bilingual)
  * Verifies student email using the 6-digit verification code
  */
 export function renderVerifyEmailPage() {
@@ -15,25 +17,25 @@ export function renderVerifyEmailPage() {
                 <polyline points="22,6 12,13 2,6"></polyline>
               </svg>
             </div>
-            <h1 style="font-size: 1.85rem; margin-bottom: 0.5rem;">Verify Your Email</h1>
-            <p style="font-size: 0.95rem;">Enter the 6-digit verification code to activate your student account.</p>
+            <h1 style="font-size: 1.85rem; margin-bottom: 0.5rem;">${t("verify_title")}</h1>
+            <p style="font-size: 0.95rem;">${t("verify_subtitle")}</p>
           </div>
 
           <!-- Development Mode Notification Banner -->
           <div id="dev-code-box" style="background-color: var(--info-bg); border: 1.5px dashed var(--info); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-              <span class="badge" style="background-color: var(--info); color: #fff; font-size: 0.75rem;">Development Mode</span>
-              <span style="font-size: 0.82rem; font-weight: 600; color: var(--info);">Local Verification Workflow</span>
+              <span class="badge" style="background-color: var(--info); color: #fff; font-size: 0.75rem;">${t("verify_dev_badge")}</span>
+              <span style="font-size: 0.82rem; font-weight: 600; color: var(--info);">${t("verify_dev_title")}</span>
             </div>
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
-              In local development, email delivery is simulated. Your code is printed in backend console logs or can be loaded below.
+              ${t("verify_dev_desc")}
             </p>
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
               <div id="dev-code-display" style="font-family: monospace; font-size: 1.1rem; font-weight: 800; color: var(--secondary); letter-spacing: 2px;">
                 Code: ------
               </div>
               <button id="dev-fill-btn" class="btn btn-outline btn-sm" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
-                Auto-fill Code
+                ${t("verify_dev_autofill")}
               </button>
             </div>
           </div>
@@ -45,13 +47,13 @@ export function renderVerifyEmailPage() {
           <form id="verify-form" novalidate>
             <!-- Email -->
             <div class="form-group">
-              <label class="form-label" for="verify-email">University Email</label>
+              <label class="form-label" for="verify-email">${t("verify_email_label")}</label>
               <input type="email" id="verify-email" class="form-control" placeholder="your.name@diu.edu.bd" required />
             </div>
 
             <!-- Verification Code -->
             <div class="form-group">
-              <label class="form-label" for="verify-code">6-Digit Verification Code</label>
+              <label class="form-label" for="verify-code">${t("verify_code_label")}</label>
               <input 
                 type="text" 
                 id="verify-code" 
@@ -65,20 +67,20 @@ export function renderVerifyEmailPage() {
             </div>
 
             <button type="submit" id="verify-submit-btn" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;">
-              <span>Verify & Activate Account</span>
+              <span>${t("verify_btn_submit")}</span>
             </button>
           </form>
 
           <!-- Resend Action -->
           <div style="margin-top: 1.75rem; text-align: center;">
             <button id="resend-btn" class="btn btn-outline btn-sm" style="font-size: 0.85rem;">
-              Didn't receive code? Resend Code
+              ${t("verify_resend_btn")}
             </button>
             <div id="resend-feedback" class="form-feedback" style="display: none; margin-top: 0.5rem; font-size: 0.85rem;"></div>
           </div>
 
           <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); text-align: center; font-size: 0.92rem; color: var(--text-muted);">
-            Back to <a href="#/login" style="font-weight: 600;">Log In</a>
+            <a href="#/login" style="font-weight: 600;">${t("verify_back_login")}</a>
           </div>
 
         </div>
@@ -163,18 +165,18 @@ export async function initVerifyEmailEvents() {
       const code = codeInput ? codeInput.value.trim() : "";
 
       if (!email || !email.includes("@")) {
-        showAlert("Please enter your university email.");
+        showAlert(t("contact_err_email"));
         return;
       }
 
       if (!code || code.length < 6) {
-        showAlert("Please enter the complete 6-digit verification code.");
+        showAlert(t("verify_code_label"));
         return;
       }
 
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = `<span>Verifying...</span>`;
+        submitBtn.innerHTML = `<span>${t("verify_btn_verifying")}</span>`;
       }
 
       try {
@@ -187,16 +189,16 @@ export async function initVerifyEmailEvents() {
         const data = await res.json();
 
         if (!res.ok) {
-          const msg = data.error?.message || data.detail || "Verification failed.";
+          const msg = data.error?.message || data.detail || t("auth_err_connect");
           showAlert(msg);
         } else {
           sessionStorage.removeItem("last_dev_code");
           if (successBox) {
             successBox.innerHTML = `
-              <strong>Email Verified Successfully!</strong><br />
-              Your university student account is now active.<br />
+              <strong>${t("verify_success_title")}</strong><br />
+              ${t("verify_success_sub")}<br />
               <a href="#/login?email=${encodeURIComponent(email)}" class="btn btn-primary btn-sm" style="margin-top: 0.75rem;">
-                Proceed to Log In &rarr;
+                ${t("verify_proceed_login")}
               </a>
             `;
             successBox.style.display = "block";
@@ -204,11 +206,11 @@ export async function initVerifyEmailEvents() {
           if (form) form.style.display = "none";
         }
       } catch (err) {
-        showAlert("Unable to connect to the server. Please try again.");
+        showAlert(t("verify_err_connect"));
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = `<span>Verify & Activate Account</span>`;
+          submitBtn.innerHTML = `<span>${t("verify_btn_submit")}</span>`;
         }
       }
     });
@@ -219,12 +221,12 @@ export async function initVerifyEmailEvents() {
     resendBtn.addEventListener("click", async () => {
       const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
       if (!email) {
-        showAlert("Please enter your university email first.");
+        showAlert(t("contact_err_email"));
         return;
       }
 
       resendBtn.disabled = true;
-      resendBtn.textContent = "Requesting new code...";
+      resendBtn.textContent = "...";
 
       try {
         const res = await fetch("/api/v1/auth/resend-verification", {
@@ -248,7 +250,7 @@ export async function initVerifyEmailEvents() {
         showAlert("Network error while resending verification code.");
       } finally {
         resendBtn.disabled = false;
-        resendBtn.textContent = "Didn't receive code? Resend Code";
+        resendBtn.textContent = t("verify_resend_btn");
       }
     });
   }
@@ -260,4 +262,3 @@ export async function initVerifyEmailEvents() {
     }
   }
 }
-

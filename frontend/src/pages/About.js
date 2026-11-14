@@ -1,15 +1,17 @@
+import { t } from "../utils/i18n.js";
+
 /**
- * About Page View
+ * About Page View (Fully Bilingual)
  */
 export function renderAboutPage() {
   return `
     <!-- ABOUT HEADER -->
     <section class="section section-muted" style="padding-top: 4rem; padding-bottom: 3.5rem;">
       <div class="container text-center" style="max-width: 800px;">
-        <span class="badge badge-primary">About the Platform</span>
-        <h1 style="margin: 1rem 0 1.25rem 0;">Empowering University Commuters Through Peer Mobility</h1>
+        <span class="badge badge-primary">${t("about_badge")}</span>
+        <h1 style="margin: 1rem 0 1.25rem 0;">${t("about_title")}</h1>
         <p style="font-size: 1.15rem;">
-          Varsity Chaka is a dedicated campus motorcycle ride-sharing initiative designed to turn thousands of empty motorcycle seats into affordable, safe, and community-driven transportation.
+          ${t("about_desc")}
         </p>
       </div>
     </section>
@@ -19,43 +21,43 @@ export function renderAboutPage() {
       <div class="container">
         <div class="grid grid-2" style="align-items: center; gap: 4rem;">
           <div>
-            <span class="badge badge-accent">The Challenge We Address</span>
-            <h2 style="margin: 0.75rem 0 1.25rem 0;">The Daily Campus Commute Bottleneck</h2>
+            <span class="badge badge-accent">${t("about_challenge_badge")}</span>
+            <h2 style="margin: 0.75rem 0 1.25rem 0;">${t("about_challenge_title")}</h2>
             <p style="margin-bottom: 1.25rem;">
-              University students attending decentralized or suburban campuses—such as Daffodil Smart City (Ashulia)—face grueling daily commutes. Long bus queues, sudden highway transit delays, and escalating commercial ride-hailing fares burden students with both stress and financial strain.
+              ${t("about_challenge_p1")}
             </p>
             <p style="margin-bottom: 1.25rem;">
-              At the same time, hundreds of student motorcycle owners make the exact same journey every morning and evening with a completely empty pillion seat.
+              ${t("about_challenge_p2")}
             </p>
             <p>
-              <strong>Varsity Chaka bridges this exact gap:</strong> connecting student bike owners with campus peers traveling the same route, optimizing existing road capacity without adding commercial vehicles.
+              <strong>${t("about_challenge_p3_strong")}</strong> ${t("about_challenge_p3")}
             </p>
           </div>
 
           <div style="background-color: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 2.5rem; box-shadow: var(--shadow-md);">
-            <h3 style="margin-bottom: 1.5rem; font-size: 1.35rem; color: var(--secondary);">Our Guiding Pillars</h3>
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.35rem; color: var(--secondary);">${t("about_pillars_title")}</h3>
             
             <div style="display: flex; gap: 1.25rem; margin-bottom: 1.5rem;">
               <div style="font-weight: 800; color: var(--primary); font-size: 1.25rem;">01</div>
               <div>
-                <h4 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Non-Commercial Ethics</h4>
-                <p style="font-size: 0.92rem;">Fares are pegged solely to shared fuel and maintenance costs—never surge pricing, corporate commission markups, or predatory gig models.</p>
+                <h4 style="font-size: 1.05rem; margin-bottom: 0.25rem;">${t("about_pillar1_title")}</h4>
+                <p style="font-size: 0.92rem;">${t("about_pillar1_desc")}</p>
               </div>
             </div>
 
             <div style="display: flex; gap: 1.25rem; margin-bottom: 1.5rem;">
               <div style="font-weight: 800; color: var(--primary); font-size: 1.25rem;">02</div>
               <div>
-                <h4 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Exclusively Verified Peers</h4>
-                <p style="font-size: 0.92rem;">Every user belongs to the same recognized university community, verified by official email domains and verified student IDs.</p>
+                <h4 style="font-size: 1.05rem; margin-bottom: 0.25rem;">${t("about_pillar2_title")}</h4>
+                <p style="font-size: 0.92rem;">${t("about_pillar2_desc")}</p>
               </div>
             </div>
 
             <div style="display: flex; gap: 1.25rem;">
               <div style="font-weight: 800; color: var(--primary); font-size: 1.25rem;">03</div>
               <div>
-                <h4 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Multi-University Scalability</h4>
-                <p style="font-size: 0.92rem;">While starting with Daffodil International University (DIU), our architectural foundation is multi-tenant from Day 1 to serve more campuses smoothly.</p>
+                <h4 style="font-size: 1.05rem; margin-bottom: 0.25rem;">${t("about_pillar3_title")}</h4>
+                <p style="font-size: 0.92rem;">${t("about_pillar3_desc")}</p>
               </div>
             </div>
           </div>
@@ -66,12 +68,12 @@ export function renderAboutPage() {
     <!-- MISSION STATEMENT BANNER -->
     <section class="section section-dark">
       <div class="container text-center" style="max-width: 820px;">
-        <span class="badge" style="background-color: rgba(255,255,255,0.15); color: #2dd4bf;">Our Mission</span>
+        <span class="badge" style="background-color: rgba(255,255,255,0.15); color: #2dd4bf;">${t("about_mission_badge")}</span>
         <h2 style="margin: 1rem 0 1.25rem 0; font-size: 2.1rem;">
-          "To make university commuting safe, collaborative, and affordable by uniting students through responsible peer mobility."
+          ${t("about_mission_quote")}
         </h2>
         <p style="font-size: 1.05rem; line-height: 1.7; opacity: 0.9;">
-          We envision vibrant campuses where students never miss morning presentations due to transit gridlocks, where bike owners offset their fuel expenses legitimately, and where mutual trust flourishes across student bodies.
+          ${t("about_mission_desc")}
         </p>
       </div>
     </section>
@@ -80,40 +82,39 @@ export function renderAboutPage() {
     <section class="section">
       <div class="container">
         <div class="text-center" style="max-width: 680px; margin: 0 auto 3.5rem auto;">
-          <span class="badge badge-primary">Engineering Foundation</span>
-          <h2 style="margin: 0.75rem 0 1rem 0;">Phase-by-Phase Robust Design</h2>
+          <span class="badge badge-primary">${t("about_eng_badge")}</span>
+          <h2 style="margin: 0.75rem 0 1rem 0;">${t("about_eng_title")}</h2>
           <p>
-            Varsity Chaka is engineered using clean Python FastAPI services, portable SQLAlchemy ORM, Alembic migrations, and modular frontend components.
+            ${t("about_eng_desc")}
           </p>
         </div>
 
         <div class="grid grid-3">
           <div class="card">
-            <h3 class="card-title">Phase 1: Foundation (Current)</h3>
+            <h3 class="card-title">${t("about_phase1_title")}</h3>
             <p style="font-size: 0.92rem; margin-bottom: 1rem;">
-              Public platform, multi-tenant university data modeling, health check telemetry, responsive UI design system, and launch university seeding.
+              ${t("about_phase1_desc")}
             </p>
-            <span class="badge badge-live">Live & Operational</span>
+            <span class="badge badge-live">${t("about_phase1_badge")}</span>
           </div>
 
           <div class="card" style="opacity: 0.85;">
-            <h3 class="card-title">Phase 2: Identity & Rides (Upcoming)</h3>
+            <h3 class="card-title">${t("about_phase2_title")}</h3>
             <p style="font-size: 0.92rem; margin-bottom: 1rem;">
-              Institutional email verification (@diu.edu.bd), driver document upload, route postings, seat discovery, and mutual confirmation.
+              ${t("about_phase2_desc")}
             </p>
-            <span class="badge badge-accent">In Development</span>
+            <span class="badge badge-accent">${t("about_phase2_badge")}</span>
           </div>
 
           <div class="card" style="opacity: 0.7;">
-            <h3 class="card-title">Future Phases: Scale</h3>
+            <h3 class="card-title">${t("about_phase3_title")}</h3>
             <p style="font-size: 0.92rem; margin-bottom: 1rem;">
-              Real-time route telemetry, automated emergency alerts, additional university tenant onboarding, and campus hub coordinators.
+              ${t("about_phase3_desc")}
             </p>
-            <span class="badge">Future Roadmap</span>
+            <span class="badge">${t("about_phase3_badge")}</span>
           </div>
         </div>
       </div>
     </section>
   `;
 }
-

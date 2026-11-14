@@ -23,6 +23,26 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* Bangla Typography Adjustments */
+html[lang="bn"] body {
+  line-height: 1.68;
+}
+
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] h4,
+html[lang="bn"] h5,
+html[lang="bn"] h6 {
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+html[lang="bn"] .btn,
+html[lang="bn"] .badge {
+  letter-spacing: 0;
+}
+
 #app {
   display: flex;
   flex-direction: column;
