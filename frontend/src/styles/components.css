@@ -4162,3 +4162,27 @@ textarea.form-control {
   }
 }
 
+/* ==========================================================================
+   DASHBOARD BOTTOM SECTION GRID & CARDS
+   ========================================================================== */
+.dash-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .dash-bottom-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem !important;
+  }
+}
+
+@media (max-width: 860px) {
+  .dash-two-col-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+

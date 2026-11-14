@@ -280,72 +280,72 @@ export function renderDashboardPage() {
 
           </div>
 
-          <!-- RIGHT: POPULAR CORRIDORS & INSTITUTIONAL SAFETY -->
+          <!-- RIGHT: POPULAR CAMPUS CORRIDORS -->
           <div style="display: flex; flex-direction: column; gap: 1.5rem;">
             
             <!-- SECTION D: POPULAR CAMPUS CORRIDORS -->
-            <div class="card" style="padding: 1.35rem; border-radius: 1rem;">
-              <div style="padding-bottom: 0.65rem; border-bottom: 1px solid var(--border-subtle);">
-                <h3 style="font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.35rem;">
+            <div class="card" style="padding: 1.5rem; border-radius: 1rem;">
+              <div style="padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);">
+                <h3 style="font-size: 0.92rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.45rem;">
                   🗺️ ${t('dash_popular_corridors_title')}
                 </h3>
               </div>
-              <p style="font-size: 0.75rem; color: var(--text-light); margin: 0.4rem 0 0.85rem;">${t('dash_corridors_subtext')}</p>
+              <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.45rem 0 0.95rem; line-height: 1.4;">${t('dash_corridors_subtext')}</p>
 
-              <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+              <div style="display: flex; flex-direction: column; gap: 0.75rem;">
                 
                 <!-- Corridor 1: Mirpur 10 <-> DIU Smart City -->
-                <div class="dash-corridor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0.85rem; border-radius: 0.7rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle);">
+                <div class="dash-corridor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0.95rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle);">
                   <div style="min-width: 0;">
-                    <p style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin: 0;">
+                    <p style="font-size: 0.82rem; font-weight: 800; color: var(--text-main); margin: 0;">
                       Mirpur 10 ⇄ DIU Smart City
                     </p>
-                    <p style="font-size: 0.7rem; color: var(--text-light); margin: 0.1rem 0 0;">Via Birulia • ~25 min</p>
-                    <span style="font-size: 0.75rem; font-weight: 800; color: #10b981; display: inline-block; margin-top: 0.15rem;">৳40-50</span>
+                    <p style="font-size: 0.72rem; color: var(--text-light); margin: 0.15rem 0 0;">Via Birulia • ~25 min</p>
+                    <span style="font-size: 0.78rem; font-weight: 800; color: #10b981; display: inline-block; margin-top: 0.2rem;">৳40-50</span>
                   </div>
-                  <a href="#/find-ride" class="btn btn-outline btn-sm" style="padding: 0.3rem 0.65rem; font-size: 0.75rem; font-weight: 700; border-radius: 0.5rem; flex-shrink: 0;">
+                  <a href="#/find-ride" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; border-radius: 0.55rem; flex-shrink: 0;">
                     ${t('dash_find')}
                   </a>
                 </div>
 
                 <!-- Corridor 2: Uttara House Building <-> DIU Smart City -->
-                <div class="dash-corridor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0.85rem; border-radius: 0.7rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle);">
+                <div class="dash-corridor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0.95rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle);">
                   <div style="min-width: 0;">
-                    <p style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin: 0;">
+                    <p style="font-size: 0.82rem; font-weight: 800; color: var(--text-main); margin: 0;">
                       Uttara ⇄ DIU Smart City
                     </p>
-                    <p style="font-size: 0.7rem; color: var(--text-light); margin: 0.1rem 0 0;">Via Ashulia • ~30 min</p>
-                    <span style="font-size: 0.75rem; font-weight: 800; color: #10b981; display: inline-block; margin-top: 0.15rem;">৳50-60</span>
+                    <p style="font-size: 0.72rem; color: var(--text-light); margin: 0.15rem 0 0;">Via Ashulia • ~30 min</p>
+                    <span style="font-size: 0.78rem; font-weight: 800; color: #10b981; display: inline-block; margin-top: 0.2rem;">৳50-60</span>
                   </div>
-                  <a href="#/find-ride" class="btn btn-outline btn-sm" style="padding: 0.3rem 0.65rem; font-size: 0.75rem; font-weight: 700; border-radius: 0.5rem; flex-shrink: 0;">
+                  <a href="#/find-ride" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; border-radius: 0.55rem; flex-shrink: 0;">
                     ${t('dash_find')}
                   </a>
                 </div>
 
                 <!-- Corridor 3: Dhanmondi 27 <-> DIU Smart City -->
-                <div class="dash-corridor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0.85rem; border-radius: 0.7rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle);">
+                <div class="dash-corridor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0.95rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle);">
                   <div style="min-width: 0;">
-                    <p style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin: 0;">
+                    <p style="font-size: 0.82rem; font-weight: 800; color: var(--text-main); margin: 0;">
                       Dhanmondi ⇄ DIU Smart City
                     </p>
-                    <p style="font-size: 0.7rem; color: var(--text-light); margin: 0.1rem 0 0;">Via Gabtoli Link • ~45 min</p>
-                    <span style="font-size: 0.75rem; font-weight: 800; color: #10b981; display: inline-block; margin-top: 0.15rem;">৳70-90</span>
+                    <p style="font-size: 0.72rem; color: var(--text-light); margin: 0.15rem 0 0;">Via Gabtoli Link • ~45 min</p>
+                    <span style="font-size: 0.78rem; font-weight: 800; color: #10b981; display: inline-block; margin-top: 0.2rem;">৳70-90</span>
                   </div>
-                  <a href="#/find-ride" class="btn btn-outline btn-sm" style="padding: 0.3rem 0.65rem; font-size: 0.75rem; font-weight: 700; border-radius: 0.5rem; flex-shrink: 0;">
+                  <a href="#/find-ride" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; border-radius: 0.55rem; flex-shrink: 0;">
                     ${t('dash_find')}
                   </a>
                 </div>
 
                 <!-- Corridor 4: Mohakhali / Banani <-> DIU Smart City -->
-                <div class="dash-corridor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0.85rem; border-radius: 0.7rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle);">
+                <div class="dash-corridor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0.95rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle);">
                   <div style="min-width: 0;">
-                    <p style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin: 0;">
+                    <p style="font-size: 0.82rem; font-weight: 800; color: var(--text-main); margin: 0;">
                       Mohakhali ⇄ DIU Smart City
                     </p>
-                    <p style="font-size: 0.7rem; color: var(--text-light); margin: 0.1rem 0 0;">Via ECB Chattar • ~40 min</p>
-                    <span style="font-size: 0.75rem; font-weight: 800; color: #10b981; display: inline-block; margin-top: 0.15rem;">৳60-75</span>
+                    <p style="font-size: 0.72rem; color: var(--text-light); margin: 0.15rem 0 0;">Via ECB Chattar • ~40 min</p>
+                    <span style="font-size: 0.78rem; font-weight: 800; color: #10b981; display: inline-block; margin-top: 0.2rem;">৳60-75</span>
                   </div>
-                  <a href="#/find-ride" class="btn btn-outline btn-sm" style="padding: 0.3rem 0.65rem; font-size: 0.75rem; font-weight: 700; border-radius: 0.5rem; flex-shrink: 0;">
+                  <a href="#/find-ride" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; border-radius: 0.55rem; flex-shrink: 0;">
                     ${t('dash_find')}
                   </a>
                 </div>
@@ -353,53 +353,92 @@ export function renderDashboardPage() {
               </div>
             </div>
 
-            <!-- Campus Safety Charter Widget -->
-            <div class="card" style="padding: 1.35rem; border-radius: 1rem; background: linear-gradient(135deg, rgba(16,185,129,0.06), rgba(20,184,166,0.04)); border: 1px solid rgba(16,185,129,0.25);">
-              <div style="display: flex; align-items: center; gap: 0.65rem;">
-                <div style="width: 2.25rem; height: 2.25rem; border-radius: 0.65rem; background: #10b981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+          </div>
+
+        </div>
+
+        <!-- ========================================================
+             BOTTOM SECTION: SHARED RESPONSIVE TWO-COLUMN GRID
+             [ University Safety Charter ]  [ Need Commute Assistance? ]
+             ======================================================== -->
+        <div class="dash-bottom-grid">
+          
+          <!-- 1. Campus Safety Charter Card -->
+          <div class="card" style="padding: 1.75rem; border-radius: 1rem; background: linear-gradient(135deg, rgba(16,185,129,0.06), rgba(20,184,166,0.04)); border: 1px solid rgba(16,185,129,0.25); display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                <div style="width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: #10b981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; box-shadow: 0 4px 10px rgba(16,185,129,0.25);">
                   🛡️
                 </div>
                 <div>
-                  <h4 style="font-size: 0.9rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_safety_charter_title')}</h4>
-                  <p style="font-size: 0.72rem; color: var(--text-light); margin: 0.1rem 0 0;">${t('dash_safety_charter_subtitle')}</p>
+                  <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_safety_charter_title')}</h4>
+                  <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.15rem 0 0;">${t('dash_safety_charter_subtitle')}</p>
                 </div>
               </div>
 
-              <ul style="margin: 0.85rem 0 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.75rem; color: var(--text-main);">
-                <li style="display: flex; align-items: flex-start; gap: 0.35rem;">
-                  <span style="color: #10b981; font-weight: 800;">✓</span>
+              <ul style="margin: 1.25rem 0 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.82rem; color: var(--text-main);">
+                <li style="display: flex; align-items: flex-start; gap: 0.45rem;">
+                  <span style="color: #10b981; font-weight: 800; font-size: 0.95rem;">✓</span>
                   <span><strong>${t('dash_safety_rule1_title')}:</strong> ${t('dash_safety_rule1_desc')}</span>
                 </li>
-                <li style="display: flex; align-items: flex-start; gap: 0.35rem;">
-                  <span style="color: #10b981; font-weight: 800;">✓</span>
+                <li style="display: flex; align-items: flex-start; gap: 0.45rem;">
+                  <span style="color: #10b981; font-weight: 800; font-size: 0.95rem;">✓</span>
                   <span><strong>${t('dash_safety_rule2_title')}:</strong> ${t('dash_safety_rule2_desc')}</span>
                 </li>
-                <li style="display: flex; align-items: flex-start; gap: 0.35rem;">
-                  <span style="color: #10b981; font-weight: 800;">✓</span>
+                <li style="display: flex; align-items: flex-start; gap: 0.45rem;">
+                  <span style="color: #10b981; font-weight: 800; font-size: 0.95rem;">✓</span>
                   <span><strong>${t('dash_safety_rule3_title')}:</strong> ${t('dash_safety_rule3_desc')}</span>
                 </li>
-                <li style="display: flex; align-items: flex-start; gap: 0.35rem;">
-                  <span style="color: #10b981; font-weight: 800;">✓</span>
+                <li style="display: flex; align-items: flex-start; gap: 0.45rem;">
+                  <span style="color: #10b981; font-weight: 800; font-size: 0.95rem;">✓</span>
                   <span><strong>${t('dash_safety_rule4_title')}:</strong> ${t('dash_safety_rule4_desc')}</span>
                 </li>
               </ul>
+            </div>
 
-              <div style="margin-top: 1rem; padding-top: 0.65rem; border-top: 1px solid rgba(16,185,129,0.15); display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem;">
-                <span style="color: var(--text-light); font-weight: 600;">Campus Security:</span>
-                <span style="font-weight: 800; color: #10b981;">DIU Hotline #999</span>
+            <div style="margin-top: 1.5rem; padding-top: 0.85rem; border-top: 1px solid rgba(16,185,129,0.18); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem;">
+              <span style="color: var(--text-light); font-weight: 600;">Campus Security Hotline:</span>
+              <span style="font-weight: 800; color: #10b981; font-size: 0.85rem;">DIU Emergency #999</span>
+            </div>
+          </div>
+
+          <!-- 2. Need Commute Assistance? Card -->
+          <div class="card" style="padding: 1.75rem; border-radius: 1rem; background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                <div style="width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: rgba(99, 102, 241, 0.12); color: #6366f1; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
+                  💬
+                </div>
+                <div>
+                  <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_support_title')}</h4>
+                  <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.15rem 0 0;">Dedicated University Support Team</p>
+                </div>
+              </div>
+
+              <p style="font-size: 0.84rem; color: var(--text-light); margin: 1.25rem 0 1.5rem; line-height: 1.55;">
+                ${t('dash_support_desc')}
+              </p>
+
+              <div style="padding: 0.85rem 1rem; border-radius: 0.75rem; background: var(--bg-subtle); border: 1px solid var(--border-subtle); margin-bottom: 1.25rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem;">
+                  <span style="color: var(--text-light); font-weight: 600;">Support Hours:</span>
+                  <span style="font-weight: 700; color: var(--text-main);">7:00 AM – 9:00 PM (Everyday)</span>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; margin-top: 0.35rem;">
+                  <span style="color: var(--text-light); font-weight: 600;">Response Time:</span>
+                  <span style="font-weight: 700; color: #10b981;">&lt; 15 mins on campus</span>
+                </div>
               </div>
             </div>
 
-            <!-- Campus Support Widget -->
-            <div class="card" style="padding: 1.25rem; border-radius: 1rem; text-align: center;">
-              <h4 style="font-size: 0.9rem; font-weight: 800; color: var(--text-main); margin: 0;">💬 ${t('dash_support_title')}</h4>
-              <p style="font-size: 0.75rem; color: var(--text-light); margin: 0.25rem 0 0.85rem;">${t('dash_support_desc')}</p>
-              <a href="#/contact" class="btn btn-outline btn-sm" style="width: 100%; display: block; text-align: center; border-radius: 0.5rem; font-size: 0.78rem;">
-                ${t('dash_support_btn')}
+            <div style="border-top: 1px solid var(--border-subtle); padding-top: 0.85rem; margin-top: 0.5rem;">
+              <a href="#/contact" class="btn btn-primary" style="width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 0.65rem; font-size: 0.88rem; font-weight: 700; text-decoration: none; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);">
+                ${t('dash_support_btn')} →
               </a>
             </div>
-
           </div>
+
+        </div>
 
         </div>
 
