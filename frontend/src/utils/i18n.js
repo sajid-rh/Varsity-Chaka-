@@ -128,7 +128,7 @@ export const translations = {
     footer_principles: "Principles",
     footer_principles_p1: "Varsity Chaka is a peer mobility optimization and cost-sharing system. It is NOT a commercial ride-hailing company.",
     footer_principles_p2: "1 Bike = 1 Verified Student Rider + 1 Verified University Passenger. Mandatory helmets required.",
-    footer_copyright: "Varsity Chaka. Multi-University Motorcycle Ride-Sharing. All rights reserved."
+    footer_copyright: "Varsity Chaka. All rights reserved."
   },
 
   bn: {
@@ -253,7 +253,7 @@ export const translations = {
     footer_principles: "নীতিমালা",
     footer_principles_p1: "ভার্সিটি চাকা শিক্ষার্থীদের গতিশীলতা ও খরচ ভাগাভাগির একটি ব্যবস্থা। এটি বাণিজ্যিক রাইড-হেইলিং প্রতিষ্ঠান নয়।",
     footer_principles_p2: "১টি বাইক = ১ জন যাচাইকৃত শিক্ষার্থী চালক + ১ জন যাচাইকৃত শিক্ষার্থী যাত্রী। হেলমেট পরিধান বাধ্যতামূলক।",
-    footer_copyright: "ভার্সিটি চাকা। আন্তঃবিশ্ববিদ্যালয় মোটরসাইকেল রাইড-শেয়ারিং। সর্বস্বত্ব সংরক্ষিত।"
+    footer_copyright: "ভার্সিটি চাকা। সর্বস্বত্ব সংরক্ষিত।"
   }
 };
 
@@ -268,8 +268,16 @@ export function getLang() {
 export function setLang(lang) {
   const current = lang === "bn" ? "bn" : "en";
   localStorage.setItem(LANG_STORAGE_KEY, current);
+  document.documentElement.setAttribute("lang", current);
+  document.documentElement.setAttribute("data-lang", current);
   window.dispatchEvent(new CustomEvent("languageChanged", { detail: { lang: current } }));
   return current;
+}
+
+export function initLang() {
+  const current = getLang();
+  document.documentElement.setAttribute("lang", current);
+  document.documentElement.setAttribute("data-lang", current);
 }
 
 export function toggleLang() {

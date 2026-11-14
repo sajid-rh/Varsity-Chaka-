@@ -5,13 +5,13 @@ import { getLang, toggleLang, t } from "../utils/i18n.js";
 /**
  * Premium Varsity Chaka Navigation Header
  * Features:
- * - Clean Brand Logo & Slogan
- * - Polished Desktop Menu with Active States
- * - Bangla / English (বাংলা | EN) Language Selector
- * - Light / Dark Mode Toggle
- * - Live Backend Health Monitor
- * - Sleek Account / Profile Dropdown (Replaces old large Get Started CTA)
- * - Touch-Friendly Mobile Drawer
+ * - Clean Brand Logo
+ * - Responsive 7-Item Public Navigation Menu (Flexibly balanced for English & Bangla)
+ * - Anti-Wrap API Health Badge (Never breaks or overlaps in Bangla)
+ * - Compact Language Switcher (বাংলা | EN)
+ * - Light / Dark Theme Switcher
+ * - Dedicated Account Area (Guest avatar vs. Logged-in profile badge with dropdown)
+ * - Smooth Mobile Slide-Down Drawer
  */
 export function renderNavbar(activeRoute = "home") {
   const loggedIn = isAuthenticated();
@@ -23,6 +23,7 @@ export function renderNavbar(activeRoute = "home") {
   const accountDest = admin ? "#/admin/dashboard" : "#/account";
   const accountLabel = admin ? t("nav_admin") : t("nav_account");
 
+  // Keep core 7 public links in the navigation bar to prevent overcrowding
   const links = [
     { id: "home", label: t("nav_home"), href: "#/" },
     { id: "about", label: t("nav_about"), href: "#/about" },
@@ -33,12 +34,18 @@ export function renderNavbar(activeRoute = "home") {
     { id: "contact", label: t("nav_contact"), href: "#/contact" },
   ];
 
-  if (loggedIn) {
-    links.push({ id: admin ? "admin" : "account", label: accountLabel, href: accountDest });
-  }
+  const userInitial = user && user.full_name
+    ? user.full_name.charAt(0).toUpperCase()
+    : (user && user.username ? user.username.charAt(0).toUpperCase() : "U");
+  
+  const userName = user && user.full_name
+    ? user.full_name
+    : (user && user.username ? user.username : "Student User");
 
-  const userInitial = user && user.full_name ? user.full_name.charAt(0).toUpperCase() : "U";
-  const userName = user && user.full_name ? user.full_name : "Student User";
+  const shortName = user && user.full_name
+    ? user.full_name.split(" ")[0]
+    : (user && user.username ? user.username : "User");
+
   const userRoleText = admin ? t("nav_admin_user") : t("nav_student_commuter");
 
   return `
@@ -80,10 +87,10 @@ export function renderNavbar(activeRoute = "home") {
           <!-- RIGHT ACTIONS AREA -->
           <div class="nav-actions">
             
-            <!-- LIVE HEALTH PILL (Desktop Only) -->
+            <!-- LIVE HEALTH BADGE (Single-line, non-breaking status) -->
             <div id="backend-health-pill" class="badge badge-live nav-health-badge" title="API Status">
               <span class="pulse-dot"></span>
-              <span id="backend-health-text">${t("nav_health_live")}</span>
+              <span id="backend-health-text" class="nav-health-text">${t("nav_health_live")}</span>
             </div>
 
             <!-- BANGLA / ENGLISH SWITCHER (বাংলা | EN) -->
@@ -109,7 +116,7 @@ export function renderNavbar(activeRoute = "home") {
                 currentTheme === "dark"
                   ? `
                     <!-- Sun Icon for Light Mode Switch -->
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="5"></circle>
                       <line x1="12" y1="1" x2="12" y2="3"></line>
                       <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -123,36 +130,50 @@ export function renderNavbar(activeRoute = "home") {
                   `
                   : `
                     <!-- Moon Icon for Dark Mode Switch -->
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                     </svg>
                   `
               }
             </button>
 
-            <!-- ACCOUNT / PROFILE ICON & DROPDOWN -->
+            <!-- ACCOUNT / PROFILE AREA -->
             <div class="nav-account-dropdown" id="nav-account-wrapper">
-              <button 
-                id="account-menu-btn" 
-                class="account-profile-btn ${loggedIn ? "logged-in" : ""}" 
-                aria-label="User Account Menu"
-                aria-expanded="false"
-                title="${loggedIn ? userName : "Account Options"}"
-              >
-                ${
-                  loggedIn
-                    ? `
+              ${
+                loggedIn
+                  ? `
+                    <!-- Logged-In User Profile Button (Pill layout with shortname and chevron) -->
+                    <button 
+                      id="account-menu-btn" 
+                      class="account-profile-btn logged-in" 
+                      aria-label="User Account Menu"
+                      aria-expanded="false"
+                      title="${userName}"
+                    >
                       <span class="account-avatar">${userInitial}</span>
+                      <span class="account-user-name">${shortName}</span>
                       <span class="account-status-dot"></span>
-                    `
-                    : `
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <svg class="account-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </button>
+                  `
+                  : `
+                    <!-- Guest Profile Button -->
+                    <button 
+                      id="account-menu-btn" 
+                      class="account-profile-btn" 
+                      aria-label="User Account Menu"
+                      aria-expanded="false"
+                      title="Account Options"
+                    >
+                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
                         <circle cx="12" cy="7" r="4"></circle>
                       </svg>
-                    `
-                }
-              </button>
+                    </button>
+                  `
+              }
 
               <!-- Floating Account Menu Popover -->
               <div class="account-menu-popover" id="account-popover">
@@ -177,6 +198,21 @@ export function renderNavbar(activeRoute = "home") {
                             <span>${admin ? t("nav_admin") : t("nav_account")}</span>
                           </a>
                         </li>
+                        ${
+                          admin
+                            ? `
+                              <li>
+                                <a href="#/admin/verification" class="account-popover-link">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                    <polyline points="9 12 11 14 15 10"></polyline>
+                                  </svg>
+                                  <span>Verification Center</span>
+                                </a>
+                              </li>
+                            `
+                            : ""
+                        }
                         <li>
                           <a href="#/safety" class="account-popover-link">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -360,7 +396,6 @@ export function initNavbarEvents() {
 
   const handleThemeToggle = () => {
     toggleTheme();
-    // Dispatch router re-render or re-render navbar
     const event = new HashChangeEvent("hashchange");
     window.dispatchEvent(event);
   };
@@ -374,7 +409,6 @@ export function initNavbarEvents() {
 
   const handleLangToggle = () => {
     toggleLang();
-    // Re-render the current view with the new language
     const event = new HashChangeEvent("hashchange");
     window.dispatchEvent(event);
   };

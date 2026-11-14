@@ -2,8 +2,7 @@ import { t } from "../utils/i18n.js";
 
 /**
  * Premium Varsity Chaka Footer Component
- * Enhanced with bilingual support, responsive layout, and contrast in both themes.
- * Includes subtle "Design & Developed by DIU Student" credit linked to official DIU portal.
+ * Clean, distraction-free footer with official Daffodil International University (DIU) credit.
  */
 export function renderFooter() {
   return `
@@ -74,15 +73,8 @@ export function renderFooter() {
               &copy; ${new Date().getFullYear()} ${t("footer_copyright")}
             </div>
             <div class="footer-credit">
-              Design & Developed by <a href="https://daffodilvarsity.edu.bd/" target="_blank" rel="noopener noreferrer" class="footer-diu-link" title="Visit Daffodil International University (DIU)">DIU</a> Student
+              Design & Developed by <a href="https://daffodilvarsity.edu.bd/" target="_blank" rel="noopener noreferrer" class="footer-diu-link" title="Daffodil International University (Official Website)">DIU</a> Student
             </div>
-          </div>
-          <div class="footer-bottom-meta">
-            <span>DIU Smart City, Ashulia</span>
-            <span>&bull;</span>
-            <span>DIU Dhanmondi Campus</span>
-            <span>&bull;</span>
-            <span style="color: #2dd4bf;">FastAPI & SQLite / MySQL Ready</span>
           </div>
         </div>
       </div>
