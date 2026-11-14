@@ -2,7 +2,8 @@ import { getUser, fetchWithAuth, isAuthenticated } from "../utils/auth.js";
 import { t } from "../utils/i18n.js";
 
 /**
- * Phase 4: Student Motorcycle Management
+ * Varsity Chaka - Premium My Motorcycles Management Page
+ * Rendered exclusively inside the Student Dashboard Application Shell.
  */
 export function renderMotorcyclesPage() {
   if (!isAuthenticated()) {
@@ -18,270 +19,517 @@ export function renderMotorcyclesPage() {
   }
 
   return `
-    <div class="motorcycles-page" style="padding: 3rem 0 5rem;">
-      <div class="container" style="max-width: 960px;">
-        
-        <!-- Header -->
-        <div class="card" style="padding: 2.25rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
-          <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge badge-primary">🏍️ ${t("moto_badge_fleet")}</span>
-              <span class="badge badge-live">1:1 Safety Policy</span>
-            </div>
-            <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.35rem;">
-              ${t("moto_page_title")}
-            </h1>
-            <p style="color: var(--text-light); font-size: 0.92rem; margin: 0;">
-              ${t("moto_page_desc")}
-            </p>
+    <div class="motorcycles-management-page" style="display: flex; flex-direction: column; gap: 1.75rem;">
+      
+      <!-- ==============================================
+           1. HERO BANNER & HEADER
+           ============================================== -->
+      <div class="card" style="padding: 1.75rem 2rem; border-radius: 1.15rem; background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem;">
+              🏍️ ${t("moto_badge_fleet")}
+            </span>
+            <span class="badge" style="background: rgba(14, 165, 233, 0.12); color: #0ea5e9; font-weight: 700; font-size: 0.72rem;">
+              1:1 Campus Safety Standard
+            </span>
           </div>
+          <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
+            ${t("moto_page_title")}
+          </h1>
+          <p style="color: var(--text-light); font-size: 0.85rem; margin: 0; max-width: 600px; line-height: 1.4;">
+            ${t("moto_page_desc")}
+          </p>
+        </div>
 
-          <button id="moto-add-modal-btn" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
+        <div>
+          <button id="moto-add-open-btn" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.65rem 1.25rem; font-weight: 700; font-size: 0.88rem; border-radius: 0.65rem; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">
             <span>${t("moto_btn_add_bike")}</span>
           </button>
         </div>
+      </div>
 
-        <div id="moto-alert" style="display: none; padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.92rem;"></div>
+      <!-- Action Feedback Alert Box -->
+      <div id="moto-alert" style="display: none; padding: 0.85rem 1.15rem; border-radius: 0.75rem; font-size: 0.85rem; font-weight: 600;"></div>
 
-        <!-- Motorcycles List Container -->
-        <div id="motorcycles-list-container">
-          <div style="text-align: center; padding: 3rem; color: var(--text-light);">
-            <div class="spinner" style="margin: 0 auto 1rem;"></div>
-            <p>${t("moto_loading")}</p>
+      <!-- ==============================================
+           2. SUMMARY STAT CARDS (4 CARDS)
+           ============================================== -->
+      <div id="moto-summary-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        
+        <!-- Summary 1: Total Motorcycles -->
+        <div class="card" style="padding: 1.15rem 1.25rem; border-radius: 0.85rem; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border-subtle);">
+          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.65rem; background: rgba(16, 185, 129, 0.12); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
+            🏍️
+          </div>
+          <div style="min-width: 0;">
+            <p style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin: 0;">${t("moto_summary_total")}</p>
+            <h3 id="stat-moto-total" style="font-size: 1.45rem; font-weight: 900; color: var(--text-main); margin: 0.15rem 0 0;">0</h3>
+          </div>
+        </div>
+
+        <!-- Summary 2: Verified -->
+        <div class="card" style="padding: 1.15rem 1.25rem; border-radius: 0.85rem; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border-subtle);">
+          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.65rem; background: rgba(14, 165, 233, 0.12); color: #0ea5e9; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
+            ✓
+          </div>
+          <div style="min-width: 0;">
+            <p style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin: 0;">${t("moto_summary_verified")}</p>
+            <h3 id="stat-moto-verified" style="font-size: 1.45rem; font-weight: 900; color: #0ea5e9; margin: 0.15rem 0 0;">0</h3>
+          </div>
+        </div>
+
+        <!-- Summary 3: Pending Review -->
+        <div class="card" style="padding: 1.15rem 1.25rem; border-radius: 0.85rem; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border-subtle);">
+          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.65rem; background: rgba(245, 158, 11, 0.12); color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
+            ⏳
+          </div>
+          <div style="min-width: 0;">
+            <p style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin: 0;">${t("moto_summary_pending")}</p>
+            <h3 id="stat-moto-pending" style="font-size: 1.45rem; font-weight: 900; color: #f59e0b; margin: 0.15rem 0 0;">0</h3>
+          </div>
+        </div>
+
+        <!-- Summary 4: Primary Motorcycle -->
+        <div class="card" style="padding: 1.15rem 1.25rem; border-radius: 0.85rem; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border-subtle);">
+          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.65rem; background: rgba(99, 102, 241, 0.12); color: #6366f1; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
+            ⭐
+          </div>
+          <div style="min-width: 0;">
+            <p style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin: 0;">${t("moto_summary_primary")}</p>
+            <h3 id="stat-moto-primary-name" style="font-size: 0.95rem; font-weight: 800; color: var(--text-main); margin: 0.25rem 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">None</h3>
           </div>
         </div>
 
       </div>
+
+      <!-- ==============================================
+           3. MOTORCYCLES LIST CONTAINER (CARDS / EMPTY)
+           ============================================== -->
+      <div id="motorcycles-list-container">
+        <div style="text-align: center; padding: 3rem; color: var(--text-light);">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.6;">🏍️</div>
+          <p style="font-size: 0.88rem;">${t("moto_loading")}</p>
+        </div>
+      </div>
+
+      <!-- ==============================================
+           4. SAFETY & VERIFICATION POLICY FOOTNOTE
+           ============================================== -->
+      <div class="card" style="padding: 1.25rem 1.5rem; border-radius: 0.85rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.06), rgba(14, 165, 233, 0.04)); border: 1px solid rgba(16, 185, 129, 0.2); display: flex; align-items: flex-start; gap: 1rem;">
+        <div style="font-size: 1.4rem; line-height: 1; flex-shrink: 0; margin-top: 0.1rem;">
+          🛡️
+        </div>
+        <div>
+          <h4 style="font-size: 0.92rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.2rem;">
+            ${t("moto_safety_notice_title")}
+          </h4>
+          <p style="font-size: 0.78rem; color: var(--text-light); margin: 0; line-height: 1.45;">
+            ${t("moto_safety_notice_desc")}
+          </p>
+        </div>
+      </div>
+
     </div>
 
-    <!-- Add Motorcycle Modal -->
-    <div id="moto-add-modal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
-      <div class="card" style="width: 100%; max-width: 520px; padding: 2.25rem; box-shadow: var(--shadow-2xl); max-height: 90vh; overflow-y: auto;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-          <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin: 0;">
+    <!-- ==============================================
+         ADD / EDIT MOTORCYCLE MODAL
+         ============================================== -->
+    <div id="moto-form-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
+      <div class="card" style="width: 100%; max-width: 520px; padding: 1.75rem 2rem; border-radius: 1rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); max-height: 90vh; overflow-y: auto;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);">
+          <h2 id="moto-modal-title" style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin: 0;">
             ${t("moto_modal_add_title")}
           </h2>
-          <button id="moto-modal-close" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light);">&times;</button>
+          <button id="moto-modal-close-btn" style="background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--text-light); line-height: 1;">&times;</button>
         </div>
 
-        <form id="moto-create-form">
-          <div class="grid grid-2" style="gap: 1rem; margin-bottom: 1rem;">
+        <form id="moto-modal-form" style="display: flex; flex-direction: column; gap: 1rem;">
+          <input type="hidden" id="form-moto-id" value="">
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
             <div>
-              <label class="form-label">${t("rider_lbl_moto_brand")} *</label>
-              <input type="text" id="add-moto-brand" class="form-input" placeholder="e.g. Yamaha" required>
+              <label class="form-label" style="font-size: 0.78rem; font-weight: 700;">${t("moto_field_brand")} *</label>
+              <input type="text" id="form-moto-brand" class="form-input" placeholder="e.g. Yamaha, Honda, Bajaj" required style="font-size: 0.85rem; padding: 0.55rem 0.75rem;">
             </div>
             <div>
-              <label class="form-label">${t("rider_lbl_moto_model")} *</label>
-              <input type="text" id="add-moto-model" class="form-input" placeholder="e.g. FZS V3" required>
+              <label class="form-label" style="font-size: 0.78rem; font-weight: 700;">${t("moto_field_model")} *</label>
+              <input type="text" id="form-moto-model" class="form-input" placeholder="e.g. FZS V3, CB Hornet" required style="font-size: 0.85rem; padding: 0.55rem 0.75rem;">
             </div>
           </div>
 
-          <div style="margin-bottom: 1rem;">
-            <label class="form-label">${t("rider_lbl_license_plate")} *</label>
-            <input type="text" id="add-moto-plate" class="form-input" placeholder="e.g. Dhaka Metro-La 12-3456" required>
-          </div>
-
-          <div class="grid grid-2" style="gap: 1rem; margin-bottom: 1.25rem;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
             <div>
-              <label class="form-label">${t("rider_lbl_moto_color")} *</label>
-              <input type="text" id="add-moto-color" class="form-input" placeholder="e.g. Matte Black" required>
+              <label class="form-label" style="font-size: 0.78rem; font-weight: 700;">${t("moto_field_year")} *</label>
+              <input type="number" id="form-moto-year" class="form-input" placeholder="e.g. 2023" min="1990" max="2026" required style="font-size: 0.85rem; padding: 0.55rem 0.75rem;">
             </div>
             <div>
-              <label class="form-label">${t("rider_lbl_moto_cc")}</label>
-              <input type="number" id="add-moto-cc" class="form-input" placeholder="e.g. 150">
+              <label class="form-label" style="font-size: 0.78rem; font-weight: 700;">${t("moto_field_color")} *</label>
+              <input type="text" id="form-moto-color" class="form-input" placeholder="e.g. Matte Black, Red" required style="font-size: 0.85rem; padding: 0.55rem 0.75rem;">
             </div>
           </div>
 
-          <div style="margin-bottom: 1.5rem;">
-            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem;">
-              <input type="checkbox" id="add-moto-active" checked>
+          <div>
+            <label class="form-label" style="font-size: 0.78rem; font-weight: 700;">${t("moto_field_plate")} *</label>
+            <input type="text" id="form-moto-plate" class="form-input" placeholder="e.g. Dhaka Metro-La 12-3456" required style="font-size: 0.85rem; padding: 0.55rem 0.75rem;">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+            <div>
+              <label class="form-label" style="font-size: 0.78rem; font-weight: 700;">${t("moto_field_reg_no")}</label>
+              <input type="text" id="form-moto-reg-no" class="form-input" placeholder="Optional BRTA Reg. No" style="font-size: 0.85rem; padding: 0.55rem 0.75rem;">
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 0.78rem; font-weight: 700;">${t("moto_field_cc")}</label>
+              <input type="number" id="form-moto-cc" class="form-input" placeholder="e.g. 150" style="font-size: 0.85rem; padding: 0.55rem 0.75rem;">
+            </div>
+          </div>
+
+          <div style="padding: 0.5rem 0;">
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.82rem; color: var(--text-main); font-weight: 600;">
+              <input type="checkbox" id="form-moto-active" checked style="width: 1rem; height: 1rem; accent-color: #10b981;">
               <span>${t("moto_set_active_hint")}</span>
             </label>
           </div>
 
-          <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
-            <button type="button" id="moto-modal-cancel" class="btn btn-outline">${t("btn_cancel")}</button>
-            <button type="submit" id="add-moto-submit-btn" class="btn btn-primary">${t("moto_btn_save_bike")}</button>
+          <div style="display: flex; justify-content: flex-end; gap: 0.65rem; margin-top: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle);">
+            <button type="button" id="moto-modal-cancel-btn" class="btn btn-outline btn-sm" style="font-size: 0.82rem;">${t("btn_cancel")}</button>
+            <button type="submit" id="form-moto-submit-btn" class="btn btn-primary btn-sm" style="font-size: 0.82rem;">${t("moto_btn_save_bike")}</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- ==============================================
+         DELETE CONFIRMATION MODAL
+         ============================================== -->
+    <div id="moto-delete-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
+      <div class="card" style="width: 100%; max-width: 440px; padding: 1.75rem; border-radius: 1rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); text-align: center;">
+        <div style="font-size: 2.25rem; margin-bottom: 0.5rem;">🗑️</div>
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.4rem;">
+          ${t("moto_delete_modal_title")}
+        </h3>
+        <p style="font-size: 0.82rem; color: var(--text-light); margin: 0 0 1rem; line-height: 1.45;">
+          ${t("moto_confirm_delete")}
+        </p>
+        <p id="moto-delete-warning" style="display: none; font-size: 0.75rem; color: #f59e0b; background: rgba(245, 158, 11, 0.1); padding: 0.5rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+          ${t("moto_delete_modal_warning")}
+        </p>
+
+        <div style="display: flex; justify-content: center; gap: 0.65rem;">
+          <button type="button" id="moto-delete-cancel-btn" class="btn btn-outline btn-sm" style="font-size: 0.82rem;">${t("btn_cancel")}</button>
+          <button type="button" id="moto-delete-confirm-btn" class="btn btn-sm" style="background: #ef4444; color: #fff; font-size: 0.82rem; font-weight: 700;">${t("moto_btn_delete")}</button>
+        </div>
       </div>
     </div>
   `;
 }
 
+/**
+ * Initializes motorcycle management interactions and API data binding
+ */
 export function initMotorcyclesEvents() {
   if (!isAuthenticated()) return;
+
+  let currentMotorcycles = [];
+  let pendingDeleteId = null;
 
   const alertBox = document.getElementById("moto-alert");
   const showAlert = (msg, isError = false) => {
     if (!alertBox) return;
     alertBox.style.display = "block";
-    alertBox.style.background = isError ? "rgba(239, 68, 68, 0.15)" : "rgba(22, 163, 74, 0.15)";
-    alertBox.style.color = isError ? "#ef4444" : "#16a34a";
-    alertBox.style.border = `1px solid ${isError ? "#ef4444" : "#16a34a"}`;
+    alertBox.style.background = isError ? "rgba(239, 68, 68, 0.12)" : "rgba(16, 185, 129, 0.12)";
+    alertBox.style.color = isError ? "#ef4444" : "#10b981";
+    alertBox.style.border = `1px solid ${isError ? "rgba(239, 68, 68, 0.3)" : "rgba(16, 185, 129, 0.3)"}`;
     alertBox.textContent = msg;
+
+    setTimeout(() => {
+      if (alertBox) alertBox.style.display = "none";
+    }, 4500);
   };
 
-  const loadBikes = async () => {
+  const updateSummaryCards = (bikes) => {
+    const totalEl = document.getElementById("stat-moto-total");
+    const verifiedEl = document.getElementById("stat-moto-verified");
+    const pendingEl = document.getElementById("stat-moto-pending");
+    const primaryNameEl = document.getElementById("stat-moto-primary-name");
+
+    const total = bikes.length;
+    const verified = bikes.filter(b => b.is_verified).length;
+    const pending = bikes.filter(b => !b.is_verified).length;
+    const primary = bikes.find(b => b.is_active);
+
+    if (totalEl) totalEl.innerText = total;
+    if (verifiedEl) verifiedEl.innerText = verified;
+    if (pendingEl) pendingEl.innerText = pending;
+    if (primaryNameEl) primaryNameEl.innerText = primary ? `${primary.brand} ${primary.model}` : "None";
+  };
+
+  const loadMotorcycles = async () => {
     const container = document.getElementById("motorcycles-list-container");
     if (!container) return;
 
     try {
       const res = await fetchWithAuth("/api/v1/motorcycles");
+      if (!res.ok) throw new Error("API error");
       const bikes = await res.json();
+      currentMotorcycles = Array.isArray(bikes) ? bikes : [];
 
-      if (!bikes || bikes.length === 0) {
+      updateSummaryCards(currentMotorcycles);
+
+      if (currentMotorcycles.length === 0) {
         container.innerHTML = `
-          <div class="card" style="padding: 3rem 1.5rem; text-align: center;">
-            <div style="font-size: 2.5rem; margin-bottom: 1rem;">🏍️</div>
-            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">${t("moto_none_found")}</h3>
-            <p style="color: var(--text-light); max-width: 450px; margin: 0 auto 1.5rem;">${t("moto_none_desc")}</p>
-            <button class="btn btn-primary btn-sm open-add-modal-trigger">${t("moto_btn_add_first")}</button>
+          <div class="card" style="padding: 3rem 1.5rem; text-align: center; border-radius: 1rem; border: 1px dashed var(--border-subtle);">
+            <div style="font-size: 2.75rem; margin-bottom: 0.75rem;">🏍️</div>
+            <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
+              ${t("moto_none_found")}
+            </h3>
+            <p style="color: var(--text-light); max-width: 440px; margin: 0 auto 1.35rem; font-size: 0.82rem; line-height: 1.4;">
+              ${t("moto_none_desc")}
+            </p>
+            <button id="moto-empty-add-btn" class="btn btn-primary btn-sm" style="font-size: 0.82rem;">
+              ${t("moto_btn_add_first")}
+            </button>
           </div>
         `;
-        document.querySelector(".open-add-modal-trigger")?.addEventListener("click", () => {
-          modal.style.display = "flex";
-        });
+        document.getElementById("moto-empty-add-btn")?.addEventListener("click", () => openAddModal());
         return;
       }
 
       container.innerHTML = `
-        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-          ${bikes.map(bike => `
-            <div class="card" style="padding: 1.75rem; border: 1px solid ${bike.is_active ? 'var(--primary)' : 'var(--border-subtle)'}; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem; position: relative; overflow: hidden;">
-              ${bike.is_active ? `<div style="position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--primary);"></div>` : ''}
-              
-              <div style="display: flex; align-items: center; gap: 1.25rem;">
-                <div style="width: 56px; height: 56px; border-radius: 12px; background: ${bike.is_active ? 'rgba(22, 163, 74, 0.12)' : 'var(--bg-surface)'}; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--primary);">
-                  🏍️
-                </div>
-                <div>
-                  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-                    <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin: 0;">
-                      ${bike.brand} ${bike.model}
-                    </h3>
-                    ${bike.is_active ? `<span class="badge badge-primary">★ ${t("moto_badge_active_primary")}</span>` : ''}
-                    <span class="badge" style="background: rgba(147, 51, 234, 0.1); color: #9333ea;">✓ ${t("moto_badge_verified")}</span>
-                  </div>
-                  <div style="font-size: 0.88rem; color: var(--text-light); display: flex; gap: 1rem; flex-wrap: wrap;">
-                    <span><strong>Plate:</strong> ${bike.license_plate}</span>
-                    <span><strong>Color:</strong> ${bike.color}</span>
-                    ${bike.cc ? `<span><strong>Displacement:</strong> ${bike.cc} cc</span>` : ''}
-                  </div>
-                </div>
-              </div>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          ${currentMotorcycles.map(bike => {
+            const isPrimary = Boolean(bike.is_active);
+            const isVerified = Boolean(bike.is_verified);
 
-              <div style="display: flex; align-items: center; gap: 0.75rem;">
-                ${
-                  !bike.is_active
-                    ? `<button class="btn btn-outline btn-sm activate-bike-btn" data-id="${bike.id}">${t("moto_btn_make_active")}</button>`
-                    : ''
-                }
-                <button class="btn btn-sm delete-bike-btn" data-id="${bike.id}" style="color: var(--danger); border: 1px solid var(--border-subtle); background: none;" title="${t("moto_btn_delete")}">
-                  🗑️
-                </button>
+            return `
+              <div class="card" style="padding: 1.35rem 1.65rem; border-radius: 1rem; border: 1.5px solid ${isPrimary ? '#10b981' : 'var(--border-subtle)'}; background: var(--bg-card); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; position: relative; overflow: hidden; box-shadow: ${isPrimary ? '0 4px 14px rgba(16, 185, 129, 0.12)' : 'none'};">
+                
+                ${isPrimary ? `<div style="position: absolute; top: 0; left: 0; right: 0; height: 3.5px; background: #10b981;"></div>` : ''}
+
+                <!-- Left: Motorcycle Icon & Specs -->
+                <div style="display: flex; align-items: center; gap: 1.15rem; min-width: 260px;">
+                  <div style="width: 3.25rem; height: 3.25rem; border-radius: 0.85rem; background: ${isPrimary ? 'rgba(16, 185, 129, 0.15)' : 'var(--bg-subtle)'}; display: flex; align-items: center; justify-content: center; font-size: 1.65rem; color: #10b981; flex-shrink: 0;">
+                    🏍️
+                  </div>
+
+                  <div style="min-width: 0;">
+                    <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                      <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0;">
+                        ${bike.brand} ${bike.model}
+                      </h3>
+                      
+                      ${isPrimary ? `
+                        <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 800; font-size: 0.68rem;">
+                          ⭐ ${t("moto_badge_active_primary")}
+                        </span>
+                      ` : ''}
+
+                      <span class="badge" style="background: ${isVerified ? 'rgba(14, 165, 233, 0.12)' : 'rgba(245, 158, 11, 0.12)'}; color: ${isVerified ? '#0ea5e9' : '#f59e0b'}; font-weight: 700; font-size: 0.68rem;">
+                        ${isVerified ? '✓ ' + t("moto_badge_verified") : '⏳ ' + t("moto_badge_pending")}
+                      </span>
+                    </div>
+
+                    <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.25rem; display: flex; gap: 0.85rem; flex-wrap: wrap;">
+                      <span><strong>Plate:</strong> <span style="font-family: monospace; font-weight: 700; color: var(--text-main);">${bike.license_plate}</span></span>
+                      <span>•</span>
+                      <span><strong>Color:</strong> ${bike.color}</span>
+                      ${bike.cc ? `<span>•</span><span><strong>Engine:</strong> ${bike.cc} cc</span>` : ''}
+                      ${bike.registration_number ? `<span>•</span><span><strong>Reg:</strong> ${bike.registration_number}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Action Buttons (Set Primary, Edit, Delete) -->
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;">
+                  ${!isPrimary ? `
+                    <button class="btn btn-outline btn-sm activate-bike-btn" data-id="${bike.id}" style="font-size: 0.75rem; font-weight: 700; padding: 0.35rem 0.75rem; border-radius: 0.5rem;">
+                      ${t("moto_btn_make_active")}
+                    </button>
+                  ` : ''}
+
+                  <button class="btn btn-outline btn-sm edit-bike-btn" data-id="${bike.id}" style="font-size: 0.75rem; font-weight: 700; padding: 0.35rem 0.65rem; border-radius: 0.5rem;" title="${t("moto_btn_edit")}">
+                    ✏️ <span class="hidden sm:inline">${t("moto_btn_edit")}</span>
+                  </button>
+
+                  <button class="btn btn-sm delete-bike-btn" data-id="${bike.id}" data-primary="${isPrimary}" style="font-size: 0.75rem; color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.06); padding: 0.35rem 0.65rem; border-radius: 0.5rem;" title="${t("moto_btn_delete")}">
+                    🗑️
+                  </button>
+                </div>
+
               </div>
-            </div>
-          `).join("")}
+            `;
+          }).join("")}
         </div>
       `;
 
-      // Attach activate listeners
+      // Attach activate primary listeners
       container.querySelectorAll(".activate-bike-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-id");
           try {
-            const res = await fetchWithAuth(`/api/v1/motorcycles/${id}/activate`, { method: "POST" });
-            if (res.ok) {
+            const actRes = await fetchWithAuth(`/api/v1/motorcycles/${id}/activate`, { method: "POST" });
+            if (actRes.ok) {
               showAlert(t("moto_activated_success"));
-              loadBikes();
+              loadMotorcycles();
+            } else {
+              showAlert("Failed to set primary motorcycle", true);
             }
-          } catch (e) {
-            showAlert("Failed to set active bike", true);
+          } catch {
+            showAlert("Network error setting primary motorcycle", true);
           }
         });
       });
 
-      // Attach delete listeners
+      // Attach edit listeners
+      container.querySelectorAll(".edit-bike-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = parseInt(btn.getAttribute("data-id"), 10);
+          const bike = currentMotorcycles.find(b => b.id === id);
+          if (bike) openEditModal(bike);
+        });
+      });
+
+      // Attach delete trigger listeners
       container.querySelectorAll(".delete-bike-btn").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          if (!confirm(t("moto_confirm_delete"))) return;
-          const id = btn.getAttribute("data-id");
-          try {
-            const res = await fetchWithAuth(`/api/v1/motorcycles/${id}`, { method: "DELETE" });
-            if (res.ok) {
-              showAlert(t("moto_deleted_success"));
-              loadBikes();
-            }
-          } catch (e) {
-            showAlert("Failed to delete bike", true);
-          }
+        btn.addEventListener("click", () => {
+          const id = parseInt(btn.getAttribute("data-id"), 10);
+          const isPrimary = btn.getAttribute("data-primary") === "true";
+          openDeleteModal(id, isPrimary);
         });
       });
 
-    } catch (err) {
-      container.innerHTML = `<p style="color: var(--danger); text-align: center;">${t("moto_failed_load")}</p>`;
+    } catch {
+      container.innerHTML = `<p style="color: #ef4444; text-align: center; padding: 2rem;">${t("moto_failed_load")}</p>`;
     }
   };
 
-  loadBikes();
+  loadMotorcycles();
 
-  // Modal events
-  const modal = document.getElementById("moto-add-modal");
-  const openBtn = document.getElementById("moto-add-modal-btn");
-  const closeBtn = document.getElementById("moto-modal-close");
-  const cancelBtn = document.getElementById("moto-modal-cancel");
-  const addForm = document.getElementById("moto-create-form");
+  // ==============================================
+  // MODAL LOGIC: ADD & EDIT
+  // ==============================================
+  const formModal = document.getElementById("moto-form-modal");
+  const modalTitle = document.getElementById("moto-modal-title");
+  const submitBtn = document.getElementById("form-moto-submit-btn");
+  const form = document.getElementById("moto-modal-form");
+  const closeBtn = document.getElementById("moto-modal-close-btn");
+  const cancelBtn = document.getElementById("moto-modal-cancel-btn");
 
-  if (openBtn && modal) {
-    openBtn.addEventListener("click", () => {
-      modal.style.display = "flex";
-    });
-  }
-  const closeModal = () => {
-    if (modal) modal.style.display = "none";
-    if (addForm) addForm.reset();
+  const openAddModal = () => {
+    if (!formModal) return;
+    form.reset();
+    document.getElementById("form-moto-id").value = "";
+    document.getElementById("form-moto-year").value = new Date().getFullYear();
+    document.getElementById("form-moto-active").checked = true;
+    modalTitle.textContent = t("moto_modal_add_title");
+    submitBtn.textContent = t("moto_btn_save_bike");
+    formModal.style.display = "flex";
   };
-  closeBtn?.addEventListener("click", closeModal);
-  cancelBtn?.addEventListener("click", closeModal);
 
-  // Submit new bike
-  addForm?.addEventListener("submit", async (e) => {
+  const openEditModal = (bike) => {
+    if (!formModal) return;
+    document.getElementById("form-moto-id").value = bike.id;
+    document.getElementById("form-moto-brand").value = bike.brand || "";
+    document.getElementById("form-moto-model").value = bike.model || "";
+    document.getElementById("form-moto-year").value = new Date().getFullYear();
+    document.getElementById("form-moto-color").value = bike.color || "";
+    document.getElementById("form-moto-plate").value = bike.license_plate || "";
+    document.getElementById("form-moto-reg-no").value = bike.registration_number || "";
+    document.getElementById("form-moto-cc").value = bike.cc || "";
+    document.getElementById("form-moto-active").checked = Boolean(bike.is_active);
+
+    modalTitle.textContent = t("moto_modal_edit_title");
+    submitBtn.textContent = t("moto_btn_update_bike");
+    formModal.style.display = "flex";
+  };
+
+  const closeFormModal = () => {
+    if (formModal) formModal.style.display = "none";
+    form.reset();
+  };
+
+  document.getElementById("moto-add-open-btn")?.addEventListener("click", openAddModal);
+  closeBtn?.addEventListener("click", closeFormModal);
+  cancelBtn?.addEventListener("click", closeFormModal);
+
+  // Submit Handler for Add / Edit
+  form?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const submitBtn = document.getElementById("add-moto-submit-btn");
     if (submitBtn) submitBtn.disabled = true;
 
+    const motoId = document.getElementById("form-moto-id").value;
+    const isEdit = Boolean(motoId);
+
     const payload = {
-      brand: document.getElementById("add-moto-brand").value.trim(),
-      model: document.getElementById("add-moto-model").value.trim(),
-      license_plate: document.getElementById("add-moto-plate").value.trim(),
-      color: document.getElementById("add-moto-color").value.trim(),
-      cc: parseInt(document.getElementById("add-moto-cc").value, 10) || null,
-      is_active: document.getElementById("add-moto-active").checked,
+      brand: document.getElementById("form-moto-brand").value.trim(),
+      model: document.getElementById("form-moto-model").value.trim(),
+      license_plate: document.getElementById("form-moto-plate").value.trim(),
+      color: document.getElementById("form-moto-color").value.trim(),
+      cc: parseInt(document.getElementById("form-moto-cc").value, 10) || null,
+      registration_number: document.getElementById("form-moto-reg-no").value.trim() || null,
+      is_active: document.getElementById("form-moto-active").checked,
     };
 
     try {
-      const res = await fetchWithAuth("/api/v1/motorcycles", {
-        method: "POST",
+      const url = isEdit ? `/api/v1/motorcycles/${motoId}` : "/api/v1/motorcycles";
+      const method = isEdit ? "PUT" : "POST";
+
+      const res = await fetchWithAuth(url, {
+        method,
         body: JSON.stringify(payload),
       });
+
       if (res.ok) {
-        closeModal();
-        showAlert(t("moto_added_success"));
-        loadBikes();
+        closeFormModal();
+        showAlert(isEdit ? t("moto_updated_success") : t("moto_added_success"));
+        loadMotorcycles();
       } else {
-        const errData = await res.json();
-        showAlert(errData.detail || "Failed to add motorcycle", true);
+        const err = await res.json();
+        showAlert(err.detail || "Failed to save motorcycle details.", true);
       }
-    } catch (err) {
-      showAlert("Network error adding motorcycle", true);
+    } catch {
+      showAlert("Network error saving motorcycle details.", true);
     } finally {
       if (submitBtn) submitBtn.disabled = false;
     }
   });
-}
 
+  // ==============================================
+  // MODAL LOGIC: DELETE CONFIRMATION
+  // ==============================================
+  const deleteModal = document.getElementById("moto-delete-modal");
+  const deleteConfirmBtn = document.getElementById("moto-delete-confirm-btn");
+  const deleteCancelBtn = document.getElementById("moto-delete-cancel-btn");
+  const deleteWarning = document.getElementById("moto-delete-warning");
+
+  const openDeleteModal = (id, isPrimary) => {
+    pendingDeleteId = id;
+    if (deleteWarning) deleteWarning.style.display = isPrimary ? "block" : "none";
+    if (deleteModal) deleteModal.style.display = "flex";
+  };
+
+  const closeDeleteModal = () => {
+    pendingDeleteId = null;
+    if (deleteModal) deleteModal.style.display = "none";
+  };
+
+  deleteCancelBtn?.addEventListener("click", closeDeleteModal);
+
+  deleteConfirmBtn?.addEventListener("click", async () => {
+    if (!pendingDeleteId) return;
+    try {
+      const res = await fetchWithAuth(`/api/v1/motorcycles/${pendingDeleteId}`, { method: "DELETE" });
+      if (res.ok) {
+        closeDeleteModal();
+        showAlert(t("moto_deleted_success"));
+        loadMotorcycles();
+      } else {
+        showAlert("Failed to delete motorcycle.", true);
+      }
+    } catch {
+      showAlert("Network error deleting motorcycle.", true);
+    }
+  });
+}
