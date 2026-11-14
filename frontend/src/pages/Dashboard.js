@@ -2,17 +2,21 @@
  * Varsity Chaka - Premium Campus Mobility User Dashboard
  * 
  * Re-architected into a streamlined, high-value university mobility dashboard:
- *  - Section A: Welcome / Profile Overview (Compact, Verified badge, Profile Progress & CTAs)
- *  - Section B: Quick Actions (Clean, high-visibility 4 key actions)
+ *  - Section A: Welcome / Profile Overview (Compact, Verified badge, Profile Progress, Mode Switcher & CTAs)
+ *  - Section B: Quick Actions (Mode-sensitive 4 key actions)
  *  - Section C: Ride Activity (Upcoming Active Trip + Live Scheduled Rides Feed)
  *  - Section D: Popular Campus Corridors (Compact route list with duration, fare, and Find Ride button)
- *  - Safety Pledge & Campus Support hotline
+ *  - Section E: Bottom Grid (University Safety Charter & Need Commute Assistance side-by-side)
+ *  - Rider Verification Modal: Informs unverified students how to unlock rider mode
  * 
  * Preserves 100% existing authentication, real backend API integrations, dark mode styling, and bilingual i18n parity.
  */
 
 import { getUser, fetchWithAuth, isAuthenticated } from "../utils/auth.js";
 import { t } from "../utils/i18n.js";
+
+// Session/UI state for mode switcher: 'passenger' or 'rider'
+let currentDashboardMode = 'passenger';
 
 export function renderDashboardPage() {
   if (!isAuthenticated()) {
@@ -29,7 +33,7 @@ export function renderDashboardPage() {
 
   const user = getUser() || {};
   const role = user.role || 'student';
-  const isRiderOrAdmin = ['rider', 'admin', 'superadmin', 'super_admin'].includes(role);
+  const isApprovedRider = Boolean(user.is_rider || ['rider', 'admin', 'superadmin', 'super_admin'].includes(role));
   const fullName = user.full_name || user.username || t('dash_user');
   const university = user.university_name || 'Daffodil International University (DIU)';
   const campus = user.campus || 'Smart City, Ashulia';
@@ -41,12 +45,15 @@ export function renderDashboardPage() {
   if (user.student_id) completionPoints += 20;
   if (user.is_verified) completionPoints += 20;
 
+  // Active mode check
+  const isRiderActive = currentDashboardMode === 'rider' && isApprovedRider;
+
   return `
     <div class="dashboard-page" style="padding: 1.75rem 0 3.5rem;">
       <div class="container" style="max-width: 1140px; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.75rem;">
         
         <!-- ========================================================
-             SECTION A: WELCOME / PROFILE OVERVIEW
+             SECTION A: WELCOME / PROFILE OVERVIEW WITH MODE SWITCHER
              ======================================================== -->
         <div class="dash-hero card" style="position: relative; overflow: hidden; border-radius: 1.25rem; padding: 1.75rem 2rem; background: linear-gradient(135deg, #064e3b 0%, #065f46 60%, #0f766e 100%); color: #fff; box-shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.3); border: none;">
           <div class="dash-hero-glow" style="position: absolute; top: -50%; right: -20%; width: 350px; height: 350px; border-radius: 50%; background: radial-gradient(circle, rgba(52, 211, 153, 0.18) 0%, transparent 70%); pointer-events: none;"></div>
@@ -91,15 +98,40 @@ export function renderDashboardPage() {
               </div>
             </div>
 
-            <!-- Right: Two Primary CTAs -->
-            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-              <a href="#/find-ride" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: #10b981; border: 1px solid #34d399; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); text-decoration: none; color: #fff;">
-                🔍 <span>${t('dash_btn_find_ride')}</span>
-              </a>
+            <!-- Right: Mode Switcher & Primary Action Buttons -->
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.85rem; flex-wrap: wrap;">
+              
+              <!-- Segmented Control Mode Switcher -->
+              <div class="dash-mode-switcher-wrap" role="group" aria-label="${t('dash_mode_switcher_label')}">
+                <button type="button" id="btn-mode-passenger" class="dash-mode-btn ${!isRiderActive ? 'active' : ''}">
+                  <span>🧑🎓</span>
+                  <span>${t('dash_mode_passenger')}</span>
+                </button>
+                <button type="button" id="btn-mode-rider" class="dash-mode-btn ${isRiderActive ? 'active' : ''}">
+                  <span>🏍️</span>
+                  <span>${t('dash_mode_rider')}</span>
+                </button>
+              </div>
 
-              <a href="${isRiderOrAdmin ? '#/offer-ride' : '#/become-a-rider'}" class="btn" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; backdrop-filter: blur(4px);">
-                ${isRiderOrAdmin ? '➕ <span>' + t('dash_btn_offer_ride') + '</span>' : '🏍️ <span>' + t('dash_btn_become_rider') + '</span>'}
-              </a>
+              <!-- Contextual Action Buttons depending on Mode -->
+              <div id="dash-hero-actions-container" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                ${isRiderActive ? `
+                  <a href="#/offer-ride" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: #10b981; border: 1px solid #34d399; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); text-decoration: none; color: #fff;">
+                    ➕ <span>${t('dash_btn_offer_ride')}</span>
+                  </a>
+                  <a href="#/my-motorcycles" class="btn" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; backdrop-filter: blur(4px);">
+                    🏍️ <span>${t('nav_my_motorcycles')}</span>
+                  </a>
+                ` : `
+                  <a href="#/find-ride" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: #10b981; border: 1px solid #34d399; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); text-decoration: none; color: #fff;">
+                    🔍 <span>${t('dash_btn_find_ride')}</span>
+                  </a>
+                  <a href="${isApprovedRider ? '#/offer-ride' : '#/become-a-rider'}" class="btn" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; backdrop-filter: blur(4px);">
+                    ${isApprovedRider ? '➕ <span>' + t('dash_btn_offer_ride') + '</span>' : '🏍️ <span>' + t('dash_btn_become_rider') + '</span>'}
+                  </a>
+                `}
+              </div>
+
             </div>
 
           </div>
@@ -119,7 +151,7 @@ export function renderDashboardPage() {
                 ${completionPoints < 100 ? t('dash_complete_profile') : t('dash_edit_profile')} →
               </a>
               <span style="opacity: 0.35;">•</span>
-              <span>${t('dash_safety_verified_label')}</span>
+              <span>${isRiderActive ? t('dash_mode_rider_active_tip') : t('dash_mode_passenger_active_tip')}</span>
             </div>
           </div>
         </div>
@@ -138,8 +170,8 @@ export function renderDashboardPage() {
 
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
             
-            <!-- 1. Find a Ride -->
-            <a href="#/find-ride" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s;">
+            <!-- 1. Find a Ride (Primary in Passenger Mode) -->
+            <a href="#/find-ride" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s; ${!isRiderActive ? 'border: 1.5px solid #10b981;' : ''}">
               <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(16,185,129,0.12); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
                   🔍
@@ -156,8 +188,8 @@ export function renderDashboardPage() {
               </div>
             </a>
 
-            <!-- 2. Offer a Ride -->
-            <a href="#/offer-ride" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s;">
+            <!-- 2. Offer a Ride (Primary in Rider Mode) -->
+            <a href="${isApprovedRider ? '#/offer-ride' : '#/become-a-rider'}" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s; ${isRiderActive ? 'border: 1.5px solid #10b981;' : ''}">
               <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(245,158,11,0.12); color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
                   ➕
@@ -193,25 +225,25 @@ export function renderDashboardPage() {
             </a>
 
             <!-- 4. Become a Rider / My Motorcycle -->
-            <a href="${isRiderOrAdmin ? '#/my-motorcycles' : '#/become-a-rider'}" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s;">
+            <a href="${isApprovedRider ? '#/my-motorcycles' : '#/become-a-rider'}" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s;">
               <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(20,184,166,0.12); color: #14b8a6; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
-                  ${isRiderOrAdmin ? '🏍️' : '🛡️'}
+                  ${isApprovedRider ? '🏍️' : '🛡️'}
                 </div>
                 <span class="badge" style="background: rgba(20,184,166,0.12); color: #14b8a6; font-weight: 700; font-size: 0.68rem;">
-                  ${isRiderOrAdmin ? t('dash_action_fleet_badge') : t('dash_action_earn_badge')}
+                  ${isApprovedRider ? t('dash_action_fleet_badge') : t('dash_action_earn_badge')}
                 </span>
               </div>
               <div style="margin-top: 0.85rem;">
                 <h4 style="font-size: 0.98rem; font-weight: 800; color: var(--text-main); margin: 0;">
-                  ${isRiderOrAdmin ? t('dash_action_fleet_title') : t('dash_action_become_title')}
+                  ${isApprovedRider ? t('dash_action_fleet_title') : t('dash_action_become_title')}
                 </h4>
                 <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.25rem 0 0; line-height: 1.35;">
-                  ${isRiderOrAdmin ? t('dash_action_fleet_desc') : t('dash_action_become_desc')}
+                  ${isApprovedRider ? t('dash_action_fleet_desc') : t('dash_action_become_desc')}
                 </p>
               </div>
               <div style="margin-top: 1rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #14b8a6;">
-                <span>${isRiderOrAdmin ? t('dash_action_manage_fleet') : t('dash_action_apply_now')}</span>
+                <span>${isApprovedRider ? t('dash_action_manage_fleet') : t('dash_action_apply_now')}</span>
                 <span>→</span>
               </div>
             </a>
@@ -226,7 +258,7 @@ export function renderDashboardPage() {
 
         <!-- ========================================================
              SECTION C & D: SPLIT WORKSPACE
-             (Left: Ride Activity & Feed | Right: Popular Corridors & Safety)
+             (Left: Ride Activity & Feed | Right: Popular Corridors)
              ======================================================== -->
         <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;" class="dash-two-col-layout">
           
@@ -440,9 +472,33 @@ export function renderDashboardPage() {
 
         </div>
 
-        </div>
-
       </div>
+
+      <!-- ========================================================
+           UNVERIFIED RIDER PROMPT MODAL
+           ======================================================== -->
+      <div id="dash-rider-unverified-modal" class="dash-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unverified-modal-title">
+        <div class="dash-modal-card">
+          <div style="width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: rgba(16, 185, 129, 0.12); color: #10b981; font-size: 1.75rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
+            🏍️
+          </div>
+          <h3 id="unverified-modal-title" style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
+            ${t('dash_mode_unverified_title')}
+          </h3>
+          <p style="font-size: 0.88rem; color: var(--text-light); line-height: 1.5; margin: 0 0 1.5rem;">
+            ${t('dash_mode_unverified_desc')}
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <a href="#/become-a-rider" id="btn-modal-apply-rider" class="btn btn-primary" style="min-height: 44px; font-weight: 700; border-radius: 0.65rem; text-decoration: none;">
+              ${t('dash_mode_unverified_cta')}
+            </a>
+            <button type="button" id="btn-close-unverified-modal" class="btn btn-outline" style="min-height: 42px; font-weight: 600; border-radius: 0.65rem;">
+              ${t('dash_mode_close_modal')}
+            </button>
+          </div>
+        </div>
+      </div>
+
     </div>
   `;
 }
@@ -451,7 +507,80 @@ export function renderDashboardPage() {
  * Initializes dashboard asynchronous data fetching and event listeners
  */
 export function initDashboardEvents() {
+  initModeSwitcherEvents();
   loadDashboardData();
+}
+
+/**
+ * Initializes Passenger / Rider Mode Switcher events
+ */
+function initModeSwitcherEvents() {
+  const btnPassenger = document.getElementById('btn-mode-passenger');
+  const btnRider = document.getElementById('btn-mode-rider');
+  const modal = document.getElementById('dash-rider-unverified-modal');
+  const btnCloseModal = document.getElementById('btn-close-unverified-modal');
+  const btnApplyRider = document.getElementById('btn-modal-apply-rider');
+
+  const user = getUser() || {};
+  const role = user.role || 'student';
+  const isApprovedRider = Boolean(user.is_rider || ['rider', 'admin', 'superadmin', 'super_admin'].includes(role));
+
+  const closeModal = () => {
+    if (modal) modal.classList.remove('open');
+  };
+
+  const openModal = () => {
+    if (modal) modal.classList.add('open');
+  };
+
+  if (btnCloseModal) {
+    btnCloseModal.addEventListener('click', closeModal);
+  }
+
+  if (btnApplyRider) {
+    btnApplyRider.addEventListener('click', () => {
+      closeModal();
+    });
+  }
+
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  }
+
+  if (btnPassenger) {
+    btnPassenger.addEventListener('click', () => {
+      if (currentDashboardMode === 'passenger') return;
+      currentDashboardMode = 'passenger';
+      // Re-render dashboard page smoothly
+      refreshDashboardView();
+    });
+  }
+
+  if (btnRider) {
+    btnRider.addEventListener('click', () => {
+      if (!isApprovedRider) {
+        // Show verification prompt modal
+        openModal();
+        return;
+      }
+      if (currentDashboardMode === 'rider') return;
+      currentDashboardMode = 'rider';
+      refreshDashboardView();
+    });
+  }
+}
+
+/**
+ * Refreshes dashboard view when switching mode without reloading the full page shell
+ */
+function refreshDashboardView() {
+  const userContent = document.querySelector('.user-content-area') || document.getElementById('main-content');
+  if (userContent) {
+    userContent.innerHTML = renderDashboardPage();
+    initDashboardEvents();
+  }
 }
 
 /**
