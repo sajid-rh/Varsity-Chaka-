@@ -2,8 +2,9 @@ import { getUser, fetchWithAuth, isAuthenticated } from "../utils/auth.js";
 import { t } from "../utils/i18n.js";
 
 /**
- * Phase 5: Find a Ride (Search & Filter Verified University Rides)
- * Includes Pickup, Destination, Preferred Date filtering and Direct Ride Request Modal.
+ * Phase 6: Find a Ride (Smart Matching System & Advanced Ride Search)
+ * Includes Smart Match scoring (0-100), Best Match visual highlight,
+ * dynamic match reasons, and toggle between Smart Recommendations and All Rides.
  */
 export function renderFindRidePage() {
   const todayStr = new Date().toISOString().split("T")[0];
@@ -16,10 +17,10 @@ export function renderFindRidePage() {
         <div class="card" style="padding: 2rem 2.25rem; margin-bottom: 1.75rem; background: linear-gradient(135deg, var(--card-bg, #fff) 0%, rgba(16, 185, 129, 0.08) 100%); border-left: 5px solid #10b981; border-radius: 1rem; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);">
           <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
             <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem; padding: 0.25rem 0.65rem; border-radius: 9999px;">
-              🔍 ${t("find_badge_matching")}
+              🧠 Smart Campus Matching
             </span>
             <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #6366f1; font-weight: 700; font-size: 0.75rem; padding: 0.25rem 0.65rem; border-radius: 9999px;">
-              🛡️ Verified University Members Only
+              🛡️ Verified DIU Members Only
             </span>
           </div>
           <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.25;">
@@ -33,7 +34,7 @@ export function renderFindRidePage() {
         <!-- SEARCH & FILTER BAR -->
         <div class="card" style="padding: 1.75rem; margin-bottom: 2rem; border-radius: 1rem; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); background: var(--bg-card);">
           <form id="find-filters-form">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; align-items: flex-end;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; align-items: flex-end;">
               
               <!-- Pickup Location -->
               <div>
@@ -57,6 +58,14 @@ export function renderFindRidePage() {
                   📅 ${t("find_filter_date")}
                 </label>
                 <input type="date" id="find-date" class="form-input" min="${todayStr}" style="padding: 0.65rem 0.85rem; font-size: 0.88rem; width: 100%; border-radius: 0.5rem;">
+              </div>
+
+              <!-- Preferred Time -->
+              <div>
+                <label class="form-label" style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem; display: block;">
+                  ⏰ ${t("find_filter_time")}
+                </label>
+                <input type="time" id="find-time" class="form-input" style="padding: 0.65rem 0.85rem; font-size: 0.88rem; width: 100%; border-radius: 0.5rem;">
               </div>
 
               <!-- Travel Corridor -->
@@ -100,7 +109,23 @@ export function renderFindRidePage() {
           </form>
         </div>
 
-        <!-- Global Toast / Alert Box -->
+        <!-- MODE SWITCHER TABS: SMART MATCH VS ALL RIDES -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+          <div style="display: inline-flex; background: var(--bg-subtle, #f1f5f9); padding: 0.3rem; border-radius: 0.65rem; border: 1px solid var(--border-subtle);">
+            <button id="mode-smart-btn" class="mode-toggle-btn active" style="padding: 0.5rem 1.25rem; font-size: 0.88rem; font-weight: 800; border: none; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; background: #10b981; color: #ffffff; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);">
+              ${t("find_mode_smart")}
+            </button>
+            <button id="mode-all-btn" class="mode-toggle-btn" style="padding: 0.5rem 1.25rem; font-size: 0.88rem; font-weight: 700; border: none; border-radius: 0.5rem; cursor: pointer; transition: all 0.2s; background: transparent; color: var(--text-light);">
+              ${t("find_mode_all")}
+            </button>
+          </div>
+
+          <div id="results-count-badge" style="font-size: 0.88rem; color: var(--text-light);">
+            <!-- Dynamically populated count -->
+          </div>
+        </div>
+
+        <!-- Global Alert Box -->
         <div id="find-alert" style="display: none; padding: 0.9rem 1.25rem; border-radius: 0.65rem; margin-bottom: 1.5rem; font-size: 0.9rem; font-weight: 600;"></div>
 
         <!-- AVAILABLE RIDES FEED -->
@@ -170,6 +195,13 @@ export function initFindRideEvents() {
   const costVal = document.getElementById("max-cost-val");
   const resetBtn = document.getElementById("find-reset-btn");
   const globalAlert = document.getElementById("find-alert");
+  const countBadge = document.getElementById("results-count-badge");
+
+  const modeSmartBtn = document.getElementById("mode-smart-btn");
+  const modeAllBtn = document.getElementById("mode-all-btn");
+
+  // Default mode: "smart"
+  let currentMode = "smart";
 
   const showGlobalAlert = (msg, isErr = false) => {
     if (!globalAlert) return;
@@ -198,6 +230,35 @@ export function initFindRideEvents() {
 
   const currentUser = getUser();
 
+  const setMode = (mode) => {
+    currentMode = mode;
+    if (mode === "smart") {
+      modeSmartBtn.classList.add("active");
+      modeSmartBtn.style.background = "#10b981";
+      modeSmartBtn.style.color = "#ffffff";
+      modeSmartBtn.style.boxShadow = "0 2px 8px rgba(16, 185, 129, 0.3)";
+
+      modeAllBtn.classList.remove("active");
+      modeAllBtn.style.background = "transparent";
+      modeAllBtn.style.color = "var(--text-light)";
+      modeAllBtn.style.boxShadow = "none";
+    } else {
+      modeAllBtn.classList.add("active");
+      modeAllBtn.style.background = "#10b981";
+      modeAllBtn.style.color = "#ffffff";
+      modeAllBtn.style.boxShadow = "0 2px 8px rgba(16, 185, 129, 0.3)";
+
+      modeSmartBtn.classList.remove("active");
+      modeSmartBtn.style.background = "transparent";
+      modeSmartBtn.style.color = "var(--text-light)";
+      modeSmartBtn.style.boxShadow = "none";
+    }
+    fetchRides();
+  };
+
+  modeSmartBtn?.addEventListener("click", () => setMode("smart"));
+  modeAllBtn?.addEventListener("click", () => setMode("all"));
+
   const fetchRides = async () => {
     if (!feed) return;
     feed.innerHTML = `
@@ -211,20 +272,27 @@ export function initFindRideEvents() {
     const origin = document.getElementById("find-origin")?.value.trim() || "";
     const destination = document.getElementById("find-dest")?.value.trim() || "";
     const dateVal = document.getElementById("find-date")?.value || "";
+    const timeVal = document.getElementById("find-time")?.value || "";
     const maxCost = document.getElementById("find-max-cost")?.value || "";
 
     const params = new URLSearchParams();
-    if (corridor) params.append("corridor", corridor);
-    if (origin) params.append("origin", origin);
+    if (origin) {
+      params.append(currentMode === "smart" ? "pickup" : "origin", origin);
+    }
     if (destination) params.append("destination", destination);
-    if (dateVal) params.append("departure_date", dateVal);
+    if (dateVal) params.append("preferred_date", dateVal);
+    if (timeVal && currentMode === "smart") params.append("preferred_time", timeVal);
+    if (corridor) params.append("corridor", corridor);
     if (maxCost) params.append("max_contribution", maxCost);
 
+    const endpoint = currentMode === "smart" ? `/api/v1/rides/matches?${params.toString()}` : `/api/v1/rides?${params.toString()}`;
+
     try {
-      const res = await fetchWithAuth(`/api/v1/rides?${params.toString()}`);
+      const res = await fetchWithAuth(endpoint);
       const rides = await res.json();
 
       if (!rides || rides.length === 0) {
+        if (countBadge) countBadge.textContent = "0 rides found";
         feed.innerHTML = `
           <div class="card" style="padding: 3.5rem 1.5rem; text-align: center; border-radius: 1rem; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);">
             <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
@@ -252,32 +320,56 @@ export function initFindRideEvents() {
         return;
       }
 
-      feed.innerHTML = `
-        <div style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-          <div style="font-size: 0.92rem; color: var(--text-light);">
-            ${t("find_available_count")}: <strong style="color: #10b981;">${rides.length} ${t("find_scheduled_rides")}</strong>
-          </div>
-          <span style="font-size: 0.8rem; font-weight: 700; color: #10b981; background: rgba(16, 185, 129, 0.1); padding: 0.25rem 0.65rem; border-radius: 9999px;">
-            🏛️ Daffodil International University
-          </span>
-        </div>
+      if (countBadge) {
+        countBadge.innerHTML = currentMode === "smart"
+          ? `<strong style="color: #10b981;">${rides.length} Smart Matches</strong> ranked for your route`
+          : `<strong style="color: var(--text-main);">${rides.length} Available Rides</strong> in schedule`;
+      }
 
+      feed.innerHTML = `
         <div class="grid grid-2" style="gap: 1.5rem;">
           ${rides.map((r) => {
             const isOwnRide = Boolean(currentUser && currentUser.id === r.rider_id);
             const isFull = r.available_seats < 1 || r.status !== "active";
             const depDate = new Date(r.departure_time);
+            const isBest = Boolean(currentMode === "smart" && r.is_best_match);
+
+            // Match score badge color and label
+            const matchScore = typeof r.match_score === "number" ? r.match_score : null;
+            const matchLevel = r.match_level || (matchScore >= 80 ? t("match_level_excellent") : matchScore >= 65 ? t("match_level_good") : t("match_level_possible"));
+            const badgeBg = r.match_badge_color || (matchScore >= 80 ? "#10b981" : matchScore >= 65 ? "#3b82f6" : "#f59e0b");
 
             return `
-              <div class="card ride-card" style="padding: 1.75rem; border: 1px solid var(--border-subtle); border-radius: 1rem; background: var(--bg-card); display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); transition: transform 0.2s, box-shadow 0.2s;">
+              <div class="card ride-card ${isBest ? "best-match-card" : ""}" style="padding: 1.75rem; border: ${isBest ? "2px solid #10b981" : "1px solid var(--border-subtle)"}; border-radius: 1rem; background: var(--bg-card); display: flex; flex-direction: column; justify-content: space-between; box-shadow: ${isBest ? "0 6px 20px rgba(16, 185, 129, 0.12)" : "0 4px 16px rgba(0, 0, 0, 0.04)"}; position: relative; transition: transform 0.2s, box-shadow 0.2s;">
                 
+                ${
+                  isBest
+                    ? `
+                      <div style="position: absolute; top: -12px; right: 20px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 0.76rem; font-weight: 800; padding: 0.25rem 0.85rem; border-radius: 9999px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35); display: flex; align-items: center; gap: 0.35rem; letter-spacing: 0.3px;">
+                        <span>${t("find_best_match_badge")}</span>
+                      </div>
+                    `
+                    : ""
+                }
+
                 <div>
-                  <!-- TOP CORRIDOR & FUEL PRICE -->
+                  <!-- TOP CORRIDOR & MATCH BADGE / FUEL PRICE -->
                   <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
                     <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
                       <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 800; font-size: 0.8rem; padding: 0.3rem 0.65rem; border-radius: 6px;">
                         ${r.corridor}
                       </span>
+
+                      ${
+                        currentMode === "smart" && matchScore !== null
+                          ? `
+                            <span class="badge" style="background: ${badgeBg}18; color: ${badgeBg}; font-weight: 800; font-size: 0.78rem; padding: 0.28rem 0.65rem; border-radius: 6px; border: 1px solid ${badgeBg}33; display: inline-flex; align-items: center; gap: 0.3rem;">
+                              <span>⚡</span> <span>${matchScore}% Match • ${matchLevel}</span>
+                            </span>
+                          `
+                          : ""
+                      }
+
                       ${
                         isFull
                           ? `<span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; font-weight: 700; font-size: 0.75rem; padding: 0.25rem 0.5rem; border-radius: 6px;">Seat Booked</span>`
@@ -294,7 +386,7 @@ export function initFindRideEvents() {
                   </div>
 
                   <!-- ROUTE: ORIGIN -> DESTINATION -->
-                  <div style="margin-bottom: 1.25rem; background: var(--bg-subtle, #f8fafc); padding: 0.85rem 1rem; border-radius: 0.65rem; border: 1px solid var(--border-subtle);">
+                  <div style="margin-bottom: 1rem; background: var(--bg-subtle, #f8fafc); padding: 0.85rem 1rem; border-radius: 0.65rem; border: 1px solid var(--border-subtle);">
                     <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.5rem;">
                       <span style="font-size: 0.85rem; color: #10b981;">🟢</span>
                       <div style="min-width: 0; flex: 1;">
@@ -312,7 +404,7 @@ export function initFindRideEvents() {
                   </div>
 
                   <!-- TRIP SPECIFICATIONS -->
-                  <div style="display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.84rem; margin-bottom: 1.25rem;">
+                  <div style="display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.84rem; margin-bottom: 1rem;">
                     <div style="display: flex; justify-content: space-between;">
                       <span style="color: var(--text-light);">📅 ${t("find_card_date_time")}:</span>
                       <strong style="color: var(--text-main);">${depDate.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })} • ${depDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</strong>
@@ -329,16 +421,37 @@ export function initFindRideEvents() {
                     </div>
                   </div>
 
+                  <!-- SMART MATCH REASONS EXPLANATION (PHASE 6) -->
+                  ${
+                    currentMode === "smart" && r.match_reasons && r.match_reasons.length > 0
+                      ? `
+                        <div style="margin-bottom: 1rem; padding: 0.75rem 0.85rem; border-radius: 8px; background: rgba(16, 185, 129, 0.05); border: 1px dashed rgba(16, 185, 129, 0.25);">
+                          <div style="font-size: 0.76rem; font-weight: 800; color: #10b981; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.35rem;">
+                            <span>💡</span> <span>${t("find_why_match_title")}</span>
+                          </div>
+                          <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.78rem; color: var(--text-main);">
+                            ${r.match_reasons.map(reason => `
+                              <li style="display: flex; align-items: flex-start; gap: 0.35rem; line-height: 1.35;">
+                                <span style="color: #10b981; font-weight: 800;">✓</span>
+                                <span>${reason}</span>
+                              </li>
+                            `).join("")}
+                          </ul>
+                        </div>
+                      `
+                      : ""
+                  }
+
                   <!-- RIDER PROFILE SUMMARY -->
                   <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-subtle);">
-                    <div style="width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #059669, #0d9488); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #059669, #0d9488); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0;">
                       ${r.rider?.profile_photo ? `<img src="${r.rider.profile_photo}" style="width: 100%; height: 100%; object-fit: cover;">` : (r.rider?.full_name ? r.rider.full_name.charAt(0).toUpperCase() : "R")}
                     </div>
                     <div style="min-width: 0; flex: 1;">
-                      <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                      <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                         ${r.rider?.full_name || "Verified Student Rider"}
                       </div>
-                      <div style="font-size: 0.76rem; color: var(--text-light);">
+                      <div style="font-size: 0.75rem; color: var(--text-light);">
                         ⭐ ${r.rider?.rating_avg ? r.rider.rating_avg.toFixed(1) : "5.0"} (${r.rider?.rating_count || 0}) • ${r.rider?.department || "DIU Student"}
                       </div>
                     </div>

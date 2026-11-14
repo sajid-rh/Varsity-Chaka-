@@ -71,3 +71,20 @@ class RideResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
+class SmartMatchItem(RideResponse):
+    ride_id: int
+    match_score: int
+    match_level: str
+    match_badge_color: str
+    match_reasons: List[str]
+    is_best_match: bool = False
+    score_breakdown: Optional[dict] = None
+
+
+class SmartMatchResponse(BaseModel):
+    total_matches: int
+    best_match_score: Optional[int] = None
+    applied_criteria: dict
+    matches: List[SmartMatchItem]
+

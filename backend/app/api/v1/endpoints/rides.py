@@ -15,6 +15,7 @@ from app.schemas.ride import (
     RideUpdate,
     RideResponse,
     PublicRiderInfo,
+    SmartMatchItem,
 )
 from app.schemas.motorcycle import MotorcycleResponse
 from app.schemas.common import MessageResponse
@@ -229,6 +230,43 @@ def offer_ride(
     db.commit()
     db.refresh(ride)
     return build_ride_response(ride)
+
+
+@router.get("/matches", response_model=List[SmartMatchItem], summary="Smart Matching Rides for Passenger")
+def get_smart_matches(
+    pickup: Optional[str] = Query(None, description="Passenger pickup location or landmark"),
+    destination: Optional[str] = Query(None, description="Passenger destination or campus"),
+    preferred_date: Optional[str] = Query(None, description="Preferred travel date (YYYY-MM-DD)"),
+    preferred_time: Optional[str] = Query(None, description="Preferred departure time (HH:MM)"),
+    corridor: Optional[str] = Query(None, description="Filter by campus corridor"),
+    max_contribution: Optional[int] = Query(None, description="Max fuel share contribution BDT"),
+    university_id: Optional[int] = Query(None, description="Target university tenant ID"),
+    limit: int = Query(50, ge=1, le=100),
+    skip: int = Query(0, ge=0),
+    current_user: Optional[User] = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Phase 6: Core Smart Matching Engine.
+    Evaluates verified rides across multi-factor proximity, route alignment,
+    departure schedule, and rider trust to return ranked match scores (0-100).
+    Enforces multi-tenant same-university isolation.
+    """
+    from app.services.matching_service import MatchingService
+
+    return MatchingService.find_matches(
+        db=db,
+        current_user=current_user,
+        pickup=pickup,
+        destination=destination,
+        preferred_date=preferred_date,
+        preferred_time=preferred_time,
+        corridor=corridor,
+        max_contribution=max_contribution,
+        university_id=university_id,
+        limit=limit,
+        skip=skip,
+    )
 
 
 @router.get("/{ride_id}", response_model=RideResponse, summary="Get Ride Details")
