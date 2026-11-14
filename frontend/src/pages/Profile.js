@@ -27,64 +27,52 @@ export function renderProfilePage() {
     : "U";
 
   return `
-    <div class="profile-page" style="padding: 3rem 0 5rem;">
-      <div class="container" style="max-width: 960px;">
+    <div class="profile-management-page" style="display: flex; flex-direction: column; gap: 1.75rem; max-width: 1040px;">
 
-        <!-- Profile Hero Banner -->
-        <div class="card" style="padding: 2.5rem; margin-bottom: 2rem; position: relative; overflow: hidden; background: linear-gradient(135deg, var(--card-bg) 0%, rgba(22, 163, 74, 0.06) 100%);">
-          <div style="display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;">
-            
-            <!-- Avatar Display -->
-            <div style="position: relative;">
-              <div id="profile-avatar-display" style="width: 90px; height: 90px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 2.2rem; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(22, 163, 74, 0.3); border: 4px solid var(--card-bg);">
-                ${user?.profile_photo ? `<img src="${user.profile_photo}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` : userInitial}
-              </div>
-            </div>
-
-            <!-- User Bio / Badges -->
-            <div style="flex: 1; min-width: 250px;">
-              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
-                <h1 style="font-size: 1.8rem; font-weight: 800; margin: 0; color: var(--text-main);">
-                  ${user?.full_name || "Student User"}
-                </h1>
-                ${user?.is_email_verified ? `<span class="badge badge-primary">✓ ${t("profile_badge_email_verified")}</span>` : `<span class="badge" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">${t("profile_badge_unverified")}</span>`}
-                ${isRider ? `<span class="badge" style="background: rgba(37, 99, 235, 0.12); color: #2563eb;">🏍️ ${t("profile_badge_rider")}</span>` : ""}
-              </div>
-              
-              <div style="font-size: 0.95rem; color: var(--text-light); margin-bottom: 0.5rem;">
-                ${user?.department ? `${user.department} • ` : ""}Daffodil International University
-              </div>
-
-              <div style="display: flex; align-items: center; gap: 1.5rem; font-size: 0.85rem; color: var(--text-light); flex-wrap: wrap;">
-                <span>📧 ${user?.email || "N/A"}</span>
-                ${user?.student_id ? `<span>🎓 ID: ${user.student_id}</span>` : ""}
-                <span>⭐ ${user?.rating_avg ? user.rating_avg.toFixed(1) : "5.0"} (${user?.rating_count || 0} ${t("profile_ratings")})</span>
-              </div>
-            </div>
-
-            <!-- Header Quick Action -->
-            <div>
-              <a href="#/dashboard" class="btn btn-outline btn-sm">
-                &larr; ${t("profile_btn_back_dashboard")}
-              </a>
+      <!-- Profile Hero Banner -->
+      <div class="card" style="padding: 1.75rem 2rem; border-radius: 1.15rem; background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+        <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; min-width: 280px;">
+          
+          <!-- Avatar Display -->
+          <div style="position: relative; flex-shrink: 0;">
+            <div id="profile-avatar-display" style="width: 75px; height: 75px; border-radius: 1rem; background: linear-gradient(135deg, #10b981, #0d9488); color: #fff; font-size: 2rem; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">
+              ${user?.profile_photo ? `<img src="${user.profile_photo}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 1rem;">` : userInitial}
             </div>
           </div>
 
-          <!-- Profile Completion Widget -->
-          <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-              <span style="font-size: 0.88rem; font-weight: 600; color: var(--text-main);">
-                ${t("dash_profile_completion")}: <strong>${completionPct}%</strong>
-              </span>
-              <span style="font-size: 0.8rem; color: var(--text-light);">
-                ${completionPct >= 100 ? t("profile_all_set") : t("profile_completion_hint")}
-              </span>
+          <!-- User Bio / Badges -->
+          <div style="flex: 1; min-width: 220px;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; flex-wrap: wrap;">
+              <h1 style="font-size: 1.6rem; font-weight: 800; margin: 0; color: var(--text-main);">
+                ${user?.full_name || "Student User"}
+              </h1>
+              ${user?.is_email_verified ? `<span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem;">✓ ${t("profile_badge_email_verified")}</span>` : `<span class="badge" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; font-weight: 700; font-size: 0.72rem;">${t("profile_badge_unverified")}</span>`}
+              ${isRider ? `<span class="badge" style="background: rgba(37, 99, 235, 0.12); color: #2563eb; font-weight: 700; font-size: 0.72rem;">🏍️ ${t("profile_badge_rider")}</span>` : ""}
             </div>
-            <div style="width: 100%; height: 7px; background: var(--border-subtle); border-radius: 999px; overflow: hidden;">
-              <div style="width: ${completionPct}%; height: 100%; background: var(--primary); border-radius: 999px;"></div>
+            
+            <div style="font-size: 0.88rem; color: var(--text-light); margin-bottom: 0.35rem;">
+              ${user?.department ? `${user.department} • ` : ""}Daffodil International University (DIU)
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 1.25rem; font-size: 0.8rem; color: var(--text-light); flex-wrap: wrap;">
+              <span>📧 ${user?.email || "N/A"}</span>
+              ${user?.student_id ? `<span>🎓 ID: ${user.student_id}</span>` : ""}
+              <span>⭐ ${user?.rating_avg ? user.rating_avg.toFixed(1) : "5.0"} (${user?.rating_count || 0} ${t("profile_ratings")})</span>
             </div>
           </div>
         </div>
+
+        <!-- Profile Completion Widget (Compact) -->
+        <div style="min-width: 200px; padding: 1rem 1.25rem; border-radius: 0.85rem; background: var(--bg-subtle); border: 1px solid var(--border-subtle);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; font-size: 0.78rem;">
+            <span style="font-weight: 700; color: var(--text-main);">${t("dash_profile_completion")}:</span>
+            <strong style="color: #10b981; font-size: 0.88rem;">${completionPct}%</strong>
+          </div>
+          <div style="width: 100%; height: 6px; background: rgba(0,0,0,0.08); border-radius: 999px; overflow: hidden;">
+            <div style="width: ${completionPct}%; height: 100%; background: #10b981; border-radius: 999px;"></div>
+          </div>
+        </div>
+      </div>
 
         <!-- Alert Notification Box -->
         <div id="profile-alert" style="display: none; padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.92rem;"></div>
@@ -237,7 +225,6 @@ export function renderProfilePage() {
 
         </div>
 
-      </div>
     </div>
   `;
 }

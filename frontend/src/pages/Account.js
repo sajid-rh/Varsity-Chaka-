@@ -21,113 +21,121 @@ export function renderAccountPage() {
   }
 
   return `
-    <section class="section" style="padding-top: 3.5rem; padding-bottom: 5rem;">
-      <div class="container" style="max-width: 780px;">
-        
-        <!-- Header Banner -->
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
-          <div>
-            <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-              <span class="badge badge-primary">${t("acc_badge")}</span>
-              <span class="badge badge-live">${t("acc_badge_route")}</span>
-            </div>
-            <h1 style="font-size: 2.1rem; margin-bottom: 0.25rem;" id="acc-welcome-name">
-              ${t("acc_welcome")} ${user ? user.full_name : t("nav_student_commuter")}
-            </h1>
-            <p style="font-size: 0.95rem;">${t("acc_status_desc")}</p>
+    <div class="account-settings-page" style="display: flex; flex-direction: column; gap: 1.75rem; max-width: 960px;">
+      
+      <!-- Header Banner -->
+      <div class="card" style="padding: 1.75rem 2rem; border-radius: 1.15rem; background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem;">
+              ⚙️ ${t("acc_badge")}
+            </span>
+            <span class="badge" style="background: rgba(14, 165, 233, 0.12); color: #0ea5e9; font-weight: 700; font-size: 0.72rem;">
+              ${t("acc_badge_route")}
+            </span>
           </div>
-
-          <div>
-            <button id="acc-logout-btn" class="btn btn-outline btn-sm">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                <polyline points="16 17 21 12 16 7"></polyline>
-                <line x1="21" y1="12" x2="9" y2="12"></line>
-              </svg>
-              <span>${t("acc_logout")}</span>
-            </button>
-          </div>
+          <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;" id="acc-welcome-name">
+            ${t("acc_welcome")}, <span style="color: #10b981;">${user ? user.full_name : t("nav_student_commuter")}</span>
+          </h1>
+          <p style="color: var(--text-light); font-size: 0.85rem; margin: 0;">${t("acc_status_desc")}</p>
         </div>
 
-        <!-- Account Profile Details Card -->
-        <div class="card" style="padding: 2.5rem; box-shadow: var(--shadow-lg); margin-bottom: 2rem;">
-          <h2 style="font-size: 1.35rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem;">
-            ${t("acc_profile_title")}
-          </h2>
-
-          <div class="grid grid-2" style="gap: 1.75rem;">
-            <!-- Full Name -->
-            <div>
-              <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.35rem;">
-                ${t("acc_fullname")}
-              </div>
-              <div style="font-size: 1.05rem; font-weight: 600; color: var(--text-main);" id="acc-full-name">
-                ${user ? user.full_name : "N/A"}
-              </div>
-            </div>
-
-            <!-- Email -->
-            <div>
-              <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.35rem;">
-                ${t("acc_email")}
-              </div>
-              <div style="font-size: 1.05rem; font-weight: 600; color: var(--text-main);" id="acc-email">
-                ${user ? user.email : "N/A"}
-              </div>
-            </div>
-
-            <!-- Username -->
-            <div>
-              <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.35rem;">
-                ${t("acc_username")}
-              </div>
-              <div style="font-size: 1.05rem; font-weight: 600; color: var(--text-main);" id="acc-username">
-                ${user && user.username ? user.username : "N/A"}
-              </div>
-            </div>
-
-            <!-- University -->
-            <div>
-              <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.35rem;">
-                ${t("acc_university")}
-              </div>
-              <div style="font-size: 1.05rem; font-weight: 600; color: var(--text-main);">
-                Daffodil International University (DIU)
-              </div>
-            </div>
-
-            <!-- Role -->
-            <div>
-              <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.35rem;">
-                ${t("acc_role")}
-              </div>
-              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
-                <span class="badge badge-primary" id="acc-role-badge">
-                  ${user ? user.role : t("acc_verified_student")}
-                </span>
-              </div>
-            </div>
-
-            <!-- Status -->
-            <div>
-              <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.35rem;">
-                ${t("acc_status")}
-              </div>
-              <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
-                <span class="badge badge-live">
-                  <span class="pulse-dot"></span>
-                  <span>${user && user.is_active ? t("acc_active") : "Inactive"}</span>
-                </span>
-                <span class="badge" style="background-color: var(--primary-light); color: var(--primary);">
-                  ${user && user.is_verified ? t("acc_verified") : "Unverified"}
-                </span>
-              </div>
-            </div>
-          </div>
+        <div>
+          <button id="acc-logout-btn" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1rem; color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>${t("acc_logout")}</span>
+          </button>
         </div>
-
       </div>
-    </section>
+
+      <!-- Account Profile Details Card -->
+      <div class="card" style="padding: 2rem; border-radius: 1.15rem; background: var(--bg-card); border: 1px solid var(--border-subtle);">
+        <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0 0 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem;">
+          ${t("acc_profile_title")}
+        </h2>
+
+        <div class="grid grid-2" style="gap: 1.5rem;">
+          <!-- Full Name -->
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">
+              ${t("acc_fullname")}
+            </div>
+            <div style="font-size: 1rem; font-weight: 700; color: var(--text-main);" id="acc-full-name">
+              ${user ? user.full_name : "N/A"}
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">
+              ${t("acc_email")}
+            </div>
+            <div style="font-size: 1rem; font-weight: 700; color: var(--text-main);" id="acc-email">
+              ${user ? user.email : "N/A"}
+            </div>
+          </div>
+
+          <!-- Username -->
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">
+              ${t("acc_username")}
+            </div>
+            <div style="font-size: 1rem; font-weight: 700; color: var(--text-main);" id="acc-username">
+              ${user && user.username ? user.username : "N/A"}
+            </div>
+          </div>
+
+          <!-- University -->
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">
+              ${t("acc_university")}
+            </div>
+            <div style="font-size: 1rem; font-weight: 700; color: var(--text-main);">
+              Daffodil International University (DIU)
+            </div>
+          </div>
+
+          <!-- Role -->
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">
+              ${t("acc_role")}
+            </div>
+            <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+              <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 800;" id="acc-role-badge">
+                ${user ? user.role : t("acc_verified_student")}
+              </span>
+            </div>
+          </div>
+
+          <!-- Status -->
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">
+              ${t("acc_status")}
+            </div>
+            <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+              <span class="badge badge-live">
+                <span class="pulse-dot"></span>
+                <span>${user && user.is_active ? t("acc_active") : "Inactive"}</span>
+              </span>
+              <span class="badge" style="background: ${user && user.is_verified ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)'}; color: ${user && user.is_verified ? '#10b981' : '#f59e0b'}; font-weight: 700;">
+                ${user && user.is_verified ? t("acc_verified") : "Unverified"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle); display: flex; gap: 0.75rem;">
+          <a href="#/profile" class="btn btn-primary btn-sm" style="font-size: 0.82rem;">
+            👤 ${t("dash_edit_profile")}
+          </a>
+        </div>
+      </div>
+
+    </div>
   `;
 }
 
