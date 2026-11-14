@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from sqlalchemy import select, or_, and_, desc
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_optional_current_user
 from app.db.session import get_db
 from app.models.user import User
 from app.models.motorcycle import Motorcycle
@@ -80,18 +80,29 @@ def search_rides(
     corridor: Optional[str] = Query(None, description="Filter by campus corridor"),
     origin: Optional[str] = Query(None, description="Filter by pickup location"),
     destination: Optional[str] = Query(None, description="Filter by destination / campus"),
+    departure_date: Optional[str] = Query(None, description="Filter by departure date (YYYY-MM-DD)"),
     max_contribution: Optional[int] = Query(None, description="Max fuel contribution BDT"),
+    university_id: Optional[int] = Query(None, description="Filter by university tenant (admin/public fallback)"),
     limit: int = Query(50, ge=1, le=100),
     skip: int = Query(0, ge=0),
+    current_user: Optional[User] = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
 ):
     """
     Searches active available rides. Excludes full, cancelled, or completed rides.
+    Enforces same-university isolation for authenticated student users.
     """
     query = select(Ride).where(
         Ride.status == "active",
         Ride.available_seats > 0
     )
+
+    # University tenant security isolation (Part 5)
+    if current_user and current_user.role not in ("admin", "super_admin"):
+        # Authenticated student/passenger/rider sees ONLY rides in their own university
+        query = query.where(Ride.university_id == current_user.university_id)
+    elif university_id is not None:
+        query = query.where(Ride.university_id == university_id)
 
     if corridor and corridor.strip():
         query = query.where(Ride.corridor.ilike(f"%{corridor.strip()}%"))
@@ -101,6 +112,15 @@ def search_rides(
         query = query.where(Ride.destination.ilike(f"%{destination.strip()}%"))
     if max_contribution is not None:
         query = query.where(Ride.contribution_bdt <= max_contribution)
+
+    if departure_date and departure_date.strip():
+        try:
+            target_dt = datetime.strptime(departure_date.strip(), "%Y-%m-%d").date()
+            start_of_day = datetime(target_dt.year, target_dt.month, target_dt.day, 0, 0, 0, tzinfo=timezone.utc)
+            end_of_day = datetime(target_dt.year, target_dt.month, target_dt.day, 23, 59, 59, tzinfo=timezone.utc)
+            query = query.where(Ride.departure_time >= start_of_day, Ride.departure_time <= end_of_day)
+        except (ValueError, TypeError):
+            pass
 
     query = query.order_by(Ride.departure_time.asc()).offset(skip).limit(limit)
     rides = db.scalars(query).all()
@@ -115,54 +135,91 @@ def offer_ride(
 ):
     """
     Offers a ride along a university corridor.
-    STRICT 1:1 motorcycle capacity is enforced.
-    Ensures active motorcycle is selected.
+    Validation requirements:
+    - Only authenticated and verified campus riders can offer a ride.
+    - Available seats must be a valid positive number.
+    - Pickup location and destination cannot be the same.
+    - Same-university context is strictly enforced.
     """
-    # Check or assign active motorcycle
+    # 1. Verification Check: Only verified campus riders
+    if not current_user.is_rider or current_user.rider_verification_status != "approved":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only verified campus riders can offer a ride. Please apply or complete your rider verification first.",
+        )
+
+    if not current_user.university_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Your account is not linked to any registered university tenant.",
+        )
+
+    # 2. Location Validation
+    origin_clean = ride_in.origin.strip()
+    dest_clean = ride_in.destination.strip()
+    if origin_clean.lower() == dest_clean.lower():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Pickup location and Destination cannot be identical.",
+        )
+
+    # 3. Available Seats Validation
+    if ride_in.available_seats < 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Available seats must be a valid positive number.",
+        )
+
+    # 4. Motorcycle verification & selection
     bike = None
     if ride_in.motorcycle_id:
         bike = db.get(Motorcycle, ride_in.motorcycle_id)
         if not bike or bike.user_id != current_user.id:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Selected motorcycle not found.")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Selected motorcycle not found or does not belong to your account.",
+            )
+        if not bike.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Selected motorcycle is not active.",
+            )
     else:
-        # Pick current user's active motorcycle
+        # Check user's active motorcycle
         bike = db.scalars(
             select(Motorcycle).where(
                 Motorcycle.user_id == current_user.id,
-                Motorcycle.is_active == True
+                Motorcycle.is_active == True,
             )
         ).first()
 
-    if not bike:
-        # If user has no bike, create a default one if user is rider
-        bike = Motorcycle(
-            user_id=current_user.id,
-            brand="Honda",
-            model="CB Hornet 160R",
-            license_plate="DHAKA METRO-LA 12-3456",
-            color="Red & Black",
-            cc=160,
-            is_active=True,
-            is_verified=True,
-        )
-        db.add(bike)
-        db.commit()
-        db.refresh(bike)
+        if not bike:
+            # Fallback to any registered motorcycle of the user
+            bike = db.scalars(
+                select(Motorcycle).where(Motorcycle.user_id == current_user.id)
+            ).first()
 
-    # Ensure user has rider capability
-    if not current_user.is_rider:
-        current_user.is_rider = True
-        current_user.rider_verification_status = "approved"
+    if not bike:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please register a motorcycle before offering a campus ride.",
+        )
+
+    corridor_val = (
+        ride_in.corridor.strip()
+        if ride_in.corridor and ride_in.corridor.strip()
+        else f"{origin_clean} - {dest_clean}"
+    )
 
     ride = Ride(
         rider_id=current_user.id,
         motorcycle_id=bike.id,
         university_id=current_user.university_id,
-        origin=ride_in.origin.strip(),
-        destination=ride_in.destination.strip(),
-        corridor=ride_in.corridor.strip(),
+        origin=origin_clean,
+        destination=dest_clean,
+        corridor=corridor_val,
         departure_time=ride_in.departure_time,
-        available_seats=1,  # STRICT 1:1 motorcycle safety capacity
+        available_seats=ride_in.available_seats,
         contribution_bdt=ride_in.contribution_bdt,
         helmet_provided=ride_in.helmet_provided,
         notes=ride_in.notes.strip() if ride_in.notes else None,
@@ -177,12 +234,24 @@ def offer_ride(
 @router.get("/{ride_id}", response_model=RideResponse, summary="Get Ride Details")
 def get_ride_details(
     ride_id: int,
+    current_user: Optional[User] = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
 ):
-    """Returns detailed public view of a scheduled ride with safe rider info."""
+    """
+    Returns detailed public view of a scheduled ride with safe rider info.
+    Enforces university security restriction.
+    """
     ride = db.get(Ride, ride_id)
     if not ride:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride not found.")
+
+    if current_user and current_user.role not in ("admin", "super_admin"):
+        if ride.university_id != current_user.university_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="University security restriction: You can only view rides within your own university community.",
+            )
+
     return build_ride_response(ride)
 
 

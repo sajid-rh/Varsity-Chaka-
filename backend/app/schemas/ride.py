@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional, List
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, ValidationInfo
 from app.schemas.motorcycle import MotorcycleResponse
 
 
@@ -19,12 +19,21 @@ class PublicRiderInfo(BaseModel):
 class RideBase(BaseModel):
     origin: str = Field(..., min_length=2, max_length=150, json_schema_extra={"example": "Mirpur 10 Roundabout"})
     destination: str = Field(..., min_length=2, max_length=150, json_schema_extra={"example": "DIU Knowledge Tower, Ashulia"})
-    corridor: str = Field(..., min_length=2, max_length=100, json_schema_extra={"example": "Mirpur 10 - Ashulia"})
+    corridor: Optional[str] = Field(None, max_length=100, json_schema_extra={"example": "Mirpur 10 - Ashulia"})
     departure_time: datetime
+    available_seats: int = Field(1, ge=1, le=2, description="Available seats (strict 1:1 motorcycle capacity)")
     contribution_bdt: int = Field(..., ge=10, le=500, description="Recommended fuel cost contribution in BDT")
     helmet_provided: bool = Field(True, description="Whether the rider provides a passenger helmet")
     notes: Optional[str] = Field(None, max_length=500)
     motorcycle_id: Optional[int] = None
+
+    @field_validator("destination")
+    @classmethod
+    def check_different_locations(cls, v: str, info: ValidationInfo) -> str:
+        origin = info.data.get("origin")
+        if origin and v and origin.strip().lower() == v.strip().lower():
+            raise ValueError("Pickup location and Destination cannot be identical.")
+        return v
 
 
 class RideCreate(RideBase):
@@ -37,6 +46,7 @@ class RideUpdate(BaseModel):
     notes: Optional[str] = None
     contribution_bdt: Optional[int] = None
     helmet_provided: Optional[bool] = None
+    available_seats: Optional[int] = None
 
 
 class RideResponse(BaseModel):

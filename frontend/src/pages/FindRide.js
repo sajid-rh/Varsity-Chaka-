@@ -2,64 +2,96 @@ import { getUser, fetchWithAuth, isAuthenticated } from "../utils/auth.js";
 import { t } from "../utils/i18n.js";
 
 /**
- * Phase 4: Find a Ride (Search & Filter Verified University Rides)
+ * Phase 5: Find a Ride (Search & Filter Verified University Rides)
+ * Includes Pickup, Destination, Preferred Date filtering and Direct Ride Request Modal.
  */
 export function renderFindRidePage() {
+  const todayStr = new Date().toISOString().split("T")[0];
+
   return `
-    <div class="find-ride-page" style="padding: 3rem 0 5rem;">
-      <div class="container" style="max-width: 1140px;">
+    <div class="find-ride-page" style="padding: 2rem 0 5rem;">
+      <div class="container" style="max-width: 1140px; margin: 0 auto; padding: 0 1rem;">
         
-        <!-- Header Card -->
-        <div class="card" style="padding: 2.25rem 2.5rem; margin-bottom: 2rem; background: linear-gradient(135deg, var(--card-bg) 0%, rgba(22, 163, 74, 0.08) 100%); border-left: 5px solid var(--primary);">
-          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-            <span class="badge badge-primary">🔍 ${t("find_badge_matching")}</span>
-            <span class="badge badge-live">Verified University Members Only</span>
+        <!-- HEADER BANNER -->
+        <div class="card" style="padding: 2rem 2.25rem; margin-bottom: 1.75rem; background: linear-gradient(135deg, var(--card-bg, #fff) 0%, rgba(16, 185, 129, 0.08) 100%); border-left: 5px solid #10b981; border-radius: 1rem; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
+            <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+              🔍 ${t("find_badge_matching")}
+            </span>
+            <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #6366f1; font-weight: 700; font-size: 0.75rem; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+              🛡️ Verified University Members Only
+            </span>
           </div>
-          <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
+          <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.25;">
             ${t("find_page_title")}
           </h1>
-          <p style="color: var(--text-light); font-size: 0.95rem; margin: 0;">
+          <p style="color: var(--text-light); font-size: 0.92rem; margin: 0; line-height: 1.5; max-width: 680px;">
             ${t("find_page_desc")}
           </p>
         </div>
 
-        <!-- Filter Bar Card -->
-        <div class="card" style="padding: 1.75rem; margin-bottom: 2rem; box-shadow: var(--shadow-md);">
+        <!-- SEARCH & FILTER BAR -->
+        <div class="card" style="padding: 1.75rem; margin-bottom: 2rem; border-radius: 1rem; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); background: var(--bg-card);">
           <form id="find-filters-form">
-            <div class="grid grid-4" style="gap: 1.25rem; align-items: flex-end;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; align-items: flex-end;">
               
-              <!-- Corridor Filter -->
+              <!-- Pickup Location -->
               <div>
-                <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">${t("find_filter_corridor")}</label>
-                <select id="find-corridor" class="form-input" style="padding: 0.65rem 0.85rem; font-size: 0.9rem;">
+                <label class="form-label" style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem; display: block;">
+                  📍 ${t("find_filter_origin")}
+                </label>
+                <input type="text" id="find-origin" class="form-input" placeholder="${t("find_placeholder_origin")}" style="padding: 0.65rem 0.85rem; font-size: 0.88rem; width: 100%; border-radius: 0.5rem;">
+              </div>
+
+              <!-- Destination Location -->
+              <div>
+                <label class="form-label" style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem; display: block;">
+                  🏛️ ${t("find_filter_dest")}
+                </label>
+                <input type="text" id="find-dest" class="form-input" placeholder="${t("find_placeholder_dest")}" style="padding: 0.65rem 0.85rem; font-size: 0.88rem; width: 100%; border-radius: 0.5rem;">
+              </div>
+
+              <!-- Preferred Date -->
+              <div>
+                <label class="form-label" style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem; display: block;">
+                  📅 ${t("find_filter_date")}
+                </label>
+                <input type="date" id="find-date" class="form-input" min="${todayStr}" style="padding: 0.65rem 0.85rem; font-size: 0.88rem; width: 100%; border-radius: 0.5rem;">
+              </div>
+
+              <!-- Travel Corridor -->
+              <div>
+                <label class="form-label" style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem; display: block;">
+                  🗺️ ${t("find_filter_corridor")}
+                </label>
+                <select id="find-corridor" class="form-input" style="padding: 0.65rem 0.85rem; font-size: 0.88rem; width: 100%; border-radius: 0.5rem;">
                   <option value="">${t("find_all_corridors")}</option>
-                  <option value="Mirpur">Mirpur 10 &harr; Ashulia</option>
-                  <option value="Dhanmondi">Dhanmondi &harr; Ashulia</option>
-                  <option value="Uttara">Uttara &harr; Ashulia</option>
-                  <option value="Mohakhali">Mohakhali &harr; Ashulia</option>
-                  <option value="Gazipur">Gazipur &harr; Ashulia</option>
-                  <option value="Savar">Savar / Baipayl &harr; Ashulia</option>
+                  <option value="Mirpur">Mirpur ⇄ Ashulia</option>
+                  <option value="Dhanmondi">Dhanmondi ⇄ Ashulia</option>
+                  <option value="Uttara">Uttara ⇄ Ashulia</option>
+                  <option value="Mohakhali">Mohakhali ⇄ Ashulia</option>
+                  <option value="Gazipur">Gazipur ⇄ Ashulia</option>
+                  <option value="Savar">Savar / Baipayl ⇄ Ashulia</option>
                 </select>
               </div>
 
-              <!-- Pickup Origin Filter -->
+              <!-- Max Fuel Contribution Slider -->
               <div>
-                <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">${t("find_filter_origin")}</label>
-                <input type="text" id="find-origin" class="form-input" placeholder="${t("find_placeholder_origin")}" style="padding: 0.65rem 0.85rem; font-size: 0.9rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                  <label class="form-label" style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin: 0;">
+                    ⛽ ${t("find_filter_max_cost")}
+                  </label>
+                  <span id="max-cost-val" style="font-weight: 800; font-size: 0.85rem; color: #10b981;">৳150</span>
+                </div>
+                <input type="range" id="find-max-cost" min="30" max="250" step="10" value="150" style="width: 100%; accent-color: #10b981; cursor: pointer;">
               </div>
 
-              <!-- Max Contribution Filter -->
-              <div>
-                <label class="form-label" style="font-size: 0.82rem; font-weight: 700;">${t("find_filter_max_cost")} (<span id="max-cost-val">৳150</span>)</label>
-                <input type="range" id="find-max-cost" min="30" max="250" step="10" value="150" style="width: 100%; accent-color: var(--primary); margin-top: 0.5rem;">
-              </div>
-
-              <!-- Action Buttons -->
+              <!-- Search & Reset Actions -->
               <div style="display: flex; gap: 0.5rem;">
-                <button type="submit" class="btn btn-primary" style="flex: 1; padding: 0.65rem 1rem;">
-                  ${t("find_btn_search")}
+                <button type="submit" class="btn btn-primary" style="flex: 1; min-height: 40px; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.88rem; border-radius: 0.5rem; background: linear-gradient(135deg, #10b981, #0f766e); border: none;">
+                  🔍 ${t("find_btn_search")}
                 </button>
-                <button type="button" id="find-reset-btn" class="btn btn-outline" style="padding: 0.65rem 1rem;" title="${t("find_btn_reset")}">
+                <button type="button" id="find-reset-btn" class="btn btn-outline" style="min-height: 40px; padding: 0.6rem 0.85rem; border-radius: 0.5rem;" title="${t("find_btn_reset")}">
                   ✕
                 </button>
               </div>
@@ -68,7 +100,10 @@ export function renderFindRidePage() {
           </form>
         </div>
 
-        <!-- Available Rides Results Feed -->
+        <!-- Global Toast / Alert Box -->
+        <div id="find-alert" style="display: none; padding: 0.9rem 1.25rem; border-radius: 0.65rem; margin-bottom: 1.5rem; font-size: 0.9rem; font-weight: 600;"></div>
+
+        <!-- AVAILABLE RIDES FEED -->
         <div id="find-rides-feed">
           <div style="text-align: center; padding: 3rem; color: var(--text-light);">
             <div class="spinner" style="margin: 0 auto 1rem;"></div>
@@ -76,6 +111,53 @@ export function renderFindRidePage() {
           </div>
         </div>
 
+      </div>
+    </div>
+
+    <!-- QUICK RIDE REQUEST MODAL -->
+    <div id="quick-request-modal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
+      <div class="card" style="width: 100%; max-width: 480px; padding: 2rem; border-radius: 1rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); background: var(--bg-card); position: relative;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+            <span>🏍️</span>
+            <span>${t("find_quick_modal_title")}</span>
+          </h2>
+          <button id="quick-modal-close" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light); line-height: 1;">&times;</button>
+        </div>
+
+        <div id="quick-modal-ride-info" style="background: var(--bg-subtle, #f8fafc); padding: 0.85rem 1rem; border-radius: 0.5rem; margin-bottom: 1.25rem; border: 1px solid var(--border-subtle); font-size: 0.85rem;">
+          <!-- Dynamically inserted ride summary -->
+        </div>
+
+        <div id="quick-modal-alert" style="display: none; padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem; font-size: 0.85rem;"></div>
+
+        <form id="quick-request-form">
+          <input type="hidden" id="quick-modal-ride-id">
+          
+          <div style="margin-bottom: 1.25rem;">
+            <label class="form-label" style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem; display: block;">
+              📍 ${t("details_lbl_pickup_spot")} *
+            </label>
+            <input type="text" id="quick-pickup-spot" class="form-input" placeholder="${t("details_placeholder_pickup")}" required style="width: 100%; border-radius: 0.5rem; padding: 0.65rem 0.85rem; font-size: 0.88rem;">
+            <span style="color: var(--text-light); font-size: 0.75rem; margin-top: 0.25rem; display: block;">${t("find_quick_modal_pickup_hint")}</span>
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <label class="form-label" style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem; display: block;">
+              💬 ${t("details_lbl_note_to_rider")}
+            </label>
+            <textarea id="quick-note" class="form-input" rows="2" placeholder="${t("details_placeholder_note")}" style="width: 100%; border-radius: 0.5rem; padding: 0.65rem 0.85rem; font-size: 0.88rem;"></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+            <button type="button" id="quick-modal-cancel" class="btn btn-outline" style="padding: 0.6rem 1.25rem; font-weight: 700; border-radius: 0.5rem;">
+              ${t("btn_cancel")}
+            </button>
+            <button type="submit" id="quick-modal-submit" class="btn btn-primary" style="padding: 0.65rem 1.5rem; font-weight: 700; border-radius: 0.5rem; background: linear-gradient(135deg, #10b981, #0f766e); border: none;">
+              ${t("details_btn_confirm_request")} &rarr;
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   `;
@@ -87,6 +169,17 @@ export function initFindRideEvents() {
   const costSlider = document.getElementById("find-max-cost");
   const costVal = document.getElementById("max-cost-val");
   const resetBtn = document.getElementById("find-reset-btn");
+  const globalAlert = document.getElementById("find-alert");
+
+  const showGlobalAlert = (msg, isErr = false) => {
+    if (!globalAlert) return;
+    globalAlert.style.display = "block";
+    globalAlert.style.background = isErr ? "rgba(239, 68, 68, 0.12)" : "rgba(16, 185, 129, 0.12)";
+    globalAlert.style.color = isErr ? "#ef4444" : "#10b981";
+    globalAlert.style.border = `1.5px solid ${isErr ? "rgba(239, 68, 68, 0.3)" : "rgba(16, 185, 129, 0.3)"}`;
+    globalAlert.textContent = msg;
+    window.scrollTo({ top: 80, behavior: "smooth" });
+  };
 
   if (costSlider && costVal) {
     costSlider.addEventListener("input", () => {
@@ -94,7 +187,7 @@ export function initFindRideEvents() {
     });
   }
 
-  // Check URL query parameters for initial search
+  // Check URL query parameters for initial search e.g. #/find-ride?corridor=Mirpur
   const hash = window.location.hash;
   const queryStr = hash.includes("?") ? hash.split("?")[1] : "";
   const urlParams = new URLSearchParams(queryStr);
@@ -102,6 +195,8 @@ export function initFindRideEvents() {
     const sel = document.getElementById("find-corridor");
     if (sel) sel.value = urlParams.get("corridor");
   }
+
+  const currentUser = getUser();
 
   const fetchRides = async () => {
     if (!feed) return;
@@ -114,11 +209,15 @@ export function initFindRideEvents() {
 
     const corridor = document.getElementById("find-corridor")?.value || "";
     const origin = document.getElementById("find-origin")?.value.trim() || "";
+    const destination = document.getElementById("find-dest")?.value.trim() || "";
+    const dateVal = document.getElementById("find-date")?.value || "";
     const maxCost = document.getElementById("find-max-cost")?.value || "";
 
     const params = new URLSearchParams();
     if (corridor) params.append("corridor", corridor);
     if (origin) params.append("origin", origin);
+    if (destination) params.append("destination", destination);
+    if (dateVal) params.append("departure_date", dateVal);
     if (maxCost) params.append("max_contribution", maxCost);
 
     try {
@@ -127,17 +226,21 @@ export function initFindRideEvents() {
 
       if (!rides || rides.length === 0) {
         feed.innerHTML = `
-          <div class="card" style="padding: 3.5rem 1.5rem; text-align: center;">
+          <div class="card" style="padding: 3.5rem 1.5rem; text-align: center; border-radius: 1rem; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);">
             <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
-            <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">
+            <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">
               ${t("find_no_rides_title")}
             </h3>
-            <p style="color: var(--text-light); max-width: 480px; margin: 0 auto 1.5rem; line-height: 1.5;">
+            <p style="color: var(--text-light); max-width: 480px; margin: 0 auto 1.5rem; line-height: 1.5; font-size: 0.92rem;">
               ${t("find_no_rides_desc")}
             </p>
-            <div style="display: flex; justify-content: center; gap: 1rem;">
-              <a href="#/offer-ride" class="btn btn-primary">${t("dash_btn_offer_ride")}</a>
-              <button id="find-empty-reset" class="btn btn-outline">${t("find_clear_filters")}</button>
+            <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+              <a href="#/offer-ride" class="btn btn-primary" style="padding: 0.65rem 1.5rem; font-weight: 700;">
+                ➕ ${t("dash_btn_offer_ride")}
+              </a>
+              <button id="find-empty-reset" class="btn btn-outline" style="padding: 0.65rem 1.25rem; font-weight: 700;">
+                ${t("find_clear_filters")}
+              </button>
             </div>
           </div>
         `;
@@ -150,88 +253,237 @@ export function initFindRideEvents() {
       }
 
       feed.innerHTML = `
-        <div style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--text-light);">
-          ${t("find_available_count")}: <strong>${rides.length} ${t("find_scheduled_rides")}</strong>
+        <div style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+          <div style="font-size: 0.92rem; color: var(--text-light);">
+            ${t("find_available_count")}: <strong style="color: #10b981;">${rides.length} ${t("find_scheduled_rides")}</strong>
+          </div>
+          <span style="font-size: 0.8rem; font-weight: 700; color: #10b981; background: rgba(16, 185, 129, 0.1); padding: 0.25rem 0.65rem; border-radius: 9999px;">
+            🏛️ Daffodil International University
+          </span>
         </div>
 
         <div class="grid grid-2" style="gap: 1.5rem;">
-          ${rides.map(r => `
-            <div class="card ride-card" style="padding: 1.75rem; border: 1px solid var(--border-subtle); display: flex; flex-direction: column; justify-content: space-between; transition: all 0.25s ease;">
-              
-              <!-- Top Corridor & Time Header -->
-              <div>
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-                  <span class="badge badge-primary" style="font-size: 0.8rem; font-weight: 700;">
-                    ${r.corridor}
-                  </span>
-                  <div style="text-align: right;">
-                    <div style="font-size: 1.3rem; font-weight: 800; color: var(--primary);">
-                      ৳${r.contribution_bdt}
+          ${rides.map((r) => {
+            const isOwnRide = Boolean(currentUser && currentUser.id === r.rider_id);
+            const isFull = r.available_seats < 1 || r.status !== "active";
+            const depDate = new Date(r.departure_time);
+
+            return `
+              <div class="card ride-card" style="padding: 1.75rem; border: 1px solid var(--border-subtle); border-radius: 1rem; background: var(--bg-card); display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); transition: transform 0.2s, box-shadow 0.2s;">
+                
+                <div>
+                  <!-- TOP CORRIDOR & FUEL PRICE -->
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+                      <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 800; font-size: 0.8rem; padding: 0.3rem 0.65rem; border-radius: 6px;">
+                        ${r.corridor}
+                      </span>
+                      ${
+                        isFull
+                          ? `<span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; font-weight: 700; font-size: 0.75rem; padding: 0.25rem 0.5rem; border-radius: 6px;">Seat Booked</span>`
+                          : `<span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem; padding: 0.25rem 0.5rem; border-radius: 6px;">${r.available_seats} Seat Available</span>`
+                      }
                     </div>
-                    <div style="font-size: 0.72rem; color: var(--text-light);">${t("dash_fuel_share")}</div>
+
+                    <div style="text-align: right;">
+                      <div style="font-size: 1.35rem; font-weight: 800; color: #10b981; line-height: 1;">
+                        ৳${r.contribution_bdt}
+                      </div>
+                      <div style="font-size: 0.72rem; color: var(--text-light); margin-top: 0.15rem;">${t("dash_fuel_share")}</div>
+                    </div>
+                  </div>
+
+                  <!-- ROUTE: ORIGIN -> DESTINATION -->
+                  <div style="margin-bottom: 1.25rem; background: var(--bg-subtle, #f8fafc); padding: 0.85rem 1rem; border-radius: 0.65rem; border: 1px solid var(--border-subtle);">
+                    <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.5rem;">
+                      <span style="font-size: 0.85rem; color: #10b981;">🟢</span>
+                      <div style="min-width: 0; flex: 1;">
+                        <span style="font-size: 0.72rem; color: var(--text-light); display: block; line-height: 1;">${t("details_pickup_origin")}</span>
+                        <strong style="font-size: 0.95rem; color: var(--text-main); line-height: 1.3;">${r.origin}</strong>
+                      </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.65rem;">
+                      <span style="font-size: 0.85rem; color: #ef4444;">🔴</span>
+                      <div style="min-width: 0; flex: 1;">
+                        <span style="font-size: 0.72rem; color: var(--text-light); display: block; line-height: 1;">${t("details_dropoff_dest")}</span>
+                        <strong style="font-size: 0.95rem; color: var(--text-main); line-height: 1.3;">${r.destination}</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- TRIP SPECIFICATIONS -->
+                  <div style="display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.84rem; margin-bottom: 1.25rem;">
+                    <div style="display: flex; justify-content: space-between;">
+                      <span style="color: var(--text-light);">📅 ${t("find_card_date_time")}:</span>
+                      <strong style="color: var(--text-main);">${depDate.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })} • ${depDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                      <span style="color: var(--text-light);">🏍️ ${t("find_card_motorcycle")}:</span>
+                      <strong style="color: var(--text-main);">${r.motorcycle ? `${r.motorcycle.brand} ${r.motorcycle.model}` : "Motorcycle"}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                      <span style="color: var(--text-light);">🪖 ${t("find_card_helmet")}:</span>
+                      <strong style="color: ${r.helmet_provided ? "#10b981" : "var(--text-light)"};">
+                        ${r.helmet_provided ? `✓ ${t("find_helmet_provided")}` : t("find_bring_helmet")}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <!-- RIDER PROFILE SUMMARY -->
+                  <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-subtle);">
+                    <div style="width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #059669, #0d9488); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+                      ${r.rider?.profile_photo ? `<img src="${r.rider.profile_photo}" style="width: 100%; height: 100%; object-fit: cover;">` : (r.rider?.full_name ? r.rider.full_name.charAt(0).toUpperCase() : "R")}
+                    </div>
+                    <div style="min-width: 0; flex: 1;">
+                      <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        ${r.rider?.full_name || "Verified Student Rider"}
+                      </div>
+                      <div style="font-size: 0.76rem; color: var(--text-light);">
+                        ⭐ ${r.rider?.rating_avg ? r.rider.rating_avg.toFixed(1) : "5.0"} (${r.rider?.rating_count || 0}) • ${r.rider?.department || "DIU Student"}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <!-- Origin -> Destination -->
-                <div style="margin-bottom: 1.25rem;">
-                  <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.4rem;">
-                    <span style="font-size: 0.85rem; color: #16a34a;">🟢</span>
-                    <strong style="font-size: 1rem; color: var(--text-main);">${r.origin}</strong>
-                  </div>
-                  <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <span style="font-size: 0.85rem; color: #ef4444;">🔴</span>
-                    <strong style="font-size: 1rem; color: var(--text-main);">${r.destination}</strong>
-                  </div>
+                <!-- CARD ACTIONS: VIEW DETAILS & DIRECT QUICK REQUEST -->
+                <div style="display: flex; gap: 0.65rem; align-items: center;">
+                  <a href="#/rides/${r.id}" class="btn btn-outline" style="flex: 1; text-align: center; padding: 0.65rem 0.75rem; font-weight: 700; font-size: 0.86rem; border-radius: 0.5rem; text-decoration: none;">
+                    ${t("find_btn_view_details")}
+                  </a>
+
+                  ${
+                    isOwnRide
+                      ? `<span style="font-size: 0.8rem; color: #10b981; font-weight: 700; padding: 0.65rem 0.85rem; background: rgba(16, 185, 129, 0.1); border-radius: 0.5rem; text-align: center; flex: 1;">Your Offer</span>`
+                      : isFull
+                      ? `<button class="btn btn-disabled" disabled style="flex: 1; padding: 0.65rem 0.75rem; font-weight: 700; font-size: 0.86rem; border-radius: 0.5rem;">Booked</button>`
+                      : `
+                        <button class="btn btn-primary open-quick-req-btn" data-ride-id="${r.id}" data-corridor="${r.corridor}" data-rider="${r.rider?.full_name || 'Rider'}" data-cost="${r.contribution_bdt}" data-time="${depDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}" style="flex: 1; padding: 0.65rem 0.75rem; font-weight: 700; font-size: 0.86rem; border-radius: 0.5rem; background: linear-gradient(135deg, #10b981, #0f766e); border: none; cursor: pointer;">
+                          ${t("find_btn_quick_request")} &rarr;
+                        </button>
+                      `
+                  }
                 </div>
 
-                <!-- Departure Time & Vehicle Details -->
-                <div style="padding: 0.85rem 1rem; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border-subtle); margin-bottom: 1.25rem; font-size: 0.85rem;">
-                  <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
-                    <span style="color: var(--text-light);">📅 ${t("find_card_date_time")}:</span>
-                    <strong style="color: var(--text-main);">${new Date(r.departure_time).toLocaleDateString()} ${new Date(r.departure_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</strong>
-                  </div>
-                  <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
-                    <span style="color: var(--text-light);">🏍️ ${t("find_card_motorcycle")}:</span>
-                    <strong style="color: var(--text-main);">${r.motorcycle ? `${r.motorcycle.brand} ${r.motorcycle.model}` : 'Motorcycle'} (${r.motorcycle ? r.motorcycle.color : 'Standard'})</strong>
-                  </div>
-                  <div style="display: flex; justify-content: space-between;">
-                    <span style="color: var(--text-light);">🪖 ${t("find_card_helmet")}:</span>
-                    <strong style="color: ${r.helmet_provided ? '#16a34a' : 'var(--text-light)'};">
-                      ${r.helmet_provided ? t("find_helmet_provided") : t("find_bring_helmet")}
-                    </strong>
-                  </div>
-                </div>
-
-                <!-- Rider Brief Profile -->
-                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
-                  <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
-                    ${r.rider?.profile_photo ? `<img src="${r.rider.profile_photo}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">` : (r.rider?.full_name ? r.rider.full_name.charAt(0).toUpperCase() : 'R')}
-                  </div>
-                  <div>
-                    <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">
-                      ${r.rider?.full_name || "Verified Student"}
-                    </div>
-                    <div style="font-size: 0.78rem; color: var(--text-light);">
-                      ⭐ ${r.rider?.rating_avg ? r.rider.rating_avg.toFixed(1) : "5.0"} (${r.rider?.rating_count || 0}) • DIU Student
-                    </div>
-                  </div>
-                </div>
               </div>
-
-              <!-- Card Action Button -->
-              <a href="#/rides/${r.id}" class="btn btn-primary" style="width: 100%; text-align: center; padding: 0.65rem 1rem; font-weight: 700;">
-                ${t("find_btn_view_details")} &rarr;
-              </a>
-
-            </div>
-          `).join("")}
+            `;
+          }).join("")}
         </div>
       `;
 
+      // Quick Request Modal Wireup
+      const modal = document.getElementById("quick-request-modal");
+      const quickBtns = document.querySelectorAll(".open-quick-req-btn");
+      const modalInfo = document.getElementById("quick-modal-ride-info");
+      const modalRideId = document.getElementById("quick-modal-ride-id");
+      const modalAlert = document.getElementById("quick-modal-alert");
+      const quickForm = document.getElementById("quick-request-form");
+
+      quickBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!isAuthenticated()) {
+            window.location.hash = "#/login";
+            return;
+          }
+
+          const rideId = btn.getAttribute("data-ride-id");
+          const corridor = btn.getAttribute("data-corridor");
+          const rider = btn.getAttribute("data-rider");
+          const cost = btn.getAttribute("data-cost");
+          const time = btn.getAttribute("data-time");
+
+          if (modalRideId) modalRideId.value = rideId;
+          if (modalInfo) {
+            modalInfo.innerHTML = `
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+                <strong style="color: var(--text-main);">${corridor}</strong>
+                <span style="font-weight: 800; color: #10b981;">৳${cost}</span>
+              </div>
+              <div style="color: var(--text-light); font-size: 0.78rem;">
+                Rider: ${rider} • Departure: ${time}
+              </div>
+            `;
+          }
+          if (modalAlert) modalAlert.style.display = "none";
+          if (quickForm) quickForm.reset();
+          if (modal) modal.style.display = "flex";
+        });
+      });
     } catch (err) {
-      feed.innerHTML = `<p style="color: var(--danger); text-align: center;">${t("find_failed_load")}</p>`;
+      feed.innerHTML = `<p style="color: #ef4444; text-align: center; padding: 2rem;">${t("find_failed_load")}</p>`;
     }
   };
+
+  // Quick Modal close handlers
+  const modal = document.getElementById("quick-request-modal");
+  const closeBtn = document.getElementById("quick-modal-close");
+  const cancelBtn = document.getElementById("quick-modal-cancel");
+  const quickForm = document.getElementById("quick-request-form");
+  const modalAlert = document.getElementById("quick-modal-alert");
+
+  const closeModal = () => {
+    if (modal) modal.style.display = "none";
+    if (quickForm) quickForm.reset();
+  };
+  closeBtn?.addEventListener("click", closeModal);
+  cancelBtn?.addEventListener("click", closeModal);
+
+  quickForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const rideId = document.getElementById("quick-modal-ride-id")?.value;
+    const pickup = document.getElementById("quick-pickup-spot")?.value.trim();
+    const note = document.getElementById("quick-note")?.value.trim();
+    const submitBtn = document.getElementById("quick-modal-submit");
+
+    if (!rideId || !pickup) return;
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+    }
+
+    try {
+      const res = await fetchWithAuth(`/api/v1/rides/${rideId}/request`, {
+        method: "POST",
+        body: JSON.stringify({
+          pickup_point: pickup,
+          note: note || null,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        if (modalAlert) {
+          modalAlert.style.display = "block";
+          modalAlert.style.background = "rgba(16, 185, 129, 0.12)";
+          modalAlert.style.color = "#10b981";
+          modalAlert.textContent = t("details_request_sent_success");
+        }
+        setTimeout(() => {
+          closeModal();
+          showGlobalAlert(t("details_request_sent_success"));
+          window.location.hash = "#/my-rides";
+        }, 1200);
+      } else {
+        if (modalAlert) {
+          modalAlert.style.display = "block";
+          modalAlert.style.background = "rgba(239, 68, 68, 0.12)";
+          modalAlert.style.color = "#ef4444";
+          modalAlert.textContent = data.detail || t("details_request_failed");
+        }
+      }
+    } catch (err) {
+      if (modalAlert) {
+        modalAlert.style.display = "block";
+        modalAlert.style.background = "rgba(239, 68, 68, 0.12)";
+        modalAlert.style.color = "#ef4444";
+        modalAlert.textContent = t("details_request_failed");
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = `${t("details_btn_confirm_request")} →`;
+      }
+    }
+  });
 
   form?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -246,4 +498,3 @@ export function initFindRideEvents() {
 
   fetchRides();
 }
-

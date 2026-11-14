@@ -5,6 +5,9 @@ from app.db.base import Base
 from app.db.session import engine, SessionLocal
 from app.models.university import University
 from app.models.user import User, UserRole
+from app.models.motorcycle import Motorcycle
+from app.models.ride import Ride
+from datetime import datetime, timezone, timedelta
 from app.core.config import settings
 from app.core.security import get_password_hash, verify_password
 
@@ -222,7 +225,73 @@ def init_db(db: Session = None) -> None:
             )
             db.add(tarek_student)
             db.commit()
+            db.refresh(tarek_student)
             logger.info("Seeded tarek12345 student account.")
+
+        # 5. Ensure Verified Riders have at least one registered active Motorcycle
+        riders_to_check = [existing_student, tarek_student]
+        for rider in riders_to_check:
+            if not rider:
+                continue
+            has_bike = db.scalars(
+                select(Motorcycle).where(Motorcycle.user_id == rider.id)
+            ).first()
+            if not has_bike:
+                brand = "Honda" if rider.username == "student.diu" else "Yamaha"
+                model = "CB Hornet 160R" if rider.username == "student.diu" else "FZ-S FI V3"
+                plate = "DHAKA METRO-LA 12-3456" if rider.username == "student.diu" else "DHAKA METRO-HA 56-7890"
+                bike = Motorcycle(
+                    user_id=rider.id,
+                    brand=brand,
+                    model=model,
+                    license_plate=plate,
+                    color="Red & Black",
+                    cc=160 if brand == "Honda" else 150,
+                    registration_number=f"REG-{rider.id}-2026",
+                    is_active=True,
+                    is_verified=True,
+                )
+                db.add(bike)
+                db.commit()
+                logger.info("Registered initial active motorcycle for rider '%s': %s %s", rider.username, brand, model)
+
+        # 6. Seed Initial Active Campus Rides if table is empty
+        active_rides_count = db.scalars(select(Ride)).first()
+        if not active_rides_count and existing_student:
+            rider_bike = db.scalars(select(Motorcycle).where(Motorcycle.user_id == existing_student.id)).first()
+            now_utc = datetime.now(timezone.utc)
+            tomorrow_morning = (now_utc + timedelta(days=1)).replace(hour=2, minute=30, second=0, microsecond=0) # 8:30 AM BST is 2:30 AM UTC
+            sample_ride_1 = Ride(
+                rider_id=existing_student.id,
+                motorcycle_id=rider_bike.id if rider_bike else None,
+                university_id=primary_uni.id,
+                origin="Mirpur 10 Roundabout",
+                destination="DIU Knowledge Tower, Ashulia",
+                corridor="Mirpur 10 - Ashulia",
+                departure_time=tomorrow_morning,
+                available_seats=1,
+                contribution_bdt=70,
+                helmet_provided=True,
+                notes="Leaving sharp at 8:30 AM from Mirpur 10 roundabout. Please carry student ID card.",
+                status="active",
+            )
+            sample_ride_2 = Ride(
+                rider_id=existing_student.id,
+                motorcycle_id=rider_bike.id if rider_bike else None,
+                university_id=primary_uni.id,
+                origin="Dhanmondi 27 (Sobhanbag)",
+                destination="DIU Smart City Gate 1, Ashulia",
+                corridor="Dhanmondi - Ashulia",
+                departure_time=tomorrow_morning + timedelta(hours=2),
+                available_seats=1,
+                contribution_bdt=100,
+                helmet_provided=True,
+                notes="Direct ride via Gabtoli embankment. Punctual co-student preferred.",
+                status="active",
+            )
+            db.add_all([sample_ride_1, sample_ride_2])
+            db.commit()
+            logger.info("Seeded 2 initial active campus rides for DIU.")
 
     except Exception as e:
         logger.error("Error during database initialization: %s", e)

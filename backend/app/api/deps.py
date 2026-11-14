@@ -68,6 +68,31 @@ def get_current_user(
     return user
 
 
+def get_optional_current_user(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
+    db: Session = Depends(get_db)
+) -> Optional[User]:
+    """
+    Optional user dependency. If valid bearer credentials exist, yields the active User.
+    If no credentials or invalid/expired token, safely returns None instead of raising HTTP 401.
+    """
+    if not credentials:
+        return None
+    try:
+        payload = decode_access_token(credentials.credentials)
+        if not payload:
+            return None
+        user_id = payload.get("sub")
+        if not user_id:
+            return None
+        user = UserService.get_by_id(db, int(user_id))
+        if user and user.is_active:
+            return user
+        return None
+    except Exception:
+        return None
+
+
 def get_current_admin(
     current_user: User = Depends(get_current_user)
 ) -> User:

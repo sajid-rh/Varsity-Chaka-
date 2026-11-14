@@ -69,13 +69,22 @@ def create_ride_request(
     if not ride:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride not found.")
 
+    # Multi-University tenant security isolation (Part 5)
+    if current_user.role not in ("admin", "super_admin"):
+        if ride.university_id != current_user.university_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="University security restriction: You can only request rides within your own university community.",
+            )
+
     if ride.rider_id == current_user.id:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You cannot book a seat on your own ride.")
 
+    # Seat availability check (Part 4)
     if ride.status != "active" or ride.available_seats < 1:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This ride is no longer available or already booked.")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This ride is full or no longer available.")
 
-    # Check for existing pending or accepted request
+    # Prevent duplicate pending or accepted request from same passenger (Part 4)
     existing_req = db.scalars(
         select(RideRequest).where(
             RideRequest.ride_id == ride.id,
@@ -109,6 +118,22 @@ def create_ride_request(
     db.commit()
     db.refresh(req)
     return build_request_response(req)
+
+
+@router.get("/rides/{ride_id}/my-request", response_model=Optional[RideRequestResponse], summary="Check My Request for Ride")
+def get_my_request_for_ride(
+    ride_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Checks if the authenticated user has submitted a request for this ride."""
+    req = db.scalars(
+        select(RideRequest).where(
+            RideRequest.ride_id == ride_id,
+            RideRequest.passenger_id == current_user.id,
+        ).order_by(desc(RideRequest.created_at))
+    ).first()
+    return build_request_response(req) if req else None
 
 
 @router.get("/rides/{ride_id}/requests", response_model=List[RideRequestResponse], summary="List Requests for a Ride")
