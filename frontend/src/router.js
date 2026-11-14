@@ -3,7 +3,7 @@ import { renderFooter } from "./components/Footer.js";
 import { renderPhase2Modal, initPhase2ModalEvents } from "./components/Phase2Modal.js";
 import { isAuthenticated, isAdmin } from "./utils/auth.js";
 
-import { renderHomePage } from "./pages/Home.js";
+import { renderHomePage, initHomePageEvents } from "./pages/Home.js";
 import { renderAboutPage } from "./pages/About.js";
 import { renderHowItWorksPage } from "./pages/HowItWorks.js";
 import { renderSafetyPage } from "./pages/Safety.js";
@@ -78,7 +78,7 @@ const routes = {
     title: "Varsity Chaka | University Motorcycle Ride-Sharing",
     render: renderHomePage,
     init: () => {
-      initFAQEvents();
+      initHomePageEvents();
     },
   },
   about: {

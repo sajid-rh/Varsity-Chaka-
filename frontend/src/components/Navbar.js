@@ -1,137 +1,388 @@
 import { isAuthenticated, isAdmin, getUser, clearAuth, fetchWithAuth } from "../utils/auth.js";
+import { getTheme, toggleTheme } from "../utils/theme.js";
+import { getLang, toggleLang, t } from "../utils/i18n.js";
 
 /**
- * Navbar Component with Live Health Check, Responsive Navigation & Auth State
+ * Premium Varsity Chaka Navigation Header
+ * Features:
+ * - Clean Brand Logo & Slogan
+ * - Polished Desktop Menu with Active States
+ * - Bangla / English (বাংলা | EN) Language Selector
+ * - Light / Dark Mode Toggle
+ * - Live Backend Health Monitor
+ * - Sleek Account / Profile Dropdown (Replaces old large Get Started CTA)
+ * - Touch-Friendly Mobile Drawer
  */
 export function renderNavbar(activeRoute = "home") {
   const loggedIn = isAuthenticated();
   const admin = isAdmin();
   const user = getUser();
+  const currentTheme = getTheme();
+  const currentLang = getLang();
+
   const accountDest = admin ? "#/admin/dashboard" : "#/account";
-  const accountLabel = admin ? "Admin Portal" : "Account";
+  const accountLabel = admin ? t("nav_admin") : t("nav_account");
 
   const links = [
-    { id: "home", label: "Home", href: "#/" },
-    { id: "about", label: "About", href: "#/about" },
-    { id: "how-it-works", label: "How It Works", href: "#/how-it-works" },
-    { id: "safety", label: "Safety", href: "#/safety" },
-    { id: "universities", label: "Universities", href: "#/universities" },
-    { id: "faq", label: "FAQ", href: "#/faq" },
-    { id: "contact", label: "Contact", href: "#/contact" },
+    { id: "home", label: t("nav_home"), href: "#/" },
+    { id: "about", label: t("nav_about"), href: "#/about" },
+    { id: "how-it-works", label: t("nav_how_it_works"), href: "#/how-it-works" },
+    { id: "safety", label: t("nav_safety"), href: "#/safety" },
+    { id: "universities", label: t("nav_universities"), href: "#/universities" },
+    { id: "faq", label: t("nav_faq"), href: "#/faq" },
+    { id: "contact", label: t("nav_contact"), href: "#/contact" },
   ];
 
   if (loggedIn) {
     links.push({ id: admin ? "admin" : "account", label: accountLabel, href: accountDest });
   }
 
+  const userInitial = user && user.full_name ? user.full_name.charAt(0).toUpperCase() : "U";
+  const userName = user && user.full_name ? user.full_name : "Student User";
+  const userRoleText = admin ? t("nav_admin_user") : t("nav_student_commuter");
+
   return `
-    <nav class="navbar">
-      <div class="container nav-container">
-        <a href="#/" class="brand-logo" aria-label="Varsity Chaka Home">
-          <div class="brand-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="6" cy="17" r="4"></circle>
-              <circle cx="18" cy="17" r="4"></circle>
-              <path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path>
-              <path d="M7 11h8"></path>
-              <path d="M16 6h3"></path>
-            </svg>
-          </div>
-          <div class="brand-text">Varsity<span>Chaka</span></div>
-        </a>
-
-        <!-- Desktop Menu -->
-        <ul class="nav-menu" id="nav-menu">
-          ${links
-            .map(
-              (link) => `
-            <li>
-              <a href="${link.href}" class="nav-link ${activeRoute === link.id ? "active" : ""}">
-                ${link.label}
-              </a>
-            </li>
-          `
-            )
-            .join("")}
+    <header class="site-header">
+      <nav class="navbar" role="navigation" aria-label="Main Navigation">
+        <div class="container nav-container">
           
-          <!-- Mobile-only CTA -->
-          <li class="mobile-only-cta" style="display: none; padding-top: 1rem; border-top: 1px solid var(--border-subtle); width: 100%;">
-            ${
-              loggedIn
-                ? `
-                  <a href="${accountDest}" class="btn btn-outline" style="width: 100%; margin-bottom: 0.5rem;">${accountLabel}</a>
-                  <button id="mobile-logout-btn" class="btn btn-secondary" style="width: 100%;">Log Out</button>
-                `
-                : `
-                  <a href="#/login" class="btn btn-outline" style="width: 100%; margin-bottom: 0.5rem;">Log In</a>
-                  <a href="#/register" class="btn btn-primary" style="width: 100%;">Get Started</a>
-                `
-            }
-          </li>
-        </ul>
+          <!-- BRAND LOGO -->
+          <a href="#/" class="brand-logo" aria-label="Varsity Chaka Home">
+            <div class="brand-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="17" r="4"></circle>
+                <circle cx="18" cy="17" r="4"></circle>
+                <path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path>
+                <path d="M7 11h8"></path>
+                <path d="M16 6h3"></path>
+              </svg>
+            </div>
+            <div class="brand-text">
+              Varsity<span>Chaka</span>
+            </div>
+          </a>
 
-        <!-- Action CTAs -->
-        <div class="nav-actions">
-          <div id="backend-health-pill" class="badge badge-live" title="Backend Status">
-            <span class="pulse-dot"></span>
-            <span id="backend-health-text" style="font-size: 0.78rem;">Connecting...</span>
-          </div>
-
-          ${
-            loggedIn
-              ? `
-                <a href="${accountDest}" class="btn btn-outline btn-sm">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                  <span>${admin ? "Admin Dashboard" : (user ? user.full_name.split(" ")[0] : "Account")}</span>
+          <!-- DESKTOP NAVIGATION MENU -->
+          <ul class="nav-menu" id="nav-menu">
+            ${links
+              .map(
+                (link) => `
+              <li>
+                <a href="${link.href}" class="nav-link ${activeRoute === link.id ? "active" : ""}">
+                  ${link.label}
                 </a>
-                <button id="nav-logout-btn" class="btn btn-secondary btn-sm" title="Log out">
-                  Log Out
-                </button>
-              `
-              : `
-                <a href="#/login" class="btn btn-outline btn-sm">Log In</a>
-                <a href="#/register" class="btn btn-primary btn-sm">Get Started</a>
-              `
-          }
+              </li>
+            `
+              )
+              .join("")}
+          </ul>
+
+          <!-- RIGHT ACTIONS AREA -->
+          <div class="nav-actions">
+            
+            <!-- LIVE HEALTH PILL (Desktop Only) -->
+            <div id="backend-health-pill" class="badge badge-live nav-health-badge" title="API Status">
+              <span class="pulse-dot"></span>
+              <span id="backend-health-text">${t("nav_health_live")}</span>
+            </div>
+
+            <!-- BANGLA / ENGLISH SWITCHER (বাংলা | EN) -->
+            <button 
+              id="lang-toggle-btn" 
+              class="nav-icon-btn lang-switcher" 
+              title="Switch Language / ভাষা পরিবর্তন" 
+              aria-label="Switch Language"
+            >
+              <span class="lang-label-bn ${currentLang === "bn" ? "active" : ""}">বাংলা</span>
+              <span class="lang-divider">|</span>
+              <span class="lang-label-en ${currentLang === "en" ? "active" : ""}">EN</span>
+            </button>
+
+            <!-- LIGHT / DARK THEME TOGGLE -->
+            <button 
+              id="theme-toggle-btn" 
+              class="nav-icon-btn theme-toggle" 
+              title="${currentTheme === "dark" ? t("nav_theme_light") : t("nav_theme_dark")}"
+              aria-label="Toggle Theme"
+            >
+              ${
+                currentTheme === "dark"
+                  ? `
+                    <!-- Sun Icon for Light Mode Switch -->
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="5"></circle>
+                      <line x1="12" y1="1" x2="12" y2="3"></line>
+                      <line x1="12" y1="21" x2="12" y2="23"></line>
+                      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                      <line x1="1" y1="12" x2="3" y2="12"></line>
+                      <line x1="21" y1="12" x2="23" y2="12"></line>
+                      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                  `
+                  : `
+                    <!-- Moon Icon for Dark Mode Switch -->
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                  `
+              }
+            </button>
+
+            <!-- ACCOUNT / PROFILE ICON & DROPDOWN -->
+            <div class="nav-account-dropdown" id="nav-account-wrapper">
+              <button 
+                id="account-menu-btn" 
+                class="account-profile-btn ${loggedIn ? "logged-in" : ""}" 
+                aria-label="User Account Menu"
+                aria-expanded="false"
+                title="${loggedIn ? userName : "Account Options"}"
+              >
+                ${
+                  loggedIn
+                    ? `
+                      <span class="account-avatar">${userInitial}</span>
+                      <span class="account-status-dot"></span>
+                    `
+                    : `
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                      </svg>
+                    `
+                }
+              </button>
+
+              <!-- Floating Account Menu Popover -->
+              <div class="account-menu-popover" id="account-popover">
+                ${
+                  loggedIn
+                    ? `
+                      <div class="account-popover-header">
+                        <div class="account-popover-name">${userName}</div>
+                        <div class="account-popover-email">${user && user.email ? user.email : ""}</div>
+                        <div class="account-popover-badge">${userRoleText}</div>
+                      </div>
+                      <div class="account-popover-divider"></div>
+                      <ul class="account-popover-links">
+                        <li>
+                          <a href="${accountDest}" class="account-popover-link">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <rect x="3" y="3" width="7" height="7"></rect>
+                              <rect x="14" y="3" width="7" height="7"></rect>
+                              <rect x="14" y="14" width="7" height="7"></rect>
+                              <rect x="3" y="14" width="7" height="7"></rect>
+                            </svg>
+                            <span>${admin ? t("nav_admin") : t("nav_account")}</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a href="#/safety" class="account-popover-link">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                            <span>${t("nav_safety")}</span>
+                          </a>
+                        </li>
+                      </ul>
+                      <div class="account-popover-divider"></div>
+                      <button id="account-logout-btn" class="account-popover-logout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                          <polyline points="16 17 21 12 16 7"></polyline>
+                          <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        <span>${t("nav_logout")}</span>
+                      </button>
+                    `
+                    : `
+                      <div class="account-popover-header">
+                        <div class="account-popover-title">Varsity Chaka Account</div>
+                        <div class="account-popover-sub">Access verified campus ride-sharing</div>
+                      </div>
+                      <div class="account-popover-divider"></div>
+                      <div class="account-popover-actions">
+                        <a href="#/login" class="btn btn-outline btn-sm popover-action-btn">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                            <polyline points="10 17 15 12 10 7"></polyline>
+                            <line x1="15" y1="12" x2="3" y2="12"></line>
+                          </svg>
+                          <span>${t("nav_login")}</span>
+                        </a>
+                        <a href="#/register" class="btn btn-primary btn-sm popover-action-btn">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <line x1="19" y1="8" x2="19" y2="14"></line>
+                            <line x1="22" y1="11" x2="16" y2="11"></line>
+                          </svg>
+                          <span>${t("nav_register")}</span>
+                        </a>
+                      </div>
+                      <div class="account-popover-divider"></div>
+                      <div class="account-popover-footer">
+                        <span>Launch Campus: Daffodil International University</span>
+                      </div>
+                    `
+                }
+              </div>
+            </div>
+
+            <!-- MOBILE MENU TOGGLE BUTTON -->
+            <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation menu">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+
+          </div>
         </div>
 
-        <!-- Mobile Menu Toggle Button -->
-        <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation menu">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-    </nav>
+        <!-- MOBILE SLIDE-DOWN DRAWER -->
+        <div class="mobile-nav-drawer" id="mobile-nav-drawer">
+          <ul class="mobile-nav-links">
+            ${links
+              .map(
+                (link) => `
+              <li>
+                <a href="${link.href}" class="mobile-nav-link ${activeRoute === link.id ? "active" : ""}">
+                  ${link.label}
+                </a>
+              </li>
+            `
+              )
+              .join("")}
+          </ul>
+
+          <div class="mobile-drawer-footer">
+            <div class="mobile-drawer-controls">
+              <!-- Mobile Language Switcher -->
+              <button id="mobile-lang-btn" class="nav-icon-btn mobile-lang-pill">
+                <span class="${currentLang === "bn" ? "active" : ""}">বাংলা</span>
+                <span>/</span>
+                <span class="${currentLang === "en" ? "active" : ""}">EN</span>
+              </button>
+
+              <!-- Mobile Theme Toggle -->
+              <button id="mobile-theme-btn" class="nav-icon-btn mobile-theme-pill" title="Toggle Theme">
+                ${
+                  currentTheme === "dark"
+                    ? `☀️ ${t("nav_theme_light")}`
+                    : `🌙 ${t("nav_theme_dark")}`
+                }
+              </button>
+            </div>
+
+            <!-- Mobile Account CTAs -->
+            <div class="mobile-auth-ctas">
+              ${
+                loggedIn
+                  ? `
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; text-align: center;">
+                      ${t("nav_signed_in_as")} <strong>${userName}</strong>
+                    </div>
+                    <a href="${accountDest}" class="btn btn-outline" style="width: 100%; margin-bottom: 0.5rem;">${accountLabel}</a>
+                    <button id="mobile-logout-btn" class="btn btn-secondary" style="width: 100%;">${t("nav_logout")}</button>
+                  `
+                  : `
+                    <a href="#/login" class="btn btn-outline" style="width: 100%; margin-bottom: 0.5rem;">${t("nav_login")}</a>
+                    <a href="#/register" class="btn btn-primary" style="width: 100%;">${t("nav_register")}</a>
+                  `
+              }
+            </div>
+          </div>
+        </div>
+
+      </nav>
+    </header>
   `;
 }
 
 export function initNavbarEvents() {
   const toggle = document.getElementById("mobile-toggle");
-  const menu = document.getElementById("nav-menu");
+  const drawer = document.getElementById("mobile-nav-drawer");
 
-  if (toggle && menu) {
+  if (toggle && drawer) {
     toggle.addEventListener("click", () => {
-      menu.classList.toggle("active");
+      drawer.classList.toggle("active");
+      toggle.setAttribute("aria-expanded", drawer.classList.contains("active"));
     });
 
-    // Close menu when a link is clicked
-    menu.querySelectorAll(".nav-link").forEach((link) => {
+    // Close drawer when a link is clicked
+    drawer.querySelectorAll(".mobile-nav-link, a").forEach((link) => {
       link.addEventListener("click", () => {
-        menu.classList.remove("active");
+        drawer.classList.remove("active");
       });
     });
   }
 
-  // Logout button handlers
-  const navLogoutBtn = document.getElementById("nav-logout-btn");
-  const mobileLogoutBtn = document.getElementById("mobile-logout-btn");
+  // Account Dropdown Toggle
+  const accountBtn = document.getElementById("account-menu-btn");
+  const popover = document.getElementById("account-popover");
 
+  if (accountBtn && popover) {
+    accountBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isActive = popover.classList.contains("active");
+      if (isActive) {
+        popover.classList.remove("active");
+        accountBtn.setAttribute("aria-expanded", "false");
+      } else {
+        popover.classList.add("active");
+        accountBtn.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    // Close on click outside
+    document.addEventListener("click", (e) => {
+      if (!popover.contains(e.target) && !accountBtn.contains(e.target)) {
+        popover.classList.remove("active");
+        accountBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    // Close on Escape key
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && popover.classList.contains("active")) {
+        popover.classList.remove("active");
+        accountBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  // Theme Toggle Handlers (Desktop & Mobile)
+  const themeBtn = document.getElementById("theme-toggle-btn");
+  const mobileThemeBtn = document.getElementById("mobile-theme-btn");
+
+  const handleThemeToggle = () => {
+    toggleTheme();
+    // Dispatch router re-render or re-render navbar
+    const event = new HashChangeEvent("hashchange");
+    window.dispatchEvent(event);
+  };
+
+  if (themeBtn) themeBtn.addEventListener("click", handleThemeToggle);
+  if (mobileThemeBtn) mobileThemeBtn.addEventListener("click", handleThemeToggle);
+
+  // Language Toggle Handlers (Desktop & Mobile)
+  const langBtn = document.getElementById("lang-toggle-btn");
+  const mobileLangBtn = document.getElementById("mobile-lang-btn");
+
+  const handleLangToggle = () => {
+    toggleLang();
+    // Re-render the current view with the new language
+    const event = new HashChangeEvent("hashchange");
+    window.dispatchEvent(event);
+  };
+
+  if (langBtn) langBtn.addEventListener("click", handleLangToggle);
+  if (mobileLangBtn) mobileLangBtn.addEventListener("click", handleLangToggle);
+
+  // Logout Handlers
   const handleLogout = async () => {
     try {
       await fetchWithAuth("/api/v1/auth/logout", { method: "POST" });
@@ -142,10 +393,12 @@ export function initNavbarEvents() {
     window.location.hash = "#/login";
   };
 
-  if (navLogoutBtn) navLogoutBtn.addEventListener("click", handleLogout);
+  const accountLogoutBtn = document.getElementById("account-logout-btn");
+  const mobileLogoutBtn = document.getElementById("mobile-logout-btn");
+  if (accountLogoutBtn) accountLogoutBtn.addEventListener("click", handleLogout);
   if (mobileLogoutBtn) mobileLogoutBtn.addEventListener("click", handleLogout);
 
-  // Check backend health asynchronously
+  // Backend Health Check
   checkBackendHealth();
 }
 
@@ -160,13 +413,13 @@ async function checkBackendHealth() {
     if (res.ok) {
       const data = await res.json();
       if (data.status === "healthy") {
-        healthText.textContent = "API Live (DIU)";
-        if (healthPill) healthPill.className = "badge badge-live";
+        healthText.textContent = t("nav_health_live");
+        if (healthPill) healthPill.className = "badge badge-live nav-health-badge";
       } else {
         healthText.textContent = "API Degraded";
       }
     } else {
-      healthText.textContent = "Backend Offline";
+      healthText.textContent = "API Offline";
       if (healthPill) healthPill.style.borderColor = "var(--border-subtle)";
     }
   } catch (err) {

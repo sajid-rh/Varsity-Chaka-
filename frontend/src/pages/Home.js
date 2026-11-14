@@ -1,295 +1,678 @@
+import { t } from "../utils/i18n.js";
+
 /**
- * Home Page View
+ * Premium Varsity Chaka Home Page
+ * Includes:
+ * 1. 5-Slide Responsive Banner Slider (Desktop ~400px, Tablet ~320px, Mobile ~150px)
+ *    with Auto-play, Swipe, Pause on Hover, Arrows, and Dot Indicators
+ * 2. Campus Trust Metrics Bar
+ * 3. Why Varsity Chaka (4 Elevated Cards)
+ * 4. How It Works (3-Step Connected Flow)
+ * 5. Daffodil International University (DIU) Launch Tenant Spotlight
+ * 6. Interactive FAQ Accordion (Single-item expansion)
+ * 7. Premium Final Call to Action
  */
+
+let sliderInterval = null;
+
 export function renderHomePage() {
   return `
-    <!-- HERO SECTION -->
-    <section class="hero-section">
-      <div class="container">
-        <div class="hero-grid">
-          <!-- Left Column: Value Proposition & CTAs -->
-          <div class="hero-content">
-            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-              <span class="badge badge-primary">University Mobility Revolution</span>
-              <span class="badge badge-accent">First Tenant: DIU Ashulia & Dhanmondi</span>
+    <div class="home-page-container">
+
+      <!-- ================================================================== -->
+      <!-- 1. HERO BANNER SLIDER                                             -->
+      <!-- ================================================================== -->
+      <section class="hero-slider-section" id="hero-slider-section" aria-label="Campus Mobility Highlights">
+        <div class="hero-slider-container">
+          <div class="hero-slider-track" id="hero-slider-track">
+            
+            <!-- SLIDE 1: Safe University Commuting -->
+            <div class="hero-slide active" data-slide-index="0">
+              <div class="slide-bg slide-bg-1"></div>
+              <div class="slide-overlay"></div>
+              <div class="container slide-inner">
+                <div class="slide-content">
+                  <span class="slide-badge">
+                    <span class="badge-dot"></span>
+                    ${t("slide1_badge")}
+                  </span>
+                  <h1 class="slide-title">
+                    ${t("slide1_title")}
+                  </h1>
+                  <p class="slide-desc">
+                    ${t("slide1_desc")}
+                  </p>
+                  <div class="slide-actions">
+                    <a href="#/register" class="btn btn-primary btn-sm slide-btn-primary">
+                      <span>${t("slide1_cta1")}</span>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                      </svg>
+                    </a>
+                    <a href="#/safety" class="btn btn-outline btn-sm slide-btn-outline">
+                      ${t("slide1_cta2")}
+                    </a>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <h1>
-              Safe, Student-Only <span class="text-gradient">Motorcycle Ride-Sharing</span>
-            </h1>
+            <!-- SLIDE 2: Student Motorcycle Ride-Sharing -->
+            <div class="hero-slide" data-slide-index="1">
+              <div class="slide-bg slide-bg-2"></div>
+              <div class="slide-overlay"></div>
+              <div class="container slide-inner">
+                <div class="slide-content">
+                  <span class="slide-badge badge-accent">
+                    <span class="badge-dot dot-accent"></span>
+                    ${t("slide2_badge")}
+                  </span>
+                  <h2 class="slide-title">
+                    ${t("slide2_title")}
+                  </h2>
+                  <p class="slide-desc">
+                    ${t("slide2_desc")}
+                  </p>
+                  <div class="slide-actions">
+                    <a href="#/register" class="btn btn-primary btn-sm slide-btn-primary">
+                      <span>${t("slide2_cta1")}</span>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                      </svg>
+                    </a>
+                    <a href="#/how-it-works" class="btn btn-outline btn-sm slide-btn-outline">
+                      ${t("slide2_cta2")}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-            <p class="hero-subtitle">
-              Varsity Chaka connects verified university students heading in the same direction. 
-              Share an empty motorcycle seat, split fuel expenses fairly, and cut commute stress between campus and home.
+            <!-- SLIDE 3: Verified University Community -->
+            <div class="hero-slide" data-slide-index="2">
+              <div class="slide-bg slide-bg-3"></div>
+              <div class="slide-overlay"></div>
+              <div class="container slide-inner">
+                <div class="slide-content">
+                  <span class="slide-badge">
+                    <span class="badge-dot"></span>
+                    ${t("slide3_badge")}
+                  </span>
+                  <h2 class="slide-title">
+                    ${t("slide3_title")}
+                  </h2>
+                  <p class="slide-desc">
+                    ${t("slide3_desc")}
+                  </p>
+                  <div class="slide-actions">
+                    <a href="#/universities" class="btn btn-primary btn-sm slide-btn-primary">
+                      <span>${t("slide3_cta1")}</span>
+                    </a>
+                    <a href="#/register" class="btn btn-outline btn-sm slide-btn-outline">
+                      ${t("slide3_cta2")}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SLIDE 4: Affordable Shared Travel -->
+            <div class="hero-slide" data-slide-index="3">
+              <div class="slide-bg slide-bg-4"></div>
+              <div class="slide-overlay"></div>
+              <div class="container slide-inner">
+                <div class="slide-content">
+                  <span class="slide-badge badge-accent">
+                    <span class="badge-dot dot-accent"></span>
+                    ${t("slide4_badge")}
+                  </span>
+                  <h2 class="slide-title">
+                    ${t("slide4_title")}
+                  </h2>
+                  <p class="slide-desc">
+                    ${t("slide4_desc")}
+                  </p>
+                  <div class="slide-actions">
+                    <a href="#/how-it-works" class="btn btn-primary btn-sm slide-btn-primary">
+                      <span>${t("slide4_cta1")}</span>
+                    </a>
+                    <a href="#/register" class="btn btn-outline btn-sm slide-btn-outline">
+                      ${t("slide4_cta2")}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SLIDE 5: Smart Campus Mobility -->
+            <div class="hero-slide" data-slide-index="4">
+              <div class="slide-bg slide-bg-5"></div>
+              <div class="slide-overlay"></div>
+              <div class="container slide-inner">
+                <div class="slide-content">
+                  <span class="slide-badge">
+                    <span class="badge-dot"></span>
+                    ${t("slide5_badge")}
+                  </span>
+                  <h2 class="slide-title">
+                    ${t("slide5_title")}
+                  </h2>
+                  <p class="slide-desc">
+                    ${t("slide5_desc")}
+                  </p>
+                  <div class="slide-actions">
+                    <a href="#/register" class="btn btn-primary btn-sm slide-btn-primary">
+                      <span>${t("slide5_cta1")}</span>
+                    </a>
+                    <a href="#/universities" class="btn btn-outline btn-sm slide-btn-outline">
+                      ${t("slide5_cta2")}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Slider Arrow Controls -->
+          <button class="slider-nav-arrow slider-arrow-prev" id="slider-arrow-prev" aria-label="Previous Slide">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button class="slider-nav-arrow slider-arrow-next" id="slider-arrow-next" aria-label="Next Slide">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <!-- Slider Indicators -->
+          <div class="slider-dots" id="slider-dots-container" role="tablist">
+            <button class="slider-dot active" data-index="0" aria-label="Slide 1"></button>
+            <button class="slider-dot" data-index="1" aria-label="Slide 2"></button>
+            <button class="slider-dot" data-index="2" aria-label="Slide 3"></button>
+            <button class="slider-dot" data-index="3" aria-label="Slide 4"></button>
+            <button class="slider-dot" data-index="4" aria-label="Slide 5"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 2. TRUST METRICS STRIP                                             -->
+      <!-- ================================================================== -->
+      <section class="trust-metrics-section">
+        <div class="container">
+          <div class="trust-metrics-grid">
+            <div class="metric-item">
+              <div class="metric-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                  <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+              </div>
+              <div class="metric-text-group">
+                <div class="metric-value">${t("metric_campuses")}</div>
+                <div class="metric-label">${t("metric_campuses_sub")}</div>
+              </div>
+            </div>
+
+            <div class="metric-divider"></div>
+
+            <div class="metric-item">
+              <div class="metric-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+              <div class="metric-text-group">
+                <div class="metric-value" style="color: var(--primary);">${t("metric_ratio")}</div>
+                <div class="metric-label">${t("metric_ratio_sub")}</div>
+              </div>
+            </div>
+
+            <div class="metric-divider"></div>
+
+            <div class="metric-item">
+              <div class="metric-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </div>
+              <div class="metric-text-group">
+                <div class="metric-value" style="color: var(--accent);">${t("metric_savings")}</div>
+                <div class="metric-label">${t("metric_savings_sub")}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 3. WHY VARSITY CHAKA                                               -->
+      <!-- ================================================================== -->
+      <section class="section why-section" id="why-varsity-chaka">
+        <div class="container">
+          <div class="section-header-center">
+            <span class="badge badge-primary">${t("why_badge")}</span>
+            <h2 class="section-title">${t("why_title")}</h2>
+            <p class="section-subtitle">${t("why_subtitle")}</p>
+          </div>
+
+          <div class="grid grid-4 why-cards-grid">
+            <!-- Card 1 -->
+            <div class="card premium-feature-card">
+              <div class="card-icon feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </div>
+              <h3 class="card-title">${t("why_card1_title")}</h3>
+              <p class="card-desc">${t("why_card1_desc")}</p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card premium-feature-card">
+              <div class="card-icon feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <polyline points="9 12 11 14 15 10"></polyline>
+                </svg>
+              </div>
+              <h3 class="card-title">${t("why_card2_title")}</h3>
+              <p class="card-desc">${t("why_card2_desc")}</p>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card premium-feature-card">
+              <div class="card-icon feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <h3 class="card-title">${t("why_card3_title")}</h3>
+              <p class="card-desc">${t("why_card3_desc")}</p>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="card premium-feature-card">
+              <div class="card-icon feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                </svg>
+              </div>
+              <h3 class="card-title">${t("why_card4_title")}</h3>
+              <p class="card-desc">${t("why_card4_desc")}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 4. HOW IT WORKS (3-STEP CONNECTED FLOW)                            -->
+      <!-- ================================================================== -->
+      <section class="section section-muted how-section" id="how-it-works">
+        <div class="container">
+          <div class="section-header-center">
+            <span class="badge badge-accent">${t("how_badge")}</span>
+            <h2 class="section-title">${t("how_title")}</h2>
+            <p class="section-subtitle">${t("how_subtitle")}</p>
+          </div>
+
+          <div class="how-flow-grid">
+            <!-- Step 1 -->
+            <div class="step-card premium-step-card">
+              <div class="step-card-header">
+                <span class="step-badge">${t("how_step1_num")}</span>
+                <div class="step-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <polyline points="16 11 18 13 22 9"></polyline>
+                  </svg>
+                </div>
+              </div>
+              <h3 class="step-title">${t("how_step1_title")}</h3>
+              <p class="step-desc">${t("how_step1_desc")}</p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step-card premium-step-card">
+              <div class="step-card-header">
+                <span class="step-badge">${t("how_step2_num")}</span>
+                <div class="step-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </div>
+              </div>
+              <h3 class="step-title">${t("how_step2_title")}</h3>
+              <p class="step-desc">${t("how_step2_desc")}</p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step-card premium-step-card">
+              <div class="step-card-header">
+                <span class="step-badge">${t("how_step3_num")}</span>
+                <div class="step-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                </div>
+              </div>
+              <h3 class="step-title">${t("how_step3_title")}</h3>
+              <p class="step-desc">${t("how_step3_desc")}</p>
+            </div>
+          </div>
+
+          <div class="how-cta-wrap">
+            <a href="#/how-it-works" class="btn btn-outline how-cta-link">
+              ${t("how_cta_btn")}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 5. LAUNCH TENANT SPOTLIGHT (DIU)                                   -->
+      <!-- ================================================================== -->
+      <section class="section tenant-spotlight-section" id="universities">
+        <div class="container">
+          <div class="tenant-banner-card">
+            <div class="tenant-banner-content">
+              <div class="tenant-badge-row">
+                <span class="badge tenant-launch-badge">
+                  <span class="badge-dot"></span>
+                  ${t("diu_badge")}
+                </span>
+                <span class="tenant-corridor-tag">Ashulia &bull; Dhanmondi &bull; Mirpur</span>
+              </div>
+              <h2 class="tenant-banner-title">${t("diu_title")}</h2>
+              <p class="tenant-banner-desc">
+                ${t("diu_desc")}
+              </p>
+              <div class="tenant-banner-actions">
+                <a href="#/universities" class="btn btn-primary tenant-btn-main">
+                  <span>${t("diu_btn_routes")}</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </a>
+                <a href="#/universities#request" class="btn btn-outline tenant-btn-alt">
+                  ${t("diu_btn_request")}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 6. FAQ SECTION (SINGLE ITEM ACCORDION)                             -->
+      <!-- ================================================================== -->
+      <section class="section section-muted faq-section" id="faq">
+        <div class="container">
+          <div class="section-header-center">
+            <span class="badge badge-primary">${t("faq_badge")}</span>
+            <h2 class="section-title">${t("faq_title")}</h2>
+            <p class="section-subtitle">${t("faq_subtitle")}</p>
+          </div>
+
+          <div class="accordion home-faq-accordion" id="home-faq-accordion">
+            <!-- Item 1 -->
+            <div class="accordion-item active" data-faq-index="1">
+              <button class="accordion-header" aria-expanded="true">
+                <span class="faq-question">${t("faq_q1")}</span>
+                <span class="accordion-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
+              </button>
+              <div class="accordion-body">
+                <p>${t("faq_a1")}</p>
+              </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="accordion-item" data-faq-index="2">
+              <button class="accordion-header" aria-expanded="false">
+                <span class="faq-question">${t("faq_q2")}</span>
+                <span class="accordion-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
+              </button>
+              <div class="accordion-body">
+                <p>${t("faq_a2")}</p>
+              </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="accordion-item" data-faq-index="3">
+              <button class="accordion-header" aria-expanded="false">
+                <span class="faq-question">${t("faq_q3")}</span>
+                <span class="accordion-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
+              </button>
+              <div class="accordion-body">
+                <p>${t("faq_a3")}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-footer-wrap">
+            <a href="#/faq" class="btn btn-outline faq-all-btn">
+              ${t("faq_all_btn")}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 7. FINAL CALL TO ACTION                                            -->
+      <!-- ================================================================== -->
+      <section class="section final-cta-section text-center">
+        <div class="container final-cta-container">
+          <div class="final-cta-card">
+            <span class="badge badge-accent final-cta-badge">${t("cta_badge")}</span>
+            <h2 class="final-cta-title">${t("cta_title")}</h2>
+            <p class="final-cta-desc">
+              ${t("cta_subtitle")}
             </p>
-
-            <div class="hero-ctas">
-              <a href="#/register" class="btn btn-primary btn-lg">
-                <span>Get Started</span>
+            <div class="final-cta-actions">
+              <a href="#/register" class="btn btn-primary btn-lg cta-btn-register">
+                <span>${t("cta_btn_register")}</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                   <polyline points="12 5 19 12 12 19"></polyline>
                 </svg>
               </a>
-              <a href="#/how-it-works" class="btn btn-outline btn-lg">How It Works</a>
-            </div>
-
-            <!-- Trust Metrics / Badges -->
-            <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; pt-2;">
-              <div>
-                <div style="font-size: 1.5rem; font-weight: 800; color: var(--secondary);" id="hero-uni-count">1 Campus</div>
-                <div style="font-size: 0.85rem; color: var(--text-light);">DIU Verified Launch</div>
-              </div>
-              <div style="width: 1px; height: 35px; background: var(--border-subtle);"></div>
-              <div>
-                <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">1 : 1 Only</div>
-                <div style="font-size: 0.85rem; color: var(--text-light);">1 Rider + 1 Student Seat</div>
-              </div>
-              <div style="width: 1px; height: 35px; background: var(--border-subtle);"></div>
-              <div>
-                <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent);">50-60%</div>
-                <div style="font-size: 0.85rem; color: var(--text-light);">Commute Cost Saved</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Column: Interactive Route Simulation Card -->
-          <div class="hero-card-preview">
-            <div class="mockup-header">
-              <div>
-                <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">Daily Campus Commute</div>
-                <div style="font-size: 0.8rem; color: var(--text-light);">Active DIU Student Match Example</div>
-              </div>
-              <span class="badge badge-live">Verified Peer</span>
-            </div>
-
-            <div class="mockup-route">
-              <div class="route-stop">
-                <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--primary);">Pickup Point</div>
-                <div style="font-weight: 700; color: var(--text-main); font-size: 1.05rem;">Mirpur 10 / Dhanmondi 27</div>
-                <div style="font-size: 0.85rem; color: var(--text-muted);">Departs: 07:45 AM</div>
-              </div>
-
-              <div class="route-stop destination">
-                <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: var(--accent);">Campus Destination</div>
-                <div style="font-weight: 700; color: var(--text-main); font-size: 1.05rem;">DIU Daffodil Smart City (Ashulia)</div>
-                <div style="font-size: 0.85rem; color: var(--text-muted);">Arrives before: 08:30 AM</div>
-              </div>
-            </div>
-
-            <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px dashed var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
-              <div>
-                <div style="font-size: 0.8rem; color: var(--text-light);">Shared Fuel Contribution</div>
-                <div style="font-size: 1.25rem; font-weight: 800; color: var(--primary);">~ 60 BDT <span style="font-size: 0.75rem; font-weight: 500; color: var(--text-muted);">/ seat</span></div>
-              </div>
-              <button class="btn btn-secondary btn-sm" data-open-phase2-modal>Seat Match</button>
-            </div>
-
-            <div style="margin-top: 1rem; font-size: 0.78rem; color: var(--text-light); text-align: center;">
-              Only verified Daffodil International University students with valid IDs can confirm rides.
+              <a href="#/safety" class="btn btn-outline btn-lg cta-btn-safety">
+                ${t("cta_btn_safety")}
+              </a>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- KEY BENEFITS SECTION -->
-    <section class="section">
-      <div class="container">
-        <div class="text-center" style="max-width: 650px; margin: 0 auto 3.5rem auto;">
-          <span class="badge badge-primary">Why Varsity Chaka</span>
-          <h2 style="margin: 0.75rem 0 1rem 0;">Built Exclusively for Campus Mobility</h2>
-          <p>
-            Unlike commercial ride-hailing apps, Varsity Chaka is tailored for university students who commute along common routes every day.
-          </p>
-        </div>
-
-        <div class="grid grid-4">
-          <!-- Card 1 -->
-          <div class="card">
-            <div class="card-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-              </svg>
-            </div>
-            <h3 class="card-title">Equitable Cost-Sharing</h3>
-            <p style="font-size: 0.95rem;">
-              Not a profit-driven taxi service. Students fairly split actual fuel expenses, keeping daily travel affordable for both riders and pillions.
-            </p>
-          </div>
-
-          <!-- Card 2 -->
-          <div class="card">
-            <div class="card-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
-            </div>
-            <h3 class="card-title">100% University Verified</h3>
-            <p style="font-size: 0.95rem;">
-              Every user must register with an active institutional email (@diu.edu.bd) and provide their student ID card. Zero unknown strangers.
-            </p>
-          </div>
-
-          <!-- Card 3 -->
-          <div class="card">
-            <div class="card-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-            </div>
-            <h3 class="card-title">Bypass Highway Traffic</h3>
-            <p style="font-size: 0.95rem;">
-              Avoid crowded university shuttle queues and heavy highway bus delays. Reach morning classes and exams comfortably on time.
-            </p>
-          </div>
-
-          <!-- Card 4 -->
-          <div class="card">
-            <div class="card-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-              </svg>
-            </div>
-            <h3 class="card-title">Greener Campus Footprint</h3>
-            <p style="font-size: 0.95rem;">
-              Filling empty motorcycle seats already on the road reduces redundant single-rider trips, congestion, and campus parking load.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- HOW IT WORKS PREVIEW -->
-    <section class="section section-muted">
-      <div class="container">
-        <div class="text-center" style="max-width: 650px; margin: 0 auto 3.5rem auto;">
-          <span class="badge badge-accent">Simple 5-Step Flow</span>
-          <h2 style="margin: 0.75rem 0 1rem 0;">How Varsity Chaka Operates</h2>
-          <p>
-            Designed for convenience between students travelling between campus gates and nearby neighborhoods.
-          </p>
-        </div>
-
-        <div class="grid grid-3">
-          <div class="step-card">
-            <div class="step-number">01</div>
-            <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Join with DIU Credentials</h3>
-            <p style="font-size: 0.92rem;">
-              Students and campus community members sign up with their active <code>@diu.edu.bd</code> university email and student identity.
-            </p>
-          </div>
-
-          <div class="step-card">
-            <div class="step-number">02</div>
-            <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Offer or Search Seat</h3>
-            <p style="font-size: 0.92rem;">
-              A student rider posts their routine commute schedule. A fellow student searches for an empty seat matching that exact path.
-            </p>
-          </div>
-
-          <div class="step-card">
-            <div class="step-number">03</div>
-            <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Confirm, Ride & Split</h3>
-            <p style="font-size: 0.92rem;">
-              Both students confirm, meet with helmets at the pickup point, ride safely to campus, and share fuel cost.
-            </p>
-          </div>
-        </div>
-
-        <div style="text-align: center; margin-top: 2.5rem;">
-          <a href="#/how-it-works" class="btn btn-outline">Explore Complete Step-by-Step Guide &rarr;</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- LAUNCH TENANT SPOTLIGHT -->
-    <section class="section">
-      <div class="container">
-        <div style="background: linear-gradient(135deg, #042f2e 0%, #0f172a 100%); border-radius: var(--radius-xl); padding: 3.5rem 2.5rem; color: #fff; position: relative; overflow: hidden;">
-          <div style="max-width: 680px; position: relative; z-index: 2;">
-            <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
-              <span class="badge" style="background-color: #16a34a; color: #fff;">Launch University Tenant</span>
-            </div>
-            <h2 style="color: #fff; margin-bottom: 1rem;">Daffodil International University (DIU)</h2>
-            <p style="color: #cbd5e1; font-size: 1.1rem; margin-bottom: 1.75rem;">
-              Varsity Chaka debuts exclusively for DIU students travelling between the Daffodil Smart City (Ashulia) main campus, Dhanmondi campus, Mirpur, Uttara, and Gazipur commuter corridors.
-            </p>
-            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-              <a href="#/universities" class="btn btn-primary">View DIU Campus Routes & Details</a>
-              <a href="#/universities#request" class="btn btn-outline" style="color: #fff; border-color: rgba(255,255,255,0.3);">Request Another University</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ PREVIEW -->
-    <section class="section section-muted">
-      <div class="container">
-        <div class="text-center" style="max-width: 650px; margin: 0 auto 3rem auto;">
-          <span class="badge badge-primary">Quick Answers</span>
-          <h2 style="margin: 0.75rem 0 1rem 0;">Frequently Asked Questions</h2>
-          <p>Everything you need to know about our student-first mobility model.</p>
-        </div>
-
-        <div class="accordion" id="home-faq-accordion">
-          <!-- Item 1 -->
-          <div class="accordion-item active">
-            <button class="accordion-header">
-              <span>Is Varsity Chaka a commercial ride-hailing app like Pathao or Uber?</span>
-              <span class="accordion-icon">&#9662;</span>
-            </button>
-            <div class="accordion-body">
-              No. Varsity Chaka is strictly a non-commercial, university-exclusive mobility optimization and cost-sharing platform. Riders are fellow students already making the commute to campus who offer their single spare pillion seat to cover fuel costs, not commercial drivers seeking full-time income.
-            </div>
-          </div>
-
-          <!-- Item 2 -->
-          <div class="accordion-item">
-            <button class="accordion-header">
-              <span>Who is eligible to join and use the service?</span>
-              <span class="accordion-icon">&#9662;</span>
-            </button>
-            <div class="accordion-body">
-              Only verified university students, faculty, and administrative staff with valid university email accounts (currently launching with @diu.edu.bd) and active university ID cards.
-            </div>
-          </div>
-
-          <!-- Item 3 -->
-          <div class="accordion-item">
-            <button class="accordion-header">
-              <span>What is the rule regarding helmets and passenger limit?</span>
-              <span class="accordion-icon">&#9662;</span>
-            </button>
-            <div class="accordion-body">
-              Safety is non-negotiable. Every ride is strictly limited to 1 rider and 1 passenger (no overloading). Both the rider and the passenger must wear certified motorcycle helmets at all times during the journey.
-            </div>
-          </div>
-        </div>
-
-        <div style="text-align: center; margin-top: 2.5rem;">
-          <a href="#/faq" class="btn btn-outline">Read All Frequently Asked Questions &rarr;</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- FINAL CALL TO ACTION -->
-    <section class="section text-center">
-      <div class="container" style="max-width: 720px;">
-        <span class="badge badge-accent">Join the Movement</span>
-        <h2 style="margin: 1rem 0 1.25rem 0;">Ready for Smarter Campus Commuting?</h2>
-        <p style="margin-bottom: 2rem;">
-          Be part of the pioneer community at Daffodil International University. Connect with campus peers, share the road responsibly, and reduce your commute costs.
-        </p>
-        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-          <a href="#/register" class="btn btn-primary btn-lg">Register with DIU Email</a>
-          <a href="#/safety" class="btn btn-outline btn-lg">Review Safety Charter</a>
-        </div>
-      </div>
-    </section>
+    </div>
   `;
 }
 
+/**
+ * Initializes interactive events for Home Page:
+ * - Multi-slide Banner Carousel with Auto-play (1.8s), Manual Controls, Touch Swipe, and Pause on Hover
+ * - Single-item Expanding FAQ Accordion
+ */
+export function initHomePageEvents() {
+  initSlider();
+  initHomeFaqAccordion();
+}
+
+function initSlider() {
+  if (sliderInterval) {
+    clearInterval(sliderInterval);
+    sliderInterval = null;
+  }
+
+  const track = document.getElementById("hero-slider-track");
+  const slides = document.querySelectorAll(".hero-slide");
+  const dots = document.querySelectorAll(".slider-dot");
+  const prevBtn = document.getElementById("slider-arrow-prev");
+  const nextBtn = document.getElementById("slider-arrow-next");
+  const sliderSection = document.getElementById("hero-slider-section");
+
+  if (!track || slides.length === 0) return;
+
+  let currentIndex = 0;
+  const totalSlides = slides.length;
+  const slideDuration = 1800; // 1.8 seconds auto-slide
+
+  function goToSlide(index) {
+    currentIndex = (index + totalSlides) % totalSlides;
+
+    slides.forEach((slide, idx) => {
+      if (idx === currentIndex) {
+        slide.classList.add("active");
+      } else {
+        slide.classList.remove("active");
+      }
+    });
+
+    dots.forEach((dot, idx) => {
+      if (idx === currentIndex) {
+        dot.classList.add("active");
+      } else {
+        dot.classList.remove("active");
+      }
+    });
+  }
+
+  function nextSlide() {
+    goToSlide(currentIndex + 1);
+  }
+
+  function prevSlide() {
+    goToSlide(currentIndex - 1);
+  }
+
+  function startAutoplay() {
+    if (sliderInterval) clearInterval(sliderInterval);
+    sliderInterval = setInterval(nextSlide, slideDuration);
+  }
+
+  function stopAutoplay() {
+    if (sliderInterval) {
+      clearInterval(sliderInterval);
+      sliderInterval = null;
+    }
+  }
+
+  // Next / Prev button events
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      nextSlide();
+      startAutoplay(); // Reset timer after manual interaction
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      prevSlide();
+      startAutoplay();
+    });
+  }
+
+  // Dot Indicator clicks
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      const idx = parseInt(dot.getAttribute("data-index"), 10);
+      if (!isNaN(idx)) {
+        goToSlide(idx);
+        startAutoplay();
+      }
+    });
+  });
+
+  // Pause on hover
+  if (sliderSection) {
+    sliderSection.addEventListener("mouseenter", stopAutoplay);
+    sliderSection.addEventListener("mouseleave", startAutoplay);
+  }
+
+  // Touch / Mobile Swipe Support
+  let touchStartX = 0;
+  let touchEndX = 0;
+
+  track.addEventListener(
+    "touchstart",
+    (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      stopAutoplay();
+    },
+    { passive: true }
+  );
+
+  track.addEventListener(
+    "touchend",
+    (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const swipeDistance = touchEndX - touchStartX;
+      if (swipeDistance > 40) {
+        // Swiped right -> go to previous
+        prevSlide();
+      } else if (swipeDistance < -40) {
+        // Swiped left -> go to next
+        nextSlide();
+      }
+      startAutoplay();
+    },
+    { passive: true }
+  );
+
+  // Start initial autoplay
+  startAutoplay();
+}
+
+function initHomeFaqAccordion() {
+  const accordion = document.getElementById("home-faq-accordion");
+  if (!accordion) return;
+
+  const items = accordion.querySelectorAll(".accordion-item");
+
+  items.forEach((item) => {
+    const header = item.querySelector(".accordion-header");
+    if (!header) return;
+
+    header.addEventListener("click", () => {
+      const isCurrentlyActive = item.classList.contains("active");
+
+      // Close all other items (single-item accordion behavior)
+      items.forEach((otherItem) => {
+        otherItem.classList.remove("active");
+        const btn = otherItem.querySelector(".accordion-header");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      });
+
+      // Toggle current item
+      if (!isCurrentlyActive) {
+        item.classList.add("active");
+        header.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+}

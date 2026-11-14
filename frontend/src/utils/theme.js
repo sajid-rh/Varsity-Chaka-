@@ -1,0 +1,37 @@
+/**
+ * Theme Manager for Light and Dark Modes
+ * Supports persistence via localStorage and automatic HTML attribute syncing
+ */
+
+const THEME_STORAGE_KEY = "varsity_theme";
+
+export function getTheme() {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  if (saved === "dark" || saved === "light") {
+    return saved;
+  }
+  // Check system preference
+  if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+    return "dark";
+  }
+  return "light";
+}
+
+export function setTheme(theme) {
+  const current = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", current);
+  localStorage.setItem(THEME_STORAGE_KEY, current);
+  window.dispatchEvent(new CustomEvent("themeChanged", { detail: { theme: current } }));
+  return current;
+}
+
+export function toggleTheme() {
+  const current = getTheme();
+  const next = current === "dark" ? "light" : "dark";
+  return setTheme(next);
+}
+
+export function initTheme() {
+  const initial = getTheme();
+  document.documentElement.setAttribute("data-theme", initial);
+}
