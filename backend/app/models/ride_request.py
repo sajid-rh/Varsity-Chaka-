@@ -22,8 +22,14 @@ class RideRequest(Base):
     pickup_point: Mapped[str] = mapped_column(String(150), nullable=False)
     note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
-    # Status: 'pending', 'accepted', 'declined', 'cancelled'
+    # Status: 'pending', 'accepted', 'confirmed', 'started', 'completed', 'declined', 'cancelled'
     status: Mapped[str] = mapped_column(String(30), default="pending", nullable=False, index=True)
+
+    # Lifecycle Timestamps & Details (Phase 7)
+    started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    cancelled_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    cancellation_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

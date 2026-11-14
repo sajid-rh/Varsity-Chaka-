@@ -14,6 +14,7 @@ from app.models.ride_request import RideRequest
 from app.models.notification import Notification
 from app.schemas.ride_request import (
     RideRequestCreate,
+    RideRequestCancel,
     RideRequestResponse,
     PublicPassengerInfo,
 )
@@ -47,6 +48,10 @@ def build_request_response(req: RideRequest) -> RideRequestResponse:
         pickup_point=req.pickup_point,
         note=req.note,
         status=req.status,
+        started_at=req.started_at,
+        completed_at=req.completed_at,
+        cancelled_at=req.cancelled_at,
+        cancellation_reason=req.cancellation_reason,
         created_at=req.created_at,
         updated_at=req.updated_at,
         passenger=pass_info,
@@ -84,12 +89,12 @@ def create_ride_request(
     if ride.status != "active" or ride.available_seats < 1:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This ride is full or no longer available.")
 
-    # Prevent duplicate pending or accepted request from same passenger (Part 4)
+    # Prevent duplicate active request from same passenger (Part 4 & Phase 7)
     existing_req = db.scalars(
         select(RideRequest).where(
             RideRequest.ride_id == ride.id,
             RideRequest.passenger_id == current_user.id,
-            RideRequest.status.in_(["pending", "accepted"])
+            RideRequest.status.in_(["pending", "accepted", "confirmed", "started"])
         )
     ).first()
 
@@ -167,17 +172,27 @@ def accept_ride_request(
     Rider accepts a passenger request.
     Strictly reserves 1:1 seat, transitions ride status to 'booked',
     and declines any other competing pending requests.
+    Valid transition: PENDING -> ACCEPTED.
     """
     req = db.get(RideRequest, request_id)
     if not req:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride request not found.")
 
     ride = req.ride
-    if not ride or ride.rider_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the offering rider can accept this request.")
+    if not ride:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Associated ride not found.")
+
+    if current_user.role not in ("admin", "super_admin"):
+        if ride.rider_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the offering rider can accept this request.")
+        if ride.university_id != current_user.university_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="University community security mismatch.")
 
     if req.status != "pending":
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Request is already {req.status}.")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot accept ride request in '{req.status}' status. Only pending requests can be accepted."
+        )
 
     req.status = "accepted"
     ride.available_seats = 0
@@ -187,7 +202,7 @@ def accept_ride_request(
     notif_accept = Notification(
         user_id=req.passenger_id,
         title="Ride Request Accepted!",
-        message=f"Your ride request with {current_user.full_name} on corridor '{ride.corridor}' has been accepted!",
+        message=f"Your ride request with {current_user.full_name} on corridor '{ride.corridor}' has been accepted! Please confirm your trip to finalize booking.",
         type="request",
         link="#/my-rides",
     )
@@ -224,14 +239,29 @@ def decline_ride_request(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Rider declines a passenger request."""
+    """
+    Rider declines a passenger request.
+    Valid transition: PENDING -> DECLINED.
+    """
     req = db.get(RideRequest, request_id)
     if not req:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride request not found.")
 
     ride = req.ride
-    if not ride or ride.rider_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the offering rider can decline this request.")
+    if not ride:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Associated ride not found.")
+
+    if current_user.role not in ("admin", "super_admin"):
+        if ride.rider_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the offering rider can decline this request.")
+        if ride.university_id != current_user.university_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="University community security mismatch.")
+
+    if req.status != "pending":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot decline ride request in '{req.status}' status. Only pending requests can be declined."
+        )
 
     req.status = "declined"
 
@@ -249,35 +279,235 @@ def decline_ride_request(
     return build_request_response(req)
 
 
-@router.post("/ride-requests/{request_id}/cancel", response_model=RideRequestResponse, summary="Cancel My Ride Request")
-def cancel_ride_request(
+@router.post("/ride-requests/{request_id}/confirm", response_model=RideRequestResponse, summary="Confirm Accepted Trip (Passenger)")
+def confirm_ride_request(
     request_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Passenger cancels their own request."""
+    """
+    Passenger confirms the accepted ride request, locking in the booking.
+    Valid transition: ACCEPTED -> CONFIRMED.
+    """
     req = db.get(RideRequest, request_id)
     if not req:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride request not found.")
 
-    if req.passenger_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not own this ride request.")
+    ride = req.ride
+    if not ride:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Associated ride not found.")
+
+    if current_user.role not in ("admin", "super_admin"):
+        if req.passenger_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the passenger can confirm this trip.")
+        if ride.university_id != current_user.university_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="University community security mismatch.")
+
+    if req.status != "accepted":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot confirm ride request in '{req.status}' status. Only accepted requests can be confirmed."
+        )
+
+    req.status = "confirmed"
+
+    # Notify rider that passenger has confirmed
+    notif = Notification(
+        user_id=ride.rider_id,
+        title="Passenger Confirmed Trip!",
+        message=f"{current_user.full_name} confirmed the ride on corridor '{ride.corridor}'. Get ready to start when departure time arrives.",
+        type="request",
+        link="#/my-rides",
+    )
+    db.add(notif)
+
+    db.commit()
+    db.refresh(req)
+    return build_request_response(req)
+
+
+@router.post("/ride-requests/{request_id}/start", response_model=RideRequestResponse, summary="Start Trip (Rider)")
+def start_trip(
+    request_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Rider starts the trip once passenger has confirmed and departure commences.
+    Valid transition: CONFIRMED -> STARTED.
+    Sets ride.status to 'in_progress'.
+    """
+    req = db.get(RideRequest, request_id)
+    if not req:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride request not found.")
 
     ride = req.ride
-    was_accepted = (req.status == "accepted")
-    req.status = "cancelled"
+    if not ride:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Associated ride not found.")
 
-    if was_accepted and ride:
+    if current_user.role not in ("admin", "super_admin"):
+        if ride.rider_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the offering rider can start this trip.")
+        if ride.university_id != current_user.university_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="University community security mismatch.")
+
+    if req.status != "confirmed":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot start trip in '{req.status}' status. The trip must be confirmed by passenger before starting."
+        )
+
+    req.status = "started"
+    req.started_at = datetime.now(timezone.utc)
+    ride.status = "in_progress"
+
+    # Notify passenger that trip has started
+    notif = Notification(
+        user_id=req.passenger_id,
+        title="Trip Started!",
+        message=f"{current_user.full_name} has started your trip on corridor '{ride.corridor}'. Wear your helmet and have a safe ride!",
+        type="trip",
+        link="#/my-rides",
+    )
+    db.add(notif)
+
+    db.commit()
+    db.refresh(req)
+    return build_request_response(req)
+
+
+@router.post("/ride-requests/{request_id}/complete", response_model=RideRequestResponse, summary="Complete Trip (Rider)")
+def complete_trip(
+    request_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Rider completes the trip after arriving at destination.
+    Valid transition: STARTED -> COMPLETED.
+    Sets ride.status to 'completed'.
+    """
+    req = db.get(RideRequest, request_id)
+    if not req:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride request not found.")
+
+    ride = req.ride
+    if not ride:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Associated ride not found.")
+
+    if current_user.role not in ("admin", "super_admin"):
+        if ride.rider_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the offering rider can complete this trip.")
+        if ride.university_id != current_user.university_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="University community security mismatch.")
+
+    if req.status != "started":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot complete trip in '{req.status}' status. The trip must be started before completing."
+        )
+
+    req.status = "completed"
+    req.completed_at = datetime.now(timezone.utc)
+    ride.status = "completed"
+
+    # Notify passenger
+    notif = Notification(
+        user_id=req.passenger_id,
+        title="Trip Completed!",
+        message=f"Your trip on corridor '{ride.corridor}' with {current_user.full_name} has completed. Thank you for riding with Varsity Chaka!",
+        type="trip",
+        link="#/my-rides",
+    )
+    db.add(notif)
+
+    db.commit()
+    db.refresh(req)
+    return build_request_response(req)
+
+
+@router.post("/ride-requests/{request_id}/cancel", response_model=RideRequestResponse, summary="Cancel Ride Request or Booking")
+def cancel_ride_request(
+    request_id: int,
+    cancel_in: Optional[RideRequestCancel] = None,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Cancels a ride request or confirmed booking.
+    Can be initiated by passenger or rider.
+    Valid states to cancel: PENDING, ACCEPTED, CONFIRMED.
+    Disallowed states: STARTED, COMPLETED, DECLINED, CANCELLED.
+    Restores ride seats if was previously accepted or confirmed.
+    """
+    req = db.get(RideRequest, request_id)
+    if not req:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride request not found.")
+
+    ride = req.ride
+    if not ride:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Associated ride not found.")
+
+    is_passenger = (req.passenger_id == current_user.id)
+    is_rider = (ride.rider_id == current_user.id)
+    is_admin = current_user.role in ("admin", "super_admin")
+
+    if not (is_passenger or is_rider or is_admin):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not have permission to cancel this trip.")
+
+    if not is_admin and ride.university_id != current_user.university_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="University community security mismatch.")
+
+    if req.status in ("started", "completed"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot cancel a trip that is already {req.status}."
+        )
+
+    if req.status in ("cancelled", "declined"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Ride request is already {req.status}."
+        )
+
+    if req.status not in ("pending", "accepted", "confirmed"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot cancel ride request in '{req.status}' status."
+        )
+
+    was_booked = (req.status in ("accepted", "confirmed"))
+    req.status = "cancelled"
+    req.cancelled_at = datetime.now(timezone.utc)
+    if cancel_in and cancel_in.reason:
+        req.cancellation_reason = cancel_in.reason.strip()
+
+    if was_booked and ride:
         ride.available_seats = 1
         if ride.status == "booked":
             ride.status = "active"
-        # Notify rider that passenger cancelled
+
+    reason_text = f" Reason: {req.cancellation_reason}" if req.cancellation_reason else ""
+
+    # Send notification to the counter-party
+    if is_passenger:
+        # Notify rider
         notif = Notification(
             user_id=ride.rider_id,
-            title="Passenger Cancelled Booking",
-            message=f"{current_user.full_name} cancelled their booking on corridor '{ride.corridor}'. Your seat is available again.",
+            title="Passenger Cancelled Trip",
+            message=f"{current_user.full_name} cancelled their request/booking on corridor '{ride.corridor}'.{reason_text} Seat is available again.",
             type="request",
             link="#/my-rides",
+        )
+        db.add(notif)
+    else:
+        # Cancelled by rider (or admin) -> notify passenger
+        notif = Notification(
+            user_id=req.passenger_id,
+            title="Rider Cancelled Trip",
+            message=f"The rider ({current_user.full_name}) has cancelled the ride on corridor '{ride.corridor}'.{reason_text}",
+            type="request",
+            link="#/find-ride",
         )
         db.add(notif)
 

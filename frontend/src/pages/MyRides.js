@@ -1,8 +1,29 @@
 import { getUser, fetchWithAuth, isAuthenticated } from "../utils/auth.js";
 import { t } from "../utils/i18n.js";
 
+function getStatusBadge(status) {
+  switch (status) {
+    case "pending":
+      return `<span class="badge" style="background: rgba(234, 179, 8, 0.15); color: #ca8a04; border: 1px solid rgba(234, 179, 8, 0.3); font-weight: 700; font-size: 0.75rem;">🟡 ${t("myrides_status_pending")}</span>`;
+    case "accepted":
+      return `<span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); font-weight: 700; font-size: 0.75rem;">🟢 ${t("myrides_status_accepted")}</span>`;
+    case "confirmed":
+      return `<span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #7c3aed; border: 1px solid rgba(139, 92, 246, 0.3); font-weight: 700; font-size: 0.75rem;">🟣 ${t("myrides_status_confirmed")}</span>`;
+    case "started":
+      return `<span class="badge" style="background: rgba(249, 115, 22, 0.15); color: #ea580c; border: 1px solid rgba(249, 115, 22, 0.3); font-weight: 700; font-size: 0.75rem;">🟠 ${t("myrides_status_started")}</span>`;
+    case "completed":
+      return `<span class="badge" style="background: rgba(34, 197, 94, 0.15); color: #16a34a; border: 1px solid rgba(34, 197, 94, 0.3); font-weight: 700; font-size: 0.75rem;">✅ ${t("myrides_status_completed")}</span>`;
+    case "declined":
+      return `<span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.3); font-weight: 700; font-size: 0.75rem;">🔴 ${t("myrides_status_declined")}</span>`;
+    case "cancelled":
+      return `<span class="badge" style="background: rgba(100, 116, 139, 0.15); color: #475569; border: 1px solid rgba(100, 116, 139, 0.3); font-weight: 700; font-size: 0.75rem;">⚫ ${t("myrides_status_cancelled")}</span>`;
+    default:
+      return `<span class="badge" style="font-weight: 700; font-size: 0.75rem;">${(status || "").toUpperCase()}</span>`;
+  }
+}
+
 /**
- * Phase 4: My Rides Dashboard (Offered & Requested Rides)
+ * Phase 4 & Phase 7: My Rides Dashboard (Offered & Requested Rides)
  */
 export function renderMyRidesPage() {
   if (!isAuthenticated()) {
@@ -189,17 +210,17 @@ export function initMyRidesEvents() {
                   <div>
                     <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
                       <span class="badge badge-primary">${ride.corridor}</span>
-                      <span class="badge ${ride.status === 'completed' ? 'badge-primary' : ride.status === 'booked' ? 'badge-live' : ''}">${ride.status.toUpperCase()}</span>
+                      ${getStatusBadge(ride.status)}
                     </div>
                     <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.25rem;">
                       ${ride.origin} &rarr; ${ride.destination}
                     </h3>
                     <div style="font-size: 0.85rem; color: var(--text-light);">
-                      📅 ${new Date(ride.departure_time).toLocaleDateString()} at ${new Date(ride.departure_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} • Contribution: <strong>৳${ride.contribution_bdt}</strong>
+                      📅 ${new Date(ride.departure_time).toLocaleDateString()} at ${new Date(ride.departure_time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} • Contribution: <strong>৳${ride.contribution_bdt}</strong> • Available Seats: <strong>${ride.available_seats}</strong>
                     </div>
                   </div>
 
-                  <!-- Rider Lifecycle Actions -->
+                  <!-- Rider Lifecycle Actions for Ride -->
                   <div style="display: flex; gap: 0.5rem;">
                     ${
                       ride.status === 'active' || ride.status === 'booked'
@@ -230,27 +251,48 @@ export function initMyRidesEvents() {
                           ${ride.requests.map(req => `
                             <div style="padding: 0.85rem 1rem; background: var(--card-bg); border-radius: 6px; border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
                               <div>
-                                <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main);">
-                                  ${req.passenger?.full_name || "Student"}
-                                  <span class="badge ${req.status === 'accepted' ? 'badge-primary' : ''}" style="font-size: 0.72rem; margin-left: 0.5rem;">${req.status.toUpperCase()}</span>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                  <span style="font-weight: 700; font-size: 0.92rem; color: var(--text-main);">
+                                    ${req.passenger?.full_name || "Student Commuter"}
+                                  </span>
+                                  ${getStatusBadge(req.status)}
                                 </div>
-                                <div style="font-size: 0.8rem; color: var(--text-light);">
+                                <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 0.2rem;">
                                   📍 <strong>Pickup:</strong> ${req.pickup_point} ${req.note ? `• "${req.note}"` : ''}
                                 </div>
-                                ${req.passenger?.phone && req.status === 'accepted' ? `<div style="font-size: 0.8rem; color: #16a34a; font-weight: 600; margin-top: 0.2rem;">📞 Phone: ${req.passenger.phone}</div>` : ''}
+                                ${req.passenger?.phone && (req.status === 'accepted' || req.status === 'confirmed' || req.status === 'started') ? `<div style="font-size: 0.8rem; color: #16a34a; font-weight: 600; margin-top: 0.2rem;">📞 Phone: ${req.passenger.phone}</div>` : ''}
+                                
+                                <!-- Timestamps & Details -->
+                                ${req.started_at ? `<div style="font-size: 0.78rem; color: #ea580c; margin-top: 0.2rem;">⏱️ ${t("myrides_lbl_started_at")}: ${new Date(req.started_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>` : ''}
+                                ${req.completed_at ? `<div style="font-size: 0.78rem; color: #16a34a; margin-top: 0.2rem;">🏁 ${t("myrides_lbl_completed_at")}: ${new Date(req.completed_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>` : ''}
+                                ${req.cancelled_at ? `<div style="font-size: 0.78rem; color: #64748b; margin-top: 0.2rem;">⚫ ${t("myrides_lbl_cancelled_at")}: ${new Date(req.cancelled_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} ${req.cancellation_reason ? `(${t("myrides_lbl_cancel_reason")}: "${req.cancellation_reason}")` : ''}</div>` : ''}
                               </div>
 
                               <!-- Action Buttons for Request -->
-                              ${
-                                req.status === 'pending'
-                                  ? `
-                                    <div style="display: flex; gap: 0.5rem;">
-                                      <button class="btn btn-primary btn-sm accept-req-btn" data-id="${req.id}">${t("myrides_btn_accept")}</button>
-                                      <button class="btn btn-outline btn-sm decline-req-btn" data-id="${req.id}">${t("myrides_btn_decline")}</button>
-                                    </div>
-                                  `
-                                  : ''
-                              }
+                              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                ${
+                                  req.status === 'pending'
+                                    ? `
+                                      <button class="btn btn-primary btn-sm accept-req-btn" data-id="${req.id}">✓ ${t("myrides_btn_accept")}</button>
+                                      <button class="btn btn-outline btn-sm decline-req-btn" data-id="${req.id}" style="color: var(--danger);">✕ ${t("myrides_btn_decline")}</button>
+                                    `
+                                    : req.status === 'accepted'
+                                    ? `
+                                      <span style="font-size: 0.8rem; color: #059669; font-weight: 600;">⏳ ${t("myrides_status_accepted_rider")}</span>
+                                      <button class="btn btn-outline btn-sm cancel-req-btn" data-id="${req.id}" style="color: var(--danger); font-size: 0.78rem;">✕ ${t("myrides_btn_cancel_request")}</button>
+                                    `
+                                    : req.status === 'confirmed'
+                                    ? `
+                                      <button class="btn btn-primary btn-sm start-trip-btn" data-id="${req.id}">🚀 ${t("myrides_btn_start_trip")}</button>
+                                      <button class="btn btn-outline btn-sm cancel-req-btn" data-id="${req.id}" style="color: var(--danger); font-size: 0.78rem;">✕ ${t("myrides_btn_cancel_request")}</button>
+                                    `
+                                    : req.status === 'started'
+                                    ? `
+                                      <button class="btn btn-primary btn-sm complete-trip-btn" data-id="${req.id}">🏁 ${t("myrides_btn_complete_trip")}</button>
+                                    `
+                                    : ''
+                                }
+                              </div>
                             </div>
                           `).join("")}
                         </div>
@@ -272,6 +314,9 @@ export function initMyRidesEvents() {
               if (r.ok) {
                 showAlert(t("myrides_request_accepted"));
                 loadDashboard();
+              } else {
+                const err = await r.json().catch(() => ({}));
+                showAlert(err.detail || "Error accepting request", true);
               }
             } catch (e) {
               showAlert("Error accepting request", true);
@@ -287,9 +332,73 @@ export function initMyRidesEvents() {
               if (r.ok) {
                 showAlert(t("myrides_request_declined"));
                 loadDashboard();
+              } else {
+                const err = await r.json().catch(() => ({}));
+                showAlert(err.detail || "Error declining request", true);
               }
             } catch (e) {
               showAlert("Error declining request", true);
+            }
+          });
+        });
+
+        tabOfferedContent.querySelectorAll(".start-trip-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const reqId = btn.getAttribute("data-id");
+            try {
+              const r = await fetchWithAuth(`/api/v1/ride-requests/${reqId}/start`, { method: "POST" });
+              if (r.ok) {
+                showAlert(t("myrides_trip_started_msg"));
+                loadDashboard();
+              } else {
+                const err = await r.json().catch(() => ({}));
+                showAlert(err.detail || "Error starting trip", true);
+              }
+            } catch (e) {
+              showAlert("Error starting trip", true);
+            }
+          });
+        });
+
+        tabOfferedContent.querySelectorAll(".complete-trip-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const reqId = btn.getAttribute("data-id");
+            try {
+              const r = await fetchWithAuth(`/api/v1/ride-requests/${reqId}/complete`, { method: "POST" });
+              if (r.ok) {
+                showAlert(t("myrides_trip_completed_msg"));
+                loadDashboard();
+              } else {
+                const err = await r.json().catch(() => ({}));
+                showAlert(err.detail || "Error completing trip", true);
+              }
+            } catch (e) {
+              showAlert("Error completing trip", true);
+            }
+          });
+        });
+
+        tabOfferedContent.querySelectorAll(".cancel-req-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const rId = btn.getAttribute("data-id");
+            const reason = prompt(t("myrides_prompt_cancel_reason") || "Optional cancellation reason:");
+            if (reason === null) return;
+            try {
+              const body = reason.trim() ? JSON.stringify({ reason: reason.trim() }) : JSON.stringify({});
+              const r = await fetchWithAuth(`/api/v1/ride-requests/${rId}/cancel`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body,
+              });
+              if (r.ok) {
+                showAlert(t("myrides_request_cancelled"));
+                loadDashboard();
+              } else {
+                const err = await r.json().catch(() => ({}));
+                showAlert(err.detail || "Error cancelling request", true);
+              }
+            } catch (e) {
+              showAlert("Error cancelling request", true);
             }
           });
         });
@@ -345,7 +454,7 @@ export function initMyRidesEvents() {
                   <div>
                     <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
                       <span class="badge badge-primary">${req.ride?.corridor || "Corridor"}</span>
-                      <span class="badge ${req.status === 'accepted' ? 'badge-primary' : req.status === 'declined' ? 'badge-danger' : ''}">${req.status.toUpperCase()}</span>
+                      ${getStatusBadge(req.status)}
                     </div>
                     <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.25rem;">
                       ${req.ride?.origin} &rarr; ${req.ride?.destination}
@@ -356,27 +465,48 @@ export function initMyRidesEvents() {
                   </div>
 
                   <!-- Actions for Passenger -->
-                  <div style="display: flex; gap: 0.5rem;">
+                  <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
                     ${
-                      req.status === 'pending' || req.status === 'accepted'
-                        ? `<button class="btn btn-outline btn-sm cancel-req-btn" data-id="${req.id}">${t("myrides_btn_cancel_request")}</button>`
-                        : ''
-                    }
-                    ${
-                      req.ride?.status === 'completed'
-                        ? `<button class="btn btn-primary btn-sm open-review-btn" data-ride="${req.ride.id}" data-rider="${req.ride.rider_id}">⭐ ${t("myrides_btn_rate_rider")}</button>`
+                      req.status === 'accepted'
+                        ? `
+                          <button class="btn btn-primary btn-sm confirm-req-btn" data-id="${req.id}">✓ ${t("myrides_btn_confirm_trip")}</button>
+                          <button class="btn btn-outline btn-sm cancel-req-btn" data-id="${req.id}" style="color: var(--danger);">✕ ${t("myrides_btn_cancel_request")}</button>
+                        `
+                        : req.status === 'pending'
+                        ? `
+                          <button class="btn btn-outline btn-sm cancel-req-btn" data-id="${req.id}" style="color: var(--danger);">✕ ${t("myrides_btn_cancel_request")}</button>
+                        `
+                        : req.status === 'confirmed'
+                        ? `
+                          <span style="font-size: 0.8rem; color: #7c3aed; font-weight: 600;">✓ Confirmed</span>
+                          <button class="btn btn-outline btn-sm cancel-req-btn" data-id="${req.id}" style="color: var(--danger); font-size: 0.78rem;">✕ ${t("myrides_btn_cancel_request")}</button>
+                        `
+                        : req.status === 'started'
+                        ? `
+                          <span style="font-size: 0.82rem; color: #ea580c; font-weight: 700;">🚴 In Progress</span>
+                        `
+                        : req.status === 'completed'
+                        ? `
+                          <button class="btn btn-primary btn-sm open-review-btn" data-ride="${req.ride?.id}" data-rider="${req.ride?.rider_id}">⭐ ${t("myrides_btn_rate_rider")}</button>
+                        `
                         : ''
                     }
                   </div>
                 </div>
 
                 <div style="padding: 1rem; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border-subtle); font-size: 0.85rem;">
-                  <div><strong>Pickup Spot:</strong> ${req.pickup_point}</div>
+                  <div><strong>Pickup Spot:</strong> ${req.pickup_point} ${req.note ? `• "${req.note}"` : ''}</div>
+                  
+                  <!-- Timestamps & Details -->
+                  ${req.started_at ? `<div style="font-size: 0.78rem; color: #ea580c; margin-top: 0.35rem;">⏱️ ${t("myrides_lbl_started_at")}: ${new Date(req.started_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>` : ''}
+                  ${req.completed_at ? `<div style="font-size: 0.78rem; color: #16a34a; margin-top: 0.35rem;">🏁 ${t("myrides_lbl_completed_at")}: ${new Date(req.completed_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>` : ''}
+                  ${req.cancelled_at ? `<div style="font-size: 0.78rem; color: #64748b; margin-top: 0.35rem;">⚫ ${t("myrides_lbl_cancelled_at")}: ${new Date(req.cancelled_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} ${req.cancellation_reason ? `(${t("myrides_lbl_cancel_reason")}: "${req.cancellation_reason}")` : ''}</div>` : ''}
+
                   ${
-                    req.status === 'accepted' && req.ride?.rider
+                    (req.status === 'accepted' || req.status === 'confirmed' || req.status === 'started') && req.ride?.rider
                       ? `
                         <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle); color: #16a34a; font-weight: 600;">
-                          ✓ Confirmed with ${req.ride.rider.full_name} (${req.ride.motorcycle ? `${req.ride.motorcycle.brand} ${req.ride.motorcycle.model} - ${req.ride.motorcycle.color}` : 'Bike'})
+                          ✓ Connected with Rider: ${req.ride.rider.full_name} (${req.ride.motorcycle ? `${req.ride.motorcycle.brand} ${req.ride.motorcycle.model} • ${req.ride.motorcycle.color}` : 'Bike'}) ${req.ride.rider.phone ? `• 📞 ${req.ride.rider.phone}` : ''}
                         </div>
                       `
                       : ''
@@ -387,16 +517,43 @@ export function initMyRidesEvents() {
           </div>
         `;
 
-        // Attach cancel request listener
-        tabRequestedContent.querySelectorAll(".cancel-req-btn").forEach(btn => {
+        // Attach Passenger Actions
+        tabRequestedContent.querySelectorAll(".confirm-req-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
-            if (!confirm(t("myrides_confirm_cancel_req"))) return;
             const rId = btn.getAttribute("data-id");
             try {
-              const r = await fetchWithAuth(`/api/v1/ride-requests/${rId}/cancel`, { method: "POST" });
+              const r = await fetchWithAuth(`/api/v1/ride-requests/${rId}/confirm`, { method: "POST" });
+              if (r.ok) {
+                showAlert(t("myrides_trip_confirmed_msg"));
+                loadDashboard();
+              } else {
+                const err = await r.json().catch(() => ({}));
+                showAlert(err.detail || "Error confirming trip", true);
+              }
+            } catch (e) {
+              showAlert("Error confirming trip", true);
+            }
+          });
+        });
+
+        tabRequestedContent.querySelectorAll(".cancel-req-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const rId = btn.getAttribute("data-id");
+            const reason = prompt(t("myrides_prompt_cancel_reason") || "Optional cancellation reason:");
+            if (reason === null) return;
+            try {
+              const body = reason.trim() ? JSON.stringify({ reason: reason.trim() }) : JSON.stringify({});
+              const r = await fetchWithAuth(`/api/v1/ride-requests/${rId}/cancel`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body,
+              });
               if (r.ok) {
                 showAlert(t("myrides_request_cancelled"));
                 loadDashboard();
+              } else {
+                const err = await r.json().catch(() => ({}));
+                showAlert(err.detail || "Error cancelling request", true);
               }
             } catch (e) {
               showAlert("Error cancelling request", true);

@@ -57,6 +57,23 @@ def _migrate_columns():
                     except Exception as err:
                         logger.warning("Could not add column %s to users table: %s", col_name, err)
 
+    if "ride_requests" in inspector.get_table_names():
+        req_cols = {col["name"] for col in inspector.get_columns("ride_requests")}
+        req_cols_to_add = [
+            ("started_at", "DATETIME"),
+            ("completed_at", "DATETIME"),
+            ("cancelled_at", "DATETIME"),
+            ("cancellation_reason", "TEXT"),
+        ]
+        with engine.begin() as conn:
+            for col_name, col_type in req_cols_to_add:
+                if col_name not in req_cols:
+                    try:
+                        conn.execute(text(f"ALTER TABLE ride_requests ADD COLUMN {col_name} {col_type}"))
+                        logger.info("Migrated ride_requests table: added column %s", col_name)
+                    except Exception as err:
+                        logger.warning("Could not add column %s to ride_requests table: %s", col_name, err)
+
 
 def init_db(db: Session = None) -> None:
     """

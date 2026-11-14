@@ -22,6 +22,10 @@ class RideRequestCreate(BaseModel):
     note: Optional[str] = Field(None, max_length=300)
 
 
+class RideRequestCancel(BaseModel):
+    reason: Optional[str] = Field(None, max_length=300, json_schema_extra={"example": "Schedule changed"})
+
+
 class RideRequestResponse(BaseModel):
     id: int
     ride_id: int
@@ -29,6 +33,10 @@ class RideRequestResponse(BaseModel):
     pickup_point: str
     note: Optional[str] = None
     status: str
+    started_at: Optional[datetime] = None
+    completed_at: Optional[datetime] = None
+    cancelled_at: Optional[datetime] = None
+    cancellation_reason: Optional[str] = None
     created_at: datetime
     updated_at: datetime
 
