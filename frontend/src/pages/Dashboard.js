@@ -551,8 +551,6 @@ function initModeSwitcherEvents() {
     btnPassenger.addEventListener('click', () => {
       if (getAppMode() === 'passenger') return;
       setAppMode('passenger');
-      // Re-trigger layout update so top header dropdown and hero sync
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
   }
 
@@ -565,7 +563,6 @@ function initModeSwitcherEvents() {
       }
       if (getAppMode() === 'rider') return;
       setAppMode('rider');
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
   }
 }

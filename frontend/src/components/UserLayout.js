@@ -441,8 +441,15 @@ function initProfileDropdownEvents() {
 
       if (currentMode === 'passenger') {
         if (!isApprovedRider) {
+          // If not approved rider, show modal or prompt without moving page
+          const dashModal = document.getElementById('dash-rider-unverified-modal');
+          if (dashModal) {
+            dashModal.classList.add('open');
+          } else {
+            // If on another page, route cleanly to become-a-rider
+            window.location.hash = "#/become-a-rider";
+          }
           closeDropdown();
-          window.location.hash = "#/become-a-rider";
           return;
         }
         setAppMode('rider');
@@ -451,8 +458,6 @@ function initProfileDropdownEvents() {
       }
 
       closeDropdown();
-      // Re-trigger view update
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
   }
 

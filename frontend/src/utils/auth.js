@@ -66,9 +66,12 @@ export function setAppMode(mode) {
   const isApprovedRider = Boolean(user.is_rider || ["rider", "admin", "superadmin", "super_admin"].includes(user.role));
   if (mode === "rider" && !isApprovedRider) {
     localStorage.setItem(MODE_KEY, "passenger");
+    window.dispatchEvent(new CustomEvent("appModeChanged", { detail: { mode: "passenger" } }));
     return false;
   }
-  localStorage.setItem(MODE_KEY, mode === "rider" ? "rider" : "passenger");
+  const newMode = mode === "rider" ? "rider" : "passenger";
+  localStorage.setItem(MODE_KEY, newMode);
+  window.dispatchEvent(new CustomEvent("appModeChanged", { detail: { mode: newMode } }));
   return true;
 }
 

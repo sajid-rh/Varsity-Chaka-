@@ -1351,5 +1351,38 @@ function initBackToTopButton() {
 export function initRouter() {
   window.addEventListener("hashchange", renderApp);
   window.addEventListener("languageChanged", renderApp);
+  window.addEventListener("appModeChanged", () => {
+    // Mode switch strictly updates UI in-place while keeping current route and scroll position intact
+    const activeKey = getActiveRouteKey();
+    const route = routes[activeKey] || routes.home;
+    const studentAppPages = [
+      "dashboard",
+      "profile",
+      "become-a-rider",
+      "become-rider",
+      "my-motorcycles",
+      "motorcycles",
+      "offer-ride",
+      "find-ride",
+      "rides/details",
+      "my-rides",
+      "notifications",
+      "account"
+    ];
+    if (isAuthenticated() && !isAdmin() && studentAppPages.includes(activeKey)) {
+      const app = document.getElementById("app");
+      if (!app) return;
+      const titleKey = `title_${activeKey.replace(/[\/-]/g, "_")}`;
+      const translatedTitle = t(titleKey);
+      const pageTitle = (translatedTitle && translatedTitle !== titleKey) ? translatedTitle : (route.title.split("|")[0].trim());
+      const scrollPos = window.scrollY;
+      app.innerHTML = renderUserLayout(activeKey, route.render(), pageTitle);
+      initUserLayoutEvents();
+      if (typeof route.init === "function") {
+        route.init();
+      }
+      window.scrollTo({ top: scrollPos, behavior: "instant" });
+    }
+  });
   renderApp();
 }
