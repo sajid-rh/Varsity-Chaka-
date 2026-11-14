@@ -49,6 +49,30 @@ export function isAdmin() {
   return ["admin", "super_admin", "university_admin"].includes(user.role);
 }
 
+const MODE_KEY = "varsity_chaka_mode";
+
+export function getAppMode() {
+  const user = getUser() || {};
+  const isApprovedRider = Boolean(user.is_rider || ["rider", "admin", "superadmin", "super_admin"].includes(user.role));
+  const saved = localStorage.getItem(MODE_KEY);
+  if (saved === "rider" && isApprovedRider) {
+    return "rider";
+  }
+  return "passenger";
+}
+
+export function setAppMode(mode) {
+  const user = getUser() || {};
+  const isApprovedRider = Boolean(user.is_rider || ["rider", "admin", "superadmin", "super_admin"].includes(user.role));
+  if (mode === "rider" && !isApprovedRider) {
+    localStorage.setItem(MODE_KEY, "passenger");
+    return false;
+  }
+  localStorage.setItem(MODE_KEY, mode === "rider" ? "rider" : "passenger");
+  return true;
+}
+
+
 /**
  * Resolves the destination route based on the authenticated user's role.
  * Scalable for future platform roles (student, rider, passenger, admin, super_admin).

@@ -12,11 +12,8 @@
  * Preserves 100% existing authentication, real backend API integrations, dark mode styling, and bilingual i18n parity.
  */
 
-import { getUser, fetchWithAuth, isAuthenticated } from "../utils/auth.js";
+import { getUser, fetchWithAuth, isAuthenticated, getAppMode, setAppMode } from "../utils/auth.js";
 import { t } from "../utils/i18n.js";
-
-// Session/UI state for mode switcher: 'passenger' or 'rider'
-let currentDashboardMode = 'passenger';
 
 export function renderDashboardPage() {
   if (!isAuthenticated()) {
@@ -45,8 +42,9 @@ export function renderDashboardPage() {
   if (user.student_id) completionPoints += 20;
   if (user.is_verified) completionPoints += 20;
 
-  // Active mode check
-  const isRiderActive = currentDashboardMode === 'rider' && isApprovedRider;
+  // Active mode check from shared application state
+  const currentMode = getAppMode();
+  const isRiderActive = currentMode === 'rider' && isApprovedRider;
 
   return `
     <div class="dashboard-page" style="padding: 1.75rem 0 3.5rem;">
@@ -551,10 +549,10 @@ function initModeSwitcherEvents() {
 
   if (btnPassenger) {
     btnPassenger.addEventListener('click', () => {
-      if (currentDashboardMode === 'passenger') return;
-      currentDashboardMode = 'passenger';
-      // Re-render dashboard page smoothly
-      refreshDashboardView();
+      if (getAppMode() === 'passenger') return;
+      setAppMode('passenger');
+      // Re-trigger layout update so top header dropdown and hero sync
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
   }
 
@@ -565,9 +563,9 @@ function initModeSwitcherEvents() {
         openModal();
         return;
       }
-      if (currentDashboardMode === 'rider') return;
-      currentDashboardMode = 'rider';
-      refreshDashboardView();
+      if (getAppMode() === 'rider') return;
+      setAppMode('rider');
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
   }
 }
