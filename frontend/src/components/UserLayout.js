@@ -125,25 +125,6 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
           </button>
         </div>
 
-        <!-- User Profile Card in Sidebar -->
-        <div class="user-sidebar-profile">
-          <div class="user-sidebar-avatar-wrap">
-            <div class="user-sidebar-avatar">
-              ${userPhoto ? `<img src="${userPhoto}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">` : userInitial}
-            </div>
-            <span class="user-sidebar-status-dot ${user.is_verified ? 'verified' : 'pending'}" title="${user.is_verified ? 'Verified Student' : 'Verification Pending'}"></span>
-          </div>
-          <div class="user-sidebar-info">
-            <h4 class="user-sidebar-name" title="${fullName}">${fullName}</h4>
-            <div class="user-sidebar-badge-row">
-              <span class="user-sidebar-role-badge">
-                ${user.is_verified ? '✓ ' + (t("dash_verified_badge") || "Verified Student") : (t("dash_pending_badge") || "Verification Pending")}
-              </span>
-            </div>
-            <p class="user-sidebar-campus">${user.university_name || "DIU Smart City"}</p>
-          </div>
-        </div>
-
         <!-- Navigation Groups -->
         <nav class="user-sidebar-nav">
           ${navGroups.map(group => `
