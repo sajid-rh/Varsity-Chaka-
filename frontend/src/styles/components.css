@@ -283,27 +283,34 @@
 }
 
 .account-profile-btn.logged-in {
-  width: auto;
+  width: 38px;
   height: 38px;
-  border-radius: var(--radius-full);
-  padding: 0.25rem 0.65rem 0.25rem 0.35rem;
+  min-width: 38px;
+  border-radius: 50%;
+  padding: 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  justify-content: center;
   background-color: var(--bg-subtle);
-  border: 1.5px solid var(--border-subtle);
+  border: 2px solid var(--border-subtle);
   color: var(--text-main);
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-xs);
 }
 
-.account-profile-btn.logged-in:hover {
+.account-profile-btn.logged-in:hover,
+.account-profile-btn.logged-in[aria-expanded="true"] {
   border-color: var(--primary);
-  background-color: var(--bg-card);
-  box-shadow: 0 0 0 3px var(--primary-glow);
+  box-shadow: 0 0 0 3px var(--primary-glow), 0 2px 8px rgba(13, 148, 136, 0.25);
+  transform: translateY(-1px);
 }
 
 .account-avatar {
-  width: 28px;
-  height: 28px;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--primary) 0%, #0f766e 100%);
   color: #ffffff;
@@ -311,9 +318,40 @@
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   text-transform: uppercase;
   flex-shrink: 0;
+}
+
+.account-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+.nav-guest-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1.15rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--primary) 0%, #059669 100%);
+  color: #ffffff !important;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.nav-guest-login-btn:hover {
+  background: linear-gradient(135deg, #0f766e 0%, #047857 100%);
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+  transform: translateY(-1px);
 }
 
 .account-user-name {
@@ -1784,9 +1822,11 @@ textarea.form-control {
   color: #f8fafc;
 }
 
-[data-theme="dark"] .account-profile-btn.logged-in:hover {
+[data-theme="dark"] .account-profile-btn.logged-in:hover,
+[data-theme="dark"] .account-profile-btn.logged-in[aria-expanded="true"] {
   background-color: #1f293d;
   border-color: #2dd4bf;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.25);
 }
 
 [data-theme="dark"] .account-user-name {

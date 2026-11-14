@@ -43,6 +43,10 @@ export function renderNavbar(activeRoute = "home") {
     ? user.full_name
     : (user && user.username ? user.username : "Student User");
 
+  const userPhoto = user && (user.profile_photo || user.avatar_url || user.photo_url)
+    ? (user.profile_photo || user.avatar_url || user.photo_url)
+    : null;
+
   const shortName = user && user.full_name
     ? user.full_name.split(" ")[0]
     : (user && user.username ? user.username : "User");
@@ -154,11 +158,11 @@ export function renderNavbar(activeRoute = "home") {
             }
 
             <!-- ACCOUNT / PROFILE AREA -->
-            <div class="nav-account-dropdown" id="nav-account-wrapper">
-              ${
-                loggedIn
-                  ? `
-                    <!-- Logged-In User Profile Button (Pill layout with shortname and chevron) -->
+            ${
+              loggedIn
+                ? `
+                  <div class="nav-account-dropdown" id="nav-account-wrapper">
+                    <!-- Logged-In User Profile Button (Fiverr-style pure circular avatar, no name, no chevron) -->
                     <button 
                       id="account-menu-btn" 
                       class="account-profile-btn logged-in" 
@@ -166,54 +170,36 @@ export function renderNavbar(activeRoute = "home") {
                       aria-expanded="false"
                       title="${userName}"
                     >
-                      <span class="account-avatar">${userInitial}</span>
-                      <span class="account-user-name">${shortName}</span>
-                      <span class="account-status-dot"></span>
-                      <svg class="account-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="6 9 12 15 18 9"></polyline>
-                      </svg>
+                      ${
+                        userPhoto
+                          ? `<img src="${userPhoto}" alt="${userName}" class="account-avatar-img" />`
+                          : `<span class="account-avatar">${userInitial}</span>`
+                      }
                     </button>
-                  `
-                  : `
-                    <!-- Guest Profile Button -->
-                    <button 
-                      id="account-menu-btn" 
-                      class="account-profile-btn" 
-                      aria-label="User Account Menu"
-                      aria-expanded="false"
-                      title="Account Options"
-                    >
-                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="12" cy="7" r="4"></circle>
-                      </svg>
-                    </button>
-                  `
-              }
 
-              <!-- Floating Account Menu Popover -->
-              <div class="account-menu-popover" id="account-popover">
-                ${
-                  loggedIn
-                    ? `
-                      <div class="account-popover-header" style="padding: 1.25rem 1.25rem 1rem;">
-                        <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.5rem;">
-                          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: linear-gradient(135deg, #059669, #0d9488); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; flex-shrink: 0; box-shadow: 0 4px 10px rgba(5,150,105,0.25);">
-                            ${userInitial}
+                    <!-- Floating Account Menu Popover -->
+                    <div class="account-menu-popover" id="account-popover">
+                      <div class="account-popover-header" style="padding: 1.15rem 1.25rem 0.9rem;">
+                        <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.45rem;">
+                          <div style="width: 2.75rem; height: 2.75rem; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #059669, #0d9488); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 800; flex-shrink: 0; box-shadow: 0 4px 10px rgba(5,150,105,0.25);">
+                            ${userPhoto ? `<img src="${userPhoto}" alt="${userName}" style="width: 100%; height: 100%; object-fit: cover;" />` : userInitial}
                           </div>
-                          <div style="min-width: 0;">
+                          <div style="min-width: 0; flex: 1;">
                             <div class="account-popover-name" style="font-size: 0.95rem; font-weight: 800; color: var(--text-main); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                               ${userName}
                             </div>
-                            <div style="display: flex; align-items: center; gap: 0.35rem; margin-top: 0.2rem;">
+                            <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                              ${user && user.email ? user.email : userRoleText}
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.35rem; margin-top: 0.25rem;">
                               <span style="display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #10b981;"></span>
                               <span style="font-size: 0.72rem; font-weight: 700; color: #10b981;">
-                                ${user && user.is_verified ? t("dash_verified_badge") : (admin ? t("nav_admin_user") : t("dash_pending_badge"))}
+                                ${user && (user.is_verified || user.is_email_verified) ? (t("dash_verified_badge") || "Verified") : (admin ? t("nav_admin_user") : (t("dash_pending_badge") || "Pending"))}
                               </span>
                             </div>
                           </div>
                         </div>
-                        <div style="font-size: 0.75rem; color: var(--text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        <div style="font-size: 0.74rem; color: var(--text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 0.35rem; border-top: 1px dashed var(--border-subtle);">
                           🏛️ ${user && user.university_name ? user.university_name : "Daffodil International University (DIU)"}
                         </div>
                       </div>
@@ -224,38 +210,12 @@ export function renderNavbar(activeRoute = "home") {
                         admin
                           ? `
                             <!-- ADMIN EXCLUSIVE NAVIGATION -->
-                            <div style="padding: 0.5rem 0.75rem;">
+                            <div style="padding: 0.4rem 0.65rem;">
                               <ul class="account-popover-links">
                                 <li>
                                   <a href="#/admin/dashboard" class="account-popover-link">
-                                    <span style="font-size: 1.1rem;">📊</span>
+                                    <span style="font-size: 1.05rem;">📊</span>
                                     <span>${t("nav_admin")}</span>
-                                  </a>
-                                </li>
-                                <li>
-                                  <a href="#/admin/verification" class="account-popover-link">
-                                    <span style="font-size: 1.1rem;">🛡️</span>
-                                    <span>Verification Center</span>
-                                  </a>
-                                </li>
-                                <li>
-                                  <a href="#/admin/users" class="account-popover-link">
-                                    <span style="font-size: 1.1rem;">👥</span>
-                                    <span>User Governance</span>
-                                  </a>
-                                </li>
-                              </ul>
-                            </div>
-                          `
-                          : `
-                            <!-- STUDENT / USER STRUCTURED NAVIGATION -->
-                            <div style="padding: 0.4rem 0.65rem;">
-                              <!-- Group 1: Core Mobility Space -->
-                              <ul class="account-popover-links">
-                                <li>
-                                  <a href="#/dashboard" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">🏠</span>
-                                    <span>${t("nav_dashboard")}</span>
                                   </a>
                                 </li>
                                 <li>
@@ -265,27 +225,46 @@ export function renderNavbar(activeRoute = "home") {
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="#/motorcycles" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">🏍️</span>
-                                    <span>${t("nav_my_motorcycles")}</span>
+                                  <a href="#/admin/verification" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">🛡️</span>
+                                    <span>Verification Center</span>
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="#/become-rider" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">🛡️</span>
-                                    <span>${t("nav_become_rider")}</span>
+                                  <a href="#/admin/users" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">👥</span>
+                                    <span>User Governance</span>
+                                  </a>
+                                </li>
+                                <li>
+                                  <a href="#/account" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">⚙️</span>
+                                    <span>${t("nav_account_settings")}</span>
                                   </a>
                                 </li>
                               </ul>
-
-                              <div class="account-popover-divider" style="margin: 0.4rem 0;"></div>
-
-                              <!-- Group 2: Ride Actions -->
+                            </div>
+                          `
+                          : `
+                            <!-- STUDENT / USER STRUCTURED NAVIGATION -->
+                            <div style="padding: 0.4rem 0.65rem;">
                               <ul class="account-popover-links">
                                 <li>
-                                  <a href="#/find-ride" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">🔍</span>
-                                    <span>${t("nav_find_ride")}</span>
+                                  <a href="#/profile" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">👤</span>
+                                    <span>${t("nav_my_profile")}</span>
+                                  </a>
+                                </li>
+                                <li>
+                                  <a href="#/dashboard" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">🏠</span>
+                                    <span>${t("nav_dashboard")}</span>
+                                  </a>
+                                </li>
+                                <li>
+                                  <a href="#/my-rides" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">🛣️</span>
+                                    <span>${t("nav_my_rides")}</span>
                                   </a>
                                 </li>
                                 <li>
@@ -295,21 +274,15 @@ export function renderNavbar(activeRoute = "home") {
                                   </a>
                                 </li>
                                 <li>
-                                  <a href="#/my-rides" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">🛣️</span>
-                                    <span>${t("nav_my_rides")}</span>
+                                  <a href="#/find-ride" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">🔍</span>
+                                    <span>${t("nav_find_ride")}</span>
                                   </a>
                                 </li>
-                              </ul>
-
-                              <div class="account-popover-divider" style="margin: 0.4rem 0;"></div>
-
-                              <!-- Group 3: Alerts & Settings -->
-                              <ul class="account-popover-links">
                                 <li>
-                                  <a href="#/notifications" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">🔔</span>
-                                    <span>${t("nav_notifications")}</span>
+                                  <a href="#/motorcycles" class="account-popover-link">
+                                    <span style="font-size: 1.05rem;">🏍️</span>
+                                    <span>${t("nav_my_motorcycles")}</span>
                                   </a>
                                 </li>
                                 <li>
@@ -330,40 +303,16 @@ export function renderNavbar(activeRoute = "home") {
                           <span>${t("nav_logout")}</span>
                         </button>
                       </div>
-                    `
-                    : `
-                      <div class="account-popover-header">
-                        <div class="account-popover-title">Varsity Chaka Account</div>
-                        <div class="account-popover-sub">Access verified campus ride-sharing</div>
-                      </div>
-                      <div class="account-popover-divider"></div>
-                      <div class="account-popover-actions">
-                        <a href="#/login" class="btn btn-outline btn-sm popover-action-btn">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                            <polyline points="10 17 15 12 10 7"></polyline>
-                            <line x1="15" y1="12" x2="3" y2="12"></line>
-                          </svg>
-                          <span>${t("nav_login")}</span>
-                        </a>
-                        <a href="#/register" class="btn btn-primary btn-sm popover-action-btn">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <line x1="19" y1="8" x2="19" y2="14"></line>
-                            <line x1="22" y1="11" x2="16" y2="11"></line>
-                          </svg>
-                          <span>${t("nav_register")}</span>
-                        </a>
-                      </div>
-                      <div class="account-popover-divider"></div>
-                      <div class="account-popover-footer">
-                        <span>Launch Campus: Daffodil International University</span>
-                      </div>
-                    `
-                }
-              </div>
-            </div>
+                    </div>
+                  </div>
+                `
+                : `
+                  <!-- Unauthenticated Guest CTA: Direct Login button without any profile avatar -->
+                  <a href="#/login" class="nav-guest-login-btn" aria-label="${t("nav_login")}">
+                    <span>${t("nav_login")}</span>
+                  </a>
+                `
+            }
 
             <!-- MOBILE MENU TOGGLE BUTTON -->
             <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation menu">
