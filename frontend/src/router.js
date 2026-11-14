@@ -1,6 +1,7 @@
 import { renderNavbar, initNavbarEvents } from "./components/Navbar.js";
 import { renderFooter } from "./components/Footer.js";
 import { renderPhase2Modal, initPhase2ModalEvents } from "./components/Phase2Modal.js";
+import { renderUserLayout, initUserLayoutEvents } from "./components/UserLayout.js";
 import { isAuthenticated, isAdmin } from "./utils/auth.js";
 import { t } from "./utils/i18n.js";
 
@@ -1240,7 +1241,37 @@ export function renderApp() {
     return;
   }
 
-  // 4. Render Public & Student Views
+  // 4. Render Authenticated Student/User Application Shell
+  // When user is logged in and navigates to an authenticated student app page:
+  const studentAppPages = [
+    "dashboard",
+    "profile",
+    "become-a-rider",
+    "become-rider",
+    "my-motorcycles",
+    "motorcycles",
+    "offer-ride",
+    "find-ride",
+    "my-rides",
+    "notifications",
+    "account"
+  ];
+
+  if (isAuthenticated() && !isAdmin() && studentAppPages.includes(activeKey)) {
+    const pageTitle = (translatedTitle && translatedTitle !== titleKey) ? translatedTitle : (route.title.split("|")[0].trim());
+    app.innerHTML = renderUserLayout(activeKey, route.render(), pageTitle);
+    
+    // Initialize student sidebar and top header events
+    initUserLayoutEvents();
+
+    if (typeof route.init === "function") {
+      route.init();
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return;
+  }
+
+  // 5. Render Public Views (Home, About, Safety, Universities, FAQ, Contact, Public Find Ride)
   app.innerHTML = `
     ${renderNavbar(activeKey)}
     <main id="main-content">

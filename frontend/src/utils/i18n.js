@@ -874,7 +874,10 @@ export const translations = {
     nav_my_rides: "My Rides",
     nav_account_settings: "Account Settings",
     nav_my_profile: "My Profile",
-    nav_dashboard: "Dashboard"
+    nav_dashboard: "Dashboard",
+    nav_group_main: "MAIN",
+    nav_group_my_activity: "MY ACTIVITY",
+    nav_group_account: "ACCOUNT"
   },
 
   bn: {
@@ -1745,7 +1748,10 @@ export const translations = {
     nav_my_rides: "আমার রাইডস",
     nav_account_settings: "অ্যাকাউন্ট সেটিংস",
     nav_my_profile: "আমার প্রোফাইল",
-    nav_dashboard: "ড্যাশবোর্ড"
+    nav_dashboard: "ড্যাশবোর্ড",
+    nav_group_main: "প্রধান মেন্যু",
+    nav_group_my_activity: "আমার কার্যক্রম",
+    nav_group_account: "অ্যাকাউন্ট"
   }
 };
 
