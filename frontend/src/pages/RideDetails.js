@@ -306,3 +306,4 @@ export function initRideDetailsEvents() {
       container.innerHTML = `<p style="color: var(--danger); text-align: center;">${t("details_failed_load")}</p>`;
     });
 }
+

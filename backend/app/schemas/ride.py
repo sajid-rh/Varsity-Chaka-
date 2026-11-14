@@ -60,3 +60,4 @@ class RideResponse(BaseModel):
     motorcycle: Optional[MotorcycleResponse] = None
 
     model_config = ConfigDict(from_attributes=True)
+

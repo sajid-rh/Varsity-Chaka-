@@ -131,3 +131,4 @@ def apply_for_rider_status(
     db.commit()
     db.refresh(current_user)
     return build_user_response(current_user)
+

@@ -42,3 +42,4 @@ class Motorcycle(Base):
 
     def __repr__(self) -> str:
         return f"<Motorcycle(id={self.id}, user_id={self.user_id}, brand='{self.brand}', model='{self.model}')>"
+

@@ -63,3 +63,4 @@ def mark_all_notifications_read(
         n.is_read = True
     db.commit()
     return MessageResponse(message="All notifications marked as read.")
+

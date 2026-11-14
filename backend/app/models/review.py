@@ -34,3 +34,4 @@ class Review(Base):
 
     def __repr__(self) -> str:
         return f"<Review(id={self.id}, ride_id={self.ride_id}, reviewer_id={self.reviewer_id}, rating={self.rating})>"
+

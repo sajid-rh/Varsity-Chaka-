@@ -58,3 +58,4 @@ class Ride(Base):
 
     def __repr__(self) -> str:
         return f"<Ride(id={self.id}, rider_id={self.rider_id}, corridor='{self.corridor}', status='{self.status}')>"
+

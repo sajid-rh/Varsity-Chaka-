@@ -32,3 +32,4 @@ class Notification(Base):
 
     def __repr__(self) -> str:
         return f"<Notification(id={self.id}, user_id={self.user_id}, is_read={self.is_read})>"
+

@@ -36,3 +36,4 @@ class RideRequestResponse(BaseModel):
     ride: Optional[RideResponse] = None
 
     model_config = ConfigDict(from_attributes=True)
+

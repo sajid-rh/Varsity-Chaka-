@@ -224,3 +224,4 @@ def complete_ride(
     db.commit()
     db.refresh(ride)
     return build_ride_response(ride)
+
