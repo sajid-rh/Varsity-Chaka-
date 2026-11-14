@@ -4055,38 +4055,85 @@ textarea.form-control {
 }
 
 /* Safety Equipment Option Card */
-.offer-safety-card {
+.offer-safety-card,
+.form-commitment-card {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  min-height: 46px;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1rem 1.15rem;
+  min-height: 48px;
   box-sizing: border-box;
   background: var(--bg-surface, #f8fafc);
   border: 1.5px solid var(--border-subtle);
-  border-radius: 0.65rem;
+  border-radius: 0.75rem;
   cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
 }
 
-[data-theme="dark"] .offer-safety-card {
+[data-theme="dark"] .offer-safety-card,
+[data-theme="dark"] .form-commitment-card {
   background: var(--bg-card, #1e293b);
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
-.offer-safety-card:hover {
+.offer-safety-card:hover,
+.form-commitment-card:hover {
   border-color: #10b981;
   background: rgba(16, 185, 129, 0.04);
 }
 
-.offer-safety-card input[type="checkbox"] {
-  width: 1.15rem;
-  height: 1.15rem;
+.form-commitment-card.active,
+.form-commitment-card:has(input[type="checkbox"]:checked) {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.07);
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.12);
+}
+
+.offer-safety-card input[type="checkbox"],
+.form-commitment-card input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
   accent-color: #10b981;
   cursor: pointer;
   flex-shrink: 0;
-  margin: 0;
+  margin-top: 0.2rem;
 }
+
+/* Step Header */
+.form-step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+/* Three-column motorcycle grid */
+.grid-three-moto {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+@media (max-width: 900px) {
+  .grid-three-moto {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid-three-moto {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 
 /* Responsive Two-Column Grid */
 .offer-grid-two {
