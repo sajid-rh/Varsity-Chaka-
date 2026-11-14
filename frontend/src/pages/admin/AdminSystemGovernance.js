@@ -21,23 +21,23 @@ export function renderAdminAuditLogsPage(subpage = "system") {
     subpage === "admins"
       ? "audit-admins"
       : subpage === "users"
-      ? "audit-users"
-      : subpage === "security"
-      ? "audit-security"
-      : subpage === "system-events" || subpage === "system"
-      ? "audit-events"
-      : "audit-system";
+        ? "audit-users"
+        : subpage === "security"
+          ? "audit-security"
+          : subpage === "system-events" || subpage === "system"
+            ? "audit-events"
+            : "audit-system";
 
   const title =
     subpage === "admins"
       ? "Administrator Activity Log"
       : subpage === "users"
-      ? "User Account Events Log"
-      : subpage === "security"
-      ? "Security & Access Interceptions"
-      : subpage === "system-events" || subpage === "system"
-      ? "System Engine Logs"
-      : "Audit & Activity Logs";
+        ? "User Account Events Log"
+        : subpage === "security"
+          ? "Security & Access Interceptions"
+          : subpage === "system-events" || subpage === "system"
+            ? "System Engine Logs"
+            : "Audit & Activity Logs";
 
   const user = getUser();
   const currentAdmin = user ? user.username || user.full_name : "tarek";
@@ -127,27 +127,27 @@ export function renderAdminSettingsPage(subpage = "general") {
     subpage === "platform"
       ? "settings-platform"
       : subpage === "auth"
-      ? "settings-auth"
-      : subpage === "university"
-      ? "settings-uni"
-      : subpage === "ride"
-      ? "settings-ride"
-      : subpage === "security"
-      ? "settings-security"
-      : "settings-general";
+        ? "settings-auth"
+        : subpage === "university"
+          ? "settings-uni"
+          : subpage === "ride"
+            ? "settings-ride"
+            : subpage === "security"
+              ? "settings-security"
+              : "settings-general";
 
   const title =
     subpage === "platform"
       ? "Platform Configuration Parameters"
       : subpage === "auth"
-      ? "Authentication & Domain Constraints"
-      : subpage === "university"
-      ? "Institutional Multi-Tenant Policies"
-      : subpage === "ride"
-      ? "Campus Ride & Mobility Parameters"
-      : subpage === "security"
-      ? "Security & Cryptographic Settings"
-      : "Platform System Settings";
+        ? "Authentication & Domain Constraints"
+        : subpage === "university"
+          ? "Institutional Multi-Tenant Policies"
+          : subpage === "ride"
+            ? "Campus Ride & Mobility Parameters"
+            : subpage === "security"
+              ? "Security & Cryptographic Settings"
+              : "Platform System Settings";
 
   const headerHtml = renderPageHeader({
     title,
@@ -217,23 +217,23 @@ export function renderAdminAccessPage(subpage = "overview") {
     subpage === "all"
       ? "admins-all"
       : subpage === "roles"
-      ? "admins-roles"
-      : subpage === "activity"
-      ? "admins-activity"
-      : subpage === "access"
-      ? "admins-access"
-      : "admins-overview";
+        ? "admins-roles"
+        : subpage === "activity"
+          ? "admins-activity"
+          : subpage === "access"
+            ? "admins-access"
+            : "admins-overview";
 
   const title =
     subpage === "all"
       ? "Platform Administrators Directory"
       : subpage === "roles"
-      ? "Roles & Permission Schemes"
-      : subpage === "activity"
-      ? "Administrator Operational Activity"
-      : subpage === "access"
-      ? "Privileged Access History"
-      : "Administrator Management";
+        ? "Roles & Permission Schemes"
+        : subpage === "activity"
+          ? "Administrator Operational Activity"
+          : subpage === "access"
+            ? "Privileged Access History"
+            : "Administrator Management";
 
   const headerHtml = renderPageHeader({
     title,
@@ -304,23 +304,23 @@ export function renderAdminHealthPage(subpage = "overview") {
     subpage === "api"
       ? "health-api"
       : subpage === "db"
-      ? "health-db"
-      : subpage === "integrations"
-      ? "health-integrations"
-      : subpage === "errors"
-      ? "health-errors"
-      : "health-overview";
+        ? "health-db"
+        : subpage === "integrations"
+          ? "health-integrations"
+          : subpage === "errors"
+            ? "health-errors"
+            : "health-overview";
 
   const title =
     subpage === "api"
       ? "FastAPI Engine Health"
       : subpage === "db"
-      ? "Database Engine Diagnostics"
-      : subpage === "integrations"
-      ? "Institutional Service Integrations"
-      : subpage === "errors"
-      ? "Error Monitoring & Exception Logs"
-      : "System Health & Diagnostics";
+        ? "Database Engine Diagnostics"
+        : subpage === "integrations"
+          ? "Institutional Service Integrations"
+          : subpage === "errors"
+            ? "Error Monitoring & Exception Logs"
+            : "System Health & Diagnostics";
 
   const headerHtml = renderPageHeader({
     title,
@@ -397,23 +397,23 @@ export function renderAdminConfigPage(subpage = "overview") {
     subpage === "features"
       ? "cfg-features"
       : subpage === "launch"
-      ? "cfg-launch"
-      : subpage === "env"
-      ? "cfg-env"
-      : subpage === "maintenance"
-      ? "cfg-maintenance"
-      : "cfg-overview";
+        ? "cfg-launch"
+        : subpage === "env"
+          ? "cfg-env"
+          : subpage === "maintenance"
+            ? "cfg-maintenance"
+            : "cfg-overview";
 
   const title =
     subpage === "features"
       ? "Platform Feature Flags & Toggles"
       : subpage === "launch"
-      ? "Campus Launch Profile"
-      : subpage === "env"
-      ? "Environment Overview & Secrets"
-      : subpage === "maintenance"
-      ? "Maintenance Mode Controls"
-      : "Platform Configuration";
+        ? "Campus Launch Profile"
+        : subpage === "env"
+          ? "Environment Overview & Secrets"
+          : subpage === "maintenance"
+            ? "Maintenance Mode Controls"
+            : "Platform Configuration";
 
   const headerHtml = renderPageHeader({
     title,

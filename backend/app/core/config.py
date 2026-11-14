@@ -1,6 +1,11 @@
+from pathlib import Path
 from typing import List, Union
 from pydantic import AnyHttpUrl, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Canonical project root and backend directory paths
+_BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
+_DEFAULT_DB_PATH = (_BACKEND_DIR / "varsity_chaka.db").resolve()
 
 
 class Settings(BaseSettings):
@@ -10,9 +15,8 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     API_V1_STR: str = "/api/v1"
 
-    # Database settings: Defaults to SQLite for Phase 1 dev/demo.
-    # Seamlessly portable to MySQL / PostgreSQL in future phases.
-    DATABASE_URL: str = "sqlite:///./varsity_chaka.db"
+    # Database settings: Uses canonical absolute path to prevent CWD-dependent database drift.
+    DATABASE_URL: str = f"sqlite:///{_DEFAULT_DB_PATH.as_posix()}"
 
     # Security & JWT Configuration
     SECRET_KEY: str = "varsity_chaka_super_secret_jwt_key_2026_phase2_dev_only"

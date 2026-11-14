@@ -6,7 +6,7 @@ from app.db.session import engine, SessionLocal
 from app.models.university import University
 from app.models.user import User, UserRole
 from app.core.config import settings
-from app.core.security import get_password_hash
+from app.core.security import get_password_hash, verify_password
 
 logger = logging.getLogger(__name__)
 
@@ -132,7 +132,97 @@ def init_db(db: Session = None) -> None:
             db.commit()
             logger.info("Successfully created default development admin account: %s", admin_username)
         else:
-            logger.info("Admin user '%s' already exists in database.", admin_username)
+            if not verify_password(settings.ADMIN_PASSWORD, existing_admin.password_hash):
+                existing_admin.password_hash = get_password_hash(settings.ADMIN_PASSWORD)
+                db.commit()
+                logger.info("Synchronized password hash for admin user '%s'.", admin_username)
+            else:
+                logger.info("Admin user '%s' already exists in database.", admin_username)
+
+        # 3. Seed Default Development Student Account (Part C)
+        if not primary_uni:
+            primary_uni = db.scalars(select(University)).first()
+
+        student_email = "student@diu.edu.bd"
+        existing_student = db.scalars(
+            select(User).where(
+                or_(
+                    User.username == "student.diu",
+                    User.email == student_email
+                )
+            )
+        ).first()
+
+        if not existing_student:
+            logger.info("Seeding default development student account: '%s'", student_email)
+            student_user = User(
+                university_id=primary_uni.id,
+                full_name="Tarek Rahaman",
+                username="student.diu",
+                email=student_email,
+                password_hash=get_password_hash("tarek12345"),
+                student_id="0242220005101001",
+                role=UserRole.STUDENT,
+                department="Computer Science & Engineering",
+                batch="58th",
+                phone="+8801700000000",
+                is_rider=True,
+                is_passenger=True,
+                rider_verification_status="approved",
+                student_id_verified=True,
+                is_email_verified=True,
+                is_active=True,
+            )
+            db.add(student_user)
+            db.commit()
+            logger.info("Successfully created default development student account: %s", student_email)
+        else:
+            if not verify_password("tarek12345", existing_student.password_hash):
+                existing_student.password_hash = get_password_hash("tarek12345")
+                existing_student.is_email_verified = True
+                existing_student.is_active = True
+                db.commit()
+                logger.info("Synchronized password hash for student account: %s", student_email)
+
+        # 4. Synchronize user tarek12345 / rahaman2305341333@diu.edu.bd if present
+        tarek_student = db.scalars(
+            select(User).where(
+                or_(
+                    User.username == "tarek12345",
+                    User.email == "rahaman2305341333@diu.edu.bd"
+                )
+            )
+        ).first()
+        if tarek_student:
+            if not verify_password("tarek12345", tarek_student.password_hash):
+                tarek_student.password_hash = get_password_hash("tarek12345")
+                tarek_student.is_email_verified = True
+                tarek_student.is_active = True
+                db.commit()
+                logger.info("Synchronized password for registered student account: %s", tarek_student.username)
+        else:
+            # Seed tarek12345 student account as well
+            tarek_student = User(
+                university_id=primary_uni.id,
+                full_name="Tarek Rahaman",
+                username="tarek12345",
+                email="rahaman2305341333@diu.edu.bd",
+                password_hash=get_password_hash("tarek12345"),
+                student_id="0242220005101001",
+                role=UserRole.STUDENT,
+                department="Computer Science & Engineering",
+                batch="58th",
+                phone="+8801700000000",
+                is_rider=True,
+                is_passenger=True,
+                rider_verification_status="approved",
+                student_id_verified=True,
+                is_email_verified=True,
+                is_active=True,
+            )
+            db.add(tarek_student)
+            db.commit()
+            logger.info("Seeded tarek12345 student account.")
 
     except Exception as e:
         logger.error("Error during database initialization: %s", e)
