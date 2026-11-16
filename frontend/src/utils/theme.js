@@ -20,6 +20,13 @@ export function getTheme() {
 export function setTheme(theme) {
   const current = theme === "dark" ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", current);
+  if (current === "dark") {
+    document.documentElement.classList.add("dark");
+    if (document.body) document.body.classList.add("dark");
+  } else {
+    document.documentElement.classList.remove("dark");
+    if (document.body) document.body.classList.remove("dark");
+  }
   localStorage.setItem(THEME_STORAGE_KEY, current);
   window.dispatchEvent(new CustomEvent("themeChanged", { detail: { theme: current } }));
   return current;

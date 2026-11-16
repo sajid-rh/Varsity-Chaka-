@@ -1,4 +1,4 @@
-import { setAuth, isAuthenticated, getUser, getRoleRedirectPath } from "../utils/auth.js";
+import { setAuth, isAuthenticated, getUser, getRoleRedirectPath, isAdmin, clearAuth } from "../utils/auth.js";
 import { apiFetch, checkBackendHealth } from "../utils/api.js";
 import { t, getLang, toggleLang } from "../utils/i18n.js";
 
@@ -109,6 +109,13 @@ export function renderLoginPage(initialTab = "login") {
               <span>${t("auth_tab_signup")}</span>
             </button>
           </div>
+
+          ${(typeof window !== "undefined" && window.location && window.location.hash.includes("admin=1")) ? `
+            <div style="margin-bottom: 0.85rem; padding: 0.65rem 0.85rem; background: rgba(13, 148, 136, 0.08); border: 1px solid rgba(13, 148, 136, 0.25); border-radius: var(--radius-sm); display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: #0d9488;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <span><strong>Admin Portal Access:</strong> Sign in with administrator credentials (e.g. <code>tarek</code>) to access the Executive Command Center.</span>
+            </div>
+          ` : ""}
 
           <!-- Alert / Error Feedback Box -->
           <div id="auth-alert" class="form-feedback error" style="display: none; padding: 0.55rem 0.85rem; border-radius: var(--radius-sm); margin-bottom: 0.75rem; background-color: var(--danger-bg); border: 1px solid rgba(239, 68, 68, 0.2); font-size: 0.82rem; width: 100%; line-height: 1.4;"></div>
@@ -397,16 +404,29 @@ export function renderLoginPage(initialTab = "login") {
 }
 
 export async function initLoginEvents(initialTab = "login") {
-  // If already authenticated, redirect to authorized destination immediately
+  const hash = window.location.hash;
+  const isAdminLoginRequest = hash.includes("admin=1") || hash.includes("role=admin");
+
+  // If already authenticated:
   if (isAuthenticated()) {
     const user = getUser();
-    const dest = getRoleRedirectPath(user);
-    window.location.hash = dest;
-    return;
+    if (isAdminLoginRequest) {
+      if (isAdmin()) {
+        window.location.hash = "#/admin/dashboard";
+        return;
+      } else {
+        // Authenticated as regular student, but requesting admin portal login:
+        // Clear student session so user can sign in with administrator credentials
+        clearAuth();
+      }
+    } else {
+      const dest = getRoleRedirectPath(user);
+      window.location.hash = dest;
+      return;
+    }
   }
 
   // Determine initial tab from URL or argument
-  const hash = window.location.hash;
   let activeTab = initialTab;
   if (hash.includes("tab=signup") || hash.startsWith("#/register")) {
     activeTab = "signup";

@@ -6,6 +6,7 @@ from app.models.ride import Ride
 from app.models.ride_request import RideRequest
 from app.models.notification import Notification
 from app.models.review import Review
+from app.models.activity_log import ActivityLog
 
 __all__ = [
     "Base",
@@ -17,6 +18,7 @@ __all__ = [
     "RideRequest",
     "Notification",
     "Review",
+    "ActivityLog",
 ]
 
 

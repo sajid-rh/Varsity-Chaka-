@@ -7,7 +7,7 @@ export function renderPageHeader({ title, subtitle, breadcrumbs = [], actionBtnH
   const crumbsHtml =
     breadcrumbs.length > 0
       ? `
-      <div class="admin-breadcrumbs">
+      <div class="admin-breadcrumbs" style="margin-bottom: 0.25rem; font-size: 0.74rem;">
         <a href="#/admin/dashboard">Admin</a>
         ${breadcrumbs
           .map(
@@ -22,13 +22,13 @@ export function renderPageHeader({ title, subtitle, breadcrumbs = [], actionBtnH
       : "";
 
   return `
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.15rem; flex-wrap: wrap; gap: 0.75rem;">
       <div>
         ${crumbsHtml}
-        <h3 style="font-size: 1.35rem; margin: 0; color: var(--text-main); font-weight: 800;">${title}</h3>
+        <h3 style="font-size: 1.18rem; margin: 0; color: var(--text-main); font-weight: 800; letter-spacing: -0.01em;">${title}</h3>
         ${
           subtitle
-            ? `<p style="font-size: 0.88rem; color: var(--text-muted); margin: 0.25rem 0 0 0;">${subtitle}</p>`
+            ? `<p style="font-size: 0.78rem; color: var(--text-muted); margin: 0.2rem 0 0 0; line-height: 1.35;">${subtitle}</p>`
             : ""
         }
       </div>

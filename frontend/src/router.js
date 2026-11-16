@@ -255,13 +255,21 @@ const routes = {
   "admin/login": {
     title: "Sign In | Varsity Chaka",
     render: () => {
-      window.location.hash = "#/login";
+      window.location.hash = "#/login?admin=1";
       return "";
     },
   },
   // 1. Dashboard
+  admin: {
+    title: "Executive Command Center | Varsity Chaka Admin",
+    render: renderAdminDashboardPage,
+    adminProtected: true,
+    init: () => {
+      initAdminDashboardEvents();
+    },
+  },
   "admin/dashboard": {
-    title: "Admin Dashboard | Varsity Chaka",
+    title: "Executive Command Center | Varsity Chaka Admin",
     render: renderAdminDashboardPage,
     adminProtected: true,
     init: () => {
@@ -294,7 +302,7 @@ const routes = {
     },
   },
   "admin/users/administrators": {
-    title: "Platform Administrators | Varsity Chaka Admin",
+    title: "Administrators | Varsity Chaka Admin",
     render: () => renderAdminUsersPage("administrators"),
     adminProtected: true,
     init: () => {
@@ -302,7 +310,7 @@ const routes = {
     },
   },
   "admin/users/admins": {
-    title: "Platform Administrators | Varsity Chaka Admin",
+    title: "Administrators | Varsity Chaka Admin",
     render: () => renderAdminUsersPage("administrators"),
     adminProtected: true,
     init: () => {
@@ -1200,7 +1208,22 @@ const routes = {
 };
 
 export function getActiveRouteKey() {
-  const hash = window.location.hash.replace(/^#\/?/, "").split("?")[0];
+  let hash = window.location.hash.replace(/^#\/?/, "").split("?")[0].trim();
+  if (!hash) {
+    const rawPath = window.location.pathname.replace(/^\//, "").split("?")[0].trim();
+    if (rawPath) {
+      hash = rawPath;
+    }
+  }
+
+  // Strip trailing slashes
+  hash = hash.replace(/\/+$/, "");
+
+  // Normalize single 'admin' or 'admin/' to 'admin/dashboard'
+  if (hash === "admin") {
+    return "admin/dashboard";
+  }
+
   if (hash in routes) {
     return hash;
   }
@@ -1227,13 +1250,19 @@ export function renderApp() {
 
   // Safe redirect for previous separate admin login route
   if (activeKey === "admin/login") {
-    window.location.hash = "#/login";
+    window.location.hash = "#/login?admin=1";
+    return;
+  }
+
+  // Synchronize hash URL if user navigated directly via pathname (e.g., /admin/dashboard)
+  if (!window.location.hash && (activeKey === "admin" || activeKey.startsWith("admin/"))) {
+    window.location.hash = `#/${activeKey}`;
     return;
   }
 
   // 1. Admin Route Protection Check
   if (route.adminProtected && !isAdmin()) {
-    window.location.hash = "#/login";
+    window.location.hash = "#/login?admin=1";
     return;
   }
 
@@ -1247,8 +1276,12 @@ export function renderApp() {
   const translatedTitle = t(titleKey);
   document.title = (translatedTitle && translatedTitle !== titleKey) ? translatedTitle : route.title;
 
+  // Toggle admin viewport-scroll lock class
+  const isAdminView = activeKey === "admin" || activeKey.startsWith("admin/");
+  document.body.classList.toggle("admin-body", isAdminView);
+
   // 3. Render Standalone (split-screen auth) or Admin Layout views directly without student navbar/footer
-  if (route.standalone || activeKey.startsWith("admin/")) {
+  if (route.standalone || isAdminView) {
     app.innerHTML = route.render();
     if (typeof route.init === "function") {
       route.init();
