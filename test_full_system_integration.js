@@ -166,8 +166,16 @@ async function runCompleteSystemAudit() {
     const regData = await regRes.json();
     recordTest("phase2", "New student successfully registers with institutional email (@diu.edu.bd)", regRes.ok && regData.user?.email === newEmail);
 
-    // Get dev verification code (can use regData.dev_verification_code or /auth/dev/code)
-    const verifCode = regData.dev_verification_code;
+    // Verify verification code is NOT leaked in public registration response
+    recordTest("phase2", "Public registration response does NOT expose verification code", regRes.ok && !regData.dev_verification_code);
+
+    // Retrieve verification code via development helper for integration testing
+    let verifCode = null;
+    const devCodeRes = await fetch(`${BASE_URL}/auth/dev/code?email=${encodeURIComponent(newEmail)}`);
+    if (devCodeRes.ok) {
+      const devCodeData = await devCodeRes.json();
+      verifCode = devCodeData.verification_code;
+    }
 
     // Verify email
     const verifRes = await fetch(`${BASE_URL}/auth/verify-email`, {
