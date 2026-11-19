@@ -57,3 +57,10 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 
+
+# Database backups
+*.backup*
+backend/*.backup*
+backend/*.db.backup*
+backend/*.json
+
