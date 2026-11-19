@@ -15,6 +15,7 @@ class UserRole:
     ADMIN = "admin"
     UNIVERSITY_ADMIN = "university_admin"
     SUPER_ADMIN = "super_admin"
+    ENTERPRISE_ADMIN = "enterprise_admin"
 
 
 class User(Base):
@@ -60,6 +61,14 @@ class User(Base):
     driving_license_expiry: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     student_id_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
+    # Document Verification & Audit Columns (Phase 4 — Task 01D-1)
+    license_front_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    license_back_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    student_id_card_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    rider_rejection_reason: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    rider_applied_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    rider_verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
     # Community Ratings & Reviews stats
     rating_avg: Mapped[float] = mapped_column(Float, default=5.0, nullable=False)
     rating_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
@@ -71,6 +80,13 @@ class User(Base):
         DateTime(timezone=True),
         nullable=True
     )
+    # Password Reset (Phase 2)
+    reset_password_token: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, index=True)
+    reset_password_expires_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
+    )
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     # Timestamps
@@ -87,7 +103,7 @@ class User(Base):
     )
 
     # Relationships
-    university: Mapped["University"] = relationship("University", back_populates="users")
+    university: Mapped["University"] = relationship("University", back_populates="users", foreign_keys=[university_id])
     motorcycles: Mapped[List["Motorcycle"]] = relationship("Motorcycle", back_populates="user", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:

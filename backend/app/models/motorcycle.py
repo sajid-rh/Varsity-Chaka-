@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional, TYPE_CHECKING
-from sqlalchemy import String, Boolean, DateTime, Integer, ForeignKey, func
+from sqlalchemy import String, Boolean, DateTime, Integer, ForeignKey, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
@@ -24,7 +24,12 @@ class Motorcycle(Base):
     cc: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     registration_number: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    is_verified: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_verified: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("0"), nullable=False)
+
+    # Document Verification & Audit Columns (Phase 4 — Task 01D-1)
+    registration_doc_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    motorcycle_photo_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    rejection_reason: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

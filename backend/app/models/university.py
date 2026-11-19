@@ -1,11 +1,12 @@
 from datetime import datetime
 from typing import Optional, List, TYPE_CHECKING
-from sqlalchemy import String, Boolean, DateTime, func
+from sqlalchemy import String, Boolean, DateTime, Integer, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 if TYPE_CHECKING:
     from app.models.user import User
+    from app.models.admin_invitation import AdminInvitation
 
 
 class University(Base):
@@ -23,6 +24,17 @@ class University(Base):
     logo_url: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     primary_color: Mapped[Optional[str]] = mapped_column(String(20), nullable=True, default="#16a34a")
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    
+    # Soft Delete / Archival fields
+    is_archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    archived_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    archived_by_id: Mapped[Optional[int]] = mapped_column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL", use_alter=True, name="fk_universities_archived_by_id"),
+        nullable=True
+    )
+    archival_reason: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
@@ -35,9 +47,13 @@ class University(Base):
         nullable=False
     )
 
-    # Relationships
-    users: Mapped[List["User"]] = relationship("User", back_populates="university", cascade="all, delete-orphan")
+    # Relationships (No cascading deletions: historical users and audit trails are preserved)
+    users: Mapped[List["User"]] = relationship("User", back_populates="university", foreign_keys="[User.university_id]")
+    admin_invitations: Mapped[List["AdminInvitation"]] = relationship(
+        "AdminInvitation", back_populates="university"
+    )
+    archived_by: Mapped[Optional["User"]] = relationship("User", foreign_keys=[archived_by_id])
 
     def __repr__(self) -> str:
-        return f"<University(id={self.id}, name='{self.name}', slug='{self.slug}')>"
+        return f"<University(id={self.id}, name='{self.name}', slug='{self.slug}', is_archived={self.is_archived})>"
 
