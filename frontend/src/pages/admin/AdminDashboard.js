@@ -1,6 +1,7 @@
 import { renderAdminLayout, initAdminLayoutEvents } from "../../components/AdminLayout.js";
 import { AdminService } from "../../services/adminService.js";
 import { showAdminToast } from "../../utils/adminToast.js";
+import { checkBackendHealth } from "../../utils/api.js";
 import { t } from "../../utils/i18n.js";
 
 /**
@@ -14,10 +15,10 @@ export function renderAdminDashboardPage() {
     <!-- Top System Alert Banner (Hidden by default, shown on network/API failure) -->
     <div id="admin-dashboard-error-banner" style="display: none; margin-bottom: 1rem; padding: 0.85rem 1.25rem; border-radius: var(--radius-md); background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; align-items: center; justify-content: space-between;">
       <div style="display: flex; align-items: center; gap: 0.65rem;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        <svg id="admin-dashboard-error-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
         <span id="admin-dashboard-error-text" style="font-size: 0.82rem; font-weight: 600;">Unable to connect to live telemetry API.</span>
       </div>
-      <button id="admin-dashboard-retry-btn" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 0.25rem 0.6rem; border-color: #ef4444; color: #ef4444;">Retry Connection</button>
+      <button id="admin-dashboard-retry-btn" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 0.25rem 0.6rem; border-color: #ef4444; color: #ef4444; cursor: pointer;">Retry Connection</button>
     </div>
 
     <!-- ====================================================================
@@ -35,25 +36,27 @@ export function renderAdminDashboardPage() {
         <div>
           <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
             <span style="font-weight: 800; font-size: 1.05rem; color: #ffffff; letter-spacing: -0.01em;">${t('admin_title_command_center')}</span>
-            <span class="badge" style="background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); font-size: 0.7rem; padding: 0.12rem 0.5rem; font-weight: 700;">
-              <span class="pulse-dot" style="background: #34d399; width: 6px; height: 6px; display: inline-block; border-radius: 50%; margin-right: 4px;"></span>
-              ${t('admin_dash_telemetry_live')}
+            <span id="hero-live-badge" class="badge" style="background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); font-size: 0.7rem; padding: 0.12rem 0.5rem; font-weight: 700;">
+              <span id="hero-pulse-dot" style="background: #94a3b8; width: 6px; height: 6px; display: inline-block; border-radius: 50%; margin-right: 4px;"></span>
+              <span id="hero-status-text">Connecting...</span>
             </span>
           </div>
           <div style="display: flex; align-items: center; gap: 0.85rem; margin-top: 0.2rem; font-size: 0.76rem; color: #94a3b8; flex-wrap: wrap;">
-            <span><strong id="hero-unis-count" style="color: #2dd4bf;">6</strong> ${t('admin_kpi_active_tenants')}</span>
+            <span><strong id="hero-unis-count" style="color: #2dd4bf;">--</strong> ${t('admin_kpi_active_tenants')}</span>
             <span>•</span>
-            <span><strong id="hero-routes-count" style="color: #38bdf8;">24</strong> ${t('admin_nav_rides_active')}</span>
+            <span><strong id="hero-routes-count" style="color: #38bdf8;">--</strong> ${t('admin_nav_rides_active')}</span>
             <span>•</span>
-            <span><strong id="hero-compliance-rate" style="color: #34d399;">99.8%</strong> ${t('admin_kpi_safety_compliance')}</span>
+            <span><strong id="hero-compliance-rate" style="color: #34d399;">--</strong> ${t('admin_kpi_safety_compliance')}</span>
+            <span>•</span>
+            <span id="hero-last-sync" style="color: #94a3b8;">Last Synced: --</span>
           </div>
         </div>
       </div>
 
       <!-- Right: Compact Telemetry Controls & Shortcuts -->
       <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
-        <span class="badge" style="background: rgba(255, 255, 255, 0.08); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.72rem; padding: 0.3rem 0.55rem; font-weight: 600;">
-          <span style="color: #10b981; margin-right: 4px;">●</span> ${t('admin_dash_telemetry_live')}
+        <span id="hero-status-pill-right" class="badge" style="background: rgba(255, 255, 255, 0.08); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.72rem; padding: 0.3rem 0.55rem; font-weight: 600;">
+          <span id="hero-right-dot" style="color: #94a3b8; margin-right: 4px;">●</span> <span id="hero-right-text">Connecting...</span>
         </span>
         <button id="admin-refresh-telemetry-btn" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; font-size: 0.74rem; padding: 0.32rem 0.65rem; border-radius: var(--radius-md); color: #f8fafc; border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.05); cursor: pointer;">
           <svg id="admin-refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -64,7 +67,7 @@ export function renderAdminDashboardPage() {
           <span id="admin-refresh-text">${t('admin_dash_refresh')}</span>
         </button>
         <a id="hero-tenants-btn" href="#/admin/universities" class="btn btn-outline btn-sm" style="font-weight: 700; font-size: 0.74rem; padding: 0.32rem 0.65rem; border-radius: var(--radius-md); color: #f8fafc; border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.05); text-decoration: none;">
-          ${t('admin_dash_tenants_btn')} (6)
+          ${t('admin_dash_tenants_btn')} (--)
         </a>
         <a href="#/admin/verification" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; font-size: 0.74rem; padding: 0.32rem 0.65rem; border-radius: var(--radius-md); text-decoration: none;">
           ${t('admin_dash_verif_btn')}
@@ -79,7 +82,7 @@ export function renderAdminDashboardPage() {
       <div class="live-insight-pill">
         <div>
           <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.04em;">${t('admin_pill_network_health')}</div>
-          <div id="pill-network-health" style="font-size: 1.12rem; font-weight: 800; color: #10b981; margin-top: 0.15rem;">99.8% Operational</div>
+          <div id="pill-network-health" style="font-size: 1.12rem; font-weight: 800; color: #10b981; margin-top: 0.15rem;">--</div>
         </div>
         <span style="font-size: 1.1rem;">⚡</span>
       </div>
@@ -87,7 +90,7 @@ export function renderAdminDashboardPage() {
       <div class="live-insight-pill">
         <div>
           <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.04em;">${t('admin_pill_peak_window')}</div>
-          <div id="pill-peak-window" style="font-size: 1.12rem; font-weight: 800; color: #d97706; margin-top: 0.15rem;">08:00 AM – 10:00 AM</div>
+          <div id="pill-peak-window" style="font-size: 1.12rem; font-weight: 800; color: #d97706; margin-top: 0.15rem;">--</div>
         </div>
         <span style="font-size: 1.1rem;">⏰</span>
       </div>
@@ -95,7 +98,7 @@ export function renderAdminDashboardPage() {
       <div class="live-insight-pill">
         <div>
           <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.04em;">${t('admin_pill_avg_match')}</div>
-          <div id="pill-match-time" style="font-size: 1.12rem; font-weight: 800; color: #0284c7; margin-top: 0.15rem;">3.2 Minutes</div>
+          <div id="pill-match-time" style="font-size: 1.12rem; font-weight: 800; color: #0284c7; margin-top: 0.15rem;">--</div>
         </div>
         <span style="font-size: 1.1rem;">⏱️</span>
       </div>
@@ -103,7 +106,7 @@ export function renderAdminDashboardPage() {
       <div class="live-insight-pill">
         <div>
           <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.04em;">${t('admin_pill_high_demand')}</div>
-          <div id="pill-high-demand" style="font-size: 1.12rem; font-weight: 800; color: #0d9488; margin-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px;">Mirpur 10 - Ashulia</div>
+          <div id="pill-high-demand" style="font-size: 1.12rem; font-weight: 800; color: #0d9488; margin-top: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px;">--</div>
         </div>
         <span style="font-size: 1.1rem;">📍</span>
       </div>
@@ -111,7 +114,7 @@ export function renderAdminDashboardPage() {
       <div class="live-insight-pill">
         <div>
           <div style="font-size: 0.66rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.04em;">${t('admin_pill_completion')}</div>
-          <div id="pill-completion-rate" style="font-size: 1.12rem; font-weight: 800; color: #7c3aed; margin-top: 0.15rem;">96.4% Success</div>
+          <div id="pill-completion-rate" style="font-size: 1.12rem; font-weight: 800; color: #7c3aed; margin-top: 0.15rem;">--</div>
         </div>
         <span style="font-size: 1.1rem;">🎯</span>
       </div>
@@ -863,27 +866,27 @@ export function renderAdminDashboardPage() {
         <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 0.85rem 1rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03); position: relative; overflow: hidden;">
           <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: #0284c7;"></div>
           <div style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.03em;">Multi-Tenant Efficiency</div>
-          <div style="font-size: 1.35rem; font-weight: 800; color: #0284c7; margin: 0.2rem 0 0.35rem 0;" id="insight-top-campus">6 Campuses Live</div>
+          <div style="font-size: 1.35rem; font-weight: 800; color: #0284c7; margin: 0.2rem 0 0.35rem 0;" id="insight-top-campus">--</div>
           <p style="font-size: 0.74rem; color: var(--text-muted); line-height: 1.4; margin: 0;">
-            DIU, BRACU, NSU, AIUB, IUB, and DU operate with average peer matching response time under 3.2 minutes.
+            Institutional campus tenants operating under central administrative management.
           </p>
         </div>
 
         <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 0.85rem 1rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03); position: relative; overflow: hidden;">
           <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: #f59e0b;"></div>
           <div style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.03em;">Peak Commuter Window</div>
-          <div style="font-size: 1.35rem; font-weight: 800; color: #d97706; margin: 0.2rem 0 0.35rem 0;" id="insight-peak-window">08:00 AM – 10:00 AM</div>
+          <div style="font-size: 1.35rem; font-weight: 800; color: #d97706; margin: 0.2rem 0 0.35rem 0;" id="insight-peak-window">--</div>
           <p style="font-size: 0.74rem; color: var(--text-muted); line-height: 1.4; margin: 0;">
-            Majority of cross-campus rides coincide with morning class schedules and afternoon campus shifts.
+            Active class shifts and high-frequency commuter mobility windows across campuses.
           </p>
         </div>
 
         <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 0.85rem 1rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03); position: relative; overflow: hidden;">
           <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: #10b981;"></div>
           <div style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.03em;">Trust & Compliance</div>
-          <div style="font-size: 1.35rem; font-weight: 800; color: #10b981; margin: 0.2rem 0 0.35rem 0;" id="insight-safety-score">99.8% Optimal</div>
+          <div style="font-size: 1.35rem; font-weight: 800; color: #10b981; margin: 0.2rem 0 0.35rem 0;" id="insight-safety-score">--</div>
           <p style="font-size: 0.74rem; color: var(--text-muted); line-height: 1.4; margin: 0;">
-            Mandatory student ID validation and single-seat motorcycle policy maintain zero critical safety flags.
+            Institutional ID validation and single-seat motorcycle compliance rate across the network.
           </p>
         </div>
 
@@ -935,18 +938,192 @@ export function renderAdminDashboardPage() {
   return renderAdminLayout("dashboard", content, "Executive Command Center");
 }
 
+// ============================================================================
+// TELEMETRY CONNECTION & AUTO-RECOVERY STATE MACHINE
+// ============================================================================
+let isTelemetryLoading = false;
+let autoRetryCount = 0;
+const MAX_AUTO_RETRIES = 5;
+let autoRetryTimer = null;
+let telemetryPollingTimer = null;
+let lastKnownValidStats = null;
+let lastKnownValidAnalytics = null;
+let lastKnownValidActivity = null;
+let lastKnownValidCorridors = null;
+let lastKnownValidAlerts = null;
+let lastKnownValidUniversities = null;
+let lastKnownValidUsers = null;
+
+function formatTelemetryError(err) {
+  if (!err) return "Failed to synchronize platform telemetry from backend API.";
+  if (
+    err.status === 503 ||
+    err.code === "CONNECTION_REFUSED" ||
+    (err.message && (err.message.includes("Failed to connect") || err.message.includes("timed out") || err.message.includes("503")))
+  ) {
+    return "FastAPI backend server is unreachable (HTTP 503 / Connection Refused). Please ensure uvicorn is running on port 8000.";
+  }
+  if (err.status === 401) {
+    return "Administrative session token expired (HTTP 401). Please re-authenticate.";
+  }
+  if (err.status === 403) {
+    return "Administrative privilege required (HTTP 403). Super Admin access only.";
+  }
+  if (err.status && err.status >= 500) {
+    return `Server error loading dashboard metrics (HTTP ${err.status}): ${err.message}`;
+  }
+  return err.message || "Unable to retrieve dashboard statistics from backend.";
+}
+
+function updateTelemetryUIState(status, details = {}) {
+  const badge = document.getElementById("hero-live-badge");
+  const dot = document.getElementById("hero-pulse-dot");
+  const text = document.getElementById("hero-status-text");
+  const rightDot = document.getElementById("hero-right-dot");
+  const rightText = document.getElementById("hero-right-text");
+  const lastSyncEl = document.getElementById("hero-last-sync");
+  const errorBanner = document.getElementById("admin-dashboard-error-banner");
+  const errorText = document.getElementById("admin-dashboard-error-text");
+  const retryBtn = document.getElementById("admin-dashboard-retry-btn");
+
+  if (status === "connecting") {
+    if (badge) {
+      badge.style.background = "rgba(148, 163, 184, 0.15)";
+      badge.style.borderColor = "rgba(148, 163, 184, 0.3)";
+      badge.style.color = "#94a3b8";
+    }
+    if (dot) {
+      dot.style.background = "#94a3b8";
+      dot.className = "";
+    }
+    if (text) text.textContent = "Connecting...";
+    if (rightDot) rightDot.style.color = "#94a3b8";
+    if (rightText) rightText.textContent = "Connecting...";
+    if (errorBanner) errorBanner.style.display = "none";
+  } else if (status === "connected") {
+    if (badge) {
+      badge.style.background = "rgba(16, 185, 129, 0.22)";
+      badge.style.borderColor = "rgba(52, 211, 153, 0.35)";
+      badge.style.color = "#34d399";
+    }
+    if (dot) {
+      dot.style.background = "#34d399";
+      dot.className = "pulse-dot";
+    }
+    if (text) text.textContent = t('admin_dash_telemetry_live');
+    if (rightDot) rightDot.style.color = "#10b981";
+    if (rightText) rightText.textContent = t('admin_dash_telemetry_live');
+    if (lastSyncEl) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      lastSyncEl.textContent = `Last Synced: ${timeStr}`;
+    }
+    if (errorBanner) errorBanner.style.display = "none";
+  } else if (status === "reconnecting") {
+    if (badge) {
+      badge.style.background = "rgba(245, 158, 11, 0.22)";
+      badge.style.borderColor = "rgba(245, 158, 11, 0.4)";
+      badge.style.color = "#fbbf24";
+    }
+    if (dot) {
+      dot.style.background = "#fbbf24";
+      dot.className = "pulse-dot";
+    }
+    const attemptStr = `Reconnecting (${details.attempt}/${MAX_AUTO_RETRIES})...`;
+    if (text) text.textContent = attemptStr;
+    if (rightDot) rightDot.style.color = "#f59e0b";
+    if (rightText) rightText.textContent = attemptStr;
+
+    if (errorBanner) {
+      errorBanner.style.display = "flex";
+      errorBanner.style.background = "rgba(245, 158, 11, 0.12)";
+      errorBanner.style.borderColor = "rgba(245, 158, 11, 0.35)";
+      errorBanner.style.color = "#d97706";
+    }
+    if (errorText) {
+      errorText.textContent = details.formattedMessage || `Backend connection interrupted. Auto-reconnecting in ${details.seconds}s (attempt ${details.attempt}/${MAX_AUTO_RETRIES})...`;
+    }
+    if (retryBtn) {
+      retryBtn.style.borderColor = "#f59e0b";
+      retryBtn.style.color = "#f59e0b";
+      retryBtn.textContent = "Retry Now";
+    }
+  } else if (status === "disconnected") {
+    if (badge) {
+      badge.style.background = "rgba(239, 68, 68, 0.22)";
+      badge.style.borderColor = "rgba(239, 68, 68, 0.4)";
+      badge.style.color = "#f87171";
+    }
+    if (dot) {
+      dot.style.background = "#ef4444";
+      dot.className = "";
+    }
+    if (text) text.textContent = "Telemetry Disconnected";
+    if (rightDot) rightDot.style.color = "#ef4444";
+    if (rightText) rightText.textContent = "Offline";
+
+    if (errorBanner) {
+      errorBanner.style.display = "flex";
+      errorBanner.style.background = "rgba(239, 68, 68, 0.1)";
+      errorBanner.style.borderColor = "rgba(239, 68, 68, 0.3)";
+      errorBanner.style.color = "#ef4444";
+    }
+    if (errorText) {
+      errorText.textContent = details.formattedMessage || details.message || "Failed to synchronize live platform telemetry from backend API. Please verify the backend service.";
+    }
+    if (retryBtn) {
+      retryBtn.style.borderColor = "#ef4444";
+      retryBtn.style.color = "#ef4444";
+      retryBtn.textContent = "Retry Connection";
+    }
+  }
+}
+
 /**
  * Initializes and wires up all dynamic events, live data fetching, charts, tables, and actions.
  */
 export async function initAdminDashboardEvents() {
   initAdminLayoutEvents();
 
+  if (autoRetryTimer) {
+    clearTimeout(autoRetryTimer);
+    autoRetryTimer = null;
+  }
+  if (telemetryPollingTimer) {
+    clearInterval(telemetryPollingTimer);
+    telemetryPollingTimer = null;
+  }
+  autoRetryCount = 0;
+
+  const onHashChange = () => {
+    if (autoRetryTimer) {
+      clearTimeout(autoRetryTimer);
+      autoRetryTimer = null;
+    }
+    if (telemetryPollingTimer) {
+      clearInterval(telemetryPollingTimer);
+      telemetryPollingTimer = null;
+    }
+    window.removeEventListener("hashchange", onHashChange);
+  };
+  window.addEventListener("hashchange", onHashChange);
+
+  // Set initial UI state to Connecting
+  updateTelemetryUIState("connecting");
+
   const retryBtn = document.getElementById("admin-dashboard-retry-btn");
   const refreshBtn = document.getElementById("admin-refresh-telemetry-btn");
   const addUniBtn = document.getElementById("dashboard-add-uni-btn");
 
   if (retryBtn) {
-    retryBtn.addEventListener("click", () => loadDashboardData());
+    retryBtn.addEventListener("click", () => {
+      autoRetryCount = 0;
+      if (autoRetryTimer) {
+        clearTimeout(autoRetryTimer);
+        autoRetryTimer = null;
+      }
+      loadDashboardData(true);
+    });
   }
 
   if (refreshBtn) {
@@ -965,6 +1142,13 @@ export async function initAdminDashboardEvents() {
 
   // Initial Load of all Real Data
   await loadDashboardData();
+
+  // Controlled recurring background polling every 30 seconds
+  telemetryPollingTimer = setInterval(() => {
+    if (!isTelemetryLoading && autoRetryCount === 0) {
+      loadDashboardData(false);
+    }
+  }, 30000);
 }
 
 /**
@@ -1064,32 +1248,66 @@ function setupInteractiveMap() {
 
 /**
  * Global data loader fetching and synchronizing all dashboard widgets with zero fake data.
+ * Features automated backoff retry, snapshot retention across drops, and manual retry.
  */
-async function loadDashboardData() {
-  const errorBanner = document.getElementById("admin-dashboard-error-banner");
-  const errorText = document.getElementById("admin-dashboard-error-text");
+async function loadDashboardData(isManual = false) {
+  if (isTelemetryLoading) return;
+  isTelemetryLoading = true;
+
+  if (isManual) {
+    if (autoRetryTimer) {
+      clearTimeout(autoRetryTimer);
+      autoRetryTimer = null;
+    }
+    autoRetryCount = 0;
+  }
 
   try {
-    if (errorBanner) errorBanner.style.display = "none";
+    // If reconnecting from an outage, probe backend health first to avoid 7 parallel 503 errors
+    if (autoRetryCount > 0) {
+      const health = await checkBackendHealth();
+      if (!health.isOnline) {
+        const probeErr = new Error("FastAPI backend server is unreachable (HTTP 503 / Connection Refused). Please ensure uvicorn is running on port 8000.");
+        probeErr.status = 503;
+        probeErr.code = "CONNECTION_REFUSED";
+        throw probeErr;
+      }
+    }
 
-    // Fetch data in parallel
+    // Parallel fetching of all dashboard endpoints
+    let statsError = null;
     const [stats, analytics, activity, corridors, alerts, universities, users] = await Promise.all([
-      AdminService.getDashboardStats().catch(err => { console.error("Stats err:", err); return null; }),
+      AdminService.getDashboardStats().catch(err => { statsError = err; console.error("Stats err:", err); return null; }),
       AdminService.getAnalytics("7d").catch(err => { console.error("Analytics err:", err); return null; }),
-      AdminService.getActivityLogs(10).catch(err => { console.error("Activity err:", err); return []; }),
-      AdminService.getCorridors().catch(err => { console.error("Corridors err:", err); return []; }),
-      AdminService.getAlerts().catch(err => { console.error("Alerts err:", err); return []; }),
-      AdminService.getUniversities().catch(err => { console.error("Unis err:", err); return []; }),
-      AdminService.getRecentUsers(6).catch(err => { console.error("Users err:", err); return []; }),
+      AdminService.getActivityLogs(10).catch(err => { console.error("Activity err:", err); return null; }),
+      AdminService.getCorridors().catch(err => { console.error("Corridors err:", err); return null; }),
+      AdminService.getAlerts().catch(err => { console.error("Alerts err:", err); return null; }),
+      AdminService.getUniversities().catch(err => { console.error("Unis err:", err); return null; }),
+      AdminService.getRecentUsers(6).catch(err => { console.error("Users err:", err); return null; }),
     ]);
 
     if (!stats) {
-      if (errorBanner) {
-        errorBanner.style.display = "flex";
-        if (errorText) errorText.textContent = "Failed to synchronize live platform telemetry from backend API.";
-      }
-      return;
+      throw statsError || new Error("Unable to retrieve dashboard statistics from backend.");
     }
+
+    // Success! Update cached snapshots
+    lastKnownValidStats = stats;
+    if (analytics) lastKnownValidAnalytics = analytics;
+    if (activity) lastKnownValidActivity = activity;
+    if (corridors) lastKnownValidCorridors = corridors;
+    if (alerts) lastKnownValidAlerts = alerts;
+    if (universities) lastKnownValidUniversities = universities;
+    if (users) lastKnownValidUsers = users;
+
+    // Reset auto-retry counter & timers
+    autoRetryCount = 0;
+    if (autoRetryTimer) {
+      clearTimeout(autoRetryTimer);
+      autoRetryTimer = null;
+    }
+
+    // Update UI status to Connected
+    updateTelemetryUIState("connected");
 
     // 1. Render Zone 1 Hero Bar
     renderHeroBar(stats);
@@ -1101,35 +1319,82 @@ async function loadDashboardData() {
     renderKpiCards(stats);
 
     // 4. Render Zone 4 Analytics (Chart, Velocity, Heatmap, Donut)
-    if (analytics) {
-      renderAnalyticsChart(analytics);
-      renderUniversityVelocity(analytics.university_comparison || []);
-      renderActivityHeatmap(analytics.heatmap_matrix || []);
-      renderTrustDonut(analytics.user_distribution || {}, stats);
+    if (analytics || lastKnownValidAnalytics) {
+      const a = analytics || lastKnownValidAnalytics;
+      renderAnalyticsChart(a);
+      renderUniversityVelocity(a.university_comparison || []);
+      renderActivityHeatmap(a.heatmap_matrix || []);
+      renderTrustDonut(a.user_distribution || {}, stats);
     }
 
     // 5. Render Zone 5 Corridors
-    renderCorridorCards(corridors);
+    renderCorridorCards(corridors || lastKnownValidCorridors || []);
 
     // 6. Render Zone 6 Alerts & Activity Timeline
-    renderAlerts(alerts);
-    renderActivityTimeline(activity);
+    renderAlerts(alerts || lastKnownValidAlerts || []);
+    renderActivityTimeline(activity || lastKnownValidActivity || []);
 
     // 7. Render Zone 7 University Network Table
-    renderUniversityNetwork(universities, stats);
+    renderUniversityNetwork(universities || lastKnownValidUniversities || [], stats);
 
     // 8. Render Zone 8 Executive Insights
     renderExecutiveInsights(stats);
 
     // 9. Render Zone 9 Recent Users Table
-    renderRecentUsers(users);
+    renderRecentUsers(users || lastKnownValidUsers || []);
 
   } catch (err) {
-    console.error("Critical Dashboard Load Error:", err);
-    if (errorBanner) {
-      errorBanner.style.display = "flex";
-      if (errorText) errorText.textContent = `Telemetry Error: ${err.message}`;
+    console.error("Telemetry Sync Error:", err);
+    const formattedError = formatTelemetryError(err);
+
+    // If we have previously loaded valid stats, retain them on the screen!
+    if (lastKnownValidStats) {
+      renderHeroBar(lastKnownValidStats);
+      renderLiveInsights(lastKnownValidStats);
+      renderKpiCards(lastKnownValidStats);
+      if (lastKnownValidAnalytics) {
+        renderAnalyticsChart(lastKnownValidAnalytics);
+        renderUniversityVelocity(lastKnownValidAnalytics.university_comparison || []);
+        renderActivityHeatmap(lastKnownValidAnalytics.heatmap_matrix || []);
+        renderTrustDonut(lastKnownValidAnalytics.user_distribution || {}, lastKnownValidStats);
+      }
+      if (lastKnownValidCorridors) renderCorridorCards(lastKnownValidCorridors);
+      if (lastKnownValidAlerts) renderAlerts(lastKnownValidAlerts);
+      if (lastKnownValidActivity) renderActivityTimeline(lastKnownValidActivity);
+      if (lastKnownValidUniversities) renderUniversityNetwork(lastKnownValidUniversities, lastKnownValidStats);
+      renderExecutiveInsights(lastKnownValidStats);
+      if (lastKnownValidUsers) renderRecentUsers(lastKnownValidUsers);
     }
+
+    // Schedule auto-recovery with exponential backoff if retries left
+    if (autoRetryCount < MAX_AUTO_RETRIES) {
+      autoRetryCount++;
+      const delayMs = Math.round(Math.min(1500 * Math.pow(1.8, autoRetryCount - 1), 15000));
+      const seconds = Math.round(delayMs / 1000);
+
+      updateTelemetryUIState("reconnecting", {
+        attempt: autoRetryCount,
+        seconds,
+        message: err.message,
+        formattedMessage: `${formattedError} Reconnecting in ${seconds}s (attempt ${autoRetryCount}/${MAX_AUTO_RETRIES})...`,
+        status: err.status,
+      });
+
+      if (autoRetryTimer) clearTimeout(autoRetryTimer);
+      autoRetryTimer = setTimeout(() => {
+        autoRetryTimer = null;
+        loadDashboardData();
+      }, delayMs);
+    } else {
+      // Retries exhausted
+      updateTelemetryUIState("disconnected", {
+        message: err.message,
+        formattedMessage: `${formattedError} Click Retry Connection below to re-establish synchronization.`,
+        status: err.status,
+      });
+    }
+  } finally {
+    isTelemetryLoading = false;
   }
 }
 
@@ -1147,8 +1412,13 @@ async function handleRefresh() {
   if (refreshText) refreshText.textContent = "Refreshing...";
 
   try {
-    await loadDashboardData();
-    showAdminToast("Live platform telemetry synchronized with database", "success");
+    await loadDashboardData(true);
+    const errBanner = document.getElementById("admin-dashboard-error-banner");
+    if (!errBanner || errBanner.style.display === "none") {
+      showAdminToast("Live platform telemetry synchronized with database", "success");
+    } else {
+      showAdminToast("Telemetry synchronization failed", "error");
+    }
   } catch (e) {
     showAdminToast("Telemetry synchronization failed", "error");
   } finally {
@@ -1166,10 +1436,14 @@ function renderHeroBar(stats) {
   const elCompliance = document.getElementById("hero-compliance-rate");
   const elTenantsBtn = document.getElementById("hero-tenants-btn");
 
-  if (elUnis) elUnis.textContent = stats.active_tenants || stats.total_universities;
-  if (elRoutes) elRoutes.textContent = stats.total_corridors || stats.total_rides;
-  if (elCompliance) elCompliance.textContent = `${stats.safety_compliance_rate}%`;
-  if (elTenantsBtn) elTenantsBtn.textContent = `Tenants (${stats.active_tenants || stats.total_universities})`;
+  const uniCount = stats.active_tenants ?? stats.total_universities ?? "--";
+  const routesCount = stats.total_rides ?? stats.total_corridors ?? "--";
+  const compliance = stats.safety_compliance_rate !== undefined ? `${stats.safety_compliance_rate}%` : "--";
+
+  if (elUnis) elUnis.textContent = uniCount;
+  if (elRoutes) elRoutes.textContent = routesCount;
+  if (elCompliance) elCompliance.textContent = compliance;
+  if (elTenantsBtn) elTenantsBtn.textContent = `Tenants (${uniCount})`;
 }
 
 function renderLiveInsights(stats) {
@@ -1180,11 +1454,11 @@ function renderLiveInsights(stats) {
   const elCorridor = document.getElementById("pill-high-demand");
   const elComp = document.getElementById("pill-completion-rate");
 
-  if (elHealth) elHealth.textContent = `${op.network_health_pct || 99.8}% Operational`;
-  if (elPeak) elPeak.textContent = op.peak_window || "08:00 AM – 10:00 AM";
-  if (elMatch) elMatch.textContent = `${op.avg_match_time_min || 3.2} Minutes`;
-  if (elCorridor) elCorridor.textContent = op.high_demand_corridor || "Mirpur 10 - Ashulia";
-  if (elComp) elComp.textContent = `${op.completion_rate_pct || 96.4}% Success`;
+  if (elHealth) elHealth.textContent = op.network_health_pct !== undefined ? `${op.network_health_pct}% Operational` : "N/A";
+  if (elPeak) elPeak.textContent = op.peak_window || "N/A";
+  if (elMatch) elMatch.textContent = op.avg_match_time_min !== undefined ? `${op.avg_match_time_min} Minutes` : "N/A";
+  if (elCorridor) elCorridor.textContent = op.high_demand_corridor || "N/A";
+  if (elComp) elComp.textContent = op.completion_rate_pct !== undefined ? `${op.completion_rate_pct}% Success` : "N/A";
 }
 
 function renderKpiCards(stats) {
@@ -1193,21 +1467,31 @@ function renderKpiCards(stats) {
     if (el) el.textContent = val;
   };
 
-  setTxt("stat-total-users", (stats.total_users || 0).toLocaleString());
-  setTxt("stat-verified-users", (stats.verified_users || 0).toLocaleString());
-  setTxt("stat-total-unis", `${stats.total_universities || 6} Campuses`);
-  setTxt("stat-total-riders", `${(stats.total_riders || 0).toLocaleString()} Bikers`);
-  setTxt("stat-total-rides", `${(stats.total_rides || 0).toLocaleString()} Trips`);
-  setTxt("stat-gmv-volume", `৳ ${(stats.total_gmv_bdt || 0).toLocaleString()}`);
-  setTxt("stat-pending-users", `${stats.pending_verifications || 0} Profiles`);
-  setTxt("stat-compliance-rate", `${stats.safety_compliance_rate || 99.8}%`);
-  setTxt("verif-summary-pending", stats.pending_verifications || 0);
+  setTxt("stat-total-users", stats.total_users !== undefined ? (stats.total_users || 0).toLocaleString() : "--");
+  setTxt("stat-verified-users", stats.verified_users !== undefined ? (stats.verified_users || 0).toLocaleString() : "--");
+  setTxt("stat-total-unis", stats.total_universities !== undefined ? `${stats.total_universities} Campuses` : "--");
+  setTxt("stat-total-riders", stats.total_riders !== undefined ? `${(stats.total_riders || 0).toLocaleString()} Bikers` : "--");
+  setTxt("stat-total-rides", stats.total_rides !== undefined ? `${(stats.total_rides || 0).toLocaleString()} Trips` : "--");
+  setTxt("stat-gmv-volume", stats.total_gmv_bdt !== undefined ? `৳ ${(stats.total_gmv_bdt || 0).toLocaleString()}` : "--");
+  setTxt("stat-pending-users", stats.pending_verifications !== undefined ? `${stats.pending_verifications} Profiles` : "--");
+  setTxt("stat-compliance-rate", stats.safety_compliance_rate !== undefined ? `${stats.safety_compliance_rate}%` : "--");
+  setTxt("verif-summary-pending", stats.pending_verifications !== undefined ? stats.pending_verifications : "--");
+
+  // Summary bar above table
+  setTxt("uni-summary-unis", stats.total_universities !== undefined ? stats.total_universities : "--");
+  setTxt("uni-summary-students", stats.total_students !== undefined ? stats.total_students : "--");
+  setTxt("uni-summary-riders", stats.total_riders !== undefined ? stats.total_riders : "--");
+  setTxt("uni-summary-rides", stats.total_rides !== undefined ? stats.total_rides : "--");
 
   // Verified Badge
   const elVerifBadge = document.getElementById("stat-verified-badge");
-  if (elVerifBadge && stats.total_users > 0) {
-    const pct = Math.round((stats.verified_users / stats.total_users) * 100);
-    elVerifBadge.innerHTML = `<span>${pct}% Rate</span>`;
+  if (elVerifBadge) {
+    if (stats.total_users > 0 && stats.verified_users !== undefined) {
+      const pct = Math.round((stats.verified_users / stats.total_users) * 100);
+      elVerifBadge.innerHTML = `<span>${pct}% Rate</span>`;
+    } else {
+      elVerifBadge.innerHTML = `<span>--</span>`;
+    }
   }
 }
 
@@ -1326,13 +1610,13 @@ function renderActivityHeatmap(matrix) {
       <div style="display: grid; grid-template-columns: 28px repeat(7, 1fr); gap: 3px; align-items: center;">
         <span style="font-size: 0.6rem; color: var(--text-muted); font-weight: 600;">${hourStr}</span>
         ${days.map((dayName, colIdx) => {
-          const intensity = matrix[colIdx]?.[rowIdx] !== undefined ? matrix[colIdx][rowIdx] : 2;
-          const bg = colors[intensity] || colors[2];
-          const pct = [15, 35, 60, 85, 98][intensity] || 50;
-          return `
+      const intensity = matrix[colIdx]?.[rowIdx] !== undefined ? matrix[colIdx][rowIdx] : 2;
+      const bg = colors[intensity] || colors[2];
+      const pct = [15, 35, 60, 85, 98][intensity] || 50;
+      return `
             <div class="heatmap-cell" style="background: ${bg};" title="${dayName} ${hourStr} • ${pct}% Commute Demand"></div>
           `;
-        }).join("")}
+    }).join("")}
       </div>
     `;
   });
@@ -1353,8 +1637,8 @@ function renderTrustDonut(dist, stats) {
 
   const verifPct = Math.round((verified / total) * 100);
   setTxt("donut-verified-pct", `${verifPct}%`);
-  setTxt("role-count-students", `${students.toLocaleString()} (${Math.round((students/total)*100)}%)`);
-  setTxt("role-count-riders", `${riders.toLocaleString()} (${Math.round((riders/total)*100)}%)`);
+  setTxt("role-count-students", `${students.toLocaleString()} (${Math.round((students / total) * 100)}%)`);
+  setTxt("role-count-riders", `${riders.toLocaleString()} (${Math.round((riders / total) * 100)}%)`);
   setTxt("role-count-verified", `${verified.toLocaleString()} (${verifPct}%)`);
 }
 
@@ -1551,9 +1835,10 @@ function renderExecutiveInsights(stats) {
   const peakWin = document.getElementById("insight-peak-window");
   const safety = document.getElementById("insight-safety-score");
 
-  if (topCampus) topCampus.textContent = `${stats.active_tenants || stats.total_universities} Campuses Live`;
-  if (peakWin) peakWin.textContent = stats.operational_insights?.peak_window || "08:00 AM – 10:00 AM";
-  if (safety) safety.textContent = `${stats.safety_compliance_rate || 99.8}% Optimal`;
+  const campuses = stats.active_tenants ?? stats.total_universities;
+  if (topCampus) topCampus.textContent = campuses !== undefined ? `${campuses} Campuses Live` : "--";
+  if (peakWin) peakWin.textContent = stats.operational_insights?.peak_window || "N/A";
+  if (safety) safety.textContent = stats.safety_compliance_rate !== undefined ? `${stats.safety_compliance_rate}% Optimal` : "--";
 }
 
 function renderRecentUsers(users) {

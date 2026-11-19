@@ -80,7 +80,7 @@ export function renderAdminUsersPage(subpage = "all") {
       </div>
 
       <!-- 3. Search Input -->
-      <div style="position: relative; flex: 1; min-width: 180px; max-width: 360px;">
+      <div style="position: relative; flex: 1 1 180px; min-width: 140px; max-width: 320px;">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--text-light); pointer-events: none;">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -95,8 +95,8 @@ export function renderAdminUsersPage(subpage = "all") {
       </div>
 
       <!-- 4. University Filter -->
-      <div style="position: relative; display: flex; align-items: center; flex-shrink: 0;">
-        <select id="user-university-filter" class="form-control" style="padding: 0.48rem 2rem 0.48rem 0.8rem; font-size: 0.82rem; font-weight: 500; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-card); color: var(--text-main); cursor: pointer; appearance: none; -webkit-appearance: none;">
+      <div style="position: relative; display: flex; align-items: center; flex: 0 1 auto; max-width: 200px;">
+        <select id="user-university-filter" class="form-control" style="width: 100%; padding: 0.48rem 2rem 0.48rem 0.8rem; font-size: 0.82rem; font-weight: 500; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-card); color: var(--text-main); cursor: pointer; appearance: none; -webkit-appearance: none; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">
           <option value="all">${t("admin_users_filter_all_unis") || "All Universities"}</option>
           <option value="diu">Daffodil Int. University (DIU)</option>
         </select>
@@ -104,8 +104,8 @@ export function renderAdminUsersPage(subpage = "all") {
       </div>
 
       <!-- 5. Status / Severity Filter -->
-      <div style="position: relative; display: flex; align-items: center; flex-shrink: 0;">
-        <select id="user-status-filter" class="form-control" style="padding: 0.48rem 2rem 0.48rem 0.8rem; font-size: 0.82rem; font-weight: 500; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-card); color: var(--text-main); cursor: pointer; appearance: none; -webkit-appearance: none;">
+      <div style="position: relative; display: flex; align-items: center; flex: 0 1 auto; max-width: 170px;">
+        <select id="user-status-filter" class="form-control" style="width: 100%; padding: 0.48rem 2rem 0.48rem 0.8rem; font-size: 0.82rem; font-weight: 500; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-card); color: var(--text-main); cursor: pointer; appearance: none; -webkit-appearance: none; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">
           ${
             subpage === "activity"
               ? `
@@ -127,18 +127,18 @@ export function renderAdminUsersPage(subpage = "all") {
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 0.7rem; pointer-events: none; color: var(--text-light);"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </div>
 
-      <!-- 6. Refresh Records Button -->
-      <button id="user-refresh-btn" class="btn btn-outline btn-sm admin-refresh-btn" style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; font-weight: 600; padding: 0.48rem 0.85rem; border-radius: var(--radius-md); background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-xs); transition: all 0.2s ease; cursor: pointer; white-space: nowrap; flex-shrink: 0;">
+      <!-- 6. Refresh Button -->
+      <button id="user-refresh-btn" class="btn btn-outline btn-sm admin-refresh-btn" style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; font-weight: 600; padding: 0.48rem 0.85rem; border-radius: var(--radius-md); background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-xs); transition: all 0.2s ease; cursor: pointer; white-space: nowrap; flex-shrink: 0;" title="${t("admin_users_refresh") || "Refresh"}">
         <svg id="refresh-icon-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);">
           <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
         </svg>
-        <span id="refresh-btn-label">${t("admin_users_refresh") || "Refresh Records"}</span>
+        <span id="refresh-btn-label">${t("admin_users_refresh") || "Refresh"}</span>
       </button>
     </div>
 
     <!-- Users / Activity Table Container with Horizontal Scroll Wrapper -->
     <div class="admin-table-container">
-      <table class="admin-table admin-table-responsive" style="min-width: 980px; width: 100%;">
+      <table class="admin-table admin-table-responsive" style="width: 100%;">
         <thead>
           ${
             subpage === "activity"
@@ -146,21 +146,21 @@ export function renderAdminUsersPage(subpage = "all") {
             <tr>
               <th style="width: 32%;">${t("admin_activity_col_event") || "Event & Activity"}</th>
               <th style="width: 24%;">${t("admin_activity_col_user") || "User & Identity"}</th>
-              <th style="width: 17%;">${t("admin_activity_col_scope") || "University / Scope"}</th>
-              <th style="width: 12%;">${t("admin_activity_col_severity") || "Severity"}</th>
+              <th style="width: 18%;">${t("admin_activity_col_scope") || "University / Scope"}</th>
+              <th style="width: 11%;">${t("admin_activity_col_severity") || "Severity"}</th>
               <th style="width: 15%; text-align: right;">${t("admin_activity_col_timestamp") || "Date & Time"}</th>
             </tr>
           `
               : `
             <tr>
-              <th style="width: 26%;">${t("admin_users_col_user") || "User & Identity"}</th>
-              <th style="width: 22%;">${t("admin_users_col_email") || "Email Address"}</th>
-              <th style="width: 14%;">${t("admin_users_col_university") || "University"}</th>
-              <th style="width: 9%;">${t("admin_users_col_role") || "Role"}</th>
-              <th style="width: 8%;">${t("admin_users_col_rider") || "Rider Flag"}</th>
+              <th style="width: 20%;">${t("admin_users_col_user") || "User & Identity"}</th>
+              <th style="width: 17%;">${t("admin_users_col_email") || "Email Address"}</th>
+              <th style="width: 15%;">${t("admin_users_col_university") || "University"}</th>
+              <th style="width: 8%;">${t("admin_users_col_role") || "Role"}</th>
+              <th style="width: 7%;">${t("admin_users_col_rider") || "Rider Flag"}</th>
               <th style="width: 11%;">${t("admin_users_col_email_verif") || "Email Verification"}</th>
               <th style="width: 8%;">${t("admin_users_col_status") || "Status"}</th>
-              <th style="width: 12%; text-align: right;">${t("admin_users_col_action") || "Actions"}</th>
+              <th style="width: 14%; text-align: right;">${t("admin_users_col_action") || "Actions"}</th>
             </tr>
           `
           }
@@ -205,6 +205,7 @@ export function renderAdminUsersPage(subpage = "all") {
 
 let cachedUsers = [];
 let cachedActivities = [];
+let cachedUniversities = [];
 let currentFilter = "all";
 
 function escapeHtml(str) {
@@ -343,6 +344,15 @@ export async function initAdminUsersEvents(subpage = "all") {
     }
 
     try {
+      if (!cachedUniversities || cachedUniversities.length === 0) {
+        try {
+          const resUnis = await fetchWithAuth("/api/v1/admin/universities");
+          if (resUnis.ok) {
+            cachedUniversities = await resUnis.json();
+          }
+        } catch (_) {}
+      }
+
       if (isActivity) {
         const [resAct, resUsers] = await Promise.all([
           fetchWithAuth("/api/v1/admin/activity?limit=100"),
@@ -752,20 +762,20 @@ export async function initAdminUsersEvents(subpage = "all") {
         return `
           <tr style="border-bottom: 1px solid var(--border-subtle); transition: background-color 0.15s ease;">
             <!-- Column 1: Event & Activity -->
-            <td style="padding: 0.95rem 1rem;">
-              <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
-                <div style="width: 32px; height: 32px; border-radius: 8px; background: ${iconBg}; color: ${iconColor}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.1rem;">
+            <td style="padding: 0.6rem 0.75rem;">
+              <div style="display: flex; align-items: flex-start; gap: 0.65rem;">
+                <div style="width: 28px; height: 28px; border-radius: 6px; background: ${iconBg}; color: ${iconColor}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.1rem;">
                   ${iconSvg}
                 </div>
                 <div style="min-width: 0; flex: 1;">
-                  <div style="font-weight: 700; color: var(--text-main); font-size: 0.86rem; line-height: 1.35;">
+                  <div style="font-weight: 700; color: var(--text-main); font-size: 0.84rem; line-height: 1.3;">
                     ${escapeHtml(act.title)}
                   </div>
-                  <div style="font-size: 0.78rem; color: var(--text-light); line-height: 1.4; margin-top: 0.2rem; word-break: break-word;">
+                  <div style="font-size: 0.76rem; color: var(--text-light); line-height: 1.35; margin-top: 0.15rem; word-break: break-word;">
                     ${escapeHtml(act.description)}
                   </div>
-                  <div style="margin-top: 0.35rem;">
-                    <span style="font-size: 0.69rem; font-family: monospace; background: var(--bg-hover); color: var(--text-light); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 0.1rem 0.4rem; display: inline-block;">
+                  <div style="margin-top: 0.25rem;">
+                    <span style="font-size: 0.68rem; font-family: monospace; background: var(--bg-hover); color: var(--text-light); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 0.08rem 0.35rem; display: inline-block;">
                       ${escapeHtml(act.event_type)}
                     </span>
                   </div>
@@ -774,28 +784,28 @@ export async function initAdminUsersEvents(subpage = "all") {
             </td>
 
             <!-- Column 2: User & Identity -->
-            <td style="padding: 0.95rem 1rem;">
+            <td style="padding: 0.6rem 0.75rem;">
               ${userCellHtml}
             </td>
 
             <!-- Column 3: University / Scope -->
-            <td style="padding: 0.95rem 1rem;">
+            <td style="padding: 0.6rem 0.75rem;">
               ${scopeHtml}
             </td>
 
             <!-- Column 4: Severity / Level -->
-            <td style="padding: 0.95rem 1rem;">
-              <span class="badge" style="font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; border-radius: 9999px; padding: 0.22rem 0.65rem; ${sevStyle}">
+            <td style="padding: 0.6rem 0.75rem;">
+              <span class="badge" style="font-size: 0.68rem; font-weight: 700; letter-spacing: 0.03em; border-radius: 9999px; padding: 0.18rem 0.55rem; ${sevStyle}">
                 ${sevLabel}
               </span>
             </td>
 
             <!-- Column 5: Date & Time -->
-            <td style="padding: 0.95rem 1rem; text-align: right; white-space: nowrap;">
-              <div style="font-size: 0.82rem; font-weight: 600; color: var(--text-main);">
+            <td style="padding: 0.6rem 0.75rem; text-align: right; white-space: nowrap;">
+              <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-main);">
                 ${escapeHtml(formattedDate)}
               </div>
-              <div style="font-size: 0.74rem; color: var(--text-light); margin-top: 0.15rem;">
+              <div style="font-size: 0.72rem; color: var(--text-light); margin-top: 0.1rem;">
                 ${escapeHtml(relativeTime)}
               </div>
             </td>
@@ -936,30 +946,30 @@ export async function initAdminUsersEvents(subpage = "all") {
           ? t("admin_users_badge_admin") || "Admin"
           : t("admin_users_badge_student") || "Student";
         const roleBadge = isAdminRole
-          ? `<span class="badge" style="background: rgba(147, 51, 234, 0.12); color: #7e22ce; border: 1px solid rgba(147, 51, 234, 0.25); font-weight: 700; font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 9999px;">${roleLabel}</span>`
-          : `<span class="badge" style="background: rgba(14, 165, 233, 0.12); color: #0284c7; border: 1px solid rgba(14, 165, 233, 0.25); font-weight: 700; font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 9999px;">${roleLabel}</span>`;
+          ? `<span class="badge" style="background: rgba(147, 51, 234, 0.12); color: #7e22ce; border: 1px solid rgba(147, 51, 234, 0.25); font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px;">${roleLabel}</span>`
+          : `<span class="badge" style="background: rgba(14, 165, 233, 0.12); color: #0284c7; border: 1px solid rgba(14, 165, 233, 0.25); font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px;">${roleLabel}</span>`;
 
         // Rider Badge
         const riderLabel = t("admin_users_badge_rider") || "Rider";
         const riderBadge = u.is_rider
-          ? `<span class="badge" style="background: rgba(13, 148, 136, 0.12); color: #0d9488; border: 1px solid rgba(13, 148, 136, 0.25); font-weight: 700; font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.3rem;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="17" r="4"></circle><circle cx="18" cy="17" r="4"></circle><path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path></svg><span>${riderLabel}</span></span>`
-          : `<span style="font-size: 0.85rem; color: var(--text-light);">&mdash;</span>`;
+          ? `<span class="badge" style="background: rgba(13, 148, 136, 0.12); color: #0d9488; border: 1px solid rgba(13, 148, 136, 0.25); font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.25rem;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="17" r="4"></circle><circle cx="18" cy="17" r="4"></circle><path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path></svg><span>${riderLabel}</span></span>`
+          : `<span style="font-size: 0.8rem; color: var(--text-light);">&mdash;</span>`;
 
         // Verification Badge
         const verifLabel = u.is_email_verified
           ? t("admin_users_badge_verified") || "Verified"
           : t("admin_users_badge_unverified") || "Unverified";
         const verifyBadge = u.is_email_verified
-          ? `<span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #047857; border: 1px solid rgba(16, 185, 129, 0.25); font-weight: 700; font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.3rem;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>${verifLabel}</span></span>`
-          : `<span class="badge" style="background: rgba(239, 68, 68, 0.12); color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.25); font-weight: 700; font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.3rem;"><span>${verifLabel}</span></span>`;
+          ? `<span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #047857; border: 1px solid rgba(16, 185, 129, 0.25); font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.25rem;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>${verifLabel}</span></span>`
+          : `<span class="badge" style="background: rgba(239, 68, 68, 0.12); color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.25); font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.25rem;"><span>${verifLabel}</span></span>`;
 
         // Status
         const statusLabel = u.is_active
           ? t("admin_users_badge_active") || "Active"
           : t("admin_users_badge_suspended") || "Suspended";
         const activeBadge = u.is_active
-          ? `<span style="color: #059669; font-weight: 700; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 0.4rem;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #059669; display: inline-block;"></span><span>${statusLabel}</span></span>`
-          : `<span style="color: #dc2626; font-weight: 700; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 0.4rem;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #dc2626; display: inline-block;"></span><span>${statusLabel}</span></span>`;
+          ? `<span style="color: #059669; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.35rem;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #059669; display: inline-block;"></span><span>${statusLabel}</span></span>`
+          : `<span style="color: #dc2626; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.35rem;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #dc2626; display: inline-block;"></span><span>${statusLabel}</span></span>`;
 
         const initial = (u.full_name || "U").charAt(0).toUpperCase();
 
@@ -967,15 +977,15 @@ export async function initAdminUsersEvents(subpage = "all") {
           <tr data-user-id="${u.id}" class="admin-user-row">
             <!-- User & Identity -->
             <td>
-              <div style="display: flex; align-items: center; gap: 0.75rem;">
-                <div style="width: 36px; height: 36px; border-radius: 50%; background: ${avatarBg}; color: ${avatarColor}; border: 1.5px solid ${avatarBorder}; font-weight: 800; font-size: 0.86rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: var(--shadow-xs);">
+              <div style="display: flex; align-items: center; gap: 0.6rem;">
+                <div style="width: 30px; height: 30px; border-radius: 50%; background: ${avatarBg}; color: ${avatarColor}; border: 1.5px solid ${avatarBorder}; font-weight: 800; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: var(--shadow-xs);">
                   ${initial}
                 </div>
                 <div style="min-width: 0;">
-                  <div style="font-weight: 700; color: var(--text-main); font-size: 0.9rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                  <div style="font-weight: 700; color: var(--text-main); font-size: 0.85rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                     ${u.full_name}
                   </div>
-                  <div style="font-size: 0.76rem; color: var(--text-light); margin-top: 0.15rem; font-family: var(--font-mono, monospace);">
+                  <div style="font-size: 0.72rem; color: var(--text-light); margin-top: 0.1rem; font-family: var(--font-mono, monospace);">
                     ${u.username ? `@${u.username}` : (u.student_id ? `ID: ${u.student_id}` : "Peer")}
                   </div>
                 </div>
@@ -984,13 +994,13 @@ export async function initAdminUsersEvents(subpage = "all") {
 
             <!-- Email Address -->
             <td>
-              <code style="background: var(--bg-subtle); padding: 0.22rem 0.5rem; border-radius: 4px; font-size: 0.78rem; font-family: var(--font-mono, monospace); color: var(--text-muted); border: 1px solid var(--border-subtle);">${u.email}</code>
+              <code style="background: var(--bg-subtle); padding: 0.16rem 0.4rem; border-radius: 4px; font-size: 0.75rem; font-family: var(--font-mono, monospace); color: var(--text-muted); border: 1px solid var(--border-subtle); display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;" title="${escapeHtml(u.email)}">${u.email}</code>
             </td>
 
             <!-- University -->
             <td>
-              <div style="font-weight: 600; color: var(--text-main); font-size: 0.85rem; line-height: 1.25;">${u.university_name || "DIU"}</div>
-              <div style="font-size: 0.72rem; color: var(--text-light); margin-top: 0.1rem;">Tenant #${u.university_id || 1}</div>
+              <div style="font-weight: 600; color: var(--text-main); font-size: 0.82rem; line-height: 1.25; word-break: break-word;">${u.university_name || "DIU"}</div>
+              <div style="font-size: 0.7rem; color: var(--text-light); margin-top: 0.1rem;">Tenant #${u.university_id || 1}</div>
             </td>
 
             <!-- Role -->
@@ -1016,7 +1026,7 @@ export async function initAdminUsersEvents(subpage = "all") {
                   title="${t("admin_users_action_view_tooltip") || "View User Details"}"
                   aria-label="View user details"
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                     <circle cx="12" cy="12" r="3"></circle>
                   </svg>
@@ -1030,7 +1040,7 @@ export async function initAdminUsersEvents(subpage = "all") {
                   title="${t("admin_users_action_edit_tooltip") || "Edit User"}"
                   aria-label="Edit user"
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                   </svg>
@@ -1048,7 +1058,7 @@ export async function initAdminUsersEvents(subpage = "all") {
                         title="${t("admin_users_action_delete_tooltip") || "Remove / Delete User"}"
                         aria-label="Delete user"
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                           <polyline points="3 6 5 6 21 6"></polyline>
                           <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                           <line x1="10" y1="11" x2="10" y2="17"></line>
@@ -1069,7 +1079,7 @@ export async function initAdminUsersEvents(subpage = "all") {
                     aria-haspopup="true"
                     aria-expanded="false"
                   >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="1.5"></circle>
                       <circle cx="12" cy="5" r="1.5"></circle>
                       <circle cx="12" cy="19" r="1.5"></circle>
@@ -1590,6 +1600,328 @@ export async function initAdminUsersEvents(subpage = "all") {
     });
   }
 
+  // Add User Modal
+  function openAddUserModal() {
+    const modalContainer = document.getElementById("admin-user-modal-container");
+    if (!modalContainer) return;
+
+    const uniOptions = cachedUniversities.length > 0
+      ? cachedUniversities.map((u) => `<option value="${u.id}">${escapeHtml(u.name)} (@${escapeHtml(u.email_domain)})</option>`).join("")
+      : `
+        <option value="1">Daffodil International University (DIU)</option>
+        <option value="2">BRAC University (BRACU)</option>
+        <option value="3">North South University (NSU)</option>
+        <option value="4">American International University-Bangladesh (AIUB)</option>
+        <option value="5">Independent University, Bangladesh (IUB)</option>
+        <option value="6">University of Dhaka (DU)</option>
+      `;
+
+    modalContainer.innerHTML = `
+      <div class="admin-modal-overlay" id="add-user-backdrop" style="z-index: 1050; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="admin-modal-container" style="max-width: 520px; width: 100%; background: var(--bg-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); border: 1px solid var(--border-subtle); overflow: hidden; animation: adminModalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);">
+          
+          <div class="admin-modal-header" style="display: flex; align-items: center; justify-content: space-between; padding: 1.15rem 1.4rem; border-bottom: 1px solid var(--border-subtle);">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <div style="width: 34px; height: 34px; border-radius: 50%; background: rgba(16, 185, 129, 0.12); color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="8.5" cy="7" r="4"></circle>
+                  <line x1="20" y1="8" x2="20" y2="14"></line>
+                  <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+              </div>
+              <div>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0;">
+                  ${t("admin_users_add_modal_title") || "Add New User Account"}
+                </h3>
+                <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.15rem;">
+                  ${t("admin_users_add_modal_subtitle") || "Register a verified institutional commuter or platform administrator."}
+                </div>
+              </div>
+            </div>
+            <button id="close-add-x" style="background: none; border: none; font-size: 1.4rem; line-height: 1; color: var(--text-light); cursor: pointer; padding: 0.2rem 0.4rem; border-radius: 4px;" aria-label="Close">&times;</button>
+          </div>
+
+          <div class="admin-modal-body" style="padding: 1.4rem; max-height: calc(85vh - 130px); overflow-y: auto;">
+            <div id="add-user-error" style="display: none; padding: 0.65rem 0.85rem; border-radius: var(--radius-md); background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25); color: #dc2626; font-size: 0.82rem; margin-bottom: 1rem; line-height: 1.45;"></div>
+
+            <form id="add-user-form" style="display: flex; flex-direction: column; gap: 0.95rem;">
+              <div>
+                <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">
+                  ${t("admin_users_add_fullname_label") || "Full Name"} *
+                </label>
+                <input
+                  type="text"
+                  id="add-fullname"
+                  class="form-control"
+                  placeholder="e.g. Tanvir Ahmed"
+                  style="font-size: 0.88rem; width: 100%; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.52rem 0.75rem; background: var(--bg-card); color: var(--text-main);"
+                  required
+                />
+              </div>
+
+              <div>
+                <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">
+                  ${t("admin_users_add_email_label") || "Institutional Email"} *
+                </label>
+                <input
+                  type="email"
+                  id="add-email"
+                  class="form-control"
+                  placeholder="e.g. tanvir.student@diu.edu.bd"
+                  style="font-size: 0.88rem; width: 100%; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.52rem 0.75rem; background: var(--bg-card); color: var(--text-main);"
+                  required
+                />
+              </div>
+
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                  <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-main); margin: 0;">
+                    ${t("admin_users_add_password_label") || "Password / Temporary Password"} *
+                  </label>
+                  <button type="button" id="btn-generate-pw" style="background: none; border: none; font-size: 0.74rem; color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0;">
+                    Generate Random
+                  </button>
+                </div>
+                <div style="position: relative;">
+                  <input
+                    type="password"
+                    id="add-password"
+                    class="form-control"
+                    placeholder="Minimum 6 characters"
+                    style="font-size: 0.88rem; width: 100%; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.52rem 2.2rem 0.52rem 0.75rem; background: var(--bg-card); color: var(--text-main);"
+                    required
+                  />
+                  <button type="button" id="toggle-pw-visibility" style="position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-light); cursor: pointer; padding: 0.2rem;" title="Show/Hide Password">
+                    <svg id="eye-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+                <div>
+                  <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">
+                    ${t("admin_users_add_uni_label") || "University"} *
+                  </label>
+                  <select id="add-university" class="form-control" style="font-size: 0.85rem; width: 100%; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.52rem 0.75rem; background: var(--bg-card); color: var(--text-main);" required>
+                    ${uniOptions}
+                  </select>
+                </div>
+
+                <div>
+                  <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">
+                    ${t("admin_users_add_role_label") || "User Role"} *
+                  </label>
+                  <select id="add-role" class="form-control" style="font-size: 0.85rem; width: 100%; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.52rem 0.75rem; background: var(--bg-card); color: var(--text-main);">
+                    <option value="student">Student (Commuter)</option>
+                    <option value="passenger">Passenger Only</option>
+                    <option value="rider">Registered Rider</option>
+                    <option value="university_admin">University Admin</option>
+                    <option value="admin">Platform Administrator</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+                <div>
+                  <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">
+                    ${t("admin_users_add_studentid_label") || "Student ID (Optional)"}
+                  </label>
+                  <input
+                    type="text"
+                    id="add-studentid"
+                    class="form-control"
+                    placeholder="e.g. 221-15-7890"
+                    style="font-size: 0.88rem; width: 100%; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.52rem 0.75rem; background: var(--bg-card); color: var(--text-main);"
+                  />
+                </div>
+
+                <div>
+                  <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">
+                    ${t("admin_users_add_status_label") || "Account Status"}
+                  </label>
+                  <select id="add-status" class="form-control" style="font-size: 0.85rem; width: 100%; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.52rem 0.75rem; background: var(--bg-card); color: var(--text-main);">
+                    <option value="true">Active (Good Standing)</option>
+                    <option value="false">Suspended</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.85rem; background: var(--bg-subtle); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+                <input type="checkbox" id="add-isrider" style="width: 16px; height: 16px; cursor: pointer;" />
+                <label for="add-isrider" style="font-size: 0.82rem; font-weight: 600; color: var(--text-main); cursor: pointer; margin: 0;">
+                  ${t("admin_users_add_rider_label") || "Enable Rider Eligibility / Driving Capability"}
+                </label>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.85rem; background: var(--bg-subtle); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+                <input type="checkbox" id="add-isemailverified" checked style="width: 16px; height: 16px; cursor: pointer;" />
+                <label for="add-isemailverified" style="font-size: 0.82rem; font-weight: 600; color: var(--text-main); cursor: pointer; margin: 0;">
+                  ${t("admin_users_add_verified_label") || "Mark Email Address Verified"}
+                </label>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-modal-footer" style="padding: 0.95rem 1.4rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 0.65rem; background: var(--bg-main);">
+            <button id="cancel-add-btn" class="btn btn-outline btn-sm" style="font-size: 0.8rem; font-weight: 600;">
+              ${t("admin_users_add_cancel") || "Cancel"}
+            </button>
+            <button id="submit-add-btn" class="btn btn-primary btn-sm" style="font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.45rem;">
+              <span>${t("admin_users_add_submit") || "Create Account"}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const closeAdd = () => {
+      modalContainer.innerHTML = "";
+    };
+
+    document.getElementById("close-add-x")?.addEventListener("click", closeAdd);
+    document.getElementById("cancel-add-btn")?.addEventListener("click", closeAdd);
+    document.getElementById("add-user-backdrop")?.addEventListener("click", (e) => {
+      if (e.target.id === "add-user-backdrop") closeAdd();
+    });
+
+    const roleSelect = document.getElementById("add-role");
+    const isRiderCheckbox = document.getElementById("add-isrider");
+    if (roleSelect && isRiderCheckbox) {
+      roleSelect.addEventListener("change", () => {
+        if (roleSelect.value === "rider") {
+          isRiderCheckbox.checked = true;
+        }
+      });
+    }
+
+    const pwInput = document.getElementById("add-password");
+    const generateBtn = document.getElementById("btn-generate-pw");
+    if (generateBtn && pwInput) {
+      generateBtn.addEventListener("click", () => {
+        const randNum = Math.floor(1000 + Math.random() * 9000);
+        pwInput.value = `Varsity#${randNum}`;
+        pwInput.type = "text";
+      });
+    }
+
+    const togglePwBtn = document.getElementById("toggle-pw-visibility");
+    if (togglePwBtn && pwInput) {
+      togglePwBtn.addEventListener("click", () => {
+        if (pwInput.type === "password") {
+          pwInput.type = "text";
+        } else {
+          pwInput.type = "password";
+        }
+      });
+    }
+
+    const submitBtn = document.getElementById("submit-add-btn");
+    const errorBox = document.getElementById("add-user-error");
+
+    submitBtn?.addEventListener("click", async () => {
+      const fullName = document.getElementById("add-fullname")?.value.trim();
+      const email = document.getElementById("add-email")?.value.trim().toLowerCase();
+      const password = document.getElementById("add-password")?.value;
+      const universityId = document.getElementById("add-university")?.value;
+      const role = document.getElementById("add-role")?.value;
+      const studentId = document.getElementById("add-studentid")?.value.trim();
+      const isActive = document.getElementById("add-status")?.value === "true";
+      const isRider = Boolean(document.getElementById("add-isrider")?.checked);
+      const isEmailVerified = Boolean(document.getElementById("add-isemailverified")?.checked);
+
+      if (errorBox) {
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+      }
+
+      if (!fullName || fullName.length < 2) {
+        if (errorBox) {
+          errorBox.style.display = "block";
+          errorBox.textContent = "Please enter a valid full name (minimum 2 characters).";
+        }
+        return;
+      }
+
+      if (!email || !email.includes("@") || !email.includes(".")) {
+        if (errorBox) {
+          errorBox.style.display = "block";
+          errorBox.textContent = "Please enter a valid institutional email address.";
+        }
+        return;
+      }
+
+      if (!password || password.length < 6) {
+        if (errorBox) {
+          errorBox.style.display = "block";
+          errorBox.textContent = "Password must be at least 6 characters long.";
+        }
+        return;
+      }
+
+      if (!universityId) {
+        if (errorBox) {
+          errorBox.style.display = "block";
+          errorBox.textContent = "Please select an institutional university.";
+        }
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `
+        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; animation: spin 0.75s linear infinite;"></span>
+        <span>Creating...</span>
+      `;
+
+      try {
+        const payload = {
+          full_name: fullName,
+          email: email,
+          password: password,
+          university_id: parseInt(universityId, 10),
+          role: role,
+          student_id: studentId || null,
+          is_rider: isRider,
+          is_active: isActive,
+          is_email_verified: isEmailVerified,
+        };
+
+        const res = await fetchWithAuth("/api/v1/admin/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (res.ok) {
+          const newUser = await res.json();
+          updateUserInCache(newUser);
+          showAdminToast(t("admin_users_add_success") || "User account created successfully.", "success");
+          closeAdd();
+        } else {
+          const err = await res.json().catch(() => ({}));
+          const errMsg = err.detail || (err.error && err.error.message) || "Failed to create user account. Please check your inputs.";
+          if (errorBox) {
+            errorBox.style.display = "block";
+            errorBox.textContent = errMsg;
+          }
+        }
+      } catch (e) {
+        if (errorBox) {
+          errorBox.style.display = "block";
+          errorBox.textContent = e.message || "Network error creating user account. Please try again.";
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<span>${t("admin_users_add_submit") || "Create Account"}</span>`;
+        }
+      }
+    });
+  }
+
   // User Edit Modal (Edit Action)
   function openUserEditModal(userId) {
     const modalContainer = document.getElementById("admin-user-modal-container");
@@ -1830,7 +2162,11 @@ export async function initAdminUsersEvents(subpage = "all") {
     }
     const refreshLabel = document.getElementById("refresh-btn-label");
     if (refreshLabel) {
-      refreshLabel.textContent = t("admin_users_refresh") || "Refresh Records";
+      refreshLabel.textContent = t("admin_users_refresh") || "Refresh";
+    }
+    if (refreshBtn) {
+      refreshBtn.title = t("admin_users_refresh") || "Refresh";
+      refreshBtn.setAttribute("aria-label", t("admin_users_refresh") || "Refresh");
     }
     const securityBadgeLabel = document.getElementById("user-security-badge-label");
     if (securityBadgeLabel) {

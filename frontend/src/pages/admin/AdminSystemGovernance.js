@@ -2,6 +2,7 @@ import { renderAdminLayout, initAdminLayoutEvents } from "../../components/Admin
 import { getUser, fetchWithAuth } from "../../utils/auth.js";
 import { showAdminToast } from "../../utils/adminToast.js";
 import { checkBackendHealth } from "../../utils/api.js";
+import { setCachedBranding, updateDomBranding, DEFAULT_BRANDING } from "../../utils/branding.js";
 import {
   renderPageHeader,
   renderFilterBar,
@@ -202,6 +203,61 @@ export function renderAdminSettingsPage(subpage = "general") {
           <div class="admin-detail-item">
             <span class="admin-detail-label">Commercial Taxi Mode</span>
             <span class="admin-detail-val" style="color: #dc2626;">Disabled (Strict Cost-Sharing)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DYNAMIC CENTRAL BRANDING & LOGO MANAGEMENT (Super Admin) -->
+      <div class="card" style="padding: 1.75rem;" id="super-admin-branding-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <h4 style="font-size: 1.1rem; margin: 0; color: var(--secondary);">Platform Branding & Global Logo (Super Admin)</h4>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0.25rem 0 0 0;">
+              Manage the central Varsity Chaka logo and visual branding rendered across all university tenants and the login portal.
+            </p>
+          </div>
+          <span class="badge badge-accent">Super Admin Controlled</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; align-items: start;">
+          <!-- Logo Preview Box -->
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 0.65rem; background: var(--bg-surface); padding: 1.25rem; border-radius: 14px; border: 1.5px dashed var(--border-color);">
+            <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Active Central Logo</span>
+            <div style="width: 160px; height: 100px; display: flex; align-items: center; justify-content: center; background: #ffffff; border-radius: 10px; padding: 0.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+              <img id="admin-logo-preview-img" src="/images/varsity-chaka-logo.svg" alt="Active Central Logo" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
+            </div>
+            <label class="btn btn-outline btn-xs" style="cursor: pointer; margin-top: 0.25rem;">
+              <span>Upload New Logo</span>
+              <input type="file" id="admin-logo-file-input" accept="image/svg+xml,image/png,image/jpeg,image/webp" style="display: none;" />
+            </label>
+          </div>
+
+          <!-- Branding Controls -->
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div>
+              <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">Central Logo URL / Data URI</label>
+              <input type="text" id="admin-branding-logo-url" class="form-input" style="width: 100%; font-size: 0.85rem;" placeholder="/images/varsity-chaka-logo.svg" />
+              <span style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.25rem; display: block;">Supports relative paths, external HTTPS links, or uploaded base64 data URIs.</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div>
+                <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">Platform Brand Name</label>
+                <input type="text" id="admin-branding-name" class="form-input" style="width: 100%; font-size: 0.85rem;" value="Varsity Chaka" />
+              </div>
+              <div>
+                <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">Primary Brand Color</label>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                  <input type="color" id="admin-branding-color-picker" value="#0c66e4" style="width: 38px; height: 38px; border: none; border-radius: 6px; cursor: pointer;" />
+                  <input type="text" id="admin-branding-color-text" class="form-input" style="flex: 1; font-size: 0.85rem; font-family: monospace;" value="#0c66e4" />
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap;">
+              <button type="button" id="admin-reset-branding-btn" class="btn btn-outline btn-sm">Reset to Default Logo</button>
+              <button type="button" id="admin-save-branding-btn" class="btn btn-primary btn-sm">Save & Broadcast Logo</button>
+            </div>
           </div>
         </div>
       </div>
@@ -472,6 +528,109 @@ export function initAdminAuditLogsEvents() {
 
 export function initAdminSettingsEvents() {
   initAdminLayoutEvents();
+
+  // Branding Inputs & Controls
+  const logoPreview = document.getElementById("admin-logo-preview-img");
+  const logoUrlInput = document.getElementById("admin-branding-logo-url");
+  const logoFileInput = document.getElementById("admin-logo-file-input");
+  const brandNameInput = document.getElementById("admin-branding-name");
+  const colorPicker = document.getElementById("admin-branding-color-picker");
+  const colorText = document.getElementById("admin-branding-color-text");
+  const saveBtn = document.getElementById("admin-save-branding-btn");
+  const resetBtn = document.getElementById("admin-reset-branding-btn");
+
+  // Load existing branding
+  const loadBranding = async () => {
+    try {
+      const res = await fetch("/api/v1/platform/branding");
+      if (res.ok) {
+        const data = await res.json();
+        if (logoPreview && data.platform_logo_url) logoPreview.src = data.platform_logo_url;
+        if (logoUrlInput && data.platform_logo_url) logoUrlInput.value = data.platform_logo_url;
+        if (brandNameInput && data.platform_name) brandNameInput.value = data.platform_name;
+        if (colorPicker && data.primary_color) colorPicker.value = data.primary_color;
+        if (colorText && data.primary_color) colorText.value = data.primary_color;
+      }
+    } catch (e) {
+      console.warn("Could not load branding settings:", e);
+    }
+  };
+
+  loadBranding();
+
+  // Color picker sync
+  colorPicker?.addEventListener("input", (e) => {
+    if (colorText) colorText.value = e.target.value;
+  });
+  colorText?.addEventListener("input", (e) => {
+    if (colorPicker) colorPicker.value = e.target.value;
+  });
+
+  // Logo file selection
+  logoFileInput?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64 = reader.result;
+        if (logoPreview) logoPreview.src = base64;
+        if (logoUrlInput) logoUrlInput.value = base64;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Logo URL text change
+  logoUrlInput?.addEventListener("input", (e) => {
+    const url = e.target.value.trim() || "/images/varsity-chaka-logo.svg";
+    if (logoPreview) logoPreview.src = url;
+  });
+
+  // Reset to default logo
+  resetBtn?.addEventListener("click", () => {
+    const defaultUrl = DEFAULT_BRANDING.platform_logo_url;
+    if (logoPreview) logoPreview.src = defaultUrl;
+    if (logoUrlInput) logoUrlInput.value = defaultUrl;
+    if (brandNameInput) brandNameInput.value = DEFAULT_BRANDING.platform_name;
+    if (colorPicker) colorPicker.value = DEFAULT_BRANDING.primary_color;
+    if (colorText) colorText.value = DEFAULT_BRANDING.primary_color;
+    showAdminToast("Reset values to system default. Click 'Save & Broadcast Logo' to persist.", "info");
+  });
+
+  // Save branding (Super Admin)
+  saveBtn?.addEventListener("click", async () => {
+    saveBtn.disabled = true;
+    saveBtn.innerText = "Saving...";
+    try {
+      const payload = {
+        platform_name: brandNameInput?.value?.trim() || "Varsity Chaka",
+        platform_logo_url: logoUrlInput?.value?.trim() || "/images/varsity-chaka-logo.svg",
+        primary_color: colorPicker?.value || "#0c66e4",
+      };
+
+      const res = await fetchWithAuth("/api/v1/admin/branding", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        showAdminToast("Failed to update platform branding.", "error");
+      } else {
+        const updated = await res.json();
+        setCachedBranding(updated);
+        updateDomBranding(updated);
+        window.dispatchEvent(new CustomEvent("varsity:branding-updated", { detail: updated }));
+        showAdminToast("Central platform logo & branding updated across all pages!", "success");
+      }
+    } catch (err) {
+      showAdminToast("Network error saving branding: " + err.message, "error");
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.innerText = "Save & Broadcast Logo";
+    }
+  });
+
   document.getElementById("save-settings-btn")?.addEventListener("click", () => {
     showAdminToast("Settings parameters locked to development profile.", "info");
   });

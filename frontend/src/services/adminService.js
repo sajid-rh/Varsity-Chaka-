@@ -5,6 +5,24 @@
 
 import { fetchWithAuth } from "../utils/auth.js";
 
+/**
+ * Helper to safely extract descriptive backend error message and status
+ */
+async function parseError(res, defaultMsg) {
+  let message = `${defaultMsg} (HTTP ${res.status})`;
+  let code = res.status === 503 ? "CONNECTION_REFUSED" : null;
+  try {
+    const err = await res.json();
+    if (err?.error?.message) message = err.error.message;
+    else if (err?.detail) message = err.detail;
+    if (err?.error?.code) code = err.error.code;
+  } catch (_) {}
+  const errorObj = new Error(message);
+  errorObj.status = res.status;
+  errorObj.code = code;
+  return errorObj;
+}
+
 export const AdminService = {
   /**
    * Fetches aggregate live platform metrics from /api/v1/admin/dashboard
@@ -12,7 +30,7 @@ export const AdminService = {
   async getDashboardStats() {
     const res = await fetchWithAuth("/api/v1/admin/dashboard");
     if (!res.ok) {
-      throw new Error(`Failed to load dashboard statistics (HTTP ${res.status})`);
+      throw await parseError(res, "Failed to load dashboard statistics");
     }
     return await res.json();
   },
@@ -24,7 +42,7 @@ export const AdminService = {
   async getAnalytics(range = "7d") {
     const res = await fetchWithAuth(`/api/v1/admin/analytics?range=${encodeURIComponent(range)}`);
     if (!res.ok) {
-      throw new Error(`Failed to load analytics for range ${range} (HTTP ${res.status})`);
+      throw await parseError(res, `Failed to load analytics for range ${range}`);
     }
     return await res.json();
   },
@@ -35,7 +53,7 @@ export const AdminService = {
   async getActivityLogs(limit = 15) {
     const res = await fetchWithAuth(`/api/v1/admin/activity?limit=${limit}`);
     if (!res.ok) {
-      throw new Error(`Failed to load platform activity logs (HTTP ${res.status})`);
+      throw await parseError(res, "Failed to load platform activity logs");
     }
     return await res.json();
   },
@@ -46,7 +64,7 @@ export const AdminService = {
   async getCorridors() {
     const res = await fetchWithAuth("/api/v1/admin/corridors");
     if (!res.ok) {
-      throw new Error(`Failed to load campus corridors (HTTP ${res.status})`);
+      throw await parseError(res, "Failed to load campus corridors");
     }
     return await res.json();
   },
@@ -57,7 +75,7 @@ export const AdminService = {
   async getAlerts() {
     const res = await fetchWithAuth("/api/v1/admin/alerts");
     if (!res.ok) {
-      throw new Error(`Failed to load operational alerts (HTTP ${res.status})`);
+      throw await parseError(res, "Failed to load operational alerts");
     }
     return await res.json();
   },
@@ -68,7 +86,7 @@ export const AdminService = {
   async getUniversities() {
     const res = await fetchWithAuth("/api/v1/admin/universities");
     if (!res.ok) {
-      throw new Error(`Failed to load universities (HTTP ${res.status})`);
+      throw await parseError(res, "Failed to load universities");
     }
     return await res.json();
   },
@@ -79,7 +97,7 @@ export const AdminService = {
   async getRecentUsers(limit = 6) {
     const res = await fetchWithAuth(`/api/v1/admin/users?limit=${limit}`);
     if (!res.ok) {
-      throw new Error(`Failed to load users (HTTP ${res.status})`);
+      throw await parseError(res, "Failed to load users");
     }
     return await res.json();
   },
@@ -108,18 +126,138 @@ export const AdminService = {
   },
 
   /**
-   * Executes real rider verification review (approve or reject)
+   * Fetches the multi-tenant admin rider verification queue
    */
-  async reviewRiderVerification(userId, status, note = "") {
+  async getRiderQueue(params = {}) {
+    const q = new URLSearchParams();
+    if (params.university_id) q.set("university_id", params.university_id);
+    if (params.status_filter) q.set("status_filter", params.status_filter);
+    if (params.search) q.set("search", params.search);
+    if (params.skip !== undefined) q.set("skip", params.skip);
+    if (params.limit !== undefined) q.set("limit", params.limit);
+
+    const qs = q.toString() ? `?${q.toString()}` : "";
+    const res = await fetchWithAuth(`/api/v1/admin/verification/riders/queue${qs}`);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `Failed to fetch rider queue (HTTP ${res.status})`);
+    }
+    return await res.json();
+  },
+
+  /**
+   * Approves a pending rider application
+   */
+  async verifyRider(userId) {
+    if (!userId || userId === "undefined") {
+      throw new Error("Invalid User ID for rider verification.");
+    }
     const res = await fetchWithAuth(`/api/v1/admin/users/${userId}/verify-rider`, {
       method: "PATCH",
-      body: JSON.stringify({ status, note }),
+      body: JSON.stringify({ status: "approved" }),
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || `Failed to review rider verification (HTTP ${res.status})`);
+      const msg = err.detail || err.error?.message || (err.error?.details ? JSON.stringify(err.error.details) : null) || `Failed to verify rider (HTTP ${res.status})`;
+      throw new Error(msg);
     }
     return await res.json();
+  },
+
+  /**
+   * Rejects a pending rider application with a mandatory reason
+   */
+  async rejectRider(userId, rejectionReason) {
+    if (!userId || userId === "undefined") {
+      throw new Error("Invalid User ID for rider rejection.");
+    }
+    const res = await fetchWithAuth(`/api/v1/admin/users/${userId}/reject-rider`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason: rejectionReason }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      const msg = err.detail || err.error?.message || (err.error?.details ? JSON.stringify(err.error.details) : null) || `Failed to reject rider (HTTP ${res.status})`;
+      throw new Error(msg);
+    }
+    return await res.json();
+  },
+
+  /**
+   * Revokes an approved rider with a mandatory reason
+   */
+  async revokeRider(userId, reason) {
+    if (!userId || userId === "undefined") {
+      throw new Error("Invalid User ID for rider revocation.");
+    }
+    const res = await fetchWithAuth(`/api/v1/admin/users/${userId}/revoke-rider`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      const msg = err.detail || err.error?.message || (err.error?.details ? JSON.stringify(err.error.details) : null) || `Failed to revoke rider (HTTP ${res.status})`;
+      throw new Error(msg);
+    }
+    return await res.json();
+  },
+
+  /**
+   * Approves an individual motorcycle
+   */
+  async verifyMotorcycle(motoId) {
+    const res = await fetchWithAuth(`/api/v1/admin/motorcycles/${motoId}/verify`, {
+      method: "PATCH",
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `Failed to verify motorcycle (HTTP ${res.status})`);
+    }
+    return await res.json();
+  },
+
+  /**
+   * Rejects an individual motorcycle with reason
+   */
+  async rejectMotorcycle(motoId, rejectionReason) {
+    const res = await fetchWithAuth(`/api/v1/admin/motorcycles/${motoId}/reject`, {
+      method: "PATCH",
+      body: JSON.stringify({ rejection_reason: rejectionReason }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `Failed to reject motorcycle (HTTP ${res.status})`);
+    }
+    return await res.json();
+  },
+
+  /**
+   * Fetches an authenticated document blob for secure streaming preview
+   */
+  async fetchDocumentBlob(docPath) {
+    // Clean relative path if prefixed with documents/ or api/v1/
+    let path = docPath.replace(/^\/?(api\/v1\/)?(documents\/)?/, "");
+    const res = await fetchWithAuth(`/api/v1/documents/${path}`);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `Failed to load document (HTTP ${res.status})`);
+    }
+    const blob = await res.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const contentType = res.headers.get("content-type") || blob.type;
+    return { blob, objectUrl, contentType };
+  },
+
+  /**
+   * Executes legacy rider verification review (backward compatibility)
+   */
+  async reviewRiderVerification(userId, status, note = "") {
+    if (status === "approved" || status === "verify") {
+      return this.verifyRider(userId);
+    } else {
+      return this.rejectRider(userId, note || "Application rejected by administrator");
+    }
   },
 
   /**
@@ -181,3 +319,6 @@ export const AdminService = {
     return await res.json();
   },
 };
+
+export const adminService = AdminService;
+export default AdminService;
