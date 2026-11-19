@@ -1,5 +1,6 @@
 import { getUser, fetchWithAuth, isAuthenticated } from "../utils/auth.js";
 import { t } from "../utils/i18n.js";
+import { LiveRideMap } from "../components/LiveRideMap.js";
 
 function getStatusBadge(status) {
   switch (status) {
@@ -144,6 +145,10 @@ export function initMyRidesEvents() {
   const tabRequestedContent = document.getElementById("tab-requested-content");
   const alertBox = document.getElementById("myrides-alert");
 
+  const activeMapInstances = {};
+  let activeBroadcasterId = null;
+  let activeWatchId = null;
+
   const showAlert = (msg, isErr = false) => {
     if (!alertBox) return;
     alertBox.style.display = "block";
@@ -221,9 +226,21 @@ export function initMyRidesEvents() {
                   </div>
 
                   <!-- Rider Lifecycle Actions for Ride -->
-                  <div style="display: flex; gap: 0.5rem;">
+                  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button class="btn btn-sm btn-outline toggle-rider-map-btn" data-id="${ride.id}" data-origin="${ride.origin}" data-dest="${ride.destination}">
+                      🗺️ Map
+                    </button>
                     ${
-                      ride.status === 'active' || ride.status === 'booked'
+                      ride.status === 'in_progress'
+                        ? `
+                          <button class="btn btn-sm btn-primary rider-gps-btn" data-id="${ride.id}" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); border:none; color:white;">
+                            📡 Broadcast GPS
+                          </button>
+                        `
+                        : ''
+                    }
+                    ${
+                      ride.status === 'active' || ride.status === 'booked' || ride.status === 'in_progress'
                         ? `
                           <button class="btn btn-sm btn-outline mark-completed-btn" data-id="${ride.id}">
                             ✓ ${t("myrides_btn_complete")}
@@ -236,6 +253,8 @@ export function initMyRidesEvents() {
                     }
                   </div>
                 </div>
+
+                <div id="rider-map-wrap-${ride.id}" style="display: none; margin-bottom: 1.25rem; width: 100%; height: 260px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-subtle); position: relative; z-index: 1;"></div>
 
                 <!-- Incoming Passenger Booking Requests Section -->
                 <div style="background: var(--bg-surface); padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border-subtle);">
@@ -260,7 +279,7 @@ export function initMyRidesEvents() {
                                 <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 0.2rem;">
                                   📍 <strong>Pickup:</strong> ${req.pickup_point} ${req.note ? `• "${req.note}"` : ''}
                                 </div>
-                                ${req.passenger?.phone && (req.status === 'accepted' || req.status === 'confirmed' || req.status === 'started') ? `<div style="font-size: 0.8rem; color: #16a34a; font-weight: 600; margin-top: 0.2rem;">📞 Phone: ${req.passenger.phone}</div>` : ''}
+                                ${req.passenger?.phone ? `<div style="font-size: 0.8rem; ${req.passenger.is_phone_masked ? 'color: var(--text-light);' : 'color: #16a34a; font-weight: 600;'} margin-top: 0.2rem;">📞 ${req.passenger.is_phone_masked ? t("myrides_lbl_contact_protected") : t("myrides_lbl_phone")} ${req.passenger.phone}</div>` : ''}
                                 
                                 <!-- Timestamps & Details -->
                                 ${req.started_at ? `<div style="font-size: 0.78rem; color: #ea580c; margin-top: 0.2rem;">⏱️ ${t("myrides_lbl_started_at")}: ${new Date(req.started_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>` : ''}
@@ -289,6 +308,7 @@ export function initMyRidesEvents() {
                                     : req.status === 'started'
                                     ? `
                                       <button class="btn btn-primary btn-sm complete-trip-btn" data-id="${req.id}">🏁 ${t("myrides_btn_complete_trip")}</button>
+                                      <button class="btn btn-sm trigger-sos-btn" data-ride="${ride.id}" style="background: #ef4444; color: #fff; border: none; font-weight: 700;">🚨 SOS</button>
                                     `
                                     : ''
                                 }
@@ -433,6 +453,90 @@ export function initMyRidesEvents() {
             }
           });
         });
+
+        // Rider Map & GPS Broadcast Listeners (Phase 9)
+        tabOfferedContent.querySelectorAll(".toggle-rider-map-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const rideId = btn.getAttribute("data-id");
+            const origin = btn.getAttribute("data-origin");
+            const dest = btn.getAttribute("data-dest");
+            const wrap = document.getElementById(`rider-map-wrap-${rideId}`);
+            if (!wrap) return;
+
+            if (wrap.style.display === "none") {
+              wrap.style.display = "block";
+              btn.textContent = "✕ Close Map";
+              if (!activeMapInstances[`rider-${rideId}`]) {
+                activeMapInstances[`rider-${rideId}`] = new LiveRideMap({
+                  containerId: `rider-map-wrap-${rideId}`,
+                  origin,
+                  destination: dest,
+                  rideId: parseInt(rideId, 10),
+                });
+              }
+            } else {
+              wrap.style.display = "none";
+              btn.textContent = "🗺️ Map";
+              if (activeMapInstances[`rider-${rideId}`]) {
+                activeMapInstances[`rider-${rideId}`].destroy();
+                delete activeMapInstances[`rider-${rideId}`];
+              }
+            }
+          });
+        });
+
+        tabOfferedContent.querySelectorAll(".rider-gps-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const rideId = btn.getAttribute("data-id");
+            if (activeBroadcasterId === rideId) {
+              if (activeWatchId !== null) {
+                navigator.geolocation.clearWatch(activeWatchId);
+                activeWatchId = null;
+              }
+              activeBroadcasterId = null;
+              btn.style.background = "linear-gradient(135deg, #2563eb, #1d4ed8)";
+              btn.textContent = "📡 Broadcast GPS";
+              showAlert("GPS Broadcasting stopped.");
+              return;
+            }
+
+            if (!navigator.geolocation) {
+              showAlert("Geolocation is not supported by your browser.", true);
+              return;
+            }
+
+            btn.style.background = "linear-gradient(135deg, #dc2626, #b91c1c)";
+            btn.textContent = "🛑 Stop GPS";
+            activeBroadcasterId = rideId;
+            showAlert("📡 Live GPS broadcasting active. Pinging server.");
+
+            activeWatchId = navigator.geolocation.watchPosition(
+              async (pos) => {
+                const payload = {
+                  latitude: pos.coords.latitude,
+                  longitude: pos.coords.longitude,
+                  speed_kmh: pos.coords.speed ? pos.coords.speed * 3.6 : 0.0,
+                  heading_deg: pos.coords.heading || 0.0,
+                };
+                try {
+                  await fetchWithAuth(`/api/v1/rides/${rideId}/location`, {
+                    method: "POST",
+                    body: JSON.stringify(payload),
+                  });
+                } catch (e) {
+                  // ignore
+                }
+              },
+              (err) => {
+                showAlert("GPS access error: " + (err.message || "Permission denied"), true);
+                btn.style.background = "linear-gradient(135deg, #2563eb, #1d4ed8)";
+                btn.textContent = "📡 Broadcast GPS";
+                activeBroadcasterId = null;
+              },
+              { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+            );
+          });
+        });
       }
 
       // 2. Render Requested Rides (As Passenger)
@@ -479,15 +583,19 @@ export function initMyRidesEvents() {
                         : req.status === 'confirmed'
                         ? `
                           <span style="font-size: 0.8rem; color: #7c3aed; font-weight: 600;">✓ Confirmed</span>
+                          <button class="btn btn-outline btn-sm track-map-btn" data-req="${req.id}" data-ride="${req.ride?.id}" data-origin="${req.ride?.origin}" data-dest="${req.ride?.destination}">🗺️ Map</button>
                           <button class="btn btn-outline btn-sm cancel-req-btn" data-id="${req.id}" style="color: var(--danger); font-size: 0.78rem;">✕ ${t("myrides_btn_cancel_request")}</button>
                         `
                         : req.status === 'started'
                         ? `
                           <span style="font-size: 0.82rem; color: #ea580c; font-weight: 700;">🚴 In Progress</span>
+                          <button class="btn btn-primary btn-sm track-map-btn" data-req="${req.id}" data-ride="${req.ride?.id}" data-origin="${req.ride?.origin}" data-dest="${req.ride?.destination}" style="background: linear-gradient(135deg, #10b981, #0f766e); border: none;">🗺️ Live Map</button>
+                          <button class="btn btn-sm trigger-sos-btn" data-ride="${req.ride?.id}" style="background: #ef4444; color: #fff; border: none; font-weight: 700; margin-left: 0.35rem;">🚨 SOS</button>
                         `
                         : req.status === 'completed'
                         ? `
                           <button class="btn btn-primary btn-sm open-review-btn" data-ride="${req.ride?.id}" data-rider="${req.ride?.rider_id}">⭐ ${t("myrides_btn_rate_rider")}</button>
+                          <button class="btn btn-outline btn-sm report-safety-btn" data-ride="${req.ride?.id}" data-reported="${req.ride?.rider_id}" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3); font-size: 0.78rem;">⚠️ Report</button>
                         `
                         : ''
                     }
@@ -512,6 +620,8 @@ export function initMyRidesEvents() {
                       : ''
                   }
                 </div>
+
+                <div id="passenger-map-wrap-${req.id}" style="display: none; margin-top: 1rem; width: 100%; height: 260px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-subtle); position: relative; z-index: 1;"></div>
               </div>
             `).join("")}
           </div>
@@ -561,6 +671,40 @@ export function initMyRidesEvents() {
           });
         });
 
+        // Passenger Live Map Tracking Listener (Phase 9)
+        tabRequestedContent.querySelectorAll(".track-map-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const reqId = btn.getAttribute("data-req");
+            const rideId = btn.getAttribute("data-ride");
+            const origin = btn.getAttribute("data-origin");
+            const dest = btn.getAttribute("data-dest");
+            const wrap = document.getElementById(`passenger-map-wrap-${reqId}`);
+            if (!wrap) return;
+
+            if (wrap.style.display === "none") {
+              wrap.style.display = "block";
+              btn.textContent = "✕ Close Map";
+              if (!activeMapInstances[`req-${reqId}`]) {
+                const map = new LiveRideMap({
+                  containerId: `passenger-map-wrap-${reqId}`,
+                  origin,
+                  destination: dest,
+                  rideId: parseInt(rideId, 10),
+                });
+                map.startTracking(4000);
+                activeMapInstances[`req-${reqId}`] = map;
+              }
+            } else {
+              wrap.style.display = "none";
+              btn.textContent = "🗺️ Map";
+              if (activeMapInstances[`req-${reqId}`]) {
+                activeMapInstances[`req-${reqId}`].destroy();
+                delete activeMapInstances[`req-${reqId}`];
+              }
+            }
+          });
+        });
+
         // Attach Review Modal listener
         tabRequestedContent.querySelectorAll(".open-review-btn").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -569,6 +713,83 @@ export function initMyRidesEvents() {
             document.getElementById("rev-ride-id").value = rideId;
             document.getElementById("rev-reviewee-id").value = riderId;
             document.getElementById("review-modal").style.display = "flex";
+          });
+        });
+
+        // Emergency SOS Listener (Offered and Requested)
+        document.querySelectorAll(".trigger-sos-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const rideId = btn.getAttribute("data-ride");
+            if (!confirm("🚨 TRIGGER EMERGENCY SOS?\n\nThis will instantly dispatch an emergency alert with your location to Campus Security and your Emergency Contacts.")) return;
+
+            btn.disabled = true;
+            btn.textContent = "Sending...";
+
+            const sendSos = async (lat, lng) => {
+              try {
+                const res = await fetchWithAuth(`/api/v1/safety/rides/${rideId}/sos`, {
+                  method: "POST",
+                  body: JSON.stringify({
+                    latitude: lat,
+                    longitude: lng,
+                    accuracy: 10.0,
+                    notes: "SOS triggered by student during live ride"
+                  })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                  showAlert("🚨 EMERGENCY SOS BROADCAST SENT! Campus Security and your emergency contacts have been notified.", false);
+                } else {
+                  showAlert(data.detail || "Error sending SOS", true);
+                }
+              } catch (e) {
+                showAlert("Error sending emergency SOS", true);
+              } finally {
+                btn.disabled = false;
+                btn.textContent = "🚨 SOS";
+              }
+            };
+
+            if (navigator.geolocation) {
+              navigator.geolocation.getCurrentPosition(
+                pos => sendSos(pos.coords.latitude, pos.coords.longitude),
+                () => sendSos(23.8769, 90.3204),
+                { timeout: 5000 }
+              );
+            } else {
+              sendSos(23.8769, 90.3204);
+            }
+          });
+        });
+
+        // Safety Incident Report Listener
+        document.querySelectorAll(".report-safety-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const rideId = btn.getAttribute("data-ride");
+            const reportedUserId = btn.getAttribute("data-reported");
+            const desc = prompt("Describe the safety issue or policy violation:");
+            if (!desc || !desc.trim()) return;
+
+            try {
+              const res = await fetchWithAuth("/api/v1/safety/reports", {
+                method: "POST",
+                body: JSON.stringify({
+                  ride_id: rideId ? parseInt(rideId, 10) : null,
+                  reported_user_id: reportedUserId ? parseInt(reportedUserId, 10) : null,
+                  incident_type: "general",
+                  severity: "medium",
+                  description: desc.trim()
+                })
+              });
+              if (res.ok) {
+                showAlert("Incident report submitted to Campus Trust & Safety desk.", false);
+              } else {
+                const err = await res.json().catch(() => ({}));
+                showAlert(err.detail || "Failed to submit incident report", true);
+              }
+            } catch (e) {
+              showAlert("Network error submitting report", true);
+            }
           });
         });
       }

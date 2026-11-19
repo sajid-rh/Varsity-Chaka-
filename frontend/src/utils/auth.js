@@ -51,29 +51,45 @@ export function isAdmin() {
   return ["admin", "super_admin", "university_admin"].includes(user.role);
 }
 
+export function isUniversityAdmin() {
+  const user = getUser();
+  if (!user || !user.role) return false;
+  return user.role === "university_admin";
+}
+
+export function isSuperAdmin() {
+  const user = getUser();
+  if (!user || !user.role) return false;
+  return ["admin", "super_admin"].includes(user.role);
+}
+
 const MODE_KEY = "varsity_chaka_mode";
 
+export function isApprovedRider(user) {
+  const u = user || getUser() || {};
+  return Boolean(
+    (u.is_rider && u.rider_verification_status === "approved") ||
+    ["rider", "admin", "superadmin", "super_admin"].includes(u.role)
+  );
+}
+
 export function getAppMode() {
-  const user = getUser() || {};
-  const isApprovedRider = Boolean(user.is_rider || ["rider", "admin", "superadmin", "super_admin"].includes(user.role));
   const saved = localStorage.getItem(MODE_KEY);
-  if (saved === "rider" && isApprovedRider) {
+  if (saved === "rider") {
     return "rider";
   }
   return "passenger";
 }
 
 export function setAppMode(mode) {
-  const user = getUser() || {};
-  const isApprovedRider = Boolean(user.is_rider || ["rider", "admin", "superadmin", "super_admin"].includes(user.role));
-  if (mode === "rider" && !isApprovedRider) {
-    localStorage.setItem(MODE_KEY, "passenger");
-    window.dispatchEvent(new CustomEvent("appModeChanged", { detail: { mode: "passenger" } }));
-    return false;
-  }
   const newMode = mode === "rider" ? "rider" : "passenger";
   localStorage.setItem(MODE_KEY, newMode);
-  window.dispatchEvent(new CustomEvent("appModeChanged", { detail: { mode: newMode } }));
+  window.dispatchEvent(new CustomEvent("appModeChanged", {
+    detail: {
+      mode: newMode,
+      success: true,
+    }
+  }));
   return true;
 }
 
@@ -88,8 +104,9 @@ export function getRoleRedirectPath(user) {
   switch (role) {
     case "admin":
     case "super_admin":
-    case "university_admin":
       return "#/admin/dashboard";
+    case "university_admin":
+      return "#/uni-admin/dashboard";
     case "rider":
     case "passenger":
     case "student":
@@ -102,20 +119,66 @@ export async function fetchWithAuth(url, options = {}) {
   const token = getToken();
   const resolvedUrl = buildApiUrl(url);
   const headers = {
-    "Content-Type": "application/json",
+    Accept: "application/json",
     ...(options.headers || {}),
   };
+
+  // Do not set default application/json header if sending multipart/FormData
+  if (!(options.body instanceof FormData) && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
 
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const response = await fetch(resolvedUrl, { ...options, headers });
+  // Configurable request timeout with AbortController
+  const timeoutMs = options.timeoutMs || 10000;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-  if (response.status === 401) {
-    // Token expired or invalid
-    clearAuth();
-    window.location.hash = "#/login";
+  let response;
+  try {
+    response = await fetch(resolvedUrl, {
+      ...options,
+      headers,
+      signal: options.signal || controller.signal,
+    });
+  } catch (err) {
+    clearTimeout(timeoutId);
+    const isTimeout = err.name === "AbortError";
+    const errorMsg = isTimeout
+      ? `API request timed out after ${timeoutMs}ms.`
+      : `Failed to connect to backend API server at ${resolvedUrl}.`;
+
+    // Return standard synthetic response object so callers don't throw unhandled errors
+    return new Response(
+      JSON.stringify({
+        success: false,
+        error: {
+          status_code: 503,
+          message: errorMsg,
+          code: isTimeout ? "TIMEOUT" : "CONNECTION_REFUSED",
+        },
+        detail: errorMsg,
+      }),
+      {
+        status: 503,
+        statusText: "Service Unavailable",
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  if (response.status === 401 && !options.skipAuthRedirect) {
+    const isLoginPage = typeof window !== "undefined" && window.location && window.location.hash.includes("/login");
+    if (!isLoginPage) {
+      clearAuth();
+      const isAdminRoute = typeof window !== "undefined" && window.location && window.location.hash.includes("/admin");
+      window.location.hash = isAdminRoute ? "#/login?admin=1" : "#/login";
+    }
   }
 
   return response;

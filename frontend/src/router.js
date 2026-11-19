@@ -2,7 +2,7 @@ import { renderNavbar, initNavbarEvents } from "./components/Navbar.js";
 import { renderFooter } from "./components/Footer.js";
 import { renderPhase2Modal, initPhase2ModalEvents } from "./components/Phase2Modal.js";
 import { renderUserLayout, initUserLayoutEvents } from "./components/UserLayout.js";
-import { isAuthenticated, isAdmin } from "./utils/auth.js";
+import { isAuthenticated, isAdmin, isUniversityAdmin, isSuperAdmin, getUser } from "./utils/auth.js";
 import { t } from "./utils/i18n.js";
 
 import { renderHomePage, initHomePageEvents } from "./pages/Home.js";
@@ -16,6 +16,9 @@ import { renderContactPage, initContactEvents } from "./pages/Contact.js";
 // Authentication & Account Pages (Phase 2)
 import { renderRegisterPage, initRegisterEvents } from "./pages/Register.js";
 import { renderLoginPage, initLoginEvents } from "./pages/Login.js";
+import { renderForgotPassword, initForgotPassword } from "./pages/ForgotPassword.js";
+import { renderResetPassword, initResetPassword } from "./pages/ResetPassword.js";
+import { renderActivateAccountPage, initActivateAccountEvents } from "./pages/ActivateAccount.js";
 import { renderVerifyEmailPage, initVerifyEmailEvents } from "./pages/VerifyEmail.js";
 import { renderAccountPage, initAccountEvents } from "./pages/Account.js";
 
@@ -30,12 +33,97 @@ import { renderRideDetailsPage, initRideDetailsEvents } from "./pages/RideDetail
 import { renderMyRidesPage, initMyRidesEvents } from "./pages/MyRides.js";
 import { renderNotificationsPage, initNotificationsEvents } from "./pages/Notifications.js";
 
+// Advanced Passenger Portal Pages
+import { renderPassengerLiveMapPage, initPassengerLiveMapEvents } from "./pages/passenger/PassengerLiveMap.js";
+import {
+  renderMyBookingsPage,
+  initMyBookingsEvents,
+  renderUpcomingRidesPage,
+  initUpcomingRidesEvents,
+  renderRideHistoryPage,
+  initRideHistoryEvents,
+  renderSavedRoutesPage,
+  initSavedRoutesEvents,
+} from "./pages/passenger/PassengerJourneys.js";
+import {
+  renderContributionsPage,
+  initContributionsEvents,
+  renderTripExpensesPage,
+  initTripExpensesEvents,
+  renderMyReviewsPage,
+  initMyReviewsEvents,
+} from "./pages/passenger/PassengerCostSharing.js";
+import {
+  renderSafetyCenterPage,
+  initSafetyCenterEvents,
+  renderEmergencyContactsPage,
+  initEmergencyContactsEvents,
+  renderReportIncidentPage,
+  initReportIncidentEvents,
+} from "./pages/passenger/PassengerSafety.js";
+import {
+  renderStudentVerificationPage,
+  initStudentVerificationEvents,
+  renderMessagesSupportPage,
+  initMessagesSupportEvents,
+  renderHelpFaqsPage,
+  initHelpFaqsEvents,
+  renderContactSupportPage,
+  initContactSupportEvents,
+} from "./pages/passenger/PassengerAccountHelp.js";
+
+// Advanced Rider Portal Pages
+import {
+  renderPassengerRequestsPage,
+  initPassengerRequestsEvents,
+  renderMyOfferedRidesPage,
+  initMyOfferedRidesEvents,
+  renderBookingRequestsPage,
+  initBookingRequestsEvents,
+  renderUpcomingTripsPage,
+  initUpcomingTripsEvents,
+  renderActiveTripsPage,
+  initActiveTripsEvents,
+  renderTripHistoryPage,
+  initTripHistoryEvents,
+} from "./pages/rider/RiderDispatch.js";
+import {
+  renderVehicleDocumentsPage,
+  initVehicleDocumentsEvents,
+  renderRiderVerificationStatusPage,
+  initRiderVerificationStatusEvents,
+} from "./pages/rider/RiderVehicles.js";
+import {
+  renderFuelContributionsPage,
+  initFuelContributionsEvents,
+  renderRiderExpensesPage,
+  initRiderExpensesEvents,
+  renderRiderReviewsPage,
+  initRiderReviewsEvents,
+} from "./pages/rider/RiderCostSharing.js";
+import {
+  renderRiderSafetyPage,
+  initRiderSafetyEvents,
+  renderRiderEmergencyContactsPage,
+  initRiderEmergencyContactsEvents,
+  renderRiderReportIncidentPage,
+  initRiderReportIncidentEvents,
+  renderRiderHelpFaqsPage,
+  initRiderHelpFaqsEvents,
+  renderRiderMessagesSupportPage,
+  initRiderMessagesSupportEvents,
+  renderRiderContactSupportPage,
+  initRiderContactSupportEvents,
+} from "./pages/rider/RiderSafetyHelp.js";
+
 
 // Admin Portal Pages (Phase 3 Enterprise Architecture - 22 Areas)
 import { renderAdminLoginPage, initAdminLoginEvents } from "./pages/admin/AdminLogin.js";
 import { renderAdminDashboardPage, initAdminDashboardEvents } from "./pages/admin/AdminDashboard.js";
 import { renderAdminUsersPage, initAdminUsersEvents } from "./pages/admin/AdminUsers.js";
+import { renderAdminUserAddPage, initAdminUserAddEvents } from "./pages/admin/AdminUserAdd.js";
 import { renderAdminUniversitiesPage, initAdminUniversitiesEvents } from "./pages/admin/AdminUniversities.js";
+import { renderAdminUniversityAddPage, initAdminUniversityAddEvents } from "./pages/admin/AdminUniversityAdd.js";
 import { renderAdminVerificationPage, initAdminVerificationEvents } from "./pages/admin/AdminVerification.js";
 import {
   renderAdminRidersPage,
@@ -85,6 +173,23 @@ import {
   renderAdminConfigPage,
   initAdminConfigEvents,
 } from "./pages/admin/AdminSystemGovernance.js";
+
+// University Admin Portal Pages (16 Areas - Shared Design System & Multi-Tenant Scoping)
+import { renderUniAdminDashboardPage, initUniAdminDashboardEvents } from "./pages/uni-admin/UniAdminDashboard.js";
+import { renderUniAdminUsersPage, initUniAdminUsersEvents } from "./pages/uni-admin/UniAdminUsers.js";
+import { renderUniAdminStudentsPage, initUniAdminStudentsEvents } from "./pages/uni-admin/UniAdminStudents.js";
+import { renderUniAdminRidersPage, initUniAdminRidersEvents } from "./pages/uni-admin/UniAdminRiders.js";
+import { renderUniAdminPassengersPage, initUniAdminPassengersEvents } from "./pages/uni-admin/UniAdminPassengers.js";
+import { renderUniAdminRidesPage, initUniAdminRidesEvents } from "./pages/uni-admin/UniAdminRides.js";
+import { renderUniAdminCampusPage, initUniAdminCampusEvents } from "./pages/uni-admin/UniAdminCampus.js";
+import { renderUniAdminVerificationPage, initUniAdminVerificationEvents } from "./pages/uni-admin/UniAdminVerification.js";
+import { renderUniAdminSafetyPage, initUniAdminSafetyEvents } from "./pages/uni-admin/UniAdminSafety.js";
+import { renderUniAdminCommunicationPage, initUniAdminCommunicationEvents } from "./pages/uni-admin/UniAdminCommunication.js";
+import { renderUniAdminFinancePage, initUniAdminFinanceEvents } from "./pages/uni-admin/UniAdminFinance.js";
+import { renderUniAdminReportsPage, initUniAdminReportsEvents } from "./pages/uni-admin/UniAdminReports.js";
+import { renderUniAdminGovernancePage, initUniAdminGovernanceEvents } from "./pages/uni-admin/UniAdminGovernance.js";
+import { renderUniAdminSettingsPage, initUniAdminSettingsEvents } from "./pages/uni-admin/UniAdminSettings.js";
+import { renderUniAdminAccountPage, initUniAdminAccountEvents } from "./pages/uni-admin/UniAdminAccount.js";
 
 const routes = {
   // Public Pages (Phase 1)
@@ -144,6 +249,46 @@ const routes = {
     standalone: true,
     init: () => {
       initLoginEvents("login");
+    },
+  },
+  "admin/login": {
+    title: "Admin Command Portal | Varsity Chaka",
+    render: () => renderLoginPage("login"),
+    standalone: true,
+    init: () => {
+      initLoginEvents("login");
+    },
+  },
+  "forgot-password": {
+    title: "Forgot Password | Varsity Chaka",
+    render: renderForgotPassword,
+    standalone: true,
+    init: () => {
+      initForgotPassword();
+    },
+  },
+  "reset-password": {
+    title: "Reset Password | Varsity Chaka",
+    render: renderResetPassword,
+    standalone: true,
+    init: () => {
+      initResetPassword();
+    },
+  },
+  "activate-account": {
+    title: "Activate University Admin Account | Varsity Chaka",
+    render: renderActivateAccountPage,
+    standalone: true,
+    init: () => {
+      initActivateAccountEvents();
+    },
+  },
+  activate: {
+    title: "Activate University Admin Account | Varsity Chaka",
+    render: renderActivateAccountPage,
+    standalone: true,
+    init: () => {
+      initActivateAccountEvents();
     },
   },
   "verify-email": {
@@ -250,6 +395,266 @@ const routes = {
     },
   },
 
+  // Advanced Passenger Portal Routes
+  "live-map": {
+    title: "Live Ride Map | Varsity Chaka",
+    render: renderPassengerLiveMapPage,
+    protected: true,
+    init: () => {
+      initPassengerLiveMapEvents();
+    },
+  },
+  "my-bookings": {
+    title: "My Bookings | Varsity Chaka",
+    render: renderMyBookingsPage,
+    protected: true,
+    init: () => {
+      initMyBookingsEvents();
+    },
+  },
+  "upcoming-rides": {
+    title: "Upcoming Rides | Varsity Chaka",
+    render: renderUpcomingRidesPage,
+    protected: true,
+    init: () => {
+      initUpcomingRidesEvents();
+    },
+  },
+  "ride-history": {
+    title: "Ride History | Varsity Chaka",
+    render: renderRideHistoryPage,
+    protected: true,
+    init: () => {
+      initRideHistoryEvents();
+    },
+  },
+  "saved-routes": {
+    title: "Saved Routes | Varsity Chaka",
+    render: renderSavedRoutesPage,
+    protected: true,
+    init: () => {
+      initSavedRoutesEvents();
+    },
+  },
+  "messages-support": {
+    title: "Messages & Support | Varsity Chaka",
+    render: renderMessagesSupportPage,
+    protected: true,
+    init: () => {
+      initMessagesSupportEvents();
+    },
+  },
+  "my-contributions": {
+    title: "My Fuel Contributions | Varsity Chaka",
+    render: renderContributionsPage,
+    protected: true,
+    init: () => {
+      initContributionsEvents();
+    },
+  },
+  "trip-expenses": {
+    title: "Trip Expenses & Savings | Varsity Chaka",
+    render: renderTripExpensesPage,
+    protected: true,
+    init: () => {
+      initTripExpensesEvents();
+    },
+  },
+  "my-reviews": {
+    title: "My Reviews | Varsity Chaka",
+    render: renderMyReviewsPage,
+    protected: true,
+    init: () => {
+      initMyReviewsEvents();
+    },
+  },
+  "safety-center": {
+    title: "Safety Center & Charter | Varsity Chaka",
+    render: renderSafetyCenterPage,
+    protected: true,
+    init: () => {
+      initSafetyCenterEvents();
+    },
+  },
+  "emergency-contacts": {
+    title: "Emergency Contacts | Varsity Chaka",
+    render: renderEmergencyContactsPage,
+    protected: true,
+    init: () => {
+      initEmergencyContactsEvents();
+    },
+  },
+  "report-incident": {
+    title: "Report an Incident | Varsity Chaka",
+    render: renderReportIncidentPage,
+    protected: true,
+    init: () => {
+      initReportIncidentEvents();
+    },
+  },
+  "student-verification": {
+    title: "Student Verification | Varsity Chaka",
+    render: renderStudentVerificationPage,
+    protected: true,
+    init: () => {
+      initStudentVerificationEvents();
+    },
+  },
+  "help-faqs": {
+    title: "Help & FAQs | Varsity Chaka",
+    render: renderHelpFaqsPage,
+    protected: true,
+    init: () => {
+      initHelpFaqsEvents();
+    },
+  },
+  "contact-support": {
+    title: "Contact Support | Varsity Chaka",
+    render: renderContactSupportPage,
+    protected: true,
+    init: () => {
+      initContactSupportEvents();
+    },
+  },
+
+  // Advanced Rider Portal Routes
+  "passenger-requests": {
+    title: "Passenger Requests | Varsity Chaka",
+    render: renderPassengerRequestsPage,
+    protected: true,
+    init: () => {
+      initPassengerRequestsEvents();
+    },
+  },
+  "my-offered-rides": {
+    title: "My Offered Rides | Varsity Chaka",
+    render: renderMyOfferedRidesPage,
+    protected: true,
+    init: () => {
+      initMyOfferedRidesEvents();
+    },
+  },
+  "booking-requests": {
+    title: "Booking Requests | Varsity Chaka",
+    render: renderBookingRequestsPage,
+    protected: true,
+    init: () => {
+      initBookingRequestsEvents();
+    },
+  },
+  "upcoming-trips": {
+    title: "Upcoming Trips | Varsity Chaka",
+    render: renderUpcomingTripsPage,
+    protected: true,
+    init: () => {
+      initUpcomingTripsEvents();
+    },
+  },
+  "active-trips": {
+    title: "Active Trips | Varsity Chaka",
+    render: renderActiveTripsPage,
+    protected: true,
+    init: () => {
+      initActiveTripsEvents();
+    },
+  },
+  "trip-history": {
+    title: "Trip History | Varsity Chaka",
+    render: renderTripHistoryPage,
+    protected: true,
+    init: () => {
+      initTripHistoryEvents();
+    },
+  },
+  "vehicle-documents": {
+    title: "Vehicle Documents | Varsity Chaka",
+    render: renderVehicleDocumentsPage,
+    protected: true,
+    init: () => {
+      initVehicleDocumentsEvents();
+    },
+  },
+  "rider-verification": {
+    title: "Rider Verification | Varsity Chaka",
+    render: renderRiderVerificationStatusPage,
+    protected: true,
+    init: () => {
+      initRiderVerificationStatusEvents();
+    },
+  },
+  "rider-messages": {
+    title: "Rider Messages & Support | Varsity Chaka",
+    render: renderRiderMessagesSupportPage,
+    protected: true,
+    init: () => {
+      initRiderMessagesSupportEvents();
+    },
+  },
+  "fuel-contributions": {
+    title: "Fuel Contributions | Varsity Chaka",
+    render: renderFuelContributionsPage,
+    protected: true,
+    init: () => {
+      initFuelContributionsEvents();
+    },
+  },
+  "rider-expenses": {
+    title: "Rider Trip Expenses | Varsity Chaka",
+    render: renderRiderExpensesPage,
+    protected: true,
+    init: () => {
+      initRiderExpensesEvents();
+    },
+  },
+  "rider-reviews": {
+    title: "Rider Reviews | Varsity Chaka",
+    render: renderRiderReviewsPage,
+    protected: true,
+    init: () => {
+      initRiderReviewsEvents();
+    },
+  },
+  "rider-safety": {
+    title: "Rider Safety Center | Varsity Chaka",
+    render: renderRiderSafetyPage,
+    protected: true,
+    init: () => {
+      initRiderSafetyEvents();
+    },
+  },
+  "rider-emergency-contacts": {
+    title: "Rider Emergency Contacts | Varsity Chaka",
+    render: renderRiderEmergencyContactsPage,
+    protected: true,
+    init: () => {
+      initRiderEmergencyContactsEvents();
+    },
+  },
+  "rider-report-incident": {
+    title: "Report an Incident | Varsity Chaka",
+    render: renderRiderReportIncidentPage,
+    protected: true,
+    init: () => {
+      initRiderReportIncidentEvents();
+    },
+  },
+  "rider-help-faqs": {
+    title: "Rider Help & FAQs | Varsity Chaka",
+    render: renderRiderHelpFaqsPage,
+    protected: true,
+    init: () => {
+      initRiderHelpFaqsEvents();
+    },
+  },
+  "rider-contact-support": {
+    title: "Contact Campus Support | Varsity Chaka",
+    render: renderRiderContactSupportPage,
+    protected: true,
+    init: () => {
+      initRiderContactSupportEvents();
+    },
+  },
+
 
   // Admin Portal Routes (Phase 3 Enterprise Architecture - 22 Areas)
   "admin/login": {
@@ -333,6 +738,14 @@ const routes = {
       initAdminUsersEvents("activity");
     },
   },
+  "admin/users/add": {
+    title: "Add User Account | Varsity Chaka Admin",
+    render: renderAdminUserAddPage,
+    adminProtected: true,
+    init: () => {
+      initAdminUserAddEvents();
+    },
+  },
 
   // 3. University Management
   "admin/universities": {
@@ -343,12 +756,20 @@ const routes = {
       initAdminUniversitiesEvents("all");
     },
   },
-  "admin/universities/new": {
+  "admin/universities/add": {
     title: "Add University Tenant | Varsity Chaka Admin",
-    render: () => renderAdminUniversitiesPage("new"),
+    render: renderAdminUniversityAddPage,
     adminProtected: true,
     init: () => {
-      initAdminUniversitiesEvents("new");
+      initAdminUniversityAddEvents();
+    },
+  },
+  "admin/universities/new": {
+    title: "Add University Tenant | Varsity Chaka Admin",
+    render: renderAdminUniversityAddPage,
+    adminProtected: true,
+    init: () => {
+      initAdminUniversityAddEvents();
     },
   },
   "admin/universities/domains": {
@@ -1205,6 +1626,550 @@ const routes = {
       initAdminConfigEvents();
     },
   },
+
+  // =========================================================================
+  // UNIVERSITY ADMIN PORTAL ROUTES (16 Navigation Groups - 100% Scoped)
+  // =========================================================================
+  "uni-admin": {
+    title: "University Command Center | Varsity Chaka",
+    render: renderUniAdminDashboardPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminDashboardEvents(),
+  },
+  "uni-admin/dashboard": {
+    title: "University Overview | University Command Center",
+    render: renderUniAdminDashboardPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminDashboardEvents(),
+  },
+  "uni-admin/analytics": {
+    title: "University Analytics | University Command Center",
+    render: renderUniAdminDashboardPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminDashboardEvents(),
+  },
+  "uni-admin/operations": {
+    title: "Operational Summary | University Command Center",
+    render: renderUniAdminDashboardPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminDashboardEvents(),
+  },
+  "uni-admin/users": {
+    title: "User Directory | University Admin",
+    render: renderUniAdminUsersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminUsersEvents(),
+  },
+  "uni-admin/users/add": {
+    title: "Add User | University Admin",
+    render: renderUniAdminUsersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminUsersEvents(),
+  },
+  "uni-admin/users/students": {
+    title: "Students & Passengers | University Admin",
+    render: renderUniAdminStudentsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminStudentsEvents(),
+  },
+  "uni-admin/users/details": {
+    title: "User Details | University Admin",
+    render: renderUniAdminUsersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminUsersEvents(),
+  },
+  "uni-admin/users/suspended": {
+    title: "Suspended Users | University Admin",
+    render: renderUniAdminUsersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminUsersEvents(),
+  },
+  "uni-admin/users/activity": {
+    title: "User Activity | University Admin",
+    render: renderUniAdminUsersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminUsersEvents(),
+  },
+  "uni-admin/users/verification": {
+    title: "User Verification Status | University Admin",
+    render: renderUniAdminVerificationPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminVerificationEvents(),
+  },
+  "uni-admin/students": {
+    title: "Student Management | University Admin",
+    render: renderUniAdminStudentsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminStudentsEvents(),
+  },
+  "uni-admin/students/registered": {
+    title: "Registered Students | University Admin",
+    render: renderUniAdminStudentsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminStudentsEvents(),
+  },
+  "uni-admin/students/verified": {
+    title: "Verified Students | University Admin",
+    render: renderUniAdminStudentsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminStudentsEvents(),
+  },
+  "uni-admin/students/pending": {
+    title: "Pending Students | University Admin",
+    render: renderUniAdminStudentsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminStudentsEvents(),
+  },
+  "uni-admin/students/id-verification": {
+    title: "Student ID Verification | University Admin",
+    render: renderUniAdminVerificationPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminVerificationEvents(),
+  },
+  "uni-admin/students/details": {
+    title: "Student Details | University Admin",
+    render: renderUniAdminStudentsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminStudentsEvents(),
+  },
+  "uni-admin/students/activity": {
+    title: "Student Activity | University Admin",
+    render: renderUniAdminStudentsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminStudentsEvents(),
+  },
+  "uni-admin/students/complaints": {
+    title: "Student Complaints | University Admin",
+    render: renderUniAdminSafetyPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminSafetyEvents(),
+  },
+  "uni-admin/riders": {
+    title: "Rider Management | University Admin",
+    render: renderUniAdminRidersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidersEvents(),
+  },
+  "uni-admin/riders/add": {
+    title: "Add Rider | University Admin",
+    render: renderUniAdminRidersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidersEvents(),
+  },
+  "uni-admin/riders/applications": {
+    title: "Rider Applications | University Admin",
+    render: renderUniAdminRidersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidersEvents(),
+  },
+  "uni-admin/riders/verified": {
+    title: "Verified Riders | University Admin",
+    render: renderUniAdminRidersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidersEvents(),
+  },
+  "uni-admin/riders/pending": {
+    title: "Pending Rider Verification | University Admin",
+    render: renderUniAdminRidersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidersEvents(),
+  },
+  "uni-admin/riders/details": {
+    title: "Rider Details | University Admin",
+    render: renderUniAdminRidersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidersEvents(),
+  },
+  "uni-admin/riders/license": {
+    title: "Rider License Verification | University Admin",
+    render: renderUniAdminVerificationPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminVerificationEvents(),
+  },
+  "uni-admin/riders/motorcycles": {
+    title: "Motorcycle Management | University Admin",
+    render: renderUniAdminRidersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidersEvents(),
+  },
+  "uni-admin/riders/suspended": {
+    title: "Suspended Riders | University Admin",
+    render: renderUniAdminRidersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidersEvents(),
+  },
+  "uni-admin/riders/activity": {
+    title: "Rider Activity | University Admin",
+    render: renderUniAdminRidersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidersEvents(),
+  },
+  "uni-admin/passengers": {
+    title: "Passenger Management | University Admin",
+    render: renderUniAdminPassengersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminPassengersEvents(),
+  },
+  "uni-admin/passengers/directory": {
+    title: "Passenger Directory | University Admin",
+    render: renderUniAdminPassengersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminPassengersEvents(),
+  },
+  "uni-admin/passengers/details": {
+    title: "Passenger Details | University Admin",
+    render: renderUniAdminPassengersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminPassengersEvents(),
+  },
+  "uni-admin/passengers/rides": {
+    title: "Passenger Ride History | University Admin",
+    render: renderUniAdminPassengersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminPassengersEvents(),
+  },
+  "uni-admin/passengers/activity": {
+    title: "Passenger Activity | University Admin",
+    render: renderUniAdminPassengersPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminPassengersEvents(),
+  },
+  "uni-admin/passengers/complaints": {
+    title: "Passenger Complaints | University Admin",
+    render: renderUniAdminSafetyPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminSafetyEvents(),
+  },
+  "uni-admin/rides": {
+    title: "Campus Rides | University Admin",
+    render: renderUniAdminRidesPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidesEvents(),
+  },
+  "uni-admin/rides/live": {
+    title: "Live Campus Rides | University Admin",
+    render: renderUniAdminRidesPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidesEvents(),
+  },
+  "uni-admin/rides/upcoming": {
+    title: "Upcoming Campus Rides | University Admin",
+    render: renderUniAdminRidesPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidesEvents(),
+  },
+  "uni-admin/rides/completed": {
+    title: "Completed Rides | University Admin",
+    render: renderUniAdminRidesPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidesEvents(),
+  },
+  "uni-admin/rides/cancelled": {
+    title: "Cancelled Rides | University Admin",
+    render: renderUniAdminRidesPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidesEvents(),
+  },
+  "uni-admin/rides/details": {
+    title: "Ride Details | University Admin",
+    render: renderUniAdminRidesPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidesEvents(),
+  },
+  "uni-admin/rides/corridors": {
+    title: "Campus Corridors | University Admin",
+    render: renderUniAdminCampusPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCampusEvents(),
+  },
+  "uni-admin/matching": {
+    title: "Ride Matching | University Admin",
+    render: renderUniAdminRidesPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidesEvents(),
+  },
+  "uni-admin/matching/corridors": {
+    title: "Matching Corridors | University Admin",
+    render: renderUniAdminCampusPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCampusEvents(),
+  },
+  "uni-admin/matching/routes": {
+    title: "Corridor Routes | University Admin",
+    render: renderUniAdminCampusPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCampusEvents(),
+  },
+  "uni-admin/matching/efficiency": {
+    title: "Matching Efficiency | University Admin",
+    render: renderUniAdminRidesPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminRidesEvents(),
+  },
+  "uni-admin/campus": {
+    title: "Campus Overview | University Admin",
+    render: renderUniAdminCampusPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCampusEvents(),
+  },
+  "uni-admin/campus/buildings": {
+    title: "Campus Buildings | University Admin",
+    render: renderUniAdminCampusPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCampusEvents(),
+  },
+  "uni-admin/campus/gates": {
+    title: "Security Gates | University Admin",
+    render: renderUniAdminCampusPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCampusEvents(),
+  },
+  "uni-admin/campus/pickup-points": {
+    title: "Designated Pickup Points | University Admin",
+    render: renderUniAdminCampusPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCampusEvents(),
+  },
+  "uni-admin/campus/parking": {
+    title: "Motorcycle Parking | University Admin",
+    render: renderUniAdminCampusPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCampusEvents(),
+  },
+  "uni-admin/campus/status": {
+    title: "Campus Operational Status | University Admin",
+    render: renderUniAdminCampusPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCampusEvents(),
+  },
+  "uni-admin/verification": {
+    title: "Verification Center | University Admin",
+    render: renderUniAdminVerificationPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminVerificationEvents(),
+  },
+  "uni-admin/verification/students": {
+    title: "Student Verification | University Admin",
+    render: renderUniAdminVerificationPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminVerificationEvents(),
+  },
+  "uni-admin/verification/riders": {
+    title: "Rider Verification | University Admin",
+    render: renderUniAdminVerificationPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminVerificationEvents(),
+  },
+  "uni-admin/verification/licenses": {
+    title: "License Verification | University Admin",
+    render: renderUniAdminVerificationPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminVerificationEvents(),
+  },
+  "uni-admin/verification/motorcycles": {
+    title: "Motorcycle Verification | University Admin",
+    render: renderUniAdminVerificationPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminVerificationEvents(),
+  },
+  "uni-admin/safety": {
+    title: "Trust & Safety | University Admin",
+    render: renderUniAdminSafetyPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminSafetyEvents(),
+  },
+  "uni-admin/safety/incidents": {
+    title: "Safety Incidents | University Admin",
+    render: renderUniAdminSafetyPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminSafetyEvents(),
+  },
+  "uni-admin/safety/sos-alerts": {
+    title: "SOS Alerts | University Admin",
+    render: renderUniAdminSafetyPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminSafetyEvents(),
+  },
+  "uni-admin/safety/disputes": {
+    title: "Safety Disputes | University Admin",
+    render: renderUniAdminSafetyPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminSafetyEvents(),
+  },
+  "uni-admin/safety/guidelines": {
+    title: "Safety Guidelines | University Admin",
+    render: renderUniAdminSafetyPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminSafetyEvents(),
+  },
+  "uni-admin/communication": {
+    title: "Communication Center | University Admin",
+    render: renderUniAdminCommunicationPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCommunicationEvents(),
+  },
+  "uni-admin/communication/announcements": {
+    title: "Campus Announcements | University Admin",
+    render: renderUniAdminCommunicationPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCommunicationEvents(),
+  },
+  "uni-admin/communication/notifications": {
+    title: "Notifications | University Admin",
+    render: renderUniAdminCommunicationPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCommunicationEvents(),
+  },
+  "uni-admin/communication/emergency": {
+    title: "Emergency Broadcasts | University Admin",
+    render: renderUniAdminCommunicationPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminCommunicationEvents(),
+  },
+  "uni-admin/finance": {
+    title: "Payments & Cost Sharing | University Admin",
+    render: renderUniAdminFinancePage,
+    uniAdminProtected: true,
+    init: () => initUniAdminFinanceEvents(),
+  },
+  "uni-admin/finance/transactions": {
+    title: "Transactions | University Admin",
+    render: renderUniAdminFinancePage,
+    uniAdminProtected: true,
+    init: () => initUniAdminFinanceEvents(),
+  },
+  "uni-admin/finance/contributions": {
+    title: "Fuel Contributions | University Admin",
+    render: renderUniAdminFinancePage,
+    uniAdminProtected: true,
+    init: () => initUniAdminFinanceEvents(),
+  },
+  "uni-admin/finance/refunds": {
+    title: "Refunds | University Admin",
+    render: renderUniAdminFinancePage,
+    uniAdminProtected: true,
+    init: () => initUniAdminFinanceEvents(),
+  },
+  "uni-admin/finance/reports": {
+    title: "Financial Reports | University Admin",
+    render: renderUniAdminFinancePage,
+    uniAdminProtected: true,
+    init: () => initUniAdminFinanceEvents(),
+  },
+  "uni-admin/reports": {
+    title: "Reports & Analytics | University Admin",
+    render: renderUniAdminReportsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminReportsEvents(),
+  },
+  "uni-admin/reports/students": {
+    title: "Student Reports | University Admin",
+    render: renderUniAdminReportsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminReportsEvents(),
+  },
+  "uni-admin/reports/riders": {
+    title: "Rider Reports | University Admin",
+    render: renderUniAdminReportsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminReportsEvents(),
+  },
+  "uni-admin/reports/rides": {
+    title: "Ride Reports | University Admin",
+    render: renderUniAdminReportsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminReportsEvents(),
+  },
+  "uni-admin/reports/safety": {
+    title: "Safety Reports | University Admin",
+    render: renderUniAdminReportsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminReportsEvents(),
+  },
+  "uni-admin/reports/exports": {
+    title: "Data Exports | University Admin",
+    render: renderUniAdminReportsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminReportsEvents(),
+  },
+  "uni-admin/governance": {
+    title: "Administration & Governance | University Admin",
+    render: renderUniAdminGovernancePage,
+    uniAdminProtected: true,
+    init: () => initUniAdminGovernanceEvents(),
+  },
+  "uni-admin/governance/administrators": {
+    title: "Campus Administrators | University Admin",
+    render: renderUniAdminGovernancePage,
+    uniAdminProtected: true,
+    init: () => initUniAdminGovernanceEvents(),
+  },
+  "uni-admin/governance/roles": {
+    title: "Staff Roles | University Admin",
+    render: renderUniAdminGovernancePage,
+    uniAdminProtected: true,
+    init: () => initUniAdminGovernanceEvents(),
+  },
+  "uni-admin/governance/activity": {
+    title: "Staff Activity | University Admin",
+    render: renderUniAdminGovernancePage,
+    uniAdminProtected: true,
+    init: () => initUniAdminGovernanceEvents(),
+  },
+  "uni-admin/settings": {
+    title: "University Settings | University Admin",
+    render: renderUniAdminSettingsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminSettingsEvents(),
+  },
+  "uni-admin/settings/profile": {
+    title: "Institutional Profile | University Admin",
+    render: renderUniAdminSettingsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminSettingsEvents(),
+  },
+  "uni-admin/settings/domains": {
+    title: "Email Domains | University Admin",
+    render: renderUniAdminSettingsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminSettingsEvents(),
+  },
+  "uni-admin/settings/operating-hours": {
+    title: "Operating Hours | University Admin",
+    render: renderUniAdminSettingsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminSettingsEvents(),
+  },
+  "uni-admin/settings/safety-rules": {
+    title: "Safety Rules | University Admin",
+    render: renderUniAdminSettingsPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminSettingsEvents(),
+  },
+  "uni-admin/account": {
+    title: "Administrator Profile | University Admin",
+    render: renderUniAdminAccountPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminAccountEvents(),
+  },
+  "uni-admin/account/security": {
+    title: "Security & Password | University Admin",
+    render: renderUniAdminAccountPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminAccountEvents(),
+  },
+  "uni-admin/account/sessions": {
+    title: "Active Sessions | University Admin",
+    render: renderUniAdminAccountPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminAccountEvents(),
+  },
+  "uni-admin/account/support": {
+    title: "Help & Support Desk | University Admin",
+    render: renderUniAdminAccountPage,
+    uniAdminProtected: true,
+    init: () => initUniAdminAccountEvents(),
+  },
 };
 
 export function getActiveRouteKey() {
@@ -1223,9 +2188,15 @@ export function getActiveRouteKey() {
   if (hash === "admin") {
     return "admin/dashboard";
   }
+  if (hash === "uni-admin") {
+    return "uni-admin/dashboard";
+  }
 
   if (hash in routes) {
     return hash;
+  }
+  if (hash.startsWith("uni-admin/")) {
+    return "uni-admin/dashboard";
   }
   if (hash.startsWith("admin/")) {
     return "admin/dashboard";
@@ -1254,14 +2225,30 @@ export function renderApp() {
     return;
   }
 
-  // Synchronize hash URL if user navigated directly via pathname (e.g., /admin/dashboard)
-  if (!window.location.hash && (activeKey === "admin" || activeKey.startsWith("admin/"))) {
+  // Synchronize hash URL if user navigated directly via pathname (e.g., /admin/dashboard or /uni-admin/dashboard)
+  if (!window.location.hash && (activeKey === "admin" || activeKey.startsWith("admin/") || activeKey === "uni-admin" || activeKey.startsWith("uni-admin/"))) {
     window.location.hash = `#/${activeKey}`;
     return;
   }
 
-  // 1. Admin Route Protection Check
+  // 1. Multi-Tenant Role Isolation & Route Guards
+  const currentUser = getUser();
+  const isUniAdminRole = currentUser && currentUser.role === "university_admin";
+
+  // University Admin attempting to enter Super Admin routes -> redirect to University Admin portal
+  if ((activeKey === "admin" || activeKey.startsWith("admin/")) && isUniAdminRole) {
+    window.location.hash = "#/uni-admin/dashboard";
+    return;
+  }
+
+  // Admin Route Protection Check
   if (route.adminProtected && !isAdmin()) {
+    window.location.hash = "#/login?admin=1";
+    return;
+  }
+
+  // University Admin Route Protection Check
+  if (route.uniAdminProtected && !isAdmin()) {
     window.location.hash = "#/login?admin=1";
     return;
   }
@@ -1276,12 +2263,15 @@ export function renderApp() {
   const translatedTitle = t(titleKey);
   document.title = (translatedTitle && translatedTitle !== titleKey) ? translatedTitle : route.title;
 
-  // Toggle admin viewport-scroll lock class
+  // Toggle admin & auth viewport-scroll lock classes
   const isAdminView = activeKey === "admin" || activeKey.startsWith("admin/");
-  document.body.classList.toggle("admin-body", isAdminView);
+  const isUniAdminView = activeKey === "uni-admin" || activeKey.startsWith("uni-admin/");
+  const isAuthView = activeKey === "login" || activeKey === "register" || activeKey === "forgot-password" || activeKey === "reset-password";
+  document.body.classList.toggle("admin-body", isAdminView || isUniAdminView);
+  document.body.classList.toggle("auth-body", isAuthView);
 
   // 3. Render Standalone (split-screen auth) or Admin Layout views directly without student navbar/footer
-  if (route.standalone || isAdminView) {
+  if (route.standalone || isAdminView || isUniAdminView) {
     app.innerHTML = route.render();
     if (typeof route.init === "function") {
       route.init();
@@ -1304,13 +2294,47 @@ export function renderApp() {
     "rides/details",
     "my-rides",
     "notifications",
-    "account"
+    "account",
+    // Advanced Passenger Portal Routes
+    "live-map",
+    "my-bookings",
+    "upcoming-rides",
+    "ride-history",
+    "saved-routes",
+    "messages-support",
+    "my-contributions",
+    "trip-expenses",
+    "my-reviews",
+    "safety-center",
+    "emergency-contacts",
+    "report-incident",
+    "student-verification",
+    "help-faqs",
+    "contact-support",
+    // Advanced Rider Portal Routes
+    "passenger-requests",
+    "my-offered-rides",
+    "booking-requests",
+    "upcoming-trips",
+    "active-trips",
+    "trip-history",
+    "vehicle-documents",
+    "rider-verification",
+    "rider-messages",
+    "fuel-contributions",
+    "rider-expenses",
+    "rider-reviews",
+    "rider-safety",
+    "rider-emergency-contacts",
+    "rider-report-incident",
+    "rider-help-faqs",
+    "rider-contact-support",
   ];
 
   if (isAuthenticated() && !isAdmin() && studentAppPages.includes(activeKey)) {
     const pageTitle = (translatedTitle && translatedTitle !== titleKey) ? translatedTitle : (route.title.split("|")[0].trim());
     app.innerHTML = renderUserLayout(activeKey, route.render(), pageTitle);
-    
+
     // Initialize student sidebar and top header events
     initUserLayoutEvents();
 
@@ -1400,7 +2424,41 @@ export function initRouter() {
       "rides/details",
       "my-rides",
       "notifications",
-      "account"
+      "account",
+      // Advanced Passenger Portal Routes
+      "live-map",
+      "my-bookings",
+      "upcoming-rides",
+      "ride-history",
+      "saved-routes",
+      "messages-support",
+      "my-contributions",
+      "trip-expenses",
+      "my-reviews",
+      "safety-center",
+      "emergency-contacts",
+      "report-incident",
+      "student-verification",
+      "help-faqs",
+      "contact-support",
+      // Advanced Rider Portal Routes
+      "passenger-requests",
+      "my-offered-rides",
+      "booking-requests",
+      "upcoming-trips",
+      "active-trips",
+      "trip-history",
+      "vehicle-documents",
+      "rider-verification",
+      "rider-messages",
+      "fuel-contributions",
+      "rider-expenses",
+      "rider-reviews",
+      "rider-safety",
+      "rider-emergency-contacts",
+      "rider-report-incident",
+      "rider-help-faqs",
+      "rider-contact-support",
     ];
     if (isAuthenticated() && !isAdmin() && studentAppPages.includes(activeKey)) {
       const app = document.getElementById("app");

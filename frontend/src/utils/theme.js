@@ -39,6 +39,14 @@ export function toggleTheme() {
 }
 
 export function initTheme() {
+  try {
+    const rawParams = window.location.search || (window.location.hash.includes("?") ? window.location.hash.split("?")[1] : "");
+    const urlParams = new URLSearchParams(rawParams);
+    const themeParam = urlParams.get("theme");
+    if (themeParam === "dark" || themeParam === "light") {
+      setTheme(themeParam);
+    }
+  } catch (e) {}
   const initial = getTheme();
   document.documentElement.setAttribute("data-theme", initial);
 }

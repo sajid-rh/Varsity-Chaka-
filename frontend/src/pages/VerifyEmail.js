@@ -114,18 +114,23 @@ export async function initVerifyEmailEvents() {
 
   async function checkDevCode() {
     const curEmail = emailInput ? emailInput.value.trim() : "";
-    if (!curEmail) return;
+    const devBox = document.getElementById("dev-code-box");
+    if (!curEmail) {
+      if (devBox) devBox.style.display = "none";
+      return;
+    }
 
     try {
       const res = await apiFetch(`/api/v1/auth/dev/code?email=${encodeURIComponent(curEmail)}`);
-      if (res.ok && res.data) {
-        if (res.data.verification_code) {
-          devCode = res.data.verification_code;
-          if (devCodeDisplay) devCodeDisplay.textContent = `Code: ${devCode}`;
-        }
+      if (res.ok && res.data && res.data.verification_code) {
+        devCode = res.data.verification_code;
+        if (devCodeDisplay) devCodeDisplay.textContent = `Code: ${devCode}`;
+        if (devBox) devBox.style.display = "block";
+      } else {
+        if (devBox) devBox.style.display = "none";
       }
     } catch (e) {
-      // Dev endpoint might be disabled or backend not answering
+      if (devBox) devBox.style.display = "none";
     }
   }
 

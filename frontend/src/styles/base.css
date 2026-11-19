@@ -53,6 +53,27 @@ html[lang="bn"] .badge {
   min-height: 100vh;
 }
 
+/* Auth Page Body Constraints (Zero scrollbar on Desktop & Laptop, graceful on small screens) */
+body.auth-body {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-y: hidden;
+  background-color: #ffffff;
+}
+
+body.auth-body #app {
+  height: 100%;
+  min-height: 100%;
+}
+
+@media (max-height: 560px), (max-width: 540px) {
+  body.auth-body {
+    overflow-y: auto;
+  }
+}
+
 main {
   flex: 1 0 auto;
 }

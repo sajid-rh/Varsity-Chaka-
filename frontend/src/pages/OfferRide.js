@@ -201,6 +201,7 @@ export function renderOfferRidePage() {
                   <span class="offer-currency-symbol">৳</span>
                   <input type="number" id="offer-cost" class="offer-input offer-currency-input" placeholder="70" min="20" max="300" value="70" required>
                 </div>
+                <div id="offer-cost-estimate-card" style="margin-top: 0.5rem;"></div>
                 <span class="offer-helper">${t("offer_hint_fuel_subsidized")}</span>
               </div>
             </div>
@@ -302,6 +303,77 @@ export function initOfferRideEvents() {
     .catch(() => {
       if (motoHelper) motoHelper.textContent = "Unable to load motorcycles.";
     });
+
+  // Dynamic Fare & ETA Estimation (Phase 8)
+  const originInput = document.getElementById("offer-origin");
+  const destInput = document.getElementById("offer-destination");
+  const corridorSelect = document.getElementById("offer-corridor");
+  const costInput = document.getElementById("offer-cost");
+  const estimateCard = document.getElementById("offer-cost-estimate-card");
+
+  let debounceTimer = null;
+  const updateFareEstimate = async () => {
+    const origin = originInput ? originInput.value.trim() : "";
+    const destination = destInput ? destInput.value.trim() : "";
+    const corridor = corridorSelect ? corridorSelect.value.trim() : "";
+    if (!origin || !destination || origin.length < 2 || destination.length < 2) {
+      if (estimateCard) estimateCard.innerHTML = "";
+      return;
+    }
+    try {
+      const res = await fetchWithAuth(
+        `/api/v1/rides/estimate-cost?origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}${corridor ? `&corridor=${encodeURIComponent(corridor)}` : ""}`
+      );
+      if (res.ok) {
+        const est = await res.json();
+        const maxSplit = Math.min(250, Math.round(est.suggested_contribution_bdt * 1.2));
+        if (costInput) {
+          costInput.max = maxSplit;
+          costInput.min = 25;
+          if (!costInput.value || parseInt(costInput.value, 10) > maxSplit) {
+            costInput.value = est.suggested_contribution_bdt;
+          }
+        }
+        if (estimateCard) {
+          estimateCard.innerHTML = `
+            <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 0.75rem; font-size: 0.82rem; margin-top: 0.4rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                <span style="font-weight: 700; color: #10b981;">⛽ Fair Peer Split: ৳${est.suggested_contribution_bdt}</span>
+                <span style="font-size: 0.75rem; color: var(--text-light);">${est.distance_km} km • ~${est.eta_minutes} mins</span>
+              </div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.4;">
+                Full fuel cost: ৳${est.total_fuel_cost_bdt} (${est.fuel_liters_needed}L). 50% fair passenger split is ৳${est.suggested_contribution_bdt} (max ceiling: ৳${maxSplit}).
+              </div>
+              <div style="font-size: 0.73rem; color: #3b82f6; margin-top: 0.25rem;">
+                ⚡ Passenger saves ~৳${est.student_savings_bdt} compared to commercial ride-hailing (~৳${est.commercial_alternative_bdt}).
+              </div>
+            </div>
+          `;
+        }
+      }
+    } catch (e) {
+      // silently handle
+    }
+  };
+
+  const scheduleEstimate = () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(updateFareEstimate, 400);
+  };
+
+  if (originInput) originInput.addEventListener("input", scheduleEstimate);
+  if (destInput) destInput.addEventListener("input", scheduleEstimate);
+  if (corridorSelect) corridorSelect.addEventListener("change", () => {
+    const cVal = corridorSelect.value;
+    if (cVal && cVal.includes(" - ")) {
+      const parts = cVal.split(" - ");
+      if (originInput && (!originInput.value || originInput.value.length < 3)) originInput.value = parts[0].trim();
+      if (destInput && (!destInput.value || destInput.value.length < 3)) destInput.value = parts[1].trim();
+    }
+    scheduleEstimate();
+  });
+
+  scheduleEstimate();
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();

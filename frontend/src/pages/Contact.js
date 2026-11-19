@@ -377,14 +377,16 @@ export function initContactEvents() {
   const form = document.getElementById("contact-form");
   if (!form) return;
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const name = document.getElementById("contact-name");
     const email = document.getElementById("contact-email");
+    const role = document.getElementById("contact-role");
     const subject = document.getElementById("contact-subject");
     const message = document.getElementById("contact-message");
     const successBox = document.getElementById("contact-success");
+    const submitBtn = form.querySelector("button[type='submit']");
 
     let hasError = false;
 
@@ -416,13 +418,45 @@ export function initContactEvents() {
 
     if (hasError) return;
 
-    // Show simulated success feedback
-    if (successBox) {
-      successBox.textContent = t("contact_success", { name: name.value.trim(), email: email.value.trim() });
-      successBox.style.display = "block";
+    const originalBtnHtml = submitBtn ? submitBtn.innerHTML : "";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>Sending inquiry...</span>`;
     }
 
-    form.reset();
+    try {
+      const response = await fetch("/api/v1/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.value.trim(),
+          email: email.value.trim(),
+          role: role ? role.value : "student",
+          subject: subject.value.trim(),
+          message: message.value.trim(),
+        }),
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.detail || "Failed to submit inquiry. Please try again.");
+      }
+
+      if (successBox) {
+        successBox.textContent = t("contact_success", { name: name.value.trim(), email: email.value.trim() }) ||
+          `Thank you, ${name.value.trim()}! Your message has been received by our campus desk.`;
+        successBox.style.display = "block";
+      }
+
+      form.reset();
+    } catch (err) {
+      showError("message-error", err.message || "Network error. Please try again or email support directly.");
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHtml;
+      }
+    }
   });
 
   function showError(id, msg) {

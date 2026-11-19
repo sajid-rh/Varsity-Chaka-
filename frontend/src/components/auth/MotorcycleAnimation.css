@@ -1,0 +1,404 @@
+/* ============================================================
+   VARSITY CHAKA — CINEMATIC MOTORCYCLE RIDING ANIMATION CSS
+   Realistic sports bike physics, independent wheel rotation,
+   suspension pitch, rider dynamics & ground reflections.
+   ============================================================ */
+
+.motorcycle-track {
+  position: absolute;
+  bottom: 5vh;
+  left: 0;
+  width: 100%;
+  height: 380px;
+  pointer-events: none;
+  z-index: 10;
+  overflow: visible;
+}
+
+/* Base Motorcycle Rig Container with Continuous Multi-Stage Keyframe Animation */
+.motorcycle-rig {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 440px;
+  height: 320px;
+  transform-origin: bottom center;
+  animation: motorcycleRideLoop 22s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+  will-change: transform;
+}
+
+/* ============================================================
+   CYCLE PHASES:
+   0%  - 28%: Enter from offscreen left, accelerate & cruise
+   28% - 42%: Decelerate, front suspension dips, rolls to stop
+   42% - 72%: Parked idle on glowing holographic ring
+   72% - 78%: Rev up, rider leans forward, ring flashes
+   78% - 95%: Launch & accelerate across to the right horizon
+   95% - 100%: Fade out & loop reset to left
+   ============================================================ */
+@keyframes motorcycleRideLoop {
+  0% {
+    transform: translateX(-480px) scale(0.92);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  15% {
+    transform: translateX(8vw) scale(0.95);
+  }
+  28% {
+    transform: translateX(18vw) scale(0.98);
+  }
+  38% {
+    /* Gentle braking glide */
+    transform: translateX(21.5vw) scale(1);
+  }
+  42% {
+    /* Settled at exact reference position */
+    transform: translateX(22vw) scale(1);
+  }
+  70% {
+    /* Idling in parked spot */
+    transform: translateX(22vw) scale(1);
+  }
+  74% {
+    /* Clutch slip / pre-launch compression */
+    transform: translateX(22.2vw) scale(1);
+  }
+  80% {
+    /* Acceleration burst */
+    transform: translateX(35vw) scale(1.02);
+  }
+  92% {
+    /* Cruising past to right */
+    transform: translateX(85vw) scale(1.03);
+    opacity: 1;
+  }
+  96% {
+    transform: translateX(105vw) scale(1.03);
+    opacity: 0;
+  }
+  97% {
+    transform: translateX(-480px) scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-480px) scale(0.92);
+    opacity: 0;
+  }
+}
+
+/* Bike Chassis Pitch & Suspension Dynamics (Dip on brake, lift on accelerate) */
+.motorcycle-chassis-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 120px 240px; /* Pivots around rear wheel contact */
+  animation: chassisSuspensionLoop 22s ease-in-out infinite;
+}
+
+@keyframes chassisSuspensionLoop {
+  0% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  10% {
+    /* Cruising road vibration */
+    transform: translateY(-2px) rotate(-0.5deg);
+  }
+  15% {
+    transform: translateY(1px) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-2px) rotate(-0.5deg);
+  }
+  28% {
+    /* Braking starts: front nose-dives slightly */
+    transform: translateY(3px) rotate(2deg);
+  }
+  38% {
+    transform: translateY(4px) rotate(2.5deg);
+  }
+  42% {
+    /* Springs settle to parked stance */
+    transform: translateY(0px) rotate(0deg);
+  }
+  45%, 68% {
+    /* Parked gentle idle rumble */
+    transform: translateY(0px) rotate(0deg);
+  }
+  48% {
+    transform: translateY(-0.8px) rotate(0deg);
+  }
+  54% {
+    transform: translateY(0.5px) rotate(0deg);
+  }
+  60% {
+    transform: translateY(-0.5px) rotate(0deg);
+  }
+  72% {
+    /* Rider revs up, rear squats */
+    transform: translateY(2px) rotate(-2deg);
+  }
+  76% {
+    transform: translateY(-1px) rotate(-3deg);
+  }
+  84% {
+    /* Full throttle ride out */
+    transform: translateY(-3px) rotate(-1.5deg);
+  }
+  94% {
+    transform: translateY(-1px) rotate(-0.5deg);
+  }
+}
+
+/* ============================================================
+   WHEEL ROTATION:
+   Separately animated wheels that spin fast when moving,
+   decelerate gradually, stop completely during parked idle,
+   and spin fast again on launch!
+   ============================================================ */
+.moto-wheel-front,
+.moto-wheel-rear {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: wheelSpinPhysics 22s linear infinite;
+}
+
+@keyframes wheelSpinPhysics {
+  0% {
+    transform: rotate(0deg);
+  }
+  28% {
+    /* Fast rotation during entry */
+    transform: rotate(3200deg);
+  }
+  38% {
+    /* Braking deceleration */
+    transform: rotate(4100deg);
+  }
+  42% {
+    /* Complete stop */
+    transform: rotate(4320deg);
+  }
+  70% {
+    /* Stationary during idle */
+    transform: rotate(4320deg);
+  }
+  74% {
+    /* Slight roll start */
+    transform: rotate(4400deg);
+  }
+  84% {
+    /* Fast acceleration */
+    transform: rotate(6200deg);
+  }
+  95% {
+    /* Rapid exit */
+    transform: rotate(9500deg);
+  }
+  100% {
+    transform: rotate(9500deg);
+  }
+}
+
+/* Rider Subtle Breathing / Body Motion */
+.moto-rider-group {
+  transform-origin: 180px 170px;
+  animation: riderDynamicsLoop 22s ease-in-out infinite;
+}
+
+@keyframes riderDynamicsLoop {
+  0%, 25% {
+    /* Leaned in riding posture */
+    transform: translateY(0px) rotate(0deg);
+  }
+  28%, 38% {
+    /* Rider braces for braking */
+    transform: translateY(-3px) rotate(-2deg);
+  }
+  42%, 68% {
+    /* Rider relaxes in idle parked posture */
+    transform: translateY(3px) rotate(2.5deg);
+  }
+  50%, 62% {
+    /* Subtle breathing breath */
+    transform: translateY(1.5px) rotate(2deg);
+  }
+  72% {
+    /* Rider tucks into attack pose */
+    transform: translateY(-4px) rotate(-3.5deg);
+  }
+  80%, 95% {
+    /* Aerodynamic riding tuck */
+    transform: translateY(-2px) rotate(-1.5deg);
+  }
+}
+
+/* Headlight Glow & Volumetric Cone */
+.headlight-beam {
+  position: absolute;
+  top: 140px;
+  right: -180px;
+  width: 280px;
+  height: 110px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at left center,
+    rgba(224, 242, 254, 0.85) 0%,
+    rgba(56, 189, 248, 0.45) 30%,
+    rgba(14, 165, 233, 0.15) 60%,
+    transparent 85%
+  );
+  clip-path: polygon(0% 40%, 100% 0%, 100% 100%, 0% 65%);
+  filter: blur(8px);
+  animation: headlightFlicker 0.15s infinite alternate;
+}
+
+@keyframes headlightFlicker {
+  0% { opacity: 0.92; }
+  100% { opacity: 1; }
+}
+
+/* Ground Neon Cyan Holographic Circle (As in reference image) */
+.hologram-circle-container {
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 90px;
+  pointer-events: none;
+  animation: hologramPresenceLoop 22s ease-in-out infinite;
+}
+
+@keyframes hologramPresenceLoop {
+  0%, 35% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.6);
+  }
+  40% {
+    opacity: 0.8;
+    transform: translateX(-50%) scale(0.95);
+  }
+  44%, 68% {
+    /* Full intensity while parked */
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  72% {
+    /* Flash burst on launch */
+    opacity: 1;
+    transform: translateX(-50%) scale(1.15);
+  }
+  76%, 100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.3);
+  }
+}
+
+.hologram-ring-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3.5px solid #00f0ff;
+  box-shadow: 0 0 25px #00f0ff, inset 0 0 20px #00e5ff;
+  transform: rotateX(72deg);
+  animation: ringPulse 2.4s ease-in-out infinite;
+}
+
+.hologram-ring-inner {
+  position: absolute;
+  inset: 15px 30px;
+  border-radius: 50%;
+  border: 2px dashed rgba(56, 189, 248, 0.85);
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+  transform: rotateX(72deg);
+  animation: ringSpin 12s linear infinite;
+}
+
+@keyframes ringPulse {
+  0%, 100% {
+    box-shadow: 0 0 15px #00f0ff, inset 0 0 12px #00e5ff;
+    opacity: 0.85;
+  }
+  50% {
+    box-shadow: 0 0 35px #00f0ff, 0 0 60px rgba(0, 240, 255, 0.5), inset 0 0 25px #00f0ff;
+    opacity: 1;
+  }
+}
+
+@keyframes ringSpin {
+  from { transform: rotateX(72deg) rotate(0deg); }
+  to { transform: rotateX(72deg) rotate(360deg); }
+}
+
+/* Wet Asphalt Ground Mirror Reflection */
+.moto-ground-reflection {
+  position: absolute;
+  bottom: -90px;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleY(-0.45) skewX(-10deg);
+  opacity: 0.28;
+  filter: blur(4px) brightness(0.9);
+  pointer-events: none;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 70%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 70%);
+}
+
+/* Accessible reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .motorcycle-rig {
+    animation: none;
+    transform: translateX(22vw) scale(1);
+    opacity: 1;
+  }
+  .motorcycle-chassis-wrap,
+  .moto-wheel-front,
+  .moto-wheel-rear,
+  .moto-rider-group,
+  .hologram-circle-container {
+    animation: none;
+  }
+  .hologram-circle-container {
+    opacity: 1;
+  }
+}
+
+/* Tablet Scaling */
+@media (max-width: 1024px) {
+  .motorcycle-track {
+    bottom: 2vh;
+    height: 300px;
+  }
+  .motorcycle-rig {
+    width: 360px;
+    height: 260px;
+  }
+}
+
+/* Mobile Viewport Adaptation */
+@media (max-width: 768px) {
+  .motorcycle-track {
+    bottom: 0vh;
+    height: 240px;
+    opacity: 0.85;
+  }
+  .motorcycle-rig {
+    width: 290px;
+    height: 210px;
+    /* On mobile, keep it gently visible in the lower third */
+    animation: motorcycleRideMobileLoop 20s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+  }
+  @keyframes motorcycleRideMobileLoop {
+    0% { transform: translateX(-320px) scale(0.8); opacity: 0; }
+    5% { opacity: 0.9; }
+    35% { transform: translateX(8vw) scale(0.85); }
+    45%, 68% { transform: translateX(10vw) scale(0.88); }
+    75% { transform: translateX(12vw) scale(0.88); }
+    92% { transform: translateX(100vw) scale(0.88); opacity: 0.9; }
+    96%, 100% { transform: translateX(110vw) scale(0.8); opacity: 0; }
+  }
+}

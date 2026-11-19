@@ -3,6 +3,7 @@ import { getTheme, toggleTheme } from "../utils/theme.js";
 import { AdminService } from "../services/adminService.js";
 import { showAdminToast } from "../utils/adminToast.js";
 import { t, getLang, setLang } from "../utils/i18n.js";
+import { getBrandLogoUrl, getBrandName } from "../utils/branding.js";
 
 const sectionTitleMap = {
   "Core Mobility": "admin_sec_core_mobility",
@@ -38,6 +39,7 @@ const groupKeyMap = {
 
 const subKeyMap = {
   "users-all": "admin_nav_users_all",
+  "users-add": "admin_nav_users_add",
   "users-students": "admin_nav_users_students",
   "users-riders": "admin_nav_users_riders",
   "users-administrators": "admin_nav_users_admins",
@@ -45,6 +47,7 @@ const subKeyMap = {
   "users-activity": "admin_nav_users_activity",
 
   "unis-all": "admin_nav_unis_all",
+  "unis-add": "admin_nav_unis_new",
   "unis-new": "admin_nav_unis_new",
   "unis-domains": "admin_nav_unis_domains",
   "unis-campuses": "admin_nav_unis_campuses",
@@ -198,6 +201,7 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`,
           items: [
             { id: "users-all", label: "All Users", href: "#/admin/users" },
+            { id: "users-add", label: "Add User", href: "#/admin/users/add" },
             { id: "users-students", label: "Students & Passengers", href: "#/admin/users/students" },
             { id: "users-riders", label: "Riders", href: "#/admin/users/riders" },
             { id: "users-administrators", label: "Administrators", href: "#/admin/users/administrators" },
@@ -212,7 +216,7 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`,
           items: [
             { id: "unis-all", label: "All Universities", href: "#/admin/universities" },
-            { id: "unis-new", label: "Add University", href: "#/admin/universities/new" },
+            { id: "unis-add", label: "Add University", href: "#/admin/universities/add" },
             { id: "unis-domains", label: "Authorized Domains", href: "#/admin/universities/domains" },
             { id: "unis-campuses", label: "Campus Locations", href: "#/admin/universities/campuses" },
             { id: "unis-status", label: "University Status", href: "#/admin/universities/status" },
@@ -509,12 +513,15 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
       <aside class="admin-sidebar" id="admin-sidebar">
         <div class="admin-sidebar-header">
           <div class="admin-sidebar-brand-wrap" style="display: flex; align-items: center; gap: 0.75rem;">
-            <div class="brand-icon" style="width: 34px; height: 34px; flex-shrink: 0;" title="Varsity Chaka">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="6" cy="17" r="4"></circle>
-                <circle cx="18" cy="17" r="4"></circle>
-                <path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path>
-              </svg>
+            <div class="brand-icon" style="width: 36px; height: 36px; flex-shrink: 0; background: #ffffff; border: 1.5px solid var(--border-color); padding: 3px; border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06);" title="${getBrandName()}">
+              <img
+                src="${getBrandLogoUrl()}"
+                alt="${getBrandName()}"
+                class="brand-dynamic-logo-img admin-brand-logo-img"
+                data-brand-logo-img="true"
+                style="max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain;"
+                onerror="this.src='/images/varsity-chaka-logo.svg'"
+              />
             </div>
             <div class="admin-sidebar-brand-text">
               <div style="font-family: var(--font-heading); font-weight: 800; font-size: 1.12rem; color: var(--text-main);">
@@ -592,27 +599,39 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
             .join("")}
         </nav>
 
-        <!-- Sidebar Footer -->
+        <!-- Sidebar Footer (Global Standardized Two-Button Footer) -->
         <div class="admin-sidebar-footer">
+          <!-- Expanded Footer -->
           <div class="admin-sidebar-footer-full">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-              <div style="font-size: 0.84rem; color: var(--text-main); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 145px;" title="${adminName}">
-                ${t('admin_user_label')}: <span style="color: var(--primary);">${adminName}</span>
-              </div>
-              <span class="badge badge-accent" style="font-size: 0.68rem; padding: 0.12rem 0.4rem;">${t('admin_badge_enterprise')}</span>
-            </div>
-            <div style="display: flex; gap: 0.5rem;">
-              <a href="#/" class="btn btn-outline btn-sm admin-sidebar-public-btn" style="flex: 1; font-size: 0.72rem; padding: 0.35rem 0.4rem; text-align: center;">
-                ${t('admin_public_site')}
-              </a>
-              <button id="admin-sidebar-logout-btn" class="btn btn-secondary btn-sm" style="flex: 1; font-size: 0.72rem; padding: 0.35rem 0.4rem;">
-                ${t('admin_profile_sign_out')}
-              </button>
-            </div>
+            <a href="#/" class="sidebar-footer-public-btn admin-sidebar-public-btn" id="admin-sidebar-public-btn" title="${t('admin_public_site') || 'Public Site'}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span>${t('admin_public_site') || 'Public Site'}</span>
+            </a>
+            <button id="admin-sidebar-logout-btn" class="sidebar-footer-logout-btn admin-sidebar-logout-btn" title="${t('nav_logout') || t('admin_profile_sign_out') || 'Log Out'}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>${t('nav_logout') || t('admin_profile_sign_out') || 'Log Out'}</span>
+            </button>
           </div>
+
+          <!-- Mini Collapsed Footer -->
           <div class="admin-sidebar-footer-mini">
-            <button id="admin-sidebar-mini-logout-btn" class="admin-mini-action-btn" title="${t('admin_profile_sign_out')} (${adminName})" aria-label="${t('admin_profile_sign_out')}">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <a href="#/" class="sidebar-mini-public-btn admin-sidebar-public-btn" title="${t('admin_public_site') || 'Public Site'}" aria-label="${t('admin_public_site') || 'Public Site'}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </a>
+            <button id="admin-sidebar-mini-logout-btn" class="sidebar-mini-logout-btn admin-sidebar-logout-btn" title="${t('nav_logout') || t('admin_profile_sign_out') || 'Log Out'}" aria-label="${t('nav_logout') || t('admin_profile_sign_out') || 'Log Out'}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                 <polyline points="16 17 21 12 16 7"></polyline>
                 <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -840,6 +859,49 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
 
         <!-- Dynamic Content Body (Independent Vertical Scroll Area) -->
         <main class="admin-content-area" id="admin-content-area">
+          ${user && user.must_change_password ? `
+            <div id="admin-must-change-password-banner" style="margin-bottom: 1.25rem; padding: 1rem 1.25rem; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(245, 158, 11, 0.25); color: #d97706; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; flex-shrink: 0;">!</div>
+                <div>
+                  <div style="font-weight: 700; color: #b45309; font-size: 0.88rem;">Temporary Password in Use</div>
+                  <div style="font-size: 0.8rem; color: var(--text-muted);">You are currently signed in with a temporary password (diu12345). For platform security, please set your permanent password.</div>
+                </div>
+              </div>
+              <button type="button" id="admin-open-change-pw-btn" class="btn btn-warning btn-sm" style="font-weight: 700; font-size: 0.78rem; padding: 0.45rem 0.9rem; border-radius: var(--radius-sm); cursor: pointer; background: #d97706; color: #fff; border: none;">
+                Update Password
+              </button>
+            </div>
+
+            <!-- Password Change Modal -->
+            <div id="admin-change-pw-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); z-index: 2000; align-items: center; justify-content: center; padding: 1rem;">
+              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); width: 100%; max-width: 440px; box-shadow: var(--shadow-2xl); padding: 1.75rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+                  <h3 style="font-size: 1.15rem; font-weight: 800; margin: 0; color: var(--text-main);">Update Temporary Password</h3>
+                  <button type="button" id="admin-close-change-pw-btn" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+                </div>
+                <div id="admin-change-pw-alert" style="display: none; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.82rem;"></div>
+                <form id="admin-change-pw-form">
+                  <div class="form-group" style="margin-bottom: 1rem;">
+                    <label class="form-label" style="font-size: 0.82rem; font-weight: 600; margin-bottom: 0.35rem; display: block;">Current Password</label>
+                    <input type="password" id="admin-current-pw" class="form-control" placeholder="diu12345" required />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 1rem;">
+                    <label class="form-label" style="font-size: 0.82rem; font-weight: 600; margin-bottom: 0.35rem; display: block;">New Password (min 8 chars)</label>
+                    <input type="password" id="admin-new-pw" class="form-control" placeholder="Enter new password" required />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label class="form-label" style="font-size: 0.82rem; font-weight: 600; margin-bottom: 0.35rem; display: block;">Confirm New Password</label>
+                    <input type="password" id="admin-confirm-pw" class="form-control" placeholder="Confirm new password" required />
+                  </div>
+                  <div style="display: flex; justify-content: flex-end; gap: 0.65rem;">
+                    <button type="button" id="admin-cancel-change-pw-btn" class="btn btn-outline btn-sm" style="font-size: 0.82rem;">Cancel</button>
+                    <button type="submit" id="admin-submit-change-pw-btn" class="btn btn-primary btn-sm" style="font-size: 0.82rem;">Save New Password</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          ` : ""}
           ${contentHtml}
         </main>
       </div>
@@ -1455,6 +1517,109 @@ export function initAdminLayoutEvents() {
   };
 
   loadHeaderNotifications();
+
+  // Temporary Password Change Handling
+  const openChangePwBtn = document.getElementById("admin-open-change-pw-btn");
+  const changePwModal = document.getElementById("admin-change-pw-modal");
+  const closeChangePwBtn = document.getElementById("admin-close-change-pw-btn");
+  const cancelChangePwBtn = document.getElementById("admin-cancel-change-pw-btn");
+  const changePwForm = document.getElementById("admin-change-pw-form");
+  const changePwAlert = document.getElementById("admin-change-pw-alert");
+  const changePwBanner = document.getElementById("admin-must-change-password-banner");
+
+  if (openChangePwBtn && changePwModal) {
+    openChangePwBtn.addEventListener("click", () => {
+      changePwModal.style.display = "flex";
+      const currInput = document.getElementById("admin-current-pw");
+      if (currInput) currInput.focus();
+    });
+  }
+
+  const hideChangePwModal = () => {
+    if (changePwModal) changePwModal.style.display = "none";
+    if (changePwAlert) {
+      changePwAlert.style.display = "none";
+      changePwAlert.textContent = "";
+    }
+  };
+
+  if (closeChangePwBtn) closeChangePwBtn.addEventListener("click", hideChangePwModal);
+  if (cancelChangePwBtn) cancelChangePwBtn.addEventListener("click", hideChangePwModal);
+
+  if (changePwForm) {
+    changePwForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const currentPw = document.getElementById("admin-current-pw")?.value || "";
+      const newPw = document.getElementById("admin-new-pw")?.value || "";
+      const confirmPw = document.getElementById("admin-confirm-pw")?.value || "";
+
+      if (newPw.length < 8) {
+        if (changePwAlert) {
+          changePwAlert.style.display = "block";
+          changePwAlert.style.background = "rgba(239, 68, 68, 0.15)";
+          changePwAlert.style.color = "#ef4444";
+          changePwAlert.textContent = "New password must be at least 8 characters long.";
+        }
+        return;
+      }
+
+      if (newPw !== confirmPw) {
+        if (changePwAlert) {
+          changePwAlert.style.display = "block";
+          changePwAlert.style.background = "rgba(239, 68, 68, 0.15)";
+          changePwAlert.style.color = "#ef4444";
+          changePwAlert.textContent = "New password and confirmation do not match.";
+        }
+        return;
+      }
+
+      const submitBtn = document.getElementById("admin-submit-change-pw-btn");
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Updating...";
+      }
+
+      try {
+        const res = await fetchWithAuth("/api/v1/users/change-password", {
+          method: "POST",
+          body: JSON.stringify({
+            current_password: currentPw,
+            new_password: newPw,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (changePwAlert) {
+            changePwAlert.style.display = "block";
+            changePwAlert.style.background = "rgba(239, 68, 68, 0.15)";
+            changePwAlert.style.color = "#ef4444";
+            changePwAlert.textContent = data.detail || "Failed to update password.";
+          }
+        } else {
+          hideChangePwModal();
+          if (changePwBanner) changePwBanner.style.display = "none";
+          const currentUser = getUser();
+          if (currentUser) {
+            currentUser.must_change_password = false;
+            localStorage.setItem("varsity_chaka_user", JSON.stringify(currentUser));
+          }
+          showAdminToast("Password changed successfully!", "success");
+        }
+      } catch (err) {
+        if (changePwAlert) {
+          changePwAlert.style.display = "block";
+          changePwAlert.style.background = "rgba(239, 68, 68, 0.15)";
+          changePwAlert.style.color = "#ef4444";
+          changePwAlert.textContent = "Error connecting to server. Please try again.";
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Save New Password";
+        }
+      }
+    });
+  }
 
   // Logout Handlers (Sidebar & Topbar)
   const doLogout = async () => {

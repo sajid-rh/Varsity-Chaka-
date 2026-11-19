@@ -1,5 +1,6 @@
 import { getUser, fetchWithAuth, isAuthenticated } from "../utils/auth.js";
 import { t } from "../utils/i18n.js";
+import { LiveRideMap } from "../components/LiveRideMap.js";
 
 /**
  * Phase 5: Public Ride Details & Seat Booking Request
@@ -205,6 +206,19 @@ export function initRideDetailsEvents() {
 
           </div>
 
+          <!-- Interactive Live Route Map (Phase 9) -->
+          <div style="margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 1rem; font-weight: 800; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                <span>🗺️</span> Route Geometry & Live Telemetry
+              </h3>
+              <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #059669; font-weight: 700; font-size: 0.76rem;">
+                ${ride.status === 'in_progress' ? '🟢 Live Active Trip' : '📍 Verified Corridor'}
+              </span>
+            </div>
+            <div id="ride-details-map-container" style="width: 100%; height: 320px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-subtle); box-shadow: inset 0 2px 4px rgba(0,0,0,0.04); position: relative; z-index: 1;"></div>
+          </div>
+
           <!-- Notes Section -->
           ${
             ride.notes
@@ -220,6 +234,35 @@ export function initRideDetailsEvents() {
               `
               : ""
           }
+
+          <!-- Fair Cost Breakdown & ETA Insights (Phase 8) -->
+          <div style="padding: 1.5rem; border-radius: 12px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.06), rgba(15, 118, 110, 0.08)); border: 1.5px solid rgba(16, 185, 129, 0.25); margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+              <h3 style="font-size: 1rem; font-weight: 800; color: #065f46; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                <span>⚡</span> Fuel Share Breakdown & Student Savings
+              </h3>
+              <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #047857; font-weight: 700; font-size: 0.75rem;">
+                Peer Cost-Sharing Policy
+              </span>
+            </div>
+            <div class="grid grid-3" style="gap: 1rem; text-align: center;">
+              <div style="background: var(--bg-card); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-subtle);">
+                <span style="font-size: 0.76rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Student Fuel Split</span>
+                <div style="font-size: 1.35rem; font-weight: 800; color: #10b981; margin-top: 0.25rem;">৳${ride.contribution_bdt}</div>
+                <small style="color: var(--text-light); font-size: 0.72rem;">50% Urban Fuel Split + Service Fee</small>
+              </div>
+              <div style="background: var(--bg-card); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-subtle);">
+                <span style="font-size: 0.76rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">CNG Auto Benchmark</span>
+                <div style="font-size: 1.35rem; font-weight: 800; color: #94a3b8; text-decoration: line-through; margin-top: 0.25rem;">৳${Math.round(ride.contribution_bdt * 2.8)}</div>
+                <small style="color: #10b981; font-weight: 700; font-size: 0.72rem;">Save ~65% on Commute</small>
+              </div>
+              <div style="background: var(--bg-card); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-subtle);">
+                <span style="font-size: 0.76rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Safety Guarantee</span>
+                <div style="font-size: 1.15rem; font-weight: 800; color: #0284c7; margin-top: 0.35rem;">Live SOS & GPS</div>
+                <small style="color: var(--text-light); font-size: 0.72rem;">Peer-Vetted Student Trip</small>
+              </div>
+            </div>
+          </div>
 
           <!-- Rider Community Profile Card -->
           <div style="padding: 1.5rem 1.75rem; border-radius: 12px; border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; background: var(--bg-card);">
@@ -352,6 +395,22 @@ export function initRideDetailsEvents() {
           }
         }
       });
+
+      // Initialize Interactive Leaflet Map (Phase 9)
+      try {
+        const liveMap = new LiveRideMap({
+          containerId: "ride-details-map-container",
+          origin: ride.origin,
+          destination: ride.destination,
+          rideId: ride.id,
+          rideStatus: ride.status,
+        });
+        if (ride.status === "in_progress") {
+          liveMap.startTracking(4000);
+        }
+      } catch (mapErr) {
+        console.warn("Leaflet map initialization notice:", mapErr);
+      }
     })
     .catch(() => {
       container.innerHTML = `<p style="color: #ef4444; text-align: center; padding: 3rem;">${t("details_failed_load")}</p>`;

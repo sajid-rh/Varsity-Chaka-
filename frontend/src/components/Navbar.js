@@ -2,6 +2,7 @@ import { isAuthenticated, isAdmin, getUser, clearAuth, fetchWithAuth } from "../
 import { checkBackendHealth as verifyApiHealth } from "../utils/api.js";
 import { getTheme, toggleTheme } from "../utils/theme.js";
 import { getLang, toggleLang, t } from "../utils/i18n.js";
+import { getBrandLogoUrl, getBrandName } from "../utils/branding.js";
 
 /**
  * Premium Varsity Chaka Navigation Header
@@ -60,14 +61,15 @@ export function renderNavbar(activeRoute = "home") {
           
           <!-- BRAND LOGO -->
           <a href="#/" class="brand-logo" aria-label="Varsity Chaka Home">
-            <div class="brand-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="6" cy="17" r="4"></circle>
-                <circle cx="18" cy="17" r="4"></circle>
-                <path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path>
-                <path d="M7 11h8"></path>
-                <path d="M16 6h3"></path>
-              </svg>
+            <div class="brand-icon" style="background: #ffffff; border: 1.5px solid var(--border-color); padding: 4px; border-radius: 9px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); width: 40px; height: 40px; flex-shrink: 0;">
+              <img
+                src="${getBrandLogoUrl()}"
+                alt="${getBrandName()}"
+                class="brand-dynamic-logo-img nav-brand-logo-img"
+                data-brand-logo-img="true"
+                style="max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain;"
+                onerror="this.src='/images/varsity-chaka-logo.svg'"
+              />
             </div>
             <div class="brand-text">
               Varsity<span>Chaka</span>

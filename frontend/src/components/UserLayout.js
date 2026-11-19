@@ -1,6 +1,7 @@
 import { getUser, clearAuth, fetchWithAuth, isAuthenticated, getAppMode, setAppMode } from "../utils/auth.js";
 import { getTheme, toggleTheme } from "../utils/theme.js";
 import { getLang, toggleLang, t } from "../utils/i18n.js";
+import { getBrandLogoUrl, getBrandName } from "../utils/branding.js";
 
 /**
  * Student / User Dashboard Layout Shell Component
@@ -18,104 +19,435 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
   const currentLang = getLang();
   const currentMode = getAppMode();
 
+  const isCollapsed = localStorage.getItem("varsity_user_sidebar_collapsed") === "true";
+
   const role = user.role || "student";
-  const isApprovedRider = Boolean(user.is_rider || ["rider", "admin", "superadmin", "super_admin"].includes(role));
+  const isApprovedRider = Boolean(
+    (user.is_rider && user.rider_verification_status === "approved") ||
+    ["rider", "admin", "superadmin", "super_admin"].includes(role)
+  );
   const fullName = user.full_name || user.username || t("dash_user");
   const userInitial = fullName.charAt(0).toUpperCase();
   const userPhoto = user.profile_photo;
   const userIdentifier = user.student_id ? `ID: ${user.student_id}` : (user.email || "student@diu.edu.bd");
 
-  // Navigation Group Structure
-  const navGroups = [
-    {
-      groupTitle: t("nav_group_main") || "MAIN",
-      items: [
-        {
-          id: "dashboard",
-          label: t("nav_dashboard") || "Dashboard",
-          href: "#/dashboard",
-          icon: "🏠",
-        },
-        {
-          id: "find-ride",
-          label: t("nav_find_ride") || "Find a Ride",
-          href: "#/find-ride",
-          icon: "🔍",
-        },
-        {
-          id: "offer-ride",
-          label: t("nav_offer_ride") || "Offer a Ride",
-          href: "#/offer-ride",
-          icon: "➕",
-        },
-      ],
-    },
-    {
-      groupTitle: t("nav_group_my_activity") || "MY ACTIVITY",
-      items: [
-        {
-          id: "my-rides",
-          label: t("nav_my_rides") || "My Rides",
-          href: "#/my-rides",
-          icon: "🛣️",
-        },
-        {
-          id: "my-motorcycles",
-          label: t("nav_my_motorcycles") || "My Motorcycles",
-          href: "#/my-motorcycles",
-          icon: "🏍️",
-        },
-        {
-          id: "notifications",
-          label: t("nav_notifications") || "Notifications",
-          href: "#/notifications",
-          icon: "🔔",
-        },
-      ],
-    },
-    {
-      groupTitle: t("nav_group_account") || "ACCOUNT",
-      items: [
-        {
-          id: "profile",
-          label: t("nav_my_profile") || "My Profile",
-          href: "#/profile",
-          icon: "👤",
-        },
-        {
-          id: "become-a-rider",
-          label: t("nav_become_rider") || "Become a Rider",
-          href: "#/become-a-rider",
-          icon: "🛡️",
-        },
-        {
-          id: "account",
-          label: t("nav_account_settings") || "Settings",
-          href: "#/account",
-          icon: "⚙️",
-        },
-      ],
-    },
-  ];
+  // Navigation Group Structure based on active operational mode
+  const isRiderActive = currentMode === "rider";
+
+  const navSvgIcons = {
+    dashboard: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
+    "find-ride": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
+    "live-map": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>`,
+    "my-bookings": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`,
+    "upcoming-rides": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+    "ride-history": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 8 12 12 14 14"></polyline><path d="M3.05 11a9 9 0 0 1 .5-2m-.5 2h4m-4 0V7"></path></svg>`,
+    "saved-routes": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a4.5 4.5 0 0 0 0-9H15"></path><circle cx="18" cy="5" r="3"></circle><path d="M12 5H6a4 4 0 0 0 0 8h3"></path></svg>`,
+    notifications: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>`,
+    "messages-support": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`,
+    "my-contributions": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>`,
+    "trip-expenses": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`,
+    "my-reviews": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
+    "safety-center": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
+    "emergency-contacts": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>`,
+    "report-incident": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
+    profile: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`,
+    "student-verification": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>`,
+    account: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`,
+    "help-faqs": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
+    "contact-support": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>`,
+    "offer-ride": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>`,
+    "passenger-requests": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="18" y1="8" x2="23" y2="13"></line><line x1="23" y1="8" x2="18" y2="13"></line></svg>`,
+    "my-offered-rides": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`,
+    "booking-requests": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="m9 14 2 2 4-4"></path></svg>`,
+    "upcoming-trips": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+    "active-trips": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>`,
+    "trip-history": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 8 12 12 14 14"></polyline><path d="M3.05 11a9 9 0 0 1 .5-2m-.5 2h4m-4 0V7"></path></svg>`,
+    "my-motorcycles": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="4"></circle><circle cx="18" cy="17" r="4"></circle><path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path></svg>`,
+    "vehicle-documents": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>`,
+    "rider-verification": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>`,
+    "rider-messages": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`,
+    "fuel-contributions": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>`,
+    "rider-expenses": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`,
+    "rider-reviews": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
+    "rider-safety": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
+    "rider-emergency-contacts": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>`,
+    "rider-report-incident": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
+    "rider-help-faqs": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
+    "rider-contact-support": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>`,
+    "my-rides": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a4.5 4.5 0 0 0 0-9H15"></path><circle cx="18" cy="5" r="3"></circle><path d="M12 5H6a4 4 0 0 0 0 8h3"></path></svg>`,
+    "become-a-rider": `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
+  };
+
+  const navGroups = isRiderActive
+    ? [
+      {
+        groupTitle: t("nav_group_main") || "MAIN",
+        items: [
+          {
+            id: "dashboard",
+            label: t("nav_dashboard") || "Dashboard",
+            href: "#/dashboard",
+            icon: navSvgIcons.dashboard,
+          },
+          {
+            id: "offer-ride",
+            label: t("nav_offer_ride") || "Offer a Ride",
+            href: "#/offer-ride",
+            icon: navSvgIcons["offer-ride"],
+          },
+          {
+            id: "passenger-requests",
+            label: t("nav_passenger_requests") || "Find Passenger Requests",
+            href: "#/passenger-requests",
+            icon: navSvgIcons["passenger-requests"],
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_rider_dispatch") || "RIDER DISPATCH",
+        items: [
+          {
+            id: "my-offered-rides",
+            label: t("nav_my_offered_rides") || "My Offered Rides",
+            href: "#/my-offered-rides",
+            icon: navSvgIcons["my-offered-rides"],
+          },
+          {
+            id: "booking-requests",
+            label: t("nav_booking_requests") || "Booking Requests",
+            href: "#/booking-requests",
+            icon: navSvgIcons["booking-requests"],
+          },
+          {
+            id: "upcoming-trips",
+            label: t("nav_upcoming_trips") || "Upcoming Trips",
+            href: "#/upcoming-trips",
+            icon: navSvgIcons["upcoming-trips"],
+          },
+          {
+            id: "active-trips",
+            label: t("nav_active_trips") || "Active Trips",
+            href: "#/active-trips",
+            icon: navSvgIcons["active-trips"],
+          },
+          {
+            id: "trip-history",
+            label: t("nav_trip_history") || "Trip History",
+            href: "#/trip-history",
+            icon: navSvgIcons["trip-history"],
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_my_vehicles") || "MY VEHICLES",
+        items: [
+          {
+            id: "my-motorcycles",
+            label: t("nav_my_motorcycles") || "My Motorcycles",
+            href: "#/my-motorcycles",
+            icon: navSvgIcons["my-motorcycles"],
+          },
+          {
+            id: "vehicle-documents",
+            label: t("nav_vehicle_documents") || "Vehicle Documents",
+            href: "#/vehicle-documents",
+            icon: navSvgIcons["vehicle-documents"],
+          },
+          {
+            id: "rider-verification",
+            label: t("nav_rider_verification") || "Rider Verification",
+            href: "#/rider-verification",
+            icon: navSvgIcons["rider-verification"],
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_communication") || "COMMUNICATION",
+        items: [
+          {
+            id: "notifications",
+            label: t("nav_notifications") || "Notifications",
+            href: "#/notifications",
+            icon: navSvgIcons.notifications,
+          },
+          {
+            id: "rider-messages",
+            label: t("nav_messages_support") || "Messages & Support",
+            href: "#/rider-messages",
+            icon: navSvgIcons["rider-messages"],
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_cost_sharing") || "COST SHARING",
+        items: [
+          {
+            id: "fuel-contributions",
+            label: t("nav_fuel_contributions") || "Fuel Contributions",
+            href: "#/fuel-contributions",
+            icon: navSvgIcons["fuel-contributions"],
+          },
+          {
+            id: "rider-expenses",
+            label: t("nav_rider_expenses") || "Trip Expenses",
+            href: "#/rider-expenses",
+            icon: navSvgIcons["rider-expenses"],
+          },
+          {
+            id: "rider-reviews",
+            label: t("nav_rider_reviews") || "My Reviews",
+            href: "#/rider-reviews",
+            icon: navSvgIcons["rider-reviews"],
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_safety_security") || "SAFETY & SECURITY",
+        items: [
+          {
+            id: "rider-safety",
+            label: t("nav_safety_center") || "Safety Center",
+            href: "#/rider-safety",
+            icon: navSvgIcons["rider-safety"],
+          },
+          {
+            id: "rider-emergency-contacts",
+            label: t("nav_emergency_contacts") || "Emergency Contacts",
+            href: "#/rider-emergency-contacts",
+            icon: navSvgIcons["rider-emergency-contacts"],
+          },
+          {
+            id: "rider-report-incident",
+            label: t("nav_report_incident") || "Report an Incident",
+            href: "#/rider-report-incident",
+            icon: navSvgIcons["rider-report-incident"],
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_account") || "MY ACCOUNT",
+        items: [
+          {
+            id: "profile",
+            label: t("nav_my_profile") || "My Profile",
+            href: "#/profile",
+            icon: navSvgIcons.profile,
+          },
+          {
+            id: "account",
+            label: t("nav_account_settings") || "Settings",
+            href: "#/account",
+            icon: navSvgIcons.account,
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_help_center") || "HELP CENTER",
+        items: [
+          {
+            id: "rider-help-faqs",
+            label: t("nav_help_faqs") || "Help & FAQs",
+            href: "#/rider-help-faqs",
+            icon: navSvgIcons["rider-help-faqs"],
+          },
+          {
+            id: "rider-contact-support",
+            label: t("nav_contact_support") || "Contact Support",
+            href: "#/rider-contact-support",
+            icon: navSvgIcons["rider-contact-support"],
+          },
+        ],
+      },
+    ]
+    : [
+      {
+        groupTitle: t("nav_group_main") || "MAIN",
+        items: [
+          {
+            id: "dashboard",
+            label: t("nav_dashboard") || "Dashboard",
+            href: "#/dashboard",
+            icon: navSvgIcons.dashboard,
+          },
+          {
+            id: "find-ride",
+            label: t("nav_find_ride") || "Find a Ride",
+            href: "#/find-ride",
+            icon: navSvgIcons["find-ride"],
+          },
+          {
+            id: "live-map",
+            label: t("nav_live_map") || "Live Ride Map",
+            href: "#/live-map",
+            icon: navSvgIcons["live-map"],
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_my_journeys") || "MY JOURNEYS",
+        items: [
+          {
+            id: "my-bookings",
+            label: t("nav_my_bookings") || "My Bookings",
+            href: "#/my-bookings",
+            icon: navSvgIcons["my-bookings"],
+          },
+          {
+            id: "upcoming-rides",
+            label: t("nav_upcoming_rides") || "Upcoming Rides",
+            href: "#/upcoming-rides",
+            icon: navSvgIcons["upcoming-rides"],
+          },
+          {
+            id: "ride-history",
+            label: t("nav_ride_history") || "Ride History",
+            href: "#/ride-history",
+            icon: navSvgIcons["ride-history"],
+          },
+          {
+            id: "saved-routes",
+            label: t("nav_saved_routes") || "Saved Routes",
+            href: "#/saved-routes",
+            icon: navSvgIcons["saved-routes"],
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_communication") || "COMMUNICATION",
+        items: [
+          {
+            id: "notifications",
+            label: t("nav_notifications") || "Notifications",
+            href: "#/notifications",
+            icon: navSvgIcons.notifications,
+          },
+          {
+            id: "messages-support",
+            label: t("nav_messages_support") || "Messages & Support",
+            href: "#/messages-support",
+            icon: navSvgIcons["messages-support"],
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_cost_sharing") || "COST SHARING",
+        items: [
+          {
+            id: "my-contributions",
+            label: t("nav_my_contributions") || "My Contributions",
+            href: "#/my-contributions",
+            icon: navSvgIcons["my-contributions"],
+          },
+          {
+            id: "trip-expenses",
+            label: t("nav_trip_expenses") || "Trip Expenses",
+            href: "#/trip-expenses",
+            icon: navSvgIcons["trip-expenses"],
+          },
+          {
+            id: "my-reviews",
+            label: t("nav_my_reviews") || "My Reviews",
+            href: "#/my-reviews",
+            icon: navSvgIcons["my-reviews"],
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_safety_security") || "SAFETY & SECURITY",
+        items: [
+          {
+            id: "safety-center",
+            label: t("nav_safety_center") || "Safety Center",
+            href: "#/safety-center",
+            icon: navSvgIcons["safety-center"],
+          },
+          {
+            id: "emergency-contacts",
+            label: t("nav_emergency_contacts") || "Emergency Contacts",
+            href: "#/emergency-contacts",
+            icon: navSvgIcons["emergency-contacts"],
+          },
+          {
+            id: "report-incident",
+            label: t("nav_report_incident") || "Report an Incident",
+            href: "#/report-incident",
+            icon: navSvgIcons["report-incident"],
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_account") || "MY ACCOUNT",
+        items: [
+          {
+            id: "profile",
+            label: t("nav_my_profile") || "My Profile",
+            href: "#/profile",
+            icon: navSvgIcons.profile,
+          },
+          {
+            id: "student-verification",
+            label: t("nav_student_verification") || "Student Verification",
+            href: "#/student-verification",
+            icon: navSvgIcons["student-verification"],
+          },
+          {
+            id: "account",
+            label: t("nav_account_settings") || "Settings",
+            href: "#/account",
+            icon: navSvgIcons.account,
+          },
+        ],
+      },
+      {
+        groupTitle: t("nav_group_help_center") || "HELP CENTER",
+        items: [
+          {
+            id: "help-faqs",
+            label: t("nav_help_faqs") || "Help & FAQs",
+            href: "#/help-faqs",
+            icon: navSvgIcons["help-faqs"],
+          },
+          {
+            id: "contact-support",
+            label: t("nav_contact_support") || "Contact Support",
+            href: "#/contact-support",
+            icon: navSvgIcons["contact-support"],
+          },
+        ],
+      },
+    ];
 
   return `
-    <div class="user-layout-shell" id="user-layout-shell">
+    <div class="user-layout-shell ${isCollapsed ? 'sidebar-collapsed' : ''} ${isRiderActive ? 'mode-rider' : 'mode-passenger'}" id="user-layout-shell">
       
       <!-- Backdrop for mobile drawer -->
       <div class="user-sidebar-backdrop" id="user-sidebar-backdrop"></div>
 
       <!-- ==============================================
-           LEFT SIDEBAR (Fixed / Sticky Application Nav)
+           LEFT SIDEBAR (Fixed / Collapsible Application Nav)
            ============================================== -->
-      <aside class="user-sidebar" id="user-sidebar">
+      <aside class="user-sidebar ${isCollapsed ? 'collapsed' : ''} ${isRiderActive ? 'rider-mode-sidebar' : ''}" id="user-sidebar" aria-label="${isRiderActive ? 'Rider Navigation' : 'Student Navigation'}">
         
-        <!-- Sidebar Header: Brand & Identity -->
+        <!-- Sidebar Header: Brand & Identity Matching Admin Style -->
         <div class="user-sidebar-header">
-          <a href="#/dashboard" class="user-sidebar-brand">
-            <span class="user-brand-symbol">🏍️</span>
-            <div class="user-brand-text">
-              <span class="user-brand-name">Varsity Chaka</span>
-              <span class="user-brand-tag">Campus Mobility</span>
+          <a href="#/dashboard" class="user-sidebar-brand" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;" title="Varsity Chaka">
+            <div class="brand-icon" style="width: 36px; height: 36px; flex-shrink: 0; background: #ffffff; border: 1.5px solid var(--border-color); padding: 3px; border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06);" title="${getBrandName()}">
+              <img
+                src="${getBrandLogoUrl()}"
+                alt="${getBrandName()}"
+                class="brand-dynamic-logo-img user-brand-logo-img"
+                data-brand-logo-img="true"
+                style="max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain;"
+                onerror="this.src='/images/varsity-chaka-logo.svg'"
+              />
+            </div>
+            <div class="user-sidebar-brand-text">
+              <div class="user-brand-name">
+                Varsity<span style="color: ${isRiderActive ? '#f59e0b' : 'var(--primary)'};">Chaka</span>
+              </div>
+              <span class="badge" style="background-color: ${isRiderActive ? 'rgba(245, 158, 11, 0.15)' : 'rgba(13, 148, 136, 0.15)'}; color: ${isRiderActive ? '#f59e0b' : 'var(--primary)'}; font-size: 0.68rem; padding: 0.1rem 0.45rem; font-weight: 700; width: fit-content;">
+                ${isRiderActive ? (t("dash_mode_rider") + " Captain") : (t("dash_mode_passenger") + " Commuter")}
+              </span>
             </div>
           </a>
 
@@ -132,32 +464,68 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
               <h5 class="user-nav-group-title">${group.groupTitle}</h5>
               <ul class="user-nav-list">
                 ${group.items.map(item => {
-                  const isActive = activeRoute === item.id || 
-                    (item.id === "dashboard" && activeRoute === "dashboard") ||
-                    (item.id === "my-motorcycles" && (activeRoute === "motorcycles" || activeRoute === "my-motorcycles")) ||
-                    (item.id === "become-a-rider" && (activeRoute === "become-rider" || activeRoute === "become-a-rider")) ||
-                    (item.id === "find-ride" && (activeRoute === "find-ride" || activeRoute === "rides/details"));
+    const isActive = activeRoute === item.id ||
+      item.href === `"#/${activeRoute}"` ||
+      (item.id === "dashboard" && activeRoute === "dashboard") ||
+      (item.id === "my-motorcycles" && (activeRoute === "motorcycles" || activeRoute === "my-motorcycles")) ||
+      (item.id === "become-a-rider" && (activeRoute === "become-rider" || activeRoute === "become-a-rider")) ||
+      (item.id === "profile" && activeRoute === "profile") ||
+      (item.id === "account" && activeRoute === "account") ||
+      (item.id === "find-ride" && (activeRoute === "find-ride" || activeRoute === "rides/details"));
 
-                  return `
+    return `
                     <li>
-                      <a href="${item.href}" class="user-nav-link ${isActive ? 'active' : ''}">
+                      <a href="${item.href}" class="user-nav-link ${isActive ? 'active' : ''}" title="${item.label}" data-tooltip="${item.label}">
                         <span class="user-nav-icon">${item.icon}</span>
                         <span class="user-nav-label">${item.label}</span>
                       </a>
                     </li>
                   `;
-                }).join('')}
+  }).join('')}
               </ul>
             </div>
           `).join('')}
         </nav>
 
-        <!-- Sidebar Footer / Logout -->
+        <!-- Sidebar Footer (Global Standardized Two-Button Footer) -->
         <div class="user-sidebar-footer">
-          <button id="user-sidebar-logout-btn" class="user-sidebar-logout-btn">
-            <span class="user-logout-icon">🚪</span>
-            <span>${t("nav_logout") || "Log Out"}</span>
-          </button>
+          <!-- Expanded Footer -->
+          <div class="user-sidebar-footer-full">
+            <a href="#/" class="sidebar-footer-public-btn user-sidebar-public-btn" id="user-sidebar-public-btn" title="${t('admin_public_site') || 'Public Site'}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span>${t('admin_public_site') || 'Public Site'}</span>
+            </a>
+            <button id="user-sidebar-logout-btn" class="sidebar-footer-logout-btn user-sidebar-logout-btn" title="${t('nav_logout') || 'Log Out'}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>${t('nav_logout') || 'Log Out'}</span>
+            </button>
+          </div>
+
+          <!-- Mini Collapsed Footer -->
+          <div class="user-sidebar-footer-mini">
+            <a href="#/" class="sidebar-mini-public-btn user-sidebar-public-btn" title="${t('admin_public_site') || 'Public Site'}" aria-label="${t('admin_public_site') || 'Public Site'}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </a>
+            <button id="user-sidebar-mini-logout-btn" class="sidebar-mini-logout-btn user-sidebar-logout-btn" title="${t('nav_logout') || 'Log Out'}" aria-label="${t('nav_logout') || 'Log Out'}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+            </button>
+          </div>
         </div>
 
       </aside>
@@ -170,8 +538,8 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
         <!-- Top Compact App Header -->
         <header class="user-top-header">
           <div class="user-top-header-left">
-            <!-- Mobile Sidebar Hamburger -->
-            <button id="user-mobile-hamburger" class="user-header-icon-btn user-mobile-toggle" aria-label="Open Sidebar">
+            <!-- Sidebar Hamburger (Matches Enterprise Admin Toggle) -->
+            <button id="user-sidebar-toggle" class="user-sidebar-toggle mobile-toggle" aria-label="Toggle Navigation" title="Toggle Navigation">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="3" y1="12" x2="21" y2="12"></line>
                 <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -180,37 +548,46 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
             </button>
             
             <div class="user-header-page-meta">
-              <h1 class="user-header-page-title">${pageTitle}</h1>
+              <h2 class="user-header-page-title">${pageTitle}</h2>
             </div>
           </div>
 
           <!-- Top Header Right Controls -->
           <div class="user-top-header-right">
             
+            <!-- Prominent Dual Mode Switcher Pill in Top App Header -->
+            <div class="user-header-mode-toggle" id="user-header-mode-toggle" role="group" aria-label="Operational Mode Switcher">
+              <button type="button" class="mode-pill-btn ${currentMode === 'passenger' ? 'active passenger' : ''}" data-mode="passenger" title="Switch to Passenger Commuter Mode">
+                <span>👤</span>
+                <span class="mode-label">${t("dash_mode_passenger") || "Passenger"}</span>
+              </button>
+              <button type="button" class="mode-pill-btn ${currentMode === 'rider' ? 'active rider' : ''}" data-mode="rider" title="${isApprovedRider ? 'Switch to Rider Driver Mode' : 'Rider verification required'}">
+                <span>🏍️</span>
+                <span class="mode-label">${t("dash_mode_rider") || "Rider"}</span>
+                ${!isApprovedRider ? `<span class="mode-lock-icon" title="Rider verification required">🔒</span>` : ''}
+              </button>
+            </div>
+
             <!-- Language Switcher -->
-            <button id="user-lang-toggle-btn" class="user-header-icon-btn user-lang-pill" title="Switch Language / ভাষা পরিবর্তন">
-              <span class="${currentLang === 'bn' ? 'active font-bold text-emerald-400' : ''}">বাং</span>
+            <button id="user-lang-toggle-btn" class="user-header-icon-btn user-lang-pill" title="Switch Language / ভাষা পরিবর্তন" aria-label="Switch Language">
+              <span style="font-size: 0.95rem;">🌐</span>
+              <span class="${currentLang === 'bn' ? 'active font-bold text-emerald-500' : ''}">বাং</span>
               <span class="user-lang-divider">|</span>
-              <span class="${currentLang === 'en' ? 'active font-bold text-emerald-400' : ''}">EN</span>
+              <span class="${currentLang === 'en' ? 'active font-bold text-emerald-500' : ''}">EN</span>
             </button>
 
             <!-- Theme Toggle -->
-            <button id="user-theme-toggle-btn" class="user-header-icon-btn" title="Toggle Theme">
+            <button id="user-theme-toggle-btn" class="user-header-icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
               ${currentTheme === 'dark' ? '☀️' : '🌙'}
             </button>
 
             <!-- Notification Bell Shortcut -->
-            <a href="#/notifications" class="user-header-icon-btn relative" title="${t('nav_notifications') || 'Notifications'}">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <a href="#/notifications" class="user-header-icon-btn relative" title="${t('nav_notifications') || 'Notifications'}" aria-label="Notifications">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                 <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
               </svg>
               <span id="user-header-notif-dot" style="display: none; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #10b981;"></span>
-            </a>
-
-            <!-- Return to Public Site -->
-            <a href="#/" class="user-header-portal-link" title="Visit Public Home">
-              🌐 <span class="user-portal-text">Campus Public Site</span>
             </a>
 
             <!-- ========================================================
@@ -319,16 +696,52 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
  * Initializes sidebar events, drawer toggle, header controls, and profile dropdown
  */
 export function initUserLayoutEvents() {
-  const hamburger = document.getElementById("user-mobile-hamburger");
+  const toggleBtn = document.getElementById("user-sidebar-toggle") || document.getElementById("user-mobile-hamburger");
   const sidebar = document.getElementById("user-sidebar");
+  const layout = document.getElementById("user-layout-shell") || document.querySelector(".user-layout-shell");
   const backdrop = document.getElementById("user-sidebar-backdrop");
   const closeBtn = document.getElementById("user-sidebar-close-btn");
+  const miniLogoutBtn = document.getElementById("user-sidebar-mini-logout-btn");
 
-  const openSidebar = () => {
-    if (sidebar) sidebar.classList.add("open");
-    if (backdrop) backdrop.classList.add("visible");
-    document.body.classList.add("sidebar-locked");
-  };
+  // Restore saved desktop sidebar collapse state
+  const savedCollapsed = localStorage.getItem("varsity_user_sidebar_collapsed");
+  if (savedCollapsed === "true" && window.innerWidth > 860) {
+    if (layout) layout.classList.add("sidebar-collapsed");
+    if (sidebar) sidebar.classList.add("collapsed");
+  }
+
+  // Unified Toggle: Desktop collapsible mini-sidebar (~76px) + Mobile slide-out drawer
+  if (toggleBtn && sidebar) {
+    toggleBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const isMobile = window.innerWidth <= 860;
+      if (isMobile) {
+        const isOpen = sidebar.classList.contains("open");
+        if (isOpen) {
+          sidebar.classList.remove("open");
+          if (backdrop) backdrop.classList.remove("visible");
+          document.body.classList.remove("sidebar-locked");
+        } else {
+          sidebar.classList.add("open");
+          if (backdrop) backdrop.classList.add("visible");
+          document.body.classList.add("sidebar-locked");
+        }
+      } else {
+        const isCurrentlyCollapsed = sidebar.classList.contains("collapsed") || (layout && layout.classList.contains("sidebar-collapsed"));
+        if (!isCurrentlyCollapsed) {
+          sidebar.classList.add("collapsed");
+          if (layout) layout.classList.add("sidebar-collapsed");
+          localStorage.setItem("varsity_user_sidebar_collapsed", "true");
+        } else {
+          sidebar.classList.remove("collapsed");
+          if (layout) layout.classList.remove("sidebar-collapsed");
+          localStorage.setItem("varsity_user_sidebar_collapsed", "false");
+        }
+      }
+    });
+  }
 
   const closeSidebar = () => {
     if (sidebar) sidebar.classList.remove("open");
@@ -336,9 +749,12 @@ export function initUserLayoutEvents() {
     document.body.classList.remove("sidebar-locked");
   };
 
-  if (hamburger) hamburger.addEventListener("click", openSidebar);
   if (closeBtn) closeBtn.addEventListener("click", closeSidebar);
   if (backdrop) backdrop.addEventListener("click", closeSidebar);
+
+  if (miniLogoutBtn) {
+    miniLogoutBtn.addEventListener("click", handleLogout);
+  }
 
   // Language switcher in header
   const langBtn = document.getElementById("user-lang-toggle-btn");
@@ -349,19 +765,71 @@ export function initUserLayoutEvents() {
     });
   }
 
+  const updateThemeUI = (theme) => {
+    if (themeBtn) {
+      themeBtn.innerHTML = theme === "dark" ? "☀️" : "🌙";
+    }
+    const themePill = document.getElementById("dropdown-theme-pill");
+    if (themePill) {
+      const spans = themePill.querySelectorAll("span");
+      if (spans.length >= 2) {
+        if (theme === "dark") {
+          spans[0].classList.remove("active");
+          spans[1].classList.add("active");
+        } else {
+          spans[0].classList.add("active");
+          spans[1].classList.remove("active");
+        }
+      }
+    }
+  };
+
   // Theme switcher in header
   const themeBtn = document.getElementById("user-theme-toggle-btn");
   if (themeBtn) {
     themeBtn.addEventListener("click", () => {
-      toggleTheme();
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
+      const next = toggleTheme();
+      updateThemeUI(next);
     });
   }
 
-  // Logout handler in sidebar
+  // Global themeChanged listener for instant UI sync
+  if (!window._userThemeListenerAttached) {
+    window._userThemeListenerAttached = true;
+    window.addEventListener("themeChanged", (e) => {
+      const th = (e.detail && e.detail.theme) || getTheme();
+      updateThemeUI(th);
+    });
+  }
+
+  // Logout handler in sidebar (both full and mini collapsed)
   const logoutBtn = document.getElementById("user-sidebar-logout-btn");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", handleLogout);
+  }
+  if (miniLogoutBtn) {
+    miniLogoutBtn.addEventListener("click", handleLogout);
+  }
+
+  // Mode switcher pill in top header
+  const headerModeToggle = document.getElementById("user-header-mode-toggle");
+  if (headerModeToggle) {
+    headerModeToggle.querySelectorAll(".mode-pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetMode = btn.getAttribute("data-mode");
+        if (targetMode) {
+          setAppMode(targetMode);
+        }
+      });
+    });
+  }
+
+  // Global listener for appModeChanged to synchronize views
+  if (!window._appModeListenerAttached) {
+    window._appModeListenerAttached = true;
+    window.addEventListener("appModeChanged", () => {
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
   }
 
   // Check unread notifications
@@ -373,7 +841,7 @@ export function initUserLayoutEvents() {
         const dot = document.getElementById("user-header-notif-dot");
         if (dot && unread > 0) dot.style.display = "block";
       })
-      .catch(() => {});
+      .catch(() => { });
   }
 
   // ========================================================
@@ -436,7 +904,10 @@ function initProfileDropdownEvents() {
     modeSwitchBtn.addEventListener("click", () => {
       const user = getUser() || {};
       const role = user.role || 'student';
-      const isApprovedRider = Boolean(user.is_rider || ["rider", "admin", "superadmin", "super_admin"].includes(role));
+      const isApprovedRider = Boolean(
+        (user.is_rider && user.rider_verification_status === "approved") ||
+        ["rider", "admin", "superadmin", "super_admin"].includes(role)
+      );
       const currentMode = getAppMode();
 
       if (currentMode === 'passenger') {
@@ -473,9 +944,20 @@ function initProfileDropdownEvents() {
   // Theme Pill inside Dropdown
   if (themePill) {
     themePill.addEventListener("click", () => {
-      toggleTheme();
+      const nextTheme = toggleTheme();
+      const themeBtn = document.getElementById("user-theme-toggle-btn");
+      if (themeBtn) themeBtn.innerHTML = nextTheme === "dark" ? "☀️" : "🌙";
+      const spans = themePill.querySelectorAll("span");
+      if (spans.length >= 2) {
+        if (nextTheme === "dark") {
+          spans[0].classList.remove("active");
+          spans[1].classList.add("active");
+        } else {
+          spans[0].classList.add("active");
+          spans[1].classList.remove("active");
+        }
+      }
       closeDropdown();
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
   }
 
@@ -488,7 +970,7 @@ function initProfileDropdownEvents() {
 async function handleLogout() {
   try {
     await fetchWithAuth("/api/v1/auth/logout", { method: "POST" });
-  } catch (e) {}
+  } catch (e) { }
   clearAuth();
   window.location.hash = "#/login";
 }

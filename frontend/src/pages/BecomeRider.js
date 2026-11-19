@@ -2,9 +2,50 @@ import { getUser, setAuth, fetchWithAuth, isAuthenticated } from "../utils/auth.
 import { t } from "../utils/i18n.js";
 
 /**
- * Phase 4: Rider Application & BRTA Vetting Flow
- * Premium UI/UX redesigned for Varsity Chaka Student Mobility Platform.
+ * Phase 4: Rider Multi-Step Application Experience
+ * Features:
+ *  - Multi-step application wizard (Step 1: License & ID, Step 2: Motorcycle, Step 3: Review & Submit)
+ *  - Reactive status states: Unverified / Pending / Approved / Rejected / Revoked
+ *  - Real drag-and-drop & file picker with preview and validation
+ *  - Multipart form upload directly to Task 01D-2 backend API
+ *  - Tenant aware, i18n compliant (EN / BN), responsive design
  */
+
+// Application form state stored in memory during active session
+const applicationState = {
+  step: 1,
+  fields: {
+    driving_license_number: "",
+    driving_license_expiry: "",
+    motorcycle_brand: "",
+    motorcycle_model: "",
+    license_plate: "",
+    motorcycle_color: "",
+    motorcycle_cc: "150",
+    registration_number: "",
+  },
+  files: {
+    license_front: null,
+    license_back: null,
+    student_id_card: null,
+    registration_doc: null,
+    motorcycle_photo: null,
+  },
+  previews: {
+    license_front: null,
+    license_back: null,
+    student_id_card: null,
+    registration_doc: null,
+    motorcycle_photo: null,
+  },
+  pledges: {
+    capacity: false,
+    helmet: false,
+    cost: false,
+  },
+  forceReapply: false,
+};
+
 export function renderBecomeRiderPage() {
   const user = getUser();
   if (!isAuthenticated()) {
@@ -19,254 +60,816 @@ export function renderBecomeRiderPage() {
     `;
   }
 
-  const isAlreadyRider = Boolean(user && user.is_rider);
   const university = user?.university_name || "Daffodil International University (DIU)";
+  const status = user?.rider_verification_status || (user?.is_rider ? "approved" : "unverified");
+  const isApproved = Boolean(user?.is_rider && status === "approved");
 
+  // Determine current screen mode
+  if (isApproved) {
+    return renderApprovedView(user, university);
+  }
+  if (status === "pending" && !applicationState.forceReapply) {
+    return renderPendingView(user, university);
+  }
+  if (status === "rejected" && !applicationState.forceReapply) {
+    return renderRejectedView(user, university);
+  }
+  if (status === "revoked" && !applicationState.forceReapply) {
+    return renderRevokedView(user, university);
+  }
+
+  // Pre-fill previously stored values if available from user profile
+  if (!applicationState.fields.driving_license_number && user?.driving_license_number) {
+    applicationState.fields.driving_license_number = user.driving_license_number;
+  }
+  if (!applicationState.fields.driving_license_expiry && user?.driving_license_expiry) {
+    applicationState.fields.driving_license_expiry = user.driving_license_expiry;
+  }
+
+  return renderWizardView(user, university);
+}
+
+// ============================================================================
+// 1. APPROVED RIDER VIEW
+// ============================================================================
+function renderApprovedView(user, university) {
   return `
-    <div class="become-rider-page" style="padding: 1.5rem 0 3.5rem;">
-      <div class="container" style="max-width: 920px; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.5rem;">
+    <div class="become-rider-page" style="padding: 2rem 0 4rem;">
+      <div class="container" style="max-width: 840px; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.5rem;">
         
-        <!-- ========================================================
-             A. PREMIUM HERO SECTION
-             ======================================================== -->
-        <div class="card" style="padding: 1.75rem 2rem; border-radius: 1rem; border-left: 5px solid #10b981; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); position: relative; overflow: hidden;">
-          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.65rem;">
-            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.35rem;">
-              🏍️ ${t("rider_badge_community")}
-            </span>
-            <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #6366f1; font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.35rem;">
-              🏛️ ${university}
-            </span>
-            ${user?.is_verified ? `
-              <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #10b981; font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 9999px;">
-                ✓ ${t("rider_verified_badge")}
+        <!-- Header Hero -->
+        <div class="card" style="padding: 2rem; border-radius: 1rem; border-left: 6px solid #10b981; background: var(--bg-card); box-shadow: 0 6px 20px rgba(0,0,0,0.05);">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
+                ✓ ${t("rider_badge_community")}
               </span>
-            ` : ''}
+              <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #6366f1; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
+                🏛️ ${university}
+              </span>
+            </div>
+            <span class="badge badge-live" style="font-size: 0.72rem; padding: 0.25rem 0.65rem;">Active Vetted Peer</span>
           </div>
 
-          <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.25;">
-            ${isAlreadyRider ? t("rider_already_rider_title") : t("rider_application_title")}
+          <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
+            ${t("rider_already_rider_title")}
           </h1>
-          <p style="color: var(--text-light); font-size: 0.88rem; line-height: 1.5; margin: 0; max-width: 720px;">
-            ${t("rider_application_desc")}
+          <p style="color: var(--text-light); font-size: 0.92rem; margin: 0; line-height: 1.5;">
+            ${t("rider_already_verified_text")}
           </p>
         </div>
 
-        ${
-          isAlreadyRider
-            ? `
-              <!-- Already Verified State -->
-              <div class="card" style="padding: 3rem 2rem; text-align: center; border-radius: 1rem; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);">
-                <div style="width: 4rem; height: 4rem; border-radius: 1rem; background: rgba(16, 185, 129, 0.12); color: #10b981; font-size: 2rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
-                  ✓
-                </div>
-                <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
-                  ${t("rider_already_verified_heading")}
-                </h2>
-                <p style="color: var(--text-light); font-size: 0.9rem; max-width: 520px; margin: 0 auto 1.75rem; line-height: 1.5;">
-                  ${t("rider_already_verified_text")}
-                </p>
-                <div style="display: flex; justify-content: center; gap: 0.85rem; flex-wrap: wrap;">
-                  <a href="#/offer-ride" class="btn btn-primary" style="min-height: 44px; padding: 0.65rem 1.75rem; border-radius: 0.65rem; font-weight: 700;">
-                    ${t("dash_btn_offer_ride")}
-                  </a>
-                  <a href="#/my-motorcycles" class="btn btn-outline" style="min-height: 44px; padding: 0.65rem 1.75rem; border-radius: 0.65rem; font-weight: 700;">
-                    ${t("nav_my_motorcycles")}
-                  </a>
-                </div>
+        <!-- Verified Credentials Details Card -->
+        <div class="card" style="padding: 2rem; border-radius: 1rem; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+          <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0 0 1.25rem; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+            <span>🛡️</span> Verified Campus Credentials
+          </h3>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+            <div style="background: var(--bg-subtle, #f8fafc); padding: 1rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle);">
+              <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">BRTA License #</div>
+              <div style="font-size: 1rem; font-weight: 800; color: var(--text-main); margin-top: 0.25rem;">
+                ${user.driving_license_number || "Verified on file"}
               </div>
-            `
-            : `
-              <!-- Application Alert Notification Box -->
-              <div id="rider-app-alert" style="display: none; padding: 0.9rem 1.25rem; border-radius: 0.65rem; font-size: 0.88rem; font-weight: 600;"></div>
+            </div>
 
-              <!-- ========================================================
-                   B. MULTI-SECTION APPLICATION FORM CARD
-                   ======================================================== -->
-              <div class="card" style="padding: 2rem; border-radius: 1rem; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);">
-                <form id="rider-apply-form" style="display: flex; flex-direction: column; gap: 2rem;">
-                  
-                  <!-- STEP 1: BRTA Driving License Details -->
-                  <div style="display: flex; flex-direction: column; gap: 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1.75rem;">
-                    <div>
-                      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-                        <span class="form-step-badge">${t("rider_badge_step1")}</span>
-                        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0;">
-                          ${t("rider_step1_title")}
-                        </h3>
-                      </div>
-                      <p style="font-size: 0.82rem; color: var(--text-light); margin: 0.2rem 0 0; line-height: 1.4;">
-                        ${t("rider_step1_desc")}
-                      </p>
-                    </div>
-
-                    <div class="offer-grid-two">
-                      <div class="offer-field-group">
-                        <label class="offer-label" for="rider-license-no">
-                          <span>🪪</span>
-                          <span>${t("rider_lbl_license_no")}</span>
-                          <span style="color: #ef4444;">*</span>
-                        </label>
-                        <input type="text" id="rider-license-no" class="offer-input" placeholder="e.g. DK01234567" required autocomplete="off">
-                        <span class="offer-helper">${t("rider_license_hint")}</span>
-                      </div>
-
-                      <div class="offer-field-group">
-                        <label class="offer-label" for="rider-license-expiry">
-                          <span>📅</span>
-                          <span>${t("rider_lbl_license_expiry")}</span>
-                          <span style="color: #ef4444;">*</span>
-                        </label>
-                        <input type="date" id="rider-license-expiry" class="offer-input" required>
-                        <span class="offer-helper">${t("moto_field_expiry_hint") || "Must be valid for campus ride scheduling"}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- STEP 2: Primary Motorcycle Details -->
-                  <div style="display: flex; flex-direction: column; gap: 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1.75rem;">
-                    <div>
-                      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-                        <span class="form-step-badge">${t("rider_badge_step2")}</span>
-                        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0;">
-                          ${t("rider_step2_title")}
-                        </h3>
-                      </div>
-                      <p style="font-size: 0.82rem; color: var(--text-light); margin: 0.2rem 0 0; line-height: 1.4;">
-                        ${t("rider_step2_desc")}
-                      </p>
-                    </div>
-
-                    <!-- Brand & Model -->
-                    <div class="offer-grid-two">
-                      <div class="offer-field-group">
-                        <label class="offer-label" for="rider-moto-brand">
-                          <span>🏷️</span>
-                          <span>${t("rider_lbl_moto_brand")}</span>
-                          <span style="color: #ef4444;">*</span>
-                        </label>
-                        <input type="text" id="rider-moto-brand" class="offer-input" placeholder="e.g. Yamaha, Honda, Suzuki" required autocomplete="off">
-                      </div>
-
-                      <div class="offer-field-group">
-                        <label class="offer-label" for="rider-moto-model">
-                          <span>🏍️</span>
-                          <span>${t("rider_lbl_moto_model")}</span>
-                          <span style="color: #ef4444;">*</span>
-                        </label>
-                        <input type="text" id="rider-moto-model" class="offer-input" placeholder="e.g. FZS V3, CB Hornet 160R" required autocomplete="off">
-                      </div>
-                    </div>
-
-                    <!-- Plate, Color, CC -->
-                    <div class="grid-three-moto">
-                      <div class="offer-field-group">
-                        <label class="offer-label" for="rider-moto-plate">
-                          <span>🔢</span>
-                          <span>${t("rider_lbl_license_plate")}</span>
-                          <span style="color: #ef4444;">*</span>
-                        </label>
-                        <input type="text" id="rider-moto-plate" class="offer-input" placeholder="e.g. Dhaka Metro-La 12-3456" required autocomplete="off">
-                      </div>
-
-                      <div class="offer-field-group">
-                        <label class="offer-label" for="rider-moto-color">
-                          <span>🎨</span>
-                          <span>${t("rider_lbl_moto_color")}</span>
-                          <span style="color: #ef4444;">*</span>
-                        </label>
-                        <input type="text" id="rider-moto-color" class="offer-input" placeholder="e.g. Matte Black" required autocomplete="off">
-                      </div>
-
-                      <div class="offer-field-group">
-                        <label class="offer-label" for="rider-moto-cc">
-                          <span>⚙️</span>
-                          <span>${t("rider_lbl_moto_cc")}</span>
-                        </label>
-                        <input type="number" id="rider-moto-cc" class="offer-input" placeholder="150" min="50" max="500">
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- STEP 3: Safety & Community Commitment Cards -->
-                  <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-                    <div>
-                      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-                        <span class="form-step-badge">${t("rider_badge_step3")}</span>
-                        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0;">
-                          ${t("rider_step3_title")}
-                        </h3>
-                      </div>
-                      <p style="font-size: 0.82rem; color: var(--text-light); margin: 0.2rem 0 0; line-height: 1.4;">
-                        ${t("rider_pledge_card_hint")}
-                      </p>
-                    </div>
-                    
-                    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
-                      
-                      <!-- Commitment 1 -->
-                      <label class="form-commitment-card" for="rider-pledge-capacity">
-                        <input type="checkbox" id="rider-pledge-capacity" required>
-                        <div style="min-width: 0; flex: 1;">
-                          <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); line-height: 1.35;">
-                            🛡️ <strong>${t("rider_pledge_1_bold")}</strong>
-                          </div>
-                          <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.25rem; line-height: 1.4;">
-                            ${t("rider_pledge_1_text")}
-                          </div>
-                        </div>
-                      </label>
-
-                      <!-- Commitment 2 -->
-                      <label class="form-commitment-card" for="rider-pledge-helmet">
-                        <input type="checkbox" id="rider-pledge-helmet" required>
-                        <div style="min-width: 0; flex: 1;">
-                          <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); line-height: 1.35;">
-                            🪖 <strong>${t("rider_pledge_2_bold")}</strong>
-                          </div>
-                          <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.25rem; line-height: 1.4;">
-                            ${t("rider_pledge_2_text")}
-                          </div>
-                        </div>
-                      </label>
-
-                      <!-- Commitment 3 -->
-                      <label class="form-commitment-card" for="rider-pledge-cost">
-                        <input type="checkbox" id="rider-pledge-cost" required>
-                        <div style="min-width: 0; flex: 1;">
-                          <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); line-height: 1.35;">
-                            🤝 <strong>${t("rider_pledge_3_bold")}</strong>
-                          </div>
-                          <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.25rem; line-height: 1.4;">
-                            ${t("rider_pledge_3_text")}
-                          </div>
-                        </div>
-                      </label>
-
-                    </div>
-                  </div>
-
-                  <!-- ACTION AREA FOOTER -->
-                  <div class="offer-footer-actions" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 1px solid var(--border-subtle); padding-top: 1.5rem; margin-top: 0.5rem;">
-                    <a href="#/dashboard" class="btn btn-outline" style="min-height: 44px; padding: 0.65rem 1.35rem; font-size: 0.88rem; font-weight: 700; border-radius: 0.65rem; text-decoration: none;">
-                      &larr; ${t("btn_cancel")}
-                    </a>
-                    <button type="submit" id="rider-submit-btn" class="btn btn-primary" style="min-height: 44px; padding: 0.75rem 2.25rem; font-size: 0.92rem; font-weight: 700; border-radius: 0.65rem; background: linear-gradient(135deg, #10b981 0%, #0f766e 100%); border: none; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); cursor: pointer;">
-                      ${t("rider_btn_submit_application")}
-                    </button>
-                  </div>
-
-                </form>
+            <div style="background: var(--bg-subtle, #f8fafc); padding: 1rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle);">
+              <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">License Expiry</div>
+              <div style="font-size: 1rem; font-weight: 800; color: var(--text-main); margin-top: 0.25rem;">
+                ${user.driving_license_expiry || "Active"}
               </div>
-            `
-        }
+            </div>
+
+            <div style="background: var(--bg-subtle, #f8fafc); padding: 1rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle);">
+              <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Student ID Vetting</div>
+              <div style="font-size: 1rem; font-weight: 800; color: #10b981; margin-top: 0.25rem; display: flex; align-items: center; gap: 0.35rem;">
+                <span>✓</span> Verified Institutional ID
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="#/offer-ride" class="btn btn-primary" style="padding: 0.75rem 1.75rem; font-weight: 700; border-radius: 0.65rem;">
+              🏍️ ${t("dash_btn_offer_ride")}
+            </a>
+            <a href="#/my-motorcycles" class="btn btn-outline" style="padding: 0.75rem 1.5rem; font-weight: 700; border-radius: 0.65rem;">
+              📋 ${t("nav_my_motorcycles")}
+            </a>
+            <a href="#/dashboard" class="btn btn-outline" style="padding: 0.75rem 1.5rem; font-weight: 700; border-radius: 0.65rem;">
+              🏠 ${t("nav_dashboard")}
+            </a>
+          </div>
+        </div>
 
       </div>
     </div>
   `;
 }
 
+// ============================================================================
+// 2. PENDING REVIEW VIEW (WITH STATUS TRACKER)
+// ============================================================================
+function renderPendingView(user, university) {
+  const appliedDate = user.rider_applied_at ? new Date(user.rider_applied_at).toLocaleDateString() : "Recently Submitted";
+
+  return `
+    <div class="become-rider-page" style="padding: 2rem 0 4rem;">
+      <div class="container" style="max-width: 840px; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Pending Banner -->
+        <div class="card" style="padding: 2rem; border-radius: 1rem; border-left: 6px solid #f59e0b; background: var(--bg-card); box-shadow: 0 6px 20px rgba(0,0,0,0.05);">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #d97706; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
+                ⏳ ${t("rider_status_pending_title")}
+              </span>
+              <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #6366f1; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
+                🏛️ ${university}
+              </span>
+            </div>
+            <button id="btn-refresh-status" class="btn btn-outline btn-sm" style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem;">
+              🔄 ${t("rider_btn_refresh_status")}
+            </button>
+          </div>
+
+          <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
+            ${t("rider_status_pending_title")}
+          </h1>
+          <p style="color: var(--text-light); font-size: 0.92rem; margin: 0; line-height: 1.5;">
+            ${t("rider_status_pending_desc")}
+          </p>
+        </div>
+
+        <!-- 3-Step Review Progress Tracker -->
+        <div class="card" style="padding: 2rem; border-radius: 1rem; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+          <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0 0 1.5rem; color: var(--text-main);">
+            Verification Lifecycle Tracker
+          </h3>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; position: relative; margin: 1rem 0 2rem; gap: 0.5rem;">
+            <!-- Connector line -->
+            <div style="position: absolute; top: 1.25rem; left: 15%; right: 15%; height: 3px; background: #e2e8f0; z-index: 1;"></div>
+            <div style="position: absolute; top: 1.25rem; left: 15%; width: 35%; height: 3px; background: #10b981; z-index: 2;"></div>
+
+            <!-- Step 1 -->
+            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; z-index: 3; flex: 1;">
+              <div style="width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #10b981; color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; box-shadow: 0 0 0 4px #d1fae5;">
+                ✓
+              </div>
+              <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); margin-top: 0.5rem;">
+                ${t("rider_status_step_submitted")}
+              </div>
+              <div style="font-size: 0.75rem; color: var(--text-light);">${appliedDate}</div>
+            </div>
+
+            <!-- Step 2 -->
+            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; z-index: 3; flex: 1;">
+              <div style="width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #f59e0b; color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; box-shadow: 0 0 0 4px #fef3c7; animation: pulse 2s infinite;">
+                🔍
+              </div>
+              <div style="font-size: 0.85rem; font-weight: 700; color: #d97706; margin-top: 0.5rem;">
+                ${t("rider_status_step_review")}
+              </div>
+              <div style="font-size: 0.75rem; color: var(--text-light);">Campus Admin Desk</div>
+            </div>
+
+            <!-- Step 3 -->
+            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; z-index: 3; flex: 1;">
+              <div style="width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #e2e8f0; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem;">
+                3
+              </div>
+              <div style="font-size: 0.85rem; font-weight: 700; color: #94a3b8; margin-top: 0.5rem;">
+                ${t("rider_status_step_decision")}
+              </div>
+              <div style="font-size: 0.75rem; color: var(--text-light);">Rider Enabled</div>
+            </div>
+          </div>
+
+          <!-- Notice banner -->
+          <div style="background: rgba(245, 158, 11, 0.08); border-left: 4px solid #f59e0b; padding: 1rem 1.25rem; border-radius: 0.5rem; font-size: 0.86rem; color: var(--text-main); line-height: 1.5;">
+            ℹ️ <strong>${t("rider_status_eta_notice")}</strong> Once approved, you will receive an in-app notification and your rider dashboard will automatically unlock.
+          </div>
+
+          <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="#/dashboard" class="btn btn-outline" style="padding: 0.65rem 1.5rem; font-weight: 700; border-radius: 0.65rem;">
+              ← Back to Passenger Dashboard
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 3. REJECTED RIDER VIEW
+// ============================================================================
+function renderRejectedView(user, university) {
+  const reason = user.rider_rejection_reason || "The uploaded documents were unclear or did not meet campus safety standards.";
+
+  return `
+    <div class="become-rider-page" style="padding: 2rem 0 4rem;">
+      <div class="container" style="max-width: 840px; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Rejection Header -->
+        <div class="card" style="padding: 2rem; border-radius: 1rem; border-left: 6px solid #ef4444; background: var(--bg-card); box-shadow: 0 6px 20px rgba(0,0,0,0.05);">
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+            <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #dc2626; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
+              ⚠️ ${t("rider_status_rejected_title")}
+            </span>
+            <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #6366f1; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
+              🏛️ ${university}
+            </span>
+          </div>
+
+          <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
+            ${t("rider_status_rejected_title")}
+          </h1>
+          <p style="color: var(--text-light); font-size: 0.92rem; margin: 0; line-height: 1.5;">
+            ${t("rider_status_rejected_desc")}
+          </p>
+        </div>
+
+        <!-- Rejection Detail Card -->
+        <div class="card" style="padding: 2rem; border-radius: 1rem; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+          <div style="background: rgba(239, 68, 68, 0.08); border: 1.5px solid rgba(239, 68, 68, 0.25); border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1.75rem;">
+            <div style="font-size: 0.82rem; font-weight: 800; text-transform: uppercase; color: #dc2626; margin-bottom: 0.35rem;">
+              ${t("rider_status_rejection_reason_label")}
+            </div>
+            <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); line-height: 1.5;">
+              "${reason}"
+            </div>
+          </div>
+
+          <p style="font-size: 0.88rem; color: var(--text-light); line-height: 1.6; margin-bottom: 1.75rem;">
+            You may correct the noted discrepancies and resubmit your rider verification application. Please ensure all newly photographed documents are sharp, well-lit, and unexpired.
+          </p>
+
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <button id="btn-reapply-rider" class="btn btn-primary" style="padding: 0.75rem 2rem; font-weight: 700; border-radius: 0.65rem; background: linear-gradient(135deg, #10b981 0%, #0f766e 100%);">
+              📝 ${t("rider_btn_reapply")}
+            </button>
+            <a href="#/dashboard" class="btn btn-outline" style="padding: 0.75rem 1.5rem; font-weight: 700; border-radius: 0.65rem;">
+              ← ${t("nav_dashboard")}
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 4. REVOKED RIDER VIEW
+// ============================================================================
+function renderRevokedView(user, university) {
+  const reason = user.rider_rejection_reason || "Violation of campus rider safety charter or administrative policy.";
+
+  return `
+    <div class="become-rider-page" style="padding: 2rem 0 4rem;">
+      <div class="container" style="max-width: 840px; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <div class="card" style="padding: 2rem; border-radius: 1rem; border-left: 6px solid #6b7280; background: var(--bg-card); box-shadow: 0 6px 20px rgba(0,0,0,0.05);">
+          <span class="badge" style="background: rgba(107, 114, 128, 0.15); color: #374151; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px; margin-bottom: 0.75rem; display: inline-block;">
+            🚫 ${t("rider_status_revoked_title")}
+          </span>
+
+          <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
+            ${t("rider_status_revoked_title")}
+          </h1>
+          <p style="color: var(--text-light); font-size: 0.92rem; margin: 0; line-height: 1.5;">
+            ${t("rider_status_revoked_desc")}
+          </p>
+        </div>
+
+        <div class="card" style="padding: 2rem; border-radius: 1rem; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+          <div style="background: rgba(107, 114, 128, 0.1); border: 1px solid #d1d5db; border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem;">
+              Administrative Notice
+            </div>
+            <div style="font-size: 0.95rem; color: var(--text-main); font-weight: 600;">
+              ${reason}
+            </div>
+          </div>
+
+          <p style="font-size: 0.88rem; color: var(--text-light); margin-bottom: 1.5rem;">
+            If you believe this revocation was made in error or if your license has since been renewed, please visit your campus transport liaison officer or contact university safety support.
+          </p>
+
+          <a href="#/dashboard" class="btn btn-outline" style="padding: 0.65rem 1.5rem; font-weight: 700; border-radius: 0.65rem;">
+            ← Return to Dashboard
+          </a>
+        </div>
+
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 5. THE 3-STEP WIZARD VIEW
+// ============================================================================
+function renderWizardView(user, university) {
+  const currentStep = applicationState.step;
+  const f = applicationState.fields;
+
+  return `
+    <div class="become-rider-page" style="padding: 1.5rem 0 3.5rem;">
+      <div class="container" style="max-width: 920px; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Hero Header Card -->
+        <div class="card" style="padding: 1.75rem 2rem; border-radius: 1rem; border-left: 5px solid #10b981; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);">
+          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.65rem;">
+            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+              🏍️ ${t("rider_badge_community")}
+            </span>
+            <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #6366f1; font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+              🏛️ ${university}
+            </span>
+          </div>
+
+          <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.25;">
+            ${t("rider_application_title")}
+          </h1>
+          <p style="color: var(--text-light); font-size: 0.88rem; line-height: 1.5; margin: 0; max-width: 720px;">
+            ${t("rider_application_desc")}
+          </p>
+        </div>
+
+        <!-- Wizard Stepper Navigation -->
+        <div class="card" style="padding: 1rem 1.5rem; border-radius: 0.85rem; background: var(--bg-card); box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+            
+            <!-- Step 1 Tab -->
+            <div class="wizard-step-tab ${currentStep === 1 ? 'active' : (currentStep > 1 ? 'completed' : '')}" data-step="1" style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; flex: 1; min-width: 180px;">
+              <div style="width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; background: ${currentStep === 1 ? '#10b981' : (currentStep > 1 ? '#059669' : '#e2e8f0')}; color: ${currentStep >= 1 && currentStep !== 0 ? '#ffffff' : '#64748b'};">
+                ${currentStep > 1 ? '✓' : '1'}
+              </div>
+              <div>
+                <div style="font-size: 0.85rem; font-weight: 700; color: ${currentStep === 1 ? 'var(--text-main)' : 'var(--text-light)'};">
+                  ${t("rider_step1_tab")}
+                </div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">License &amp; ID Scan</div>
+              </div>
+            </div>
+
+            <!-- Arrow -->
+            <div style="color: var(--border-subtle); font-size: 1.2rem; display: none;">→</div>
+
+            <!-- Step 2 Tab -->
+            <div class="wizard-step-tab ${currentStep === 2 ? 'active' : (currentStep > 2 ? 'completed' : '')}" data-step="2" style="display: flex; align-items: center; gap: 0.6rem; cursor: ${currentStep >= 2 ? 'pointer' : 'default'}; flex: 1; min-width: 180px;">
+              <div style="width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; background: ${currentStep === 2 ? '#10b981' : (currentStep > 2 ? '#059669' : '#e2e8f0')}; color: ${currentStep >= 2 ? '#ffffff' : '#64748b'};">
+                ${currentStep > 2 ? '✓' : '2'}
+              </div>
+              <div>
+                <div style="font-size: 0.85rem; font-weight: 700; color: ${currentStep === 2 ? 'var(--text-main)' : 'var(--text-light)'};">
+                  ${t("rider_step2_tab")}
+                </div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Motorcycle &amp; Plate</div>
+              </div>
+            </div>
+
+            <!-- Arrow -->
+            <div style="color: var(--border-subtle); font-size: 1.2rem; display: none;">→</div>
+
+            <!-- Step 3 Tab -->
+            <div class="wizard-step-tab ${currentStep === 3 ? 'active' : ''}" data-step="3" style="display: flex; align-items: center; gap: 0.6rem; cursor: ${currentStep === 3 ? 'pointer' : 'default'}; flex: 1; min-width: 180px;">
+              <div style="width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; background: ${currentStep === 3 ? '#10b981' : '#e2e8f0'}; color: ${currentStep === 3 ? '#ffffff' : '#64748b'};">
+                3
+              </div>
+              <div>
+                <div style="font-size: 0.85rem; font-weight: 700; color: ${currentStep === 3 ? 'var(--text-main)' : 'var(--text-light)'};">
+                  ${t("rider_step3_tab")}
+                </div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Pledges &amp; Submit</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Alert Notification Box -->
+        <div id="rider-app-alert" style="display: none; padding: 0.9rem 1.25rem; border-radius: 0.65rem; font-size: 0.88rem; font-weight: 600;"></div>
+
+        <!-- Main Form Card Container -->
+        <div class="card" style="padding: 2rem; border-radius: 1rem; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);">
+          <form id="rider-apply-form" novalidate>
+            
+            <!-- ========================================================
+                 STEP 1: PERSONAL & DRIVING LICENSE INFORMATION
+                 ======================================================== -->
+            <div id="step-pane-1" style="${currentStep === 1 ? 'display: block;' : 'display: none;'}">
+              <div style="margin-bottom: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                  <span class="form-step-badge">${t("rider_badge_step1")}</span>
+                  <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin: 0;">
+                    ${t("rider_step1_title")}
+                  </h3>
+                </div>
+                <p style="font-size: 0.84rem; color: var(--text-light); margin: 0.2rem 0 0; line-height: 1.45;">
+                  ${t("rider_step1_desc")}
+                </p>
+              </div>
+
+              <!-- Applicant identity confirmation -->
+              <div style="background: var(--bg-subtle, #f8fafc); border: 1px solid var(--border-subtle); border-radius: 0.75rem; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+                <div>
+                  <div style="font-size: 0.75rem; color: var(--text-light); font-weight: 700; text-transform: uppercase;">Applicant Account</div>
+                  <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-main);">${user.full_name || "Student"}</div>
+                  <div style="font-size: 0.8rem; color: var(--text-muted);">${user.email} &bull; ID: ${user.student_id || "Registered"}</div>
+                </div>
+                <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+                  Tenant: ${university}
+                </span>
+              </div>
+
+              <!-- License Number & Expiry Date Inputs -->
+              <div class="offer-grid-two" style="margin-bottom: 1.75rem;">
+                <div class="offer-field-group">
+                  <label class="offer-label" for="rider-license-no">
+                    <span>🪪</span>
+                    <span>${t("rider_lbl_license_no")}</span>
+                    <span style="color: #ef4444;">*</span>
+                  </label>
+                  <input type="text" id="rider-license-no" class="offer-input" placeholder="e.g. DK01234567" value="${f.driving_license_number}" required autocomplete="off">
+                  <span class="offer-helper">${t("rider_license_hint")}</span>
+                </div>
+
+                <div class="offer-field-group">
+                  <label class="offer-label" for="rider-license-expiry">
+                    <span>📅</span>
+                    <span>${t("rider_lbl_license_expiry")}</span>
+                    <span style="color: #ef4444;">*</span>
+                  </label>
+                  <input type="date" id="rider-license-expiry" class="offer-input" value="${f.driving_license_expiry}" required>
+                  <span class="offer-helper">${t("moto_field_expiry_hint") || "Must be valid for campus ride scheduling"}</span>
+                </div>
+              </div>
+
+              <!-- Mandatory Document Uploads Header -->
+              <div style="margin-bottom: 1rem;">
+                <h4 style="font-size: 1rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
+                  Mandatory Verification Documents
+                </h4>
+                <p style="font-size: 0.8rem; color: var(--text-light); margin: 0;">
+                  Upload clean, high-resolution scans or photos of your government and campus credentials.
+                </p>
+              </div>
+
+              <!-- File Upload Grid -->
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+                
+                <!-- Upload 1: License Front -->
+                ${renderFileUploadCard("license_front", t("rider_lbl_license_front"), true, "🪪")}
+
+                <!-- Upload 2: License Back -->
+                ${renderFileUploadCard("license_back", t("rider_lbl_license_back"), true, "🔄")}
+
+                <!-- Upload 3: Student ID Card -->
+                ${renderFileUploadCard("student_id_card", t("rider_lbl_student_id"), true, "🎓")}
+
+              </div>
+
+              <!-- Step 1 Navigation Actions -->
+              <div style="display: flex; justify-content: flex-end; border-top: 1px solid var(--border-subtle); padding-top: 1.5rem;">
+                <button type="button" id="btn-next-step-1" class="btn btn-primary" style="padding: 0.75rem 2rem; font-weight: 700; border-radius: 0.65rem; background: linear-gradient(135deg, #10b981 0%, #0f766e 100%);">
+                  ${t("rider_btn_next")}
+                </button>
+              </div>
+            </div>
+
+            <!-- ========================================================
+                 STEP 2: MOTORCYCLE INFORMATION
+                 ======================================================== -->
+            <div id="step-pane-2" style="${currentStep === 2 ? 'display: block;' : 'display: none;'}">
+              <div style="margin-bottom: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                  <span class="form-step-badge">${t("rider_badge_step2")}</span>
+                  <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin: 0;">
+                    ${t("rider_step2_title")}
+                  </h3>
+                </div>
+                <p style="font-size: 0.84rem; color: var(--text-light); margin: 0.2rem 0 0; line-height: 1.45;">
+                  ${t("rider_step2_desc")}
+                </p>
+              </div>
+
+              <!-- Brand & Model -->
+              <div class="offer-grid-two" style="margin-bottom: 1.25rem;">
+                <div class="offer-field-group">
+                  <label class="offer-label" for="rider-moto-brand">
+                    <span>🏷️</span>
+                    <span>${t("rider_lbl_moto_brand")}</span>
+                    <span style="color: #ef4444;">*</span>
+                  </label>
+                  <input type="text" id="rider-moto-brand" class="offer-input" placeholder="e.g. Yamaha, Honda, Suzuki" value="${f.motorcycle_brand}" required autocomplete="off">
+                </div>
+
+                <div class="offer-field-group">
+                  <label class="offer-label" for="rider-moto-model">
+                    <span>🏍️</span>
+                    <span>${t("rider_lbl_moto_model")}</span>
+                    <span style="color: #ef4444;">*</span>
+                  </label>
+                  <input type="text" id="rider-moto-model" class="offer-input" placeholder="e.g. FZS V3, CB Hornet 160R" value="${f.motorcycle_model}" required autocomplete="off">
+                </div>
+              </div>
+
+              <!-- Plate, Color, CC, Reg # -->
+              <div class="grid-three-moto" style="margin-bottom: 1.5rem;">
+                <div class="offer-field-group">
+                  <label class="offer-label" for="rider-moto-plate">
+                    <span>🔢</span>
+                    <span>${t("rider_lbl_license_plate")}</span>
+                    <span style="color: #ef4444;">*</span>
+                  </label>
+                  <input type="text" id="rider-moto-plate" class="offer-input" placeholder="e.g. Dhaka Metro-La 12-3456" value="${f.license_plate}" required autocomplete="off">
+                </div>
+
+                <div class="offer-field-group">
+                  <label class="offer-label" for="rider-moto-color">
+                    <span>🎨</span>
+                    <span>${t("rider_lbl_moto_color")}</span>
+                    <span style="color: #ef4444;">*</span>
+                  </label>
+                  <input type="text" id="rider-moto-color" class="offer-input" placeholder="e.g. Matte Black" value="${f.motorcycle_color}" required autocomplete="off">
+                </div>
+
+                <div class="offer-field-group">
+                  <label class="offer-label" for="rider-moto-cc">
+                    <span>⚙️</span>
+                    <span>${t("rider_lbl_moto_cc")}</span>
+                  </label>
+                  <input type="number" id="rider-moto-cc" class="offer-input" placeholder="150" min="50" max="500" value="${f.motorcycle_cc}">
+                </div>
+              </div>
+
+              <div class="offer-field-group" style="margin-bottom: 1.75rem;">
+                <label class="offer-label" for="rider-moto-reg">
+                  <span>📄</span>
+                  <span>${t("rider_lbl_reg_no")}</span>
+                </label>
+                <input type="text" id="rider-moto-reg" class="offer-input" placeholder="e.g. REG-DH-98214" value="${f.registration_number}" autocomplete="off">
+                <span class="offer-helper">${t("rider_reg_no_hint")}</span>
+              </div>
+
+              <!-- Optional Vehicle Documents Upload -->
+              <div style="margin-bottom: 1rem;">
+                <h4 style="font-size: 1rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
+                  Vehicle Registration &amp; Photos (Optional)
+                </h4>
+                <p style="font-size: 0.8rem; color: var(--text-light); margin: 0;">
+                  Providing your BRTA registration document accelerates administrative verification approval.
+                </p>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+                ${renderFileUploadCard("registration_doc", t("rider_lbl_reg_doc"), false, "📑")}
+                ${renderFileUploadCard("motorcycle_photo", t("rider_lbl_moto_photo"), false, "📸")}
+              </div>
+
+              <!-- Step 2 Navigation Actions -->
+              <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 1.5rem;">
+                <button type="button" id="btn-back-step-2" class="btn btn-outline" style="padding: 0.75rem 1.5rem; font-weight: 700; border-radius: 0.65rem;">
+                  ${t("rider_btn_prev")}
+                </button>
+                <button type="button" id="btn-next-step-2" class="btn btn-primary" style="padding: 0.75rem 2rem; font-weight: 700; border-radius: 0.65rem; background: linear-gradient(135deg, #10b981 0%, #0f766e 100%);">
+                  ${t("rider_btn_next")}
+                </button>
+              </div>
+            </div>
+
+            <!-- ========================================================
+                 STEP 3: REVIEW & COMMITMENT CONFIRMATION
+                 ======================================================== -->
+            <div id="step-pane-3" style="${currentStep === 3 ? 'display: block;' : 'display: none;'}">
+              <div style="margin-bottom: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                  <span class="form-step-badge">${t("rider_badge_step3")}</span>
+                  <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin: 0;">
+                    ${t("rider_step3_title")}
+                  </h3>
+                </div>
+                <p style="font-size: 0.84rem; color: var(--text-light); margin: 0.2rem 0 0; line-height: 1.45;">
+                  Carefully review your application information and accept the campus commuter safety charter before final submission.
+                </p>
+              </div>
+
+              <!-- Summary Card 1: Details Preview -->
+              <div style="background: var(--bg-subtle, #f8fafc); border: 1px solid var(--border-subtle); border-radius: 0.85rem; padding: 1.5rem; margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem;">
+                  <h4 style="font-size: 1rem; font-weight: 800; margin: 0; color: var(--text-main);">
+                    ${t("rider_review_summary")}
+                  </h4>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <button type="button" id="btn-edit-step1" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.65rem;">
+                      ✏️ Edit Step 1
+                    </button>
+                    <button type="button" id="btn-edit-step2" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.65rem;">
+                      ✏️ Edit Step 2
+                    </button>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                  <div>
+                    <span style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">BRTA License #</span>
+                    <div id="review-license-no" style="font-size: 0.95rem; font-weight: 700; color: var(--text-main);">-</div>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">License Expiry</span>
+                    <div id="review-license-expiry" style="font-size: 0.95rem; font-weight: 700; color: var(--text-main);">-</div>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Motorcycle</span>
+                    <div id="review-moto-name" style="font-size: 0.95rem; font-weight: 700; color: var(--text-main);">-</div>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">License Plate</span>
+                    <div id="review-moto-plate" style="font-size: 0.95rem; font-weight: 700; color: var(--text-main);">-</div>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Color &amp; CC</span>
+                    <div id="review-moto-details" style="font-size: 0.95rem; font-weight: 700; color: var(--text-main);">-</div>
+                  </div>
+                  <div>
+                    <span style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Registration #</span>
+                    <div id="review-moto-reg" style="font-size: 0.95rem; font-weight: 700; color: var(--text-main);">-</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Summary Card 2: Attached Documents -->
+              <div style="background: var(--bg-subtle, #f8fafc); border: 1px solid var(--border-subtle); border-radius: 0.85rem; padding: 1.5rem; margin-bottom: 1.5rem;">
+                <h4 style="font-size: 0.95rem; font-weight: 800; margin: 0 0 0.85rem; color: var(--text-main);">
+                  ${t("rider_review_docs")}
+                </h4>
+                <div id="review-docs-list" style="display: flex; flex-direction: column; gap: 0.65rem;">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+
+              <!-- Pledges Checkboxes -->
+              <div style="display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 2rem;">
+                <label class="form-commitment-card" for="rider-pledge-capacity" style="cursor: pointer;">
+                  <input type="checkbox" id="rider-pledge-capacity" required>
+                  <div style="min-width: 0; flex: 1;">
+                    <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">
+                      🛡️ <strong>${t("rider_pledge_1_bold")}</strong>
+                    </div>
+                    <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.2rem;">
+                      ${t("rider_pledge_1_text")}
+                    </div>
+                  </div>
+                </label>
+
+                <label class="form-commitment-card" for="rider-pledge-helmet" style="cursor: pointer;">
+                  <input type="checkbox" id="rider-pledge-helmet" required>
+                  <div style="min-width: 0; flex: 1;">
+                    <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">
+                      🪖 <strong>${t("rider_pledge_2_bold")}</strong>
+                    </div>
+                    <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.2rem;">
+                      ${t("rider_pledge_2_text")}
+                    </div>
+                  </div>
+                </label>
+
+                <label class="form-commitment-card" for="rider-pledge-cost" style="cursor: pointer;">
+                  <input type="checkbox" id="rider-pledge-cost" required>
+                  <div style="min-width: 0; flex: 1;">
+                    <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">
+                      🤝 <strong>${t("rider_pledge_3_bold")}</strong>
+                    </div>
+                    <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.2rem;">
+                      ${t("rider_pledge_3_text")}
+                    </div>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Step 3 Navigation Actions -->
+              <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 1.5rem;">
+                <button type="button" id="btn-back-step-3" class="btn btn-outline" style="padding: 0.75rem 1.5rem; font-weight: 700; border-radius: 0.65rem;">
+                  ${t("rider_btn_prev")}
+                </button>
+                <button type="submit" id="rider-submit-btn" class="btn btn-primary" style="padding: 0.75rem 2.5rem; font-weight: 800; border-radius: 0.65rem; background: linear-gradient(135deg, #10b981 0%, #0f766e 100%); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);">
+                  ${t("rider_btn_submit_application")}
+                </button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+  `;
+}
+
+// Helper to render individual file dropzone cards
+function renderFileUploadCard(id, label, isRequired, icon) {
+  const currentFile = applicationState.files[id];
+  const previewUrl = applicationState.previews[id];
+
+  return `
+    <div class="file-upload-wrapper" id="wrapper-${id}" style="display: flex; flex-direction: column; gap: 0.4rem;">
+      <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; justify-content: space-between;">
+        <span>${icon} ${label}</span>
+        ${isRequired ? '<span style="color: #ef4444; font-size: 0.8rem;">* Required</span>' : '<span style="color: var(--text-muted); font-size: 0.75rem;">Optional</span>'}
+      </label>
+
+      <div class="auth-upload-card drop-zone" id="dropzone-${id}" data-target="${id}" style="min-height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 1rem; border: 2px dashed ${currentFile ? '#10b981' : '#cbd5e1'}; background: ${currentFile ? 'rgba(16, 185, 129, 0.04)' : 'rgba(248, 250, 252, 0.8)'};">
+        <input type="file" id="input-${id}" name="${id}" accept=".jpg,.jpeg,.png,.pdf" style="display: none;">
+        
+        <div id="content-empty-${id}" style="${currentFile ? 'display: none;' : 'display: flex; flex-direction: column; align-items: center;'}">
+          <div class="auth-upload-icon" style="font-size: 1.25rem;">
+            ${icon}
+          </div>
+          <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.2rem;">
+            ${t("rider_file_drop_hint") || "Click to browse or drag & drop"}
+          </div>
+          <div style="font-size: 0.72rem; color: var(--text-muted);">
+            JPG, PNG, PDF (Max 10MB)
+          </div>
+        </div>
+
+        <div id="content-selected-${id}" style="${currentFile ? 'display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 100%;' : 'display: none;'}">
+          ${previewUrl && previewUrl.startsWith("data:image") ? `
+            <img src="${previewUrl}" alt="Preview" style="max-height: 65px; border-radius: 0.4rem; object-fit: contain; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+          ` : `
+            <div style="font-size: 2rem;">📄</div>
+          `}
+          <div style="text-align: center; width: 100%;">
+            <div id="filename-${id}" style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; margin: 0 auto;">
+              ${currentFile ? currentFile.name : ""}
+            </div>
+            <div id="filesize-${id}" style="font-size: 0.72rem; color: #10b981; font-weight: 600;">
+              ${currentFile ? formatFileSize(currentFile.size) : ""} &bull; Ready
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm btn-clear-file" data-target="${id}" style="font-size: 0.72rem; padding: 0.2rem 0.6rem; border-color: #cbd5e1;">
+            ✕ Remove
+          </button>
+        </div>
+      </div>
+      
+      <div id="error-${id}" style="display: none; font-size: 0.75rem; color: #ef4444; font-weight: 600;"></div>
+    </div>
+  `;
+}
+
+function formatFileSize(bytes) {
+  if (!bytes) return "0 B";
+  const k = 1024;
+  const sizes = ["B", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+}
+
+// ============================================================================
+// 6. EVENT ATTACHMENT & REACTIVE LOGIC
+// ============================================================================
 export function initBecomeRiderEvents() {
+  const user = getUser();
+  if (!isAuthenticated()) return;
+
+  // Refresh status button
+  const refreshBtn = document.getElementById("btn-refresh-status");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", async () => {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "Checking...";
+      try {
+        const res = await fetchWithAuth("/api/v1/users/profile");
+        if (res.ok) {
+          const freshUser = await res.json();
+          setAuth(null, freshUser);
+          window.location.reload();
+        }
+      } catch (e) {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "Refresh Status";
+      }
+    });
+  }
+
+  // Reapply button in rejected view
+  const reapplyBtn = document.getElementById("btn-reapply-rider");
+  if (reapplyBtn) {
+    reapplyBtn.addEventListener("click", () => {
+      applicationState.forceReapply = true;
+      applicationState.step = 1;
+      const app = document.querySelector("#app");
+      if (app) {
+        app.innerHTML = renderBecomeRiderPage();
+        initBecomeRiderEvents();
+      }
+    });
+  }
+
   const form = document.getElementById("rider-apply-form");
   if (!form) return;
 
@@ -275,53 +878,575 @@ export function initBecomeRiderEvents() {
     if (!alertBox) return;
     alertBox.style.display = "block";
     alertBox.style.background = isError ? "rgba(239, 68, 68, 0.12)" : "rgba(16, 185, 129, 0.12)";
-    alertBox.style.color = isError ? "#ef4444" : "#10b981";
+    alertBox.style.color = isError ? "#dc2626" : "#10b981";
     alertBox.style.border = `1.5px solid ${isError ? "rgba(239, 68, 68, 0.3)" : "rgba(16, 185, 129, 0.3)"}`;
     alertBox.textContent = msg;
-    window.scrollTo({ top: 80, behavior: "smooth" });
+    window.scrollTo({ top: 120, behavior: "smooth" });
   };
 
+  // Wire file upload inputs and dropzones
+  setupFileUploadHandlers();
+
+  // Step navigation buttons
+  const btnNext1 = document.getElementById("btn-next-step-1");
+  if (btnNext1) {
+    btnNext1.addEventListener("click", () => {
+      if (validateStep1()) {
+        saveStep1Fields();
+        applicationState.step = 2;
+        switchStep(2);
+      }
+    });
+  }
+
+  const btnBack2 = document.getElementById("btn-back-step-2");
+  if (btnBack2) {
+    btnBack2.addEventListener("click", () => {
+      saveStep2Fields();
+      applicationState.step = 1;
+      switchStep(1);
+    });
+  }
+
+  const btnNext2 = document.getElementById("btn-next-step-2");
+  if (btnNext2) {
+    btnNext2.addEventListener("click", () => {
+      if (validateStep2()) {
+        saveStep2Fields();
+        applicationState.step = 3;
+        populateStep3Review();
+        switchStep(3);
+      }
+    });
+  }
+
+  const btnBack3 = document.getElementById("btn-back-step-3");
+  if (btnBack3) {
+    btnBack3.addEventListener("click", () => {
+      applicationState.step = 2;
+      switchStep(2);
+    });
+  }
+
+  const btnEdit1 = document.getElementById("btn-edit-step1");
+  if (btnEdit1) {
+    btnEdit1.addEventListener("click", () => {
+      applicationState.step = 1;
+      switchStep(1);
+    });
+  }
+
+  const btnEdit2 = document.getElementById("btn-edit-step2");
+  if (btnEdit2) {
+    btnEdit2.addEventListener("click", () => {
+      applicationState.step = 2;
+      switchStep(2);
+    });
+  }
+
+  // Stepper tab clicks
+  document.querySelectorAll(".wizard-step-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const targetStep = parseInt(tab.getAttribute("data-step"), 10);
+      if (targetStep === 1) {
+        if (applicationState.step === 2) saveStep2Fields();
+        applicationState.step = 1;
+        switchStep(1);
+      } else if (targetStep === 2) {
+        if (validateStep1()) {
+          saveStep1Fields();
+          applicationState.step = 2;
+          switchStep(2);
+        }
+      } else if (targetStep === 3) {
+        if (validateStep1() && validateStep2()) {
+          saveStep1Fields();
+          saveStep2Fields();
+          applicationState.step = 3;
+          populateStep3Review();
+          switchStep(3);
+        }
+      }
+    });
+  });
+
+  // Final Form Submission
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const btn = document.getElementById("rider-submit-btn");
-    const originalText = btn ? btn.textContent : t("rider_btn_submit_application");
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = t("submitting");
+
+    if (!validateStep1() || !validateStep2()) {
+      showAlert("Please fill in all required fields and upload all mandatory documents.", true);
+      return;
     }
 
-    const payload = {
-      driving_license_number: document.getElementById("rider-license-no").value.trim(),
-      driving_license_expiry: document.getElementById("rider-license-expiry").value,
-      motorcycle_brand: document.getElementById("rider-moto-brand").value.trim(),
-      motorcycle_model: document.getElementById("rider-moto-model").value.trim(),
-      license_plate: document.getElementById("rider-moto-plate").value.trim(),
-      motorcycle_color: document.getElementById("rider-moto-color").value.trim(),
-      motorcycle_cc: parseInt(document.getElementById("rider-moto-cc").value, 10) || 150,
-    };
+    // Validate pledges
+    const pledge1 = document.getElementById("rider-pledge-capacity")?.checked;
+    const pledge2 = document.getElementById("rider-pledge-helmet")?.checked;
+    const pledge3 = document.getElementById("rider-pledge-cost")?.checked;
+
+    if (!pledge1 || !pledge2 || !pledge3) {
+      showAlert("You must agree to all 3 Campus Safety Charter commitments before submitting.", true);
+      return;
+    }
+
+    const submitBtn = document.getElementById("rider-submit-btn");
+    const originalText = submitBtn ? submitBtn.textContent : t("rider_btn_submit_application");
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = t("rider_submitting_progress");
+    }
+
+    // Build genuine multipart/form-data payload
+    const formData = new FormData();
+    formData.append("driving_license_number", applicationState.fields.driving_license_number);
+    formData.append("driving_license_expiry", applicationState.fields.driving_license_expiry);
+    formData.append("motorcycle_brand", applicationState.fields.motorcycle_brand);
+    formData.append("motorcycle_model", applicationState.fields.motorcycle_model);
+    formData.append("license_plate", applicationState.fields.license_plate);
+    formData.append("motorcycle_color", applicationState.fields.motorcycle_color);
+
+    if (applicationState.fields.motorcycle_cc) {
+      formData.append("motorcycle_cc", applicationState.fields.motorcycle_cc);
+    }
+    if (applicationState.fields.registration_number) {
+      formData.append("registration_number", applicationState.fields.registration_number);
+    }
+
+    // Append genuine files
+    if (applicationState.files.license_front) {
+      formData.append("license_front", applicationState.files.license_front);
+    }
+    if (applicationState.files.license_back) {
+      formData.append("license_back", applicationState.files.license_back);
+    }
+    if (applicationState.files.student_id_card) {
+      formData.append("student_id_card", applicationState.files.student_id_card);
+    }
+    if (applicationState.files.registration_doc) {
+      formData.append("registration_doc", applicationState.files.registration_doc);
+    }
+    if (applicationState.files.motorcycle_photo) {
+      formData.append("motorcycle_photo", applicationState.files.motorcycle_photo);
+    }
 
     try {
       const res = await fetchWithAuth("/api/v1/users/apply-rider", {
         method: "POST",
-        body: JSON.stringify(payload),
+        body: formData,
       });
+
       const data = await res.json();
+
       if (res.ok) {
+        // Save fresh user profile in auth storage
         setAuth(null, data);
+        applicationState.forceReapply = false;
         showAlert(t("rider_application_success"));
+
+        // Smoothly transition into the pending review state
         setTimeout(() => {
-          window.location.hash = "#/offer-ride";
-        }, 1500);
+          const app = document.querySelector("#app");
+          if (app) {
+            app.innerHTML = renderBecomeRiderPage();
+            initBecomeRiderEvents();
+          }
+          window.scrollTo({ top: 80, behavior: "smooth" });
+        }, 1200);
+
       } else {
-        showAlert(data.detail || t("rider_application_failed"), true);
+        const errorDetail = data.detail || t("rider_application_failed");
+        showAlert(errorDetail, true);
       }
     } catch (err) {
-      showAlert(t("rider_application_failed"), true);
+      showAlert(t("rider_application_failed") + ": " + (err.message || "Network error"), true);
     } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = originalText;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
       }
     }
   });
+}
+
+// ============================================================================
+// HELPER FUNCTIONS: VALIDATION, PREVIEW, STEP SWITCHING
+// ============================================================================
+function switchStep(stepNum) {
+  const pane1 = document.getElementById("step-pane-1");
+  const pane2 = document.getElementById("step-pane-2");
+  const pane3 = document.getElementById("step-pane-3");
+
+  if (pane1) pane1.style.display = stepNum === 1 ? "block" : "none";
+  if (pane2) pane2.style.display = stepNum === 2 ? "block" : "none";
+  if (pane3) pane3.style.display = stepNum === 3 ? "block" : "none";
+
+  // Update tabs styling
+  document.querySelectorAll(".wizard-step-tab").forEach((tab) => {
+    const s = parseInt(tab.getAttribute("data-step"), 10);
+    const circle = tab.querySelector("div:first-child");
+    if (s === stepNum) {
+      if (circle) {
+        circle.style.background = "#10b981";
+        circle.style.color = "#ffffff";
+        circle.textContent = s.toString();
+      }
+    } else if (s < stepNum) {
+      if (circle) {
+        circle.style.background = "#059669";
+        circle.style.color = "#ffffff";
+        circle.textContent = "✓";
+      }
+    } else {
+      if (circle) {
+        circle.style.background = "#e2e8f0";
+        circle.style.color = "#64748b";
+        circle.textContent = s.toString();
+      }
+    }
+  });
+
+  window.scrollTo({ top: 120, behavior: "smooth" });
+}
+
+function saveStep1Fields() {
+  const dl = document.getElementById("rider-license-no")?.value.trim() || "";
+  const exp = document.getElementById("rider-license-expiry")?.value || "";
+  applicationState.fields.driving_license_number = dl;
+  applicationState.fields.driving_license_expiry = exp;
+}
+
+function saveStep2Fields() {
+  applicationState.fields.motorcycle_brand = document.getElementById("rider-moto-brand")?.value.trim() || "";
+  applicationState.fields.motorcycle_model = document.getElementById("rider-moto-model")?.value.trim() || "";
+  applicationState.fields.license_plate = document.getElementById("rider-moto-plate")?.value.trim() || "";
+  applicationState.fields.motorcycle_color = document.getElementById("rider-moto-color")?.value.trim() || "";
+  applicationState.fields.motorcycle_cc = document.getElementById("rider-moto-cc")?.value || "150";
+  applicationState.fields.registration_number = document.getElementById("rider-moto-reg")?.value.trim() || "";
+}
+
+function validateStep1() {
+  let isValid = true;
+  const dlInput = document.getElementById("rider-license-no");
+  const expInput = document.getElementById("rider-license-expiry");
+
+  if (!dlInput || dlInput.value.trim().length < 4) {
+    dlInput?.focus();
+    showFieldError("rider-license-no", "Driving license number must be at least 4 characters.");
+    isValid = false;
+  } else {
+    clearFieldError("rider-license-no");
+  }
+
+  if (!expInput || !expInput.value) {
+    if (isValid) expInput?.focus();
+    showFieldError("rider-license-expiry", "Driving license expiry date is required.");
+    isValid = false;
+  } else {
+    const selected = new Date(expInput.value);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (selected < today) {
+      if (isValid) expInput?.focus();
+      showFieldError("rider-license-expiry", "License has expired. An active, unexpired license is required.");
+      isValid = false;
+    } else {
+      clearFieldError("rider-license-expiry");
+    }
+  }
+
+  // Validate mandatory files
+  const mandatory = ["license_front", "license_back", "student_id_card"];
+  mandatory.forEach((id) => {
+    if (!applicationState.files[id]) {
+      showFileError(id, "This document is required.");
+      isValid = false;
+    } else {
+      clearFileError(id);
+    }
+  });
+
+  return isValid;
+}
+
+function validateStep2() {
+  let isValid = true;
+  const brand = document.getElementById("rider-moto-brand");
+  const model = document.getElementById("rider-moto-model");
+  const plate = document.getElementById("rider-moto-plate");
+  const color = document.getElementById("rider-moto-color");
+
+  if (!brand || brand.value.trim().length < 2) {
+    brand?.focus();
+    showFieldError("rider-moto-brand", "Motorcycle brand is required.");
+    isValid = false;
+  } else {
+    clearFieldError("rider-moto-brand");
+  }
+
+  if (!model || model.value.trim().length < 2) {
+    if (isValid) model?.focus();
+    showFieldError("rider-moto-model", "Model name is required.");
+    isValid = false;
+  } else {
+    clearFieldError("rider-moto-model");
+  }
+
+  if (!plate || plate.value.trim().length < 3) {
+    if (isValid) plate?.focus();
+    showFieldError("rider-moto-plate", "License plate number is required.");
+    isValid = false;
+  } else {
+    clearFieldError("rider-moto-plate");
+  }
+
+  if (!color || color.value.trim().length < 2) {
+    if (isValid) color?.focus();
+    showFieldError("rider-moto-color", "Vehicle color is required.");
+    isValid = false;
+  } else {
+    clearFieldError("rider-moto-color");
+  }
+
+  return isValid;
+}
+
+function showFieldError(inputId, message) {
+  const input = document.getElementById(inputId);
+  if (input) {
+    input.style.borderColor = "#ef4444";
+  }
+}
+
+function clearFieldError(inputId) {
+  const input = document.getElementById(inputId);
+  if (input) {
+    input.style.borderColor = "";
+  }
+}
+
+function showFileError(targetId, message) {
+  const errEl = document.getElementById(`error-${targetId}`);
+  const dropzone = document.getElementById(`dropzone-${targetId}`);
+  if (errEl) {
+    errEl.textContent = message;
+    errEl.style.display = "block";
+  }
+  if (dropzone) {
+    dropzone.style.borderColor = "#ef4444";
+  }
+}
+
+function clearFileError(targetId) {
+  const errEl = document.getElementById(`error-${targetId}`);
+  const dropzone = document.getElementById(`dropzone-${targetId}`);
+  if (errEl) {
+    errEl.style.display = "none";
+  }
+  if (dropzone) {
+    dropzone.style.borderColor = applicationState.files[targetId] ? "#10b981" : "#cbd5e1";
+  }
+}
+
+function setupFileUploadHandlers() {
+  const targets = ["license_front", "license_back", "student_id_card", "registration_doc", "motorcycle_photo"];
+  const maxBytes = 10 * 1024 * 1024; // 10MB
+  const allowedExts = [".jpg", ".jpeg", ".png", ".pdf"];
+
+  targets.forEach((id) => {
+    const dropzone = document.getElementById(`dropzone-${id}`);
+    const input = document.getElementById(`input-${id}`);
+    if (!dropzone || !input) return;
+
+    // Click to open file dialog
+    dropzone.addEventListener("click", (e) => {
+      if (e.target.classList.contains("btn-clear-file")) return;
+      input.click();
+    });
+
+    // File input change
+    input.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handleSelectedFile(id, file);
+    });
+
+    // Drag and Drop
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.style.borderColor = "#10b981";
+      dropzone.style.backgroundColor = "#f0fdf4";
+    });
+
+    dropzone.addEventListener("dragleave", (e) => {
+      e.preventDefault();
+      dropzone.style.borderColor = applicationState.files[id] ? "#10b981" : "#cbd5e1";
+      dropzone.style.backgroundColor = applicationState.files[id] ? "rgba(16, 185, 129, 0.04)" : "rgba(248, 250, 252, 0.8)";
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.style.backgroundColor = applicationState.files[id] ? "rgba(16, 185, 129, 0.04)" : "rgba(248, 250, 252, 0.8)";
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleSelectedFile(id, file);
+    });
+  });
+
+  // Remove file handlers
+  document.querySelectorAll(".btn-clear-file").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const id = btn.getAttribute("data-target");
+      removeFile(id);
+    });
+  });
+}
+
+function handleSelectedFile(id, file) {
+  const maxBytes = 10 * 1024 * 1024;
+  const ext = "." + file.name.split(".").pop().toLowerCase();
+  const allowedExts = [".jpg", ".jpeg", ".png", ".pdf"];
+
+  if (!allowedExts.includes(ext)) {
+    showFileError(id, "Unsupported file format. Please upload JPG, PNG, or PDF.");
+    return;
+  }
+
+  if (file.size > maxBytes) {
+    showFileError(id, `File is too large (${formatFileSize(file.size)}). Maximum size is 10MB.`);
+    return;
+  }
+
+  clearFileError(id);
+  applicationState.files[id] = file;
+
+  // Generate thumbnail or preview
+  if (file.type.startsWith("image/")) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      applicationState.previews[id] = e.target.result;
+      updateFileDropzoneUI(id, file, e.target.result);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    applicationState.previews[id] = null;
+    updateFileDropzoneUI(id, file, null);
+  }
+}
+
+function updateFileDropzoneUI(id, file, previewDataUrl) {
+  const dropzone = document.getElementById(`dropzone-${id}`);
+  const emptyView = document.getElementById(`content-empty-${id}`);
+  const selectedView = document.getElementById(`content-selected-${id}`);
+  const filenameEl = document.getElementById(`filename-${id}`);
+  const filesizeEl = document.getElementById(`filesize-${id}`);
+
+  if (dropzone) {
+    dropzone.style.borderColor = "#10b981";
+    dropzone.style.backgroundColor = "rgba(16, 185, 129, 0.04)";
+  }
+  if (emptyView) emptyView.style.display = "none";
+  if (selectedView) {
+    selectedView.style.display = "flex";
+    if (previewDataUrl) {
+      let img = selectedView.querySelector("img");
+      if (!img) {
+        img = document.createElement("img");
+        img.alt = "Preview";
+        img.style.maxHeight = "65px";
+        img.style.borderRadius = "0.4rem";
+        img.style.objectFit = "contain";
+        img.style.boxShadow = "0 2px 6px rgba(0,0,0,0.1)";
+        selectedView.insertBefore(img, selectedView.firstChild);
+      }
+      img.src = previewDataUrl;
+    }
+  }
+  if (filenameEl) filenameEl.textContent = file.name;
+  if (filesizeEl) filesizeEl.textContent = `${formatFileSize(file.size)} • Ready`;
+}
+
+function removeFile(id) {
+  applicationState.files[id] = null;
+  applicationState.previews[id] = null;
+
+  const dropzone = document.getElementById(`dropzone-${id}`);
+  const emptyView = document.getElementById(`content-empty-${id}`);
+  const selectedView = document.getElementById(`content-selected-${id}`);
+  const input = document.getElementById(`input-${id}`);
+
+  if (input) input.value = "";
+  if (dropzone) {
+    dropzone.style.borderColor = "#cbd5e1";
+    dropzone.style.backgroundColor = "rgba(248, 250, 252, 0.8)";
+  }
+  if (emptyView) emptyView.style.display = "flex";
+  if (selectedView) {
+    selectedView.style.display = "none";
+    const img = selectedView.querySelector("img");
+    if (img) img.remove();
+  }
+}
+
+function populateStep3Review() {
+  const f = applicationState.fields;
+
+  // Text values
+  const revDl = document.getElementById("review-license-no");
+  const revExp = document.getElementById("review-license-expiry");
+  const revMoto = document.getElementById("review-moto-name");
+  const revPlate = document.getElementById("review-moto-plate");
+  const revDet = document.getElementById("review-moto-details");
+  const revReg = document.getElementById("review-moto-reg");
+
+  if (revDl) revDl.textContent = f.driving_license_number || "-";
+  if (revExp) revExp.textContent = f.driving_license_expiry || "-";
+  if (revMoto) revMoto.textContent = `${f.motorcycle_brand} ${f.motorcycle_model}`.trim() || "-";
+  if (revPlate) revPlate.textContent = f.license_plate || "-";
+  if (revDet) revDet.textContent = `${f.motorcycle_color} • ${f.motorcycle_cc || 150} CC`;
+  if (revReg) revReg.textContent = f.registration_number || "Not provided";
+
+  // Documents summary list
+  const docsList = document.getElementById("review-docs-list");
+  if (!docsList) return;
+
+  const docDefs = [
+    { key: "license_front", label: "Driving License (Front Side)", req: true },
+    { key: "license_back", label: "Driving License (Back Side)", req: true },
+    { key: "student_id_card", label: "Institutional Student ID Card", req: true },
+    { key: "registration_doc", label: "BRTA Registration Document", req: false },
+    { key: "motorcycle_photo", label: "Motorcycle Photo", req: false },
+  ];
+
+  docsList.innerHTML = docDefs.map((d) => {
+    const file = applicationState.files[d.key];
+    if (file) {
+      return `
+        <div style="display: flex; align-items: center; justify-content: space-between; background: #ffffff; border: 1px solid var(--border-subtle); padding: 0.65rem 1rem; border-radius: 0.5rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; min-width: 0;">
+            <span style="font-size: 1.1rem;">📄</span>
+            <div style="min-width: 0;">
+              <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">${d.label}</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 300px;">
+                ${file.name} (${formatFileSize(file.size)})
+              </div>
+            </div>
+          </div>
+          <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 9999px;">
+            ✓ Attached
+          </span>
+        </div>
+      `;
+    } else {
+      return `
+        <div style="display: flex; align-items: center; justify-content: space-between; background: #ffffff; border: 1px dashed var(--border-subtle); padding: 0.65rem 1rem; border-radius: 0.5rem; opacity: 0.6;">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span style="font-size: 1.1rem;">⚪</span>
+            <div style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted);">${d.label}</div>
+          </div>
+          <span style="font-size: 0.72rem; color: var(--text-muted);">
+            ${d.req ? "Missing" : "Omitted (Optional)"}
+          </span>
+        </div>
+      `;
+    }
+  }).join("");
 }
