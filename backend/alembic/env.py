@@ -24,8 +24,10 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# Override sqlalchemy.url with configuration from settings
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+# Use configured sqlalchemy.url if explicitly set, else fallback to settings
+custom_url = config.get_main_option("sqlalchemy.url")
+if not custom_url or custom_url == "sqlite:///./varsity_chaka.db":
+    config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
 
 target_metadata = Base.metadata
 
@@ -47,7 +49,7 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
     configuration = config.get_section(config.config_ini_section, {})
-    configuration["sqlalchemy.url"] = settings.DATABASE_URL
+    configuration["sqlalchemy.url"] = config.get_main_option("sqlalchemy.url") or settings.DATABASE_URL
 
     connectable = engine_from_config(
         configuration,
