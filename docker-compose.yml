@@ -1,0 +1,90 @@
+services:
+  # Varsity Chaka FastAPI Backend & Application Server
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    container_name: varsity_chaka_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.production
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - DEBUG=${DEBUG:-false}
+      - PROJECT_NAME=${PROJECT_NAME:-Varsity Chaka}
+      - SECRET_KEY=${SECRET_KEY}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      - FRONTEND_BASE_URL=${FRONTEND_BASE_URL:-https://varsitychaka.com}
+      - BACKEND_CORS_ORIGINS=${BACKEND_CORS_ORIGINS:-["https://varsitychaka.com","https://app.varsitychaka.com"]}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////app/backend/varsity_chaka.db}
+      - SECURE_STORAGE_LOCAL_PATH=/app/backend/storage/documents
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@varsitychaka.com}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - EMAILS_FROM_EMAIL=${EMAILS_FROM_EMAIL:-noreply@varsitychaka.com}
+      - EMAILS_FROM_NAME=${EMAILS_FROM_NAME:-Varsity Chaka}
+      - SMS_PROVIDER=${SMS_PROVIDER:-generic}
+      - SMS_API_KEY=${SMS_API_KEY:-}
+      - SMS_API_URL=${SMS_API_URL:-}
+      - SMS_SENDER_ID=${SMS_SENDER_ID:-VARSITY}
+      - SMS_DRY_RUN=${SMS_DRY_RUN:-true}
+    volumes:
+      - app_data:/app/backend/storage/documents
+      - db_data:/app/backend
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/api/v1/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # Production Nginx Gateway & SSL Reverse Proxy
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    container_name: varsity_chaka_proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certs_data:/etc/nginx/ssl:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Optional Production PostgreSQL Database (Enable by running: docker compose --profile postgres up)
+  postgres:
+    image: postgres:16-alpine
+    container_name: varsity_chaka_postgres
+    restart: unless-stopped
+    profiles:
+      - postgres
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-varsity_chaka}
+      - POSTGRES_USER=${POSTGRES_USER:-varsity_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change_in_production}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-varsity_user} -d ${POSTGRES_DB:-varsity_chaka}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  app_data:
+  db_data:
+  certs_data:
+  pg_data:
