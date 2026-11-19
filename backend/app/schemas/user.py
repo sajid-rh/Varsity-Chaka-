@@ -13,6 +13,15 @@ class UserBase(BaseModel):
 
 class UserRegister(UserBase):
     password: str = Field(..., min_length=8, max_length=128, description="Password must be at least 8 characters")
+    phone: Optional[str] = Field(None, max_length=20)
+    department: Optional[str] = Field(None, max_length=100)
+    batch: Optional[str] = Field(None, max_length=50)
+    gender: Optional[str] = Field(None, max_length=20)
+    emergency_contact_name: Optional[str] = Field(None, max_length=100)
+    emergency_contact_phone: Optional[str] = Field(None, max_length=20)
+    profile_photo: Optional[str] = Field(None, description="Base64 or image URL")
+    is_rider: Optional[bool] = Field(False, description="Flag indicating rider registration")
+    driving_license_number: Optional[str] = Field(None, max_length=100, description="BRTA Driving License number")
 
 
 class UserLogin(BaseModel):
@@ -20,6 +29,7 @@ class UserLogin(BaseModel):
     email: Optional[str] = Field(None, json_schema_extra={"example": "tanvir.cse@diu.edu.bd"})
     password: str = Field(..., min_length=1)
     remember_me: Optional[bool] = Field(False)
+    role_intent: Optional[str] = Field(None, description="Student login role intent: 'passenger' or 'rider'")
 
     @model_validator(mode="after")
     def validate_identifier(self):
@@ -35,6 +45,15 @@ class VerifyEmailRequest(BaseModel):
 
 class ResendVerificationRequest(BaseModel):
     email: EmailStr = Field(..., json_schema_extra={"example": "tanvir.cse@diu.edu.bd"})
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr = Field(..., json_schema_extra={"example": "tanvir.cse@diu.edu.bd"})
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=10, max_length=255, description="Reset token delivered to email")
+    new_password: str = Field(..., min_length=8, max_length=128, description="New password (minimum 8 characters)")
 
 
 class UserProfileUpdate(BaseModel):
@@ -88,10 +107,18 @@ class UserResponse(BaseModel):
     driving_license_number: Optional[str] = None
     driving_license_expiry: Optional[str] = None
     student_id_verified: bool = False
+    license_front_url: Optional[str] = None
+    license_back_url: Optional[str] = None
+    student_id_card_url: Optional[str] = None
+    rider_rejection_reason: Optional[str] = None
+    rider_applied_at: Optional[datetime] = None
+    rider_verified_at: Optional[datetime] = None
     rating_avg: float = 5.0
     rating_count: int = 0
     is_email_verified: bool
     is_active: bool
+    must_change_password: bool = False
+    message: Optional[str] = None
     profile_completion_percentage: int = 40
     created_at: datetime
     updated_at: datetime
@@ -103,6 +130,7 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+    active_mode: Optional[str] = Field("passenger", description="Active student mode: 'passenger' or 'rider'")
 
 
 class RegisterResponse(BaseModel):
@@ -112,4 +140,20 @@ class RegisterResponse(BaseModel):
         None,
         description="Development-only verification code. Omitted in production environments."
     )
+
+
+class UserBlockCreate(BaseModel):
+    reason: Optional[str] = Field(None, max_length=255)
+
+
+class UserBlockItem(BaseModel):
+    id: int
+    blocker_id: int
+    blocked_id: int
+    reason: Optional[str] = None
+    created_at: datetime
+    blocked_user_name: Optional[str] = None
+    blocked_user_email: Optional[str] = None
+
+    model_config = ConfigDict(from_attributes=True)
 

@@ -13,6 +13,7 @@ class PublicPassengerInfo(BaseModel):
     student_id_verified: bool = False
     profile_photo: Optional[str] = None
     phone: Optional[str] = None
+    is_phone_masked: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 

@@ -31,6 +31,9 @@ class MotorcycleResponse(MotorcycleBase):
     user_id: int
     is_active: bool
     is_verified: bool
+    registration_doc_url: Optional[str] = None
+    motorcycle_photo_url: Optional[str] = None
+    rejection_reason: Optional[str] = None
     created_at: datetime
     updated_at: datetime
 

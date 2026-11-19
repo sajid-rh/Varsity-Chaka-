@@ -68,6 +68,7 @@ class RideResponse(BaseModel):
 
     rider: Optional[PublicRiderInfo] = None
     motorcycle: Optional[MotorcycleResponse] = None
+    estimated_fare: Optional[int] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -80,6 +81,12 @@ class SmartMatchItem(RideResponse):
     match_reasons: List[str]
     is_best_match: bool = False
     score_breakdown: Optional[dict] = None
+    detour_km: Optional[float] = None
+    detour_minutes: Optional[int] = None
+    routing_source: Optional[str] = None
+    pickup_distance_km: Optional[float] = None
+    dest_distance_km: Optional[float] = None
+    reliability_score: Optional[float] = 5.0
 
 
 class SmartMatchResponse(BaseModel):
