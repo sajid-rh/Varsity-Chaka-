@@ -8,6 +8,13 @@
       content="Varsity Chaka - Multi-University Motorcycle Ride-Sharing Platform exclusively for verified university students. Mobility optimization and cost sharing."
     />
     <meta name="theme-color" content="#0d9488" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Varsity Chaka" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
     <title>Varsity Chaka | University Motorcycle Ride-Sharing</title>
 
     <!-- Google Fonts: Hind Siliguri (Bangla), Plus Jakarta Sans & Outfit -->
@@ -17,6 +24,18 @@
       href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Prevent theme flash before paint -->
+    <script>
+      (function() {
+        try {
+          var savedTheme = localStorage.getItem("varsity_theme");
+          var theme = (savedTheme === "dark" || savedTheme === "light") ? savedTheme : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.setAttribute("data-theme", theme);
+          if (theme === "dark") document.documentElement.classList.add("dark");
+        } catch(e) {}
+      })();
+    </script>
 
     <!-- Design System Stylesheets -->
     <link rel="stylesheet" href="/src/styles/variables.css" />
@@ -30,6 +49,18 @@
 
     <!-- Application Script Entrypoint -->
     <script type="module" src="/src/main.js"></script>
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+      if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").then(
+            (reg) => console.log("Varsity Chaka SW registered:", reg.scope),
+            (err) => console.warn("Varsity Chaka SW registration failed:", err)
+          );
+        });
+      }
+    </script>
   </body>
 </html>
 

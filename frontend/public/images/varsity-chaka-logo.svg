@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 18 164 138" width="164" height="138" fill="none">
+  <!-- Biker / Cyclist Graphic in Crisp Navy -->
+  <g fill="#0b1b3d" stroke="#0b1b3d">
+    <!-- Rear Wheel -->
+    <circle cx="75" cy="98" r="28" stroke-width="10" fill="none" />
+    
+    <!-- Front Wheel -->
+    <circle cx="165" cy="98" r="28" stroke-width="10" fill="none" />
+    
+    <!-- Head -->
+    <circle cx="158" cy="32" r="10.5" stroke="none" fill="#0b1b3d" />
+    
+    <!-- Body / Torso (leaning forward) -->
+    <path d="M152 46 L124 74 L142 98" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    
+    <!-- Arms / Handlebars -->
+    <path d="M142 56 L164 68 L168 76" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    
+    <!-- Bike Frame connecting wheels and crank -->
+    <path d="M75 98 L114 98 L146 64" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <path d="M114 98 L124 74" stroke-width="9" stroke-linecap="round" fill="none" />
+  </g>
+
+  <!-- Typography: Varsity Chaka -->
+  <text 
+    x="120" 
+    y="148" 
+    text-anchor="middle" 
+    font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, serif" 
+    font-weight="900" 
+    font-size="25" 
+    letter-spacing="-0.02em" 
+    fill="#0b1b3d"
+  >
+    Varsity Chaka
+  </text>
+</svg>
