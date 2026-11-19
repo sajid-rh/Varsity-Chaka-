@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
@@ -5,24 +6,29 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.core.config import settings
 from app.core.security import create_access_token
+from app.core.rate_limit import rate_limit
 from app.db.session import get_db
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.common import MessageResponse
 from app.schemas.user import (
     UserRegister,
     UserLogin,
     VerifyEmailRequest,
     ResendVerificationRequest,
+    ForgotPasswordRequest,
+    ResetPasswordRequest,
     UserResponse,
     TokenResponse,
     RegisterResponse,
 )
 from app.services.user_service import UserService
+from app.services.admin_service import AdminService
+from app.schemas.admin import AdminInvitationVerifyResponse, AdminInvitationActivateRequest
 
 router = APIRouter()
 
 
-def build_user_response(user: User) -> UserResponse:
+def build_user_response(user: User, message: Optional[str] = None) -> UserResponse:
     """Helper to assemble a clean, safe UserResponse populated with university details and profile completion."""
     uni_name = user.university.name if user.university else None
     uni_slug = user.university.slug if user.university else None
@@ -64,10 +70,18 @@ def build_user_response(user: User) -> UserResponse:
         driving_license_number=getattr(user, "driving_license_number", None),
         driving_license_expiry=getattr(user, "driving_license_expiry", None),
         student_id_verified=getattr(user, "student_id_verified", False),
+        license_front_url=getattr(user, "license_front_url", None),
+        license_back_url=getattr(user, "license_back_url", None),
+        student_id_card_url=getattr(user, "student_id_card_url", None),
+        rider_rejection_reason=getattr(user, "rider_rejection_reason", None),
+        rider_applied_at=getattr(user, "rider_applied_at", None),
+        rider_verified_at=getattr(user, "rider_verified_at", None),
         rating_avg=getattr(user, "rating_avg", 5.0),
         rating_count=getattr(user, "rating_count", 0),
         is_email_verified=user.is_email_verified,
         is_active=user.is_active,
+        must_change_password=getattr(user, "must_change_password", False),
+        message=message,
         profile_completion_percentage=pct,
         created_at=user.created_at,
         updated_at=user.updated_at,
@@ -85,11 +99,11 @@ def register(
     reg_in: UserRegister,
     db: Session = Depends(get_db)
 ):
-    user, dev_code = UserService.register_user(db, reg_in)
+    user, _ = UserService.register_user(db, reg_in)
     return RegisterResponse(
         message="Registration successful! Please verify your university email using the verification code.",
         user=build_user_response(user),
-        dev_verification_code=dev_code,
+        dev_verification_code=None,
     )
 
 
@@ -111,17 +125,15 @@ def verify_email(
     "/resend-verification",
     response_model=MessageResponse,
     summary="Resend Email Verification Code",
-    description="Generates and logs a new verification code for an unverified account.",
+    description="Generates a new verification code for an unverified account.",
+    dependencies=[Depends(rate_limit(max_requests=10, window_seconds=60, key_prefix="resend"))],
 )
 def resend_verification(
     resend_in: ResendVerificationRequest,
     db: Session = Depends(get_db)
 ):
-    dev_code = UserService.resend_verification(db, email=resend_in.email)
-    msg = "A new verification code has been issued."
-    if dev_code:
-        msg += f" [Dev Mode Code: {dev_code}]"
-    return MessageResponse(message=msg)
+    UserService.resend_verification(db, email=resend_in.email)
+    return MessageResponse(message="A new verification code has been issued.")
 
 
 @router.post(
@@ -129,17 +141,29 @@ def resend_verification(
     response_model=TokenResponse,
     summary="Authenticate User & Issue Token",
     description="Logs in a verified user with email and password, issuing a signed JWT bearer token.",
+    dependencies=[Depends(rate_limit(max_requests=15, window_seconds=60, key_prefix="login"))],
 )
 def login(
     login_in: UserLogin,
     db: Session = Depends(get_db)
 ):
     user = UserService.authenticate_user(db, login_in)
-    token = create_access_token(subject=user.id)
+
+    active_mode = None
+    if user.role == UserRole.STUDENT:
+        if login_in.role_intent:
+            active_mode = str(login_in.role_intent).lower().strip()
+        else:
+            active_mode = "passenger"
+
+    extra_claims = {"mode": active_mode} if active_mode else None
+    token = create_access_token(subject=user.id, extra_claims=extra_claims)
+
     return TokenResponse(
         access_token=token,
         token_type="bearer",
         user=build_user_response(user),
+        active_mode=active_mode or "passenger",
     )
 
 
@@ -169,6 +193,68 @@ def logout(
     )
 
 
+@router.post(
+    "/forgot-password",
+    response_model=MessageResponse,
+    summary="Request Password Reset Link",
+    description="Generates a single-use password reset token and dispatches reset instructions to university email.",
+    dependencies=[Depends(rate_limit(max_requests=10, window_seconds=60, key_prefix="forgot_pw"))],
+)
+def forgot_password(
+    req: ForgotPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    UserService.request_password_reset(db, req.email)
+    return MessageResponse(
+        message="If an account is associated with this email, a password reset link has been dispatched."
+    )
+
+
+@router.post(
+    "/reset-password",
+    response_model=MessageResponse,
+    summary="Complete Password Reset",
+    description="Validates single-use reset token and sets new password.",
+)
+def reset_password(
+    req: ResetPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    UserService.complete_password_reset(db, req.token, req.new_password)
+    return MessageResponse(
+        message="Your password has been successfully reset. You may now log in with your new credentials."
+    )
+
+
+# Controlled development verification helper
+@router.get(
+    "/dev/reset-token",
+    summary="[Development Only] Get Password Reset Token",
+    description="Development helper endpoint to retrieve active password reset token for testing.",
+    include_in_schema=settings.ENVIRONMENT == "development",
+)
+def get_dev_reset_token(
+    email: str = Query(..., description="University email address to inspect"),
+    db: Session = Depends(get_db)
+):
+    if settings.ENVIRONMENT != "development" or not settings.DEBUG:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Endpoint not found."
+        )
+
+    user = UserService.get_by_email(db, email)
+    if not user or not user.reset_password_token:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No active reset token found.")
+
+    return {
+        "email": user.email,
+        "reset_token": user.reset_password_token,
+        "expires_at": user.reset_password_expires_at,
+        "environment": "development"
+    }
+
+
 # Controlled development verification helper
 @router.get(
     "/dev/code",
@@ -180,15 +266,38 @@ def get_dev_verification_code(
     email: str = Query(..., description="University email address to inspect"),
     db: Session = Depends(get_db)
 ):
-    if settings.ENVIRONMENT != "development":
+    if settings.ENVIRONMENT != "development" or not settings.DEBUG:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Development helper endpoints are disabled in non-development environments."
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Endpoint not found."
         )
 
     user = UserService.get_by_email(db, email)
     if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found.")
+
+    if user.is_email_verified:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Account is already verified."
+        )
+
+    now = datetime.now(timezone.utc)
+    exp = user.verification_code_expires_at
+    if exp:
+        if exp.tzinfo is None:
+            exp = exp.replace(tzinfo=timezone.utc)
+        if now > exp:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Verification code has expired."
+            )
+
+    if not user.verification_code:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No active verification code found for this account."
+        )
 
     return {
         "email": user.email,
@@ -197,4 +306,31 @@ def get_dev_verification_code(
         "expires_at": user.verification_code_expires_at,
         "environment": "development"
     }
+
+
+@router.get(
+    "/invitations/{token}/verify",
+    response_model=AdminInvitationVerifyResponse,
+    summary="Verify Invitation Token",
+    description="Validates single-use administrative invitation token.",
+)
+def verify_invitation_token(
+    token: str,
+    db: Session = Depends(get_db)
+):
+    return AdminService.verify_invitation_token(db, token=token)
+
+
+@router.post(
+    "/invitations/{token}/activate",
+    summary="Activate Administrator Account",
+    description="Sets administrator password and activates account using invitation token.",
+)
+def activate_invitation_account(
+    token: str,
+    req: AdminInvitationActivateRequest,
+    db: Session = Depends(get_db)
+):
+    return AdminService.activate_invitation(db, token=token, req=req)
+
 

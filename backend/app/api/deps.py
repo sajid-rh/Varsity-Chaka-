@@ -110,3 +110,18 @@ def get_current_admin(
     return current_user
 
 
+def get_current_super_admin(
+    current_user: User = Depends(get_current_user)
+) -> User:
+    """
+    Validates that the authenticated user strictly possesses the SUPER_ADMIN role.
+    Rejects university_admin, admin, and normal students with HTTP 403 Forbidden.
+    """
+    if current_user.role != UserRole.SUPER_ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access forbidden: Super Administrator privileges required.",
+        )
+    return current_user
+
+

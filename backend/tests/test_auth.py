@@ -65,8 +65,12 @@ def test_auth_full_lifecycle():
     assert reg_data["user"]["role"] == "student"
     assert reg_data["user"]["is_passenger"] is True
     assert reg_data["user"]["is_rider"] is False
-    assert "dev_verification_code" in reg_data
-    dev_code = reg_data["dev_verification_code"]
+    # Public registration response must NOT leak verification code
+    assert reg_data.get("dev_verification_code") is None
+    # Retrieve code via development helper endpoint
+    dev_code_resp = client.get(f"/api/v1/auth/dev/code?email={test_email}")
+    assert dev_code_resp.status_code == 200
+    dev_code = dev_code_resp.json()["verification_code"]
     assert len(dev_code) == 6
 
     # 3. Duplicate registration is rejected
@@ -118,10 +122,17 @@ def test_auth_full_lifecycle():
     )
     assert wrong_pw_resp.status_code == 401
 
-    # 9. Login with correct password succeeds and returns JWT
-    login_resp = client.post(
+    # 9. Login with correct password succeeds and returns JWT (Student requires mode selection)
+    login_without_mode = client.post(
         "/api/v1/auth/login",
         json={"email": test_email, "password": "SecurePassword123!"},
+    )
+    assert login_without_mode.status_code == 400
+    assert "Please select Passenger or Rider before logging in." in login_without_mode.json()["detail"]
+
+    login_resp = client.post(
+        "/api/v1/auth/login",
+        json={"email": test_email, "password": "SecurePassword123!", "role_intent": "passenger"},
     )
     assert login_resp.status_code == 200
     login_data = login_resp.json()
@@ -185,6 +196,7 @@ def test_auth_full_lifecycle():
     )
     assert resend_resp.status_code == 200
     assert "verification code has been issued" in resend_resp.json()["message"]
+    assert "Dev Mode Code" not in resend_resp.json()["message"]
 
     # 14. Dev code retrieval endpoint
     dev_code_resp = client.get(f"/api/v1/auth/dev/code?email={unverified_email}")
@@ -204,7 +216,7 @@ def test_unified_login_admin_and_student():
     admin_data = admin_resp.json()
     assert "access_token" in admin_data
     assert admin_data["user"]["username"] == "tarek"
-    assert admin_data["user"]["role"] == "admin"
+    assert admin_data["user"]["role"] in ("admin", "super_admin")
 
     # 2. Admin login via unified /api/v1/auth/login using email
     admin_email_resp = client.post(
@@ -212,7 +224,7 @@ def test_unified_login_admin_and_student():
         json={"username_or_email": "admin@varsitychaka.com", "password": "tarek12345"},
     )
     assert admin_email_resp.status_code == 200
-    assert admin_email_resp.json()["user"]["role"] == "admin"
+    assert admin_email_resp.json()["user"]["role"] in ("admin", "super_admin")
 
     # 3. Unified login with invalid credentials fails with 401
     invalid_resp = client.post(
@@ -230,7 +242,63 @@ def test_unified_login_admin_and_student():
     assert empty_resp.status_code == 422
 
 
+def test_unified_student_dual_mode_login():
+    """Validates that a single student account can dynamically log in using either Passenger or Rider mode."""
+    # 1. Approved rider student logs in as Passenger mode
+    resp_pass = client.post(
+        "/api/v1/auth/login",
+        json={
+            "username_or_email": "student@diu.edu.bd",
+            "password": "tarek12345",
+            "role_intent": "passenger"
+        },
+    )
+    assert resp_pass.status_code == 200
+    data_pass = resp_pass.json()
+    assert data_pass["active_mode"] == "passenger"
+    assert "access_token" in data_pass
+
+    # 2. Same student logs in as Rider mode
+    resp_rider = client.post(
+        "/api/v1/auth/login",
+        json={
+            "username_or_email": "student@diu.edu.bd",
+            "password": "tarek12345",
+            "role_intent": "rider"
+        },
+    )
+    assert resp_rider.status_code == 200
+    data_rider = resp_rider.json()
+    assert data_rider["active_mode"] == "rider"
+    assert "access_token" in data_rider
+
+    # 3. Passenger-registered student logs in as Rider mode (no permanent role restriction)
+    resp_sadia_rider = client.post(
+        "/api/v1/auth/login",
+        json={
+            "username_or_email": "sadia.islam@g.bracu.ac.bd",
+            "password": "varsity2026",
+            "role_intent": "rider"
+        },
+    )
+    assert resp_sadia_rider.status_code == 200
+    assert resp_sadia_rider.json()["active_mode"] == "rider"
+
+    # 4. Same passenger-registered student logs in as Passenger mode
+    resp_sadia_pass = client.post(
+        "/api/v1/auth/login",
+        json={
+            "username_or_email": "sadia.islam@g.bracu.ac.bd",
+            "password": "varsity2026",
+            "role_intent": "passenger"
+        },
+    )
+    assert resp_sadia_pass.status_code == 200
+    assert resp_sadia_pass.json()["active_mode"] == "passenger"
+
+
 if __name__ == "__main__":
     test_auth_full_lifecycle()
     test_unified_login_admin_and_student()
+    test_unified_student_dual_mode_login()
     print("ALL AUTHENTICATION INTEGRATION TESTS PASSED SUCCESSFULLY!")

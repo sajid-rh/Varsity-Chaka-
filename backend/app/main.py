@@ -1,3 +1,5 @@
+import os
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -9,9 +11,11 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
+from app.core.storage import ensure_storage_directories
 from app.api.v1.api import api_router
 from app.db.init_db import init_db
-from app.db.session import engine
+from app.db.session import engine, SessionLocal
+from app.services.trip_lifecycle_service import TripLifecycleService
 from sqlalchemy import text
 
 # Configure logging
@@ -22,17 +26,52 @@ logging.basicConfig(
 logger = logging.getLogger("varsity_chaka")
 
 
+async def stale_trip_cleanup_worker(interval_seconds: int = 1800):
+    """
+    Background worker that periodically sweeps in-progress trips exceeding
+    their departure schedule plus grace period, auto-completing them safely.
+    Runs every 30 minutes in production; gracefully handles cancellation on server shutdown.
+    """
+    logger.info("Starting automatic stale-trip lifecycle background worker (interval: %ds).", interval_seconds)
+    while True:
+        try:
+            await asyncio.sleep(interval_seconds)
+            with SessionLocal() as db:
+                result = TripLifecycleService.auto_complete_stale_trips(db=db, grace_hours=2.0)
+                if result.completed_rides_count > 0:
+                    logger.info("Lifecycle background sweeper auto-completed %d stale ride(s).", result.completed_rides_count)
+        except asyncio.CancelledError:
+            logger.info("Stale-trip lifecycle worker received cancel signal, shutting down safely.")
+            break
+        except Exception as err:
+            logger.error("Error during automatic stale-trip lifecycle sweep: %s", err)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifespan context manager for startup and shutdown events."""
     logger.info("Initializing %s backend (Phase 1)...", settings.PROJECT_NAME)
+    cleanup_task = None
     try:
+        # Initialize private document storage directories (Phase 4)
+        ensure_storage_directories()
         # Initialize database tables and seed default university tenant (DIU)
         init_db()
         logger.info("Database initialized and verified successfully.")
+
+        # Spawn background stale-trip lifecycle sweeper (Phase 7)
+        if settings.ENVIRONMENT != "test" and not os.environ.get("PYTEST_CURRENT_TEST"):
+            cleanup_task = asyncio.create_task(stale_trip_cleanup_worker(interval_seconds=1800))
     except Exception as exc:
-        logger.error("Database initialization failed: %s", exc)
+        logger.critical("Backend startup/database initialization failed: %s", exc, exc_info=True)
+        raise exc
     yield
+    if cleanup_task:
+        cleanup_task.cancel()
+        try:
+            await cleanup_task
+        except asyncio.CancelledError:
+            pass
     logger.info("Shutting down %s backend.", settings.PROJECT_NAME)
 
 
@@ -44,9 +83,9 @@ app = FastAPI(
         "and multi-tenant university foundation."
     ),
     version=settings.VERSION,
-    openapi_url=f"{settings.API_V1_STR}/openapi.json",
-    docs_url="/docs",
-    redoc_url="/redoc",
+    openapi_url=f"{settings.API_V1_STR}/openapi.json" if (settings.DEBUG or settings.ENVIRONMENT != "production") else None,
+    docs_url="/docs" if (settings.DEBUG or settings.ENVIRONMENT != "production") else None,
+    redoc_url="/redoc" if (settings.DEBUG or settings.ENVIRONMENT != "production") else None,
     lifespan=lifespan,
 )
 
@@ -54,10 +93,11 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.BACKEND_CORS_ORIGINS or ["*"],
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
 
 
@@ -66,6 +106,7 @@ app.add_middleware(
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
     return JSONResponse(
         status_code=exc.status_code,
+        headers=getattr(exc, "headers", None),
         content={
             "success": False,
             "detail": exc.detail,

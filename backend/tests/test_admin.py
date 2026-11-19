@@ -26,7 +26,7 @@ def test_default_admin_seeded():
     admin = db.query(User).filter(User.username == settings.ADMIN_USERNAME).first()
     assert admin is not None
     assert admin.username == "tarek"
-    assert admin.role == UserRole.ADMIN
+    assert admin.role in (UserRole.ADMIN, UserRole.SUPER_ADMIN)
     assert admin.is_email_verified is True
     assert admin.password_hash != settings.ADMIN_PASSWORD
     assert admin.password_hash.startswith("$2b$")
@@ -43,7 +43,7 @@ def test_admin_login_success():
     data = resp.json()
     assert "access_token" in data
     assert data["user"]["username"] == "tarek"
-    assert data["user"]["role"] == "admin"
+    assert data["user"]["role"] in ("admin", "super_admin")
 
 
 def test_admin_login_with_email_success():
@@ -84,6 +84,11 @@ def test_admin_login_non_admin_rejected():
         )
         db.add(student)
         db.commit()
+    else:
+        from app.core.security import get_password_hash
+        student.role = UserRole.STUDENT
+        student.password_hash = get_password_hash("StudentPass123!")
+        db.commit()
     db.close()
 
     # Attempt to log in through admin portal with student credentials
@@ -110,7 +115,7 @@ def test_admin_endpoints_student_forbidden():
     # Student logs in through student auth endpoint
     login_resp = client.post(
         "/api/v1/auth/login",
-        json={"email": "student.tester@diu.edu.bd", "password": "StudentPass123!"},
+        json={"email": "student.tester@diu.edu.bd", "password": "StudentPass123!", "role_intent": "passenger"},
     )
     assert login_resp.status_code == 200
     student_token = login_resp.json()["access_token"]
@@ -142,7 +147,7 @@ def test_admin_dashboard_stats_and_overview():
     assert stats["verified_users"] >= 1
 
     # 2. Users list
-    users_resp = client.get("/api/v1/admin/users", headers=headers)
+    users_resp = client.get("/api/v1/admin/users", headers=headers, params={"search": "tarek"})
     assert users_resp.status_code == 200
     users = users_resp.json()
     assert isinstance(users, list)

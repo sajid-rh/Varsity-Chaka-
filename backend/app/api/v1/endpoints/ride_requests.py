@@ -9,6 +9,7 @@ from app.api.deps import get_current_user
 from app.api.v1.endpoints.rides import build_ride_response
 from app.db.session import get_db
 from app.models.user import User
+from app.models.university import University
 from app.models.ride import Ride
 from app.models.ride_request import RideRequest
 from app.models.notification import Notification
@@ -24,10 +25,72 @@ logger = logging.getLogger("varsity_chaka.ride_requests_endpoint")
 router = APIRouter()
 
 
-def build_request_response(req: RideRequest) -> RideRequestResponse:
+def mask_phone_number(phone: Optional[str]) -> Optional[str]:
+    """
+    Masks phone numbers for privacy protection before authorized confirmation.
+    e.g. '01712345678' -> '017****5678'
+         '+8801712345678' -> '+88017****5678'
+    """
+    if not phone:
+        return None
+    cleaned = str(phone).strip()
+    if not cleaned:
+        return None
+    if len(cleaned) <= 4:
+        return "****"
+    if len(cleaned) <= 7:
+        return cleaned[:2] + "****" + cleaned[-1:]
+
+    if cleaned.startswith("+880"):
+        prefix = cleaned[:6]
+        suffix = cleaned[-4:]
+        masked_len = max(3, len(cleaned) - len(prefix) - len(suffix))
+        return prefix + ("*" * masked_len) + suffix
+
+    prefix = cleaned[:3]
+    suffix = cleaned[-4:]
+    masked_len = max(3, len(cleaned) - len(prefix) - len(suffix))
+    return prefix + ("*" * masked_len) + suffix
+
+
+def should_reveal_passenger_phone(req: RideRequest, current_user: Optional[User]) -> bool:
+    """
+    Determines whether the requesting user is authorized to view
+    the passenger's full unmasked phone number according to trip lifecycle rules:
+    1. Authenticated user is the passenger themselves -> Reveal.
+    2. Authenticated user is an administrator -> Reveal.
+    3. Authenticated user is the offering rider AND trip is in confirmed/active lifecycle state
+       ('confirmed', 'started', 'completed') -> Reveal.
+    4. In all other cases (e.g. pending, accepted, declined, cancelled, or non-participant) -> Mask.
+    """
+    if not current_user:
+        return False
+
+    # 1. Admin privilege
+    if getattr(current_user, "role", None) in ("admin", "super_admin"):
+        return True
+
+    # 2. Passenger viewing their own request
+    if current_user.id == req.passenger_id:
+        return True
+
+    # 3. Offering rider viewing participant contact after trip confirmation
+    ride = req.ride
+    if ride and current_user.id == ride.rider_id:
+        if req.status in ("confirmed", "started", "completed"):
+            return True
+
+    return False
+
+
+def build_request_response(req: RideRequest, current_user: Optional[User] = None) -> RideRequestResponse:
     passenger = req.passenger
     pass_info = None
     if passenger:
+        can_reveal = should_reveal_passenger_phone(req, current_user)
+        raw_phone = getattr(passenger, "phone", None)
+        phone_val = raw_phone if can_reveal else mask_phone_number(raw_phone)
+
         pass_info = PublicPassengerInfo(
             id=passenger.id,
             full_name=passenger.full_name,
@@ -36,7 +99,8 @@ def build_request_response(req: RideRequest) -> RideRequestResponse:
             rating_count=getattr(passenger, "rating_count", 0) or 0,
             student_id_verified=getattr(passenger, "is_email_verified", True),
             profile_photo=getattr(passenger, "profile_photo", None),
-            phone=getattr(passenger, "phone", None),
+            phone=phone_val,
+            is_phone_masked=(not can_reveal if raw_phone else False),
         )
 
     ride_resp = build_ride_response(req.ride) if req.ride else None
@@ -70,7 +134,10 @@ def create_ride_request(
     Submits a booking request from passenger to the motorcycle rider.
     Enforces university community verification and prevents duplicate booking.
     """
-    ride = db.get(Ride, ride_id)
+    query = select(Ride).where(Ride.id == ride_id)
+    if db.bind and db.bind.dialect.name != "sqlite":
+        query = query.with_for_update()
+    ride = db.scalars(query).first()
     if not ride:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride not found.")
 
@@ -81,6 +148,13 @@ def create_ride_request(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="University security restriction: You can only request rides within your own university community.",
             )
+
+    uni = db.get(University, ride.university_id)
+    if not uni or not uni.is_active or getattr(uni, "is_archived", False):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The university tenant for this ride is inactive or archived. Bookings are not allowed.",
+        )
 
     if ride.rider_id == current_user.id:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You cannot book a seat on your own ride.")
@@ -122,7 +196,7 @@ def create_ride_request(
 
     db.commit()
     db.refresh(req)
-    return build_request_response(req)
+    return build_request_response(req, current_user=current_user)
 
 
 @router.get("/rides/{ride_id}/my-request", response_model=Optional[RideRequestResponse], summary="Check My Request for Ride")
@@ -138,7 +212,7 @@ def get_my_request_for_ride(
             RideRequest.passenger_id == current_user.id,
         ).order_by(desc(RideRequest.created_at))
     ).first()
-    return build_request_response(req) if req else None
+    return build_request_response(req, current_user=current_user) if req else None
 
 
 @router.get("/rides/{ride_id}/requests", response_model=List[RideRequestResponse], summary="List Requests for a Ride")
@@ -159,7 +233,7 @@ def get_ride_requests(
         .where(RideRequest.ride_id == ride.id)
         .order_by(desc(RideRequest.created_at))
     ).all()
-    return [build_request_response(r) for r in requests]
+    return [build_request_response(r, current_user=current_user) for r in requests]
 
 
 @router.post("/ride-requests/{request_id}/accept", response_model=RideRequestResponse, summary="Accept Ride Request")
@@ -174,11 +248,17 @@ def accept_ride_request(
     and declines any other competing pending requests.
     Valid transition: PENDING -> ACCEPTED.
     """
-    req = db.get(RideRequest, request_id)
+    query_req = select(RideRequest).where(RideRequest.id == request_id)
+    if db.bind and db.bind.dialect.name != "sqlite":
+        query_req = query_req.with_for_update()
+    req = db.scalars(query_req).first()
     if not req:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride request not found.")
 
-    ride = req.ride
+    query_ride = select(Ride).where(Ride.id == req.ride_id)
+    if db.bind and db.bind.dialect.name != "sqlite":
+        query_ride = query_ride.with_for_update()
+    ride = db.scalars(query_ride).first()
     if not ride:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Associated ride not found.")
 
@@ -192,6 +272,12 @@ def accept_ride_request(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Cannot accept ride request in '{req.status}' status. Only pending requests can be accepted."
+        )
+
+    if ride.status != "active" or ride.available_seats < 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This ride is no longer active or the seat has already been booked."
         )
 
     req.status = "accepted"
@@ -230,7 +316,7 @@ def accept_ride_request(
 
     db.commit()
     db.refresh(req)
-    return build_request_response(req)
+    return build_request_response(req, current_user=current_user)
 
 
 @router.post("/ride-requests/{request_id}/decline", response_model=RideRequestResponse, summary="Decline Ride Request")
@@ -276,7 +362,7 @@ def decline_ride_request(
 
     db.commit()
     db.refresh(req)
-    return build_request_response(req)
+    return build_request_response(req, current_user=current_user)
 
 
 @router.post("/ride-requests/{request_id}/confirm", response_model=RideRequestResponse, summary="Confirm Accepted Trip (Passenger)")
@@ -323,7 +409,7 @@ def confirm_ride_request(
 
     db.commit()
     db.refresh(req)
-    return build_request_response(req)
+    return build_request_response(req, current_user=current_user)
 
 
 @router.post("/ride-requests/{request_id}/start", response_model=RideRequestResponse, summary="Start Trip (Rider)")
@@ -373,7 +459,7 @@ def start_trip(
 
     db.commit()
     db.refresh(req)
-    return build_request_response(req)
+    return build_request_response(req, current_user=current_user)
 
 
 @router.post("/ride-requests/{request_id}/complete", response_model=RideRequestResponse, summary="Complete Trip (Rider)")
@@ -423,7 +509,7 @@ def complete_trip(
 
     db.commit()
     db.refresh(req)
-    return build_request_response(req)
+    return build_request_response(req, current_user=current_user)
 
 
 @router.post("/ride-requests/{request_id}/cancel", response_model=RideRequestResponse, summary="Cancel Ride Request or Booking")
@@ -440,11 +526,17 @@ def cancel_ride_request(
     Disallowed states: STARTED, COMPLETED, DECLINED, CANCELLED.
     Restores ride seats if was previously accepted or confirmed.
     """
-    req = db.get(RideRequest, request_id)
+    query_req = select(RideRequest).where(RideRequest.id == request_id)
+    if db.bind and db.bind.dialect.name != "sqlite":
+        query_req = query_req.with_for_update()
+    req = db.scalars(query_req).first()
     if not req:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride request not found.")
 
-    ride = req.ride
+    query_ride = select(Ride).where(Ride.id == req.ride_id)
+    if db.bind and db.bind.dialect.name != "sqlite":
+        query_ride = query_ride.with_for_update()
+    ride = db.scalars(query_ride).first()
     if not ride:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Associated ride not found.")
 
@@ -513,7 +605,35 @@ def cancel_ride_request(
 
     db.commit()
     db.refresh(req)
-    return build_request_response(req)
+    return build_request_response(req, current_user=current_user)
+
+
+@router.get("/ride-requests/{request_id}", response_model=RideRequestResponse, summary="Get Ride Request Details")
+def get_ride_request_details(
+    request_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Returns single ride request details.
+    Enforces authorization: only participant passenger, offering rider, or platform admin can view.
+    """
+    req = db.get(RideRequest, request_id)
+    if not req:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride request not found.")
+
+    ride = req.ride
+    is_passenger = (req.passenger_id == current_user.id)
+    is_rider = bool(ride and ride.rider_id == current_user.id)
+    is_admin = current_user.role in ("admin", "super_admin")
+
+    if not (is_passenger or is_rider or is_admin):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to view this ride request."
+        )
+
+    return build_request_response(req, current_user=current_user)
 
 
 @router.get("/my-rides", summary="Get User My Rides (Offered and Requested)")
@@ -536,7 +656,7 @@ def get_my_rides(
         r_resp = build_ride_response(ride).model_dump()
         # include passenger requests for each offered ride
         reqs = db.scalars(select(RideRequest).where(RideRequest.ride_id == ride.id)).all()
-        r_resp["requests"] = [build_request_response(rq).model_dump() for rq in reqs]
+        r_resp["requests"] = [build_request_response(rq, current_user=current_user).model_dump() for rq in reqs]
         offered_data.append(r_resp)
 
     # 2. Rides requested as passenger
@@ -546,10 +666,11 @@ def get_my_rides(
         .order_by(desc(RideRequest.created_at))
     ).all()
 
-    requested_data = [build_request_response(rq).model_dump() for rq in booked_requests]
+    requested_data = [build_request_response(rq, current_user=current_user).model_dump() for rq in booked_requests]
 
     return {
         "offered_rides": offered_data,
         "passenger_requests": requested_data,
+        "booked_rides": requested_data,
     }
 

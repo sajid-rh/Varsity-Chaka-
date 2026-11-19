@@ -68,53 +68,25 @@ INITIAL_UNIVERSITIES = [
 ]
 
 
-def _migrate_columns():
-    """Idempotently add new Phase 4 columns to existing tables if needed."""
-    from sqlalchemy import inspect, text
-    inspector = inspect(engine)
-    if "users" in inspector.get_table_names():
-        existing_cols = {col["name"] for col in inspector.get_columns("users")}
-        columns_to_add = [
-            ("phone", "VARCHAR(20)"),
-            ("department", "VARCHAR(100)"),
-            ("batch", "VARCHAR(50)"),
-            ("bio", "VARCHAR(255)"),
-            ("profile_photo", "TEXT"),
-            ("emergency_contact_name", "VARCHAR(100)"),
-            ("emergency_contact_phone", "VARCHAR(20)"),
-            ("gender", "VARCHAR(20)"),
-            ("rider_verification_status", "VARCHAR(20) DEFAULT 'unverified'"),
-            ("driving_license_number", "VARCHAR(100)"),
-            ("driving_license_expiry", "VARCHAR(50)"),
-            ("student_id_verified", "BOOLEAN DEFAULT 0"),
-            ("rating_avg", "FLOAT DEFAULT 5.0"),
-            ("rating_count", "INTEGER DEFAULT 0"),
-        ]
-        with engine.begin() as conn:
-            for col_name, col_type in columns_to_add:
-                if col_name not in existing_cols:
-                    try:
-                        conn.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_type}"))
-                        logger.info("Migrated users table: added column %s", col_name)
-                    except Exception as err:
-                        logger.warning("Could not add column %s to users table: %s", col_name, err)
+def run_migrations() -> None:
+    """
+    Executes Alembic migrations programmatically to ensure the database
+    schema is fully up-to-date with revision head.
+    Eliminates drift and maintains MySQL/PostgreSQL portability.
+    """
+    import os
+    from alembic import command
+    from alembic.config import Config
 
-    if "ride_requests" in inspector.get_table_names():
-        req_cols = {col["name"] for col in inspector.get_columns("ride_requests")}
-        req_cols_to_add = [
-            ("started_at", "DATETIME"),
-            ("completed_at", "DATETIME"),
-            ("cancelled_at", "DATETIME"),
-            ("cancellation_reason", "TEXT"),
-        ]
-        with engine.begin() as conn:
-            for col_name, col_type in req_cols_to_add:
-                if col_name not in req_cols:
-                    try:
-                        conn.execute(text(f"ALTER TABLE ride_requests ADD COLUMN {col_name} {col_type}"))
-                        logger.info("Migrated ride_requests table: added column %s", col_name)
-                    except Exception as err:
-                        logger.warning("Could not add column %s to ride_requests table: %s", col_name, err)
+    try:
+        backend_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        alembic_ini_path = os.path.join(backend_dir, "alembic.ini")
+        alembic_cfg = Config(alembic_ini_path)
+        alembic_cfg.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+        command.upgrade(alembic_cfg, "head")
+        logger.info("Database schema synchronized to Alembic head revision.")
+    except Exception as exc:
+        logger.warning("Alembic programmatic migration notice: %s", exc)
 
 
 def init_db(db: Session = None) -> None:
@@ -123,9 +95,9 @@ def init_db(db: Session = None) -> None:
     and creates the default development administrator account.
     Safe to run repeatedly (idempotent).
     """
-    # Ensure tables are created if running directly without alembic in dev
+    # Authoritative schema migration using Alembic
+    run_migrations()
     Base.metadata.create_all(bind=engine)
-    _migrate_columns()
 
     close_session = False
     if db is None:

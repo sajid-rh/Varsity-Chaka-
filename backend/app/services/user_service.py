@@ -1,4 +1,5 @@
 import logging
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
 from fastapi import HTTPException, status
@@ -11,6 +12,7 @@ from app.core.security import (
     verify_password,
     generate_verification_code,
 )
+from app.core.mail import MailerService
 from app.models.university import University
 from app.models.user import User, UserRole
 from app.schemas.user import UserRegister, UserLogin
@@ -61,10 +63,10 @@ class UserService:
 
         # 1. Fetch university
         university = db.get(University, reg_in.university_id)
-        if not university or not university.is_active:
+        if not university or not university.is_active or getattr(university, "is_archived", False):
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Selected university was not found or is currently inactive."
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Selected university was not found, is inactive, or has been archived."
             )
 
         # 2. Dynamic University Domain Validation
@@ -107,6 +109,9 @@ class UserService:
             hours=settings.VERIFICATION_CODE_EXPIRE_HOURS
         )
 
+        is_rider_selected = bool(getattr(reg_in, "is_rider", False))
+        license_num = getattr(reg_in, "driving_license_number", None)
+
         user = User(
             university_id=university.id,
             full_name=reg_in.full_name.strip(),
@@ -114,9 +119,18 @@ class UserService:
             email=email_clean,
             password_hash=hashed_password,
             student_id=reg_in.student_id.strip() if reg_in.student_id else None,
+            phone=reg_in.phone.strip() if reg_in.phone else None,
+            department=reg_in.department.strip() if reg_in.department else None,
+            batch=reg_in.batch.strip() if reg_in.batch else None,
+            gender=reg_in.gender.strip() if reg_in.gender else None,
+            emergency_contact_name=reg_in.emergency_contact_name.strip() if reg_in.emergency_contact_name else None,
+            emergency_contact_phone=reg_in.emergency_contact_phone.strip() if reg_in.emergency_contact_phone else None,
+            profile_photo=reg_in.profile_photo if reg_in.profile_photo else None,
             role=UserRole.STUDENT,
-            is_rider=False,
+            is_rider=is_rider_selected,
             is_passenger=True,
+            driving_license_number=license_num.strip() if (license_num and str(license_num).strip()) else None,
+            rider_verification_status="pending" if is_rider_selected else "unverified",
             is_email_verified=False,
             verification_code=v_code,
             verification_code_expires_at=expires_at,
@@ -127,16 +141,15 @@ class UserService:
         db.commit()
         db.refresh(user)
 
-        # Log verification code in dev logs
+        # Dispatch real email verification
+        MailerService.send_verification_email(user.email, v_code, user.full_name)
+
         logger.info(
-            "[DEV VERIFICATION CODE] Account: %s | Code: %s | Expires: %s",
-            user.email,
-            v_code,
-            expires_at.isoformat()
+            "Account registered successfully: %s | Verification code generated and dispatched",
+            user.email
         )
 
-        dev_code = v_code if settings.ENVIRONMENT == "development" else None
-        return user, dev_code
+        return user, None
 
     @staticmethod
     def verify_email(db: Session, email: str, code: str) -> User:
@@ -152,24 +165,33 @@ class UserService:
             )
 
         if user.is_email_verified:
-            return user
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="This account has already been verified."
+            )
 
-        if not user.verification_code or user.verification_code != code.strip():
+        if not user.verification_code or not user.verification_code_expires_at:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="No active verification code found for this account. Please request a new code."
+            )
+
+        import hmac
+        if not hmac.compare_digest(user.verification_code, code.strip()):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Invalid verification code. Please check your code and try again."
             )
 
         now = datetime.now(timezone.utc)
-        if user.verification_code_expires_at:
-            exp = user.verification_code_expires_at
-            if exp.tzinfo is None:
-                exp = exp.replace(tzinfo=timezone.utc)
-            if now > exp:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Verification code has expired. Please request a new code."
-                )
+        exp = user.verification_code_expires_at
+        if exp.tzinfo is None:
+            exp = exp.replace(tzinfo=timezone.utc)
+        if now > exp:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Verification code has expired. Please request a new code."
+            )
 
         user.is_email_verified = True
         user.verification_code = None
@@ -208,12 +230,79 @@ class UserService:
         user.verification_code_expires_at = expires_at
         db.commit()
 
+        # Dispatch real email
+        MailerService.send_verification_email(user.email, v_code, user.full_name)
+
         logger.info(
-            "[DEV RESENT VERIFICATION CODE] Account: %s | Code: %s",
-            user.email,
-            v_code
+            "New verification code issued and dispatched for account: %s",
+            user.email
         )
-        return v_code if settings.ENVIRONMENT == "development" else None
+        return None
+
+    @staticmethod
+    def request_password_reset(db: Session, email: str) -> bool:
+        """
+        Generates a secure, cryptographically random single-use reset token valid for 15 minutes.
+        Sends email via MailerService.
+        Always returns True to prevent user enumeration attacks.
+        """
+        email_clean = email.lower().strip()
+        user = UserService.get_by_email(db, email_clean)
+        if not user:
+            logger.info("Password reset requested for non-existent email: %s", email_clean)
+            return True
+
+        token = secrets.token_urlsafe(32)
+        expires_at = datetime.now(timezone.utc) + timedelta(minutes=15)
+
+        user.reset_password_token = token
+        user.reset_password_expires_at = expires_at
+        db.commit()
+        db.refresh(user)
+
+        MailerService.send_password_reset_email(user.email, token, user.full_name)
+        logger.info("Password reset token generated and dispatched for %s", user.email)
+        return True
+
+    @staticmethod
+    def complete_password_reset(db: Session, token: str, new_password: str) -> User:
+        """
+        Validates the reset token and expiration, sets new password hash, and clears the token.
+        Single-use protection enforced.
+        """
+        clean_token = token.strip()
+        query = select(User).where(User.reset_password_token == clean_token)
+        user = db.scalars(query).first()
+        if not user or not user.reset_password_expires_at:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid or expired password reset token."
+            )
+
+        now = datetime.now(timezone.utc)
+        exp = user.reset_password_expires_at
+        if exp.tzinfo is None:
+            exp = exp.replace(tzinfo=timezone.utc)
+
+        if now > exp:
+            user.reset_password_token = None
+            user.reset_password_expires_at = None
+            db.commit()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Password reset token has expired. Please request a new link."
+            )
+
+        # Set new password
+        user.password_hash = get_password_hash(new_password)
+        # Clear token for single-use guarantee
+        user.reset_password_token = None
+        user.reset_password_expires_at = None
+        db.commit()
+        db.refresh(user)
+
+        logger.info("Password successfully reset for user ID %d (%s)", user.id, user.email)
+        return user
 
     @staticmethod
     def authenticate_user(db: Session, login_in: UserLogin) -> User:
@@ -256,6 +345,22 @@ class UserService:
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Your university email has not been verified yet. Please complete verification before logging in."
             )
+
+        # Role-aware authentication:
+        # Administrators (Super Admin, University Admin, Enterprise Admin) are authenticated
+        # directly based on their secure backend role without requiring student operating mode.
+        if user.role == UserRole.STUDENT:
+            if not login_in.role_intent:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Please select Passenger or Rider before logging in."
+                )
+            intent = str(login_in.role_intent).lower().strip()
+            if intent not in ["passenger", "rider"]:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Please select Passenger or Rider before logging in."
+                )
 
         return user
 
