@@ -1,4 +1,5 @@
 import random
+import secrets
 import string
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional, Union
@@ -27,7 +28,8 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def create_access_token(
     subject: Union[str, Any],
-    expires_delta: Optional[timedelta] = None
+    expires_delta: Optional[timedelta] = None,
+    extra_claims: Optional[dict] = None
 ) -> str:
     """Create a signed JWT access token for an authenticated user."""
     if expires_delta:
@@ -43,6 +45,9 @@ def create_access_token(
         "iat": datetime.now(timezone.utc),
         "type": "access_token"
     }
+    if extra_claims:
+        to_encode.update(extra_claims)
+
     encoded_jwt = jwt.encode(
         to_encode,
         settings.SECRET_KEY,
@@ -65,6 +70,6 @@ def decode_access_token(token: str) -> Optional[dict]:
 
 
 def generate_verification_code() -> str:
-    """Generate a random 6-digit numeric verification code."""
-    return "".join(random.choices(string.digits, k=6))
+    """Generate a cryptographically secure random 6-digit numeric verification code."""
+    return "".join(secrets.choice(string.digits) for _ in range(6))
 
