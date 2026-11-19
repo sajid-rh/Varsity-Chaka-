@@ -33,7 +33,7 @@ def submit_review(
         select(RideRequest).where(
             RideRequest.ride_id == ride.id,
             RideRequest.passenger_id == current_user.id,
-            RideRequest.status == "accepted",
+            RideRequest.status.in_(["accepted", "confirmed", "started", "completed"]),
         )
     ).first() is not None
 
@@ -45,6 +45,28 @@ def submit_review(
 
     if rev_in.reviewee_id == current_user.id:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You cannot review yourself.")
+
+    if is_rider:
+        # Rider reviewing passenger: reviewee must be an accepted/confirmed/started/completed passenger on this ride
+        valid_passenger = db.scalars(
+            select(RideRequest).where(
+                RideRequest.ride_id == ride.id,
+                RideRequest.passenger_id == rev_in.reviewee_id,
+                RideRequest.status.in_(["accepted", "confirmed", "started", "completed"]),
+            )
+        ).first()
+        if not valid_passenger:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Reviewee was not a confirmed passenger on this ride.",
+            )
+    elif is_passenger:
+        # Passenger reviewing rider: reviewee must be the offering rider
+        if rev_in.reviewee_id != ride.rider_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Passenger can only review the rider of this trip.",
+            )
 
     # Prevent duplicate review for the same ride by the same reviewer
     existing = db.scalars(
