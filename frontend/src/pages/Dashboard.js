@@ -713,6 +713,10 @@ function initModeSwitcherEvents() {
 
   if (btnRider) {
     btnRider.addEventListener('click', () => {
+      if (!isApprovedRider) {
+        openModal();
+        return;
+      }
       if (getAppMode() === 'rider') return;
       setAppMode('rider');
     });

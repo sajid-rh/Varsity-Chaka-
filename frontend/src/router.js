@@ -2,7 +2,7 @@ import { renderNavbar, initNavbarEvents } from "./components/Navbar.js";
 import { renderFooter } from "./components/Footer.js";
 import { renderPhase2Modal, initPhase2ModalEvents } from "./components/Phase2Modal.js";
 import { renderUserLayout, initUserLayoutEvents } from "./components/UserLayout.js";
-import { isAuthenticated, isAdmin, isUniversityAdmin, isSuperAdmin, getUser } from "./utils/auth.js";
+import { isAuthenticated, isAdmin, isUniversityAdmin, isSuperAdmin, getUser, isApprovedRider } from "./utils/auth.js";
 import { t } from "./utils/i18n.js";
 
 import { renderHomePage, initHomePageEvents } from "./pages/Home.js";
@@ -2257,6 +2257,43 @@ export function renderApp() {
   if (route.protected && !isAuthenticated()) {
     window.location.hash = "#/login";
     return;
+  }
+
+  // 3. Rider-Only Route Protection Check (Blocks non-riders from Rider Dispatch & UI)
+  const riderOnlyPages = [
+    "offer-ride",
+    "my-motorcycles",
+    "motorcycles",
+    "passenger-requests",
+    "my-offered-rides",
+    "booking-requests",
+    "upcoming-trips",
+    "active-trips",
+    "trip-history",
+    "vehicle-documents",
+    "rider-verification",
+    "rider-messages",
+    "fuel-contributions",
+    "rider-expenses",
+    "rider-reviews",
+    "rider-safety",
+    "rider-emergency-contacts",
+    "rider-report-incident",
+    "rider-help-faqs",
+    "rider-contact-support",
+  ];
+
+  if (riderOnlyPages.includes(activeKey)) {
+    if (!isAuthenticated()) {
+      window.location.hash = "#/login";
+      return;
+    }
+    const currentUser = getUser();
+    if (!isApprovedRider(currentUser)) {
+      // Unverified user attempting to access rider interface -> redirect to application
+      window.location.hash = "#/become-rider";
+      return;
+    }
   }
 
   const titleKey = `title_${activeKey.replace(/[\/-]/g, "_")}`;

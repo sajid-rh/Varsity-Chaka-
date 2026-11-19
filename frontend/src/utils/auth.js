@@ -32,12 +32,16 @@ export function setAuth(token, user, remember = true) {
   }
   if (user) {
     localStorage.setItem(USER_KEY, JSON.stringify(user));
+    if (!isApprovedRider(user)) {
+      localStorage.setItem(MODE_KEY, "passenger");
+    }
   }
 }
 
 export function clearAuth() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  localStorage.removeItem(MODE_KEY);
   sessionStorage.removeItem("varsity_chaka_session_only");
 }
 
@@ -67,13 +71,17 @@ const MODE_KEY = "varsity_chaka_mode";
 
 export function isApprovedRider(user) {
   const u = user || getUser() || {};
-  return Boolean(
-    (u.is_rider && u.rider_verification_status === "approved") ||
-    ["rider", "admin", "superadmin", "super_admin"].includes(u.role)
-  );
+  if (["admin", "superadmin", "super_admin"].includes(u.role)) {
+    return true;
+  }
+  return Boolean(u.is_rider && u.rider_verification_status === "approved");
 }
 
 export function getAppMode() {
+  const user = getUser();
+  if (!user || !isApprovedRider(user)) {
+    return "passenger";
+  }
   const saved = localStorage.getItem(MODE_KEY);
   if (saved === "rider") {
     return "rider";
@@ -82,6 +90,9 @@ export function getAppMode() {
 }
 
 export function setAppMode(mode) {
+  if (mode === "rider" && !isApprovedRider()) {
+    return false;
+  }
   const newMode = mode === "rider" ? "rider" : "passenger";
   localStorage.setItem(MODE_KEY, newMode);
   window.dispatchEvent(new CustomEvent("appModeChanged", {

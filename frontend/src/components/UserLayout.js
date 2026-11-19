@@ -24,7 +24,7 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
   const role = user.role || "student";
   const isApprovedRider = Boolean(
     (user.is_rider && user.rider_verification_status === "approved") ||
-    ["rider", "admin", "superadmin", "super_admin"].includes(role)
+    ["admin", "superadmin", "super_admin"].includes(role)
   );
   const fullName = user.full_name || user.username || t("dash_user");
   const userInitial = fullName.charAt(0).toUpperCase();
@@ -32,7 +32,7 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
   const userIdentifier = user.student_id ? `ID: ${user.student_id}` : (user.email || "student@diu.edu.bd");
 
   // Navigation Group Structure based on active operational mode
-  const isRiderActive = currentMode === "rider";
+  const isRiderActive = currentMode === "rider" && isApprovedRider;
 
   const navSvgIcons = {
     dashboard: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
@@ -561,7 +561,7 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
                 <span>👤</span>
                 <span class="mode-label">${t("dash_mode_passenger") || "Passenger"}</span>
               </button>
-              <button type="button" class="mode-pill-btn ${currentMode === 'rider' ? 'active rider' : ''}" data-mode="rider" title="${isApprovedRider ? 'Switch to Rider Driver Mode' : 'Rider verification required'}">
+              <button type="button" class="mode-pill-btn ${currentMode === 'rider' && isApprovedRider ? 'active rider' : ''}" data-mode="rider" title="${isApprovedRider ? 'Switch to Rider Driver Mode' : 'Apply to become a rider'}">
                 <span>🏍️</span>
                 <span class="mode-label">${t("dash_mode_rider") || "Rider"}</span>
                 ${!isApprovedRider ? `<span class="mode-lock-icon" title="Rider verification required">🔒</span>` : ''}
@@ -685,6 +685,29 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
         <main class="user-content-area" id="user-content-area">
           ${contentHtml}
         </main>
+
+        <!-- Universal Unverified Rider Modal (Accessible from any page in UserLayout) -->
+        <div id="user-rider-unverified-modal" class="dash-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="user-unverified-modal-title">
+          <div class="dash-modal-card">
+            <div style="width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: ${user.rider_verification_status === 'pending' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.12)'}; color: ${user.rider_verification_status === 'pending' ? '#f59e0b' : '#10b981'}; font-size: 1.75rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
+              ${user.rider_verification_status === 'pending' ? '⏳' : '🏍️'}
+            </div>
+            <h3 id="user-unverified-modal-title" style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
+              ${user.rider_verification_status === 'pending' ? (t('dash_action_pending_verification_title') || 'Verification in Review') : (t('dash_mode_unverified_title') || 'Rider Mode Locked')}
+            </h3>
+            <p style="font-size: 0.88rem; color: var(--text-light); line-height: 1.5; margin: 0 0 1.5rem;">
+              ${user.rider_verification_status === 'pending' ? (t('dash_action_pending_verification_desc') || 'Your application is currently being vetted by university administration.') : (t('dash_mode_unverified_desc') || 'To access Rider Dispatch and offer rides to campus peers, you must apply and get verified as a student rider.')}
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <a href="#/become-rider" id="user-btn-modal-apply-rider" class="btn btn-primary" style="min-height: 44px; font-weight: 700; border-radius: 0.65rem; text-decoration: none; display: flex; align-items: center; justify-content: center;">
+                ${user.rider_verification_status === 'pending' ? (t('dash_action_check_status') || 'Check Status') : (t('dash_mode_unverified_cta') || 'Apply to Become a Rider')}
+              </a>
+              <button type="button" id="user-btn-close-unverified-modal" class="btn btn-outline" style="min-height: 42px; font-weight: 600; border-radius: 0.65rem;">
+                ${t('dash_mode_close_modal') || 'Close'}
+              </button>
+            </div>
+          </div>
+        </div>
 
       </div>
 
@@ -811,12 +834,50 @@ export function initUserLayoutEvents() {
     miniLogoutBtn.addEventListener("click", handleLogout);
   }
 
+  // Universal Unverified Rider Modal events
+  const unverifiedModal = document.getElementById("user-rider-unverified-modal");
+  const closeUnverifiedModal = () => {
+    if (unverifiedModal) unverifiedModal.classList.remove("open");
+  };
+  const openUnverifiedModal = () => {
+    if (unverifiedModal) {
+      unverifiedModal.classList.add("open");
+    } else {
+      const dashModal = document.getElementById("dash-rider-unverified-modal");
+      if (dashModal) dashModal.classList.add("open");
+      else window.location.hash = "#/become-rider";
+    }
+  };
+
+  const modalCloseBtn = document.getElementById("user-btn-close-unverified-modal");
+  if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeUnverifiedModal);
+
+  const modalApplyBtn = document.getElementById("user-btn-modal-apply-rider");
+  if (modalApplyBtn) modalApplyBtn.addEventListener("click", closeUnverifiedModal);
+
+  if (unverifiedModal) {
+    unverifiedModal.addEventListener("click", (e) => {
+      if (e.target === unverifiedModal) closeUnverifiedModal();
+    });
+  }
+
   // Mode switcher pill in top header
   const headerModeToggle = document.getElementById("user-header-mode-toggle");
   if (headerModeToggle) {
     headerModeToggle.querySelectorAll(".mode-pill-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const targetMode = btn.getAttribute("data-mode");
+        const currentUser = getUser() || {};
+        const isApproved = Boolean(
+          (currentUser.is_rider && currentUser.rider_verification_status === "approved") ||
+          ["admin", "superadmin", "super_admin"].includes(currentUser.role)
+        );
+
+        if (targetMode === "rider" && !isApproved) {
+          openUnverifiedModal();
+          return;
+        }
+
         if (targetMode) {
           setAppMode(targetMode);
         }
@@ -904,22 +965,15 @@ function initProfileDropdownEvents() {
     modeSwitchBtn.addEventListener("click", () => {
       const user = getUser() || {};
       const role = user.role || 'student';
-      const isApprovedRider = Boolean(
+      const isApproved = Boolean(
         (user.is_rider && user.rider_verification_status === "approved") ||
-        ["rider", "admin", "superadmin", "super_admin"].includes(role)
+        ["admin", "superadmin", "super_admin"].includes(role)
       );
       const currentMode = getAppMode();
 
       if (currentMode === 'passenger') {
-        if (!isApprovedRider) {
-          // If not approved rider, show modal or prompt without moving page
-          const dashModal = document.getElementById('dash-rider-unverified-modal');
-          if (dashModal) {
-            dashModal.classList.add('open');
-          } else {
-            // If on another page, route cleanly to become-a-rider
-            window.location.hash = "#/become-a-rider";
-          }
+        if (!isApproved) {
+          openUnverifiedModal();
           closeDropdown();
           return;
         }
