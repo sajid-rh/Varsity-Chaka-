@@ -2,6 +2,128 @@ import { t } from "../utils/i18n.js";
 import { apiFetch } from "../utils/api.js";
 
 /**
+ * Top 5 University Tenants (NSU, DU, AIUB, BRAC, IUB)
+ */
+export const TOP_UNIVERSITIES = [
+  {
+    name: "North South University",
+    slug: "nsu",
+    display_code: "NSU",
+    email_domain: "northsouth.edu",
+    primary_color: "#0d9488",
+    is_active: true,
+    corridors: [
+      "Kuril / Bashundhara Gate ↔ NSU Campus",
+      "Mirpur 10 / Agargaon ↔ Bashundhara R/A",
+      "Uttara (Sector 3/7) ↔ NSU Bashundhara",
+      "Badda / Rampura ↔ NSU Campus",
+    ],
+  },
+  {
+    name: "University of Dhaka",
+    slug: "du",
+    display_code: "DU",
+    email_domain: "du.ac.bd",
+    primary_color: "#dc2626",
+    is_active: true,
+    corridors: [
+      "Mirpur 10 / Kazipara ↔ DU Curzon Hall / TSC",
+      "Uttara / Mohakhali ↔ Nilkhet / DU Campus",
+      "Dhanmondi / Science Lab ↔ TSC",
+      "Old Dhaka / Chankharpul ↔ DU Campus",
+    ],
+  },
+  {
+    name: "American International University-Bangladesh",
+    slug: "aiub",
+    display_code: "AIUB",
+    email_domain: "aiub.edu",
+    primary_color: "#3b82f6",
+    is_active: true,
+    corridors: [
+      "Kuril Flyover / Bishwa Road ↔ AIUB Campus",
+      "Mirpur (10, 1, 2) ↔ Kuratoli / AIUB",
+      "Uttara / Airport Road ↔ AIUB Permanent Campus",
+      "Banani / Mohakhali ↔ AIUB Campus",
+    ],
+  },
+  {
+    name: "BRAC University",
+    slug: "bracu",
+    display_code: "BRAC",
+    email_domain: "g.bracu.ac.bd",
+    primary_color: "#0284c7",
+    is_active: true,
+    corridors: [
+      "Rampura / Hatirjheel ↔ BRACU Merul Badda",
+      "Dhanmondi / Farmgate ↔ BRACU Campus",
+      "Uttara / Airport ↔ Merul Badda",
+      "Badda Link Road / Gulshan 1 ↔ BRACU Campus",
+    ],
+  },
+  {
+    name: "Independent University, Bangladesh",
+    slug: "iub",
+    display_code: "IUB",
+    email_domain: "iub.edu.bd",
+    primary_color: "#7c3aed",
+    is_active: true,
+    corridors: [
+      "Kuril / 300 Feet Road ↔ IUB Campus",
+      "Mirpur 10 / Shewrapara ↔ Bashundhara R/A",
+      "Uttara (Azampur / Rajlakshmi) ↔ IUB Campus",
+      "Mohakhali / Banani ↔ Bashundhara R/A",
+    ],
+  },
+];
+
+function renderUniversityCard(u) {
+  const code = u.display_code || (u.slug === "bracu" ? "BRAC" : u.slug.toUpperCase());
+  const corridors = u.corridors && u.corridors.length > 0 ? u.corridors : [
+    t("uni_corridor1"),
+    t("uni_corridor2"),
+    t("uni_corridor3"),
+    t("uni_corridor4"),
+  ];
+
+  return `
+    <div class="card" style="border: 2px solid ${u.primary_color || "var(--primary)"}; position: relative; overflow: hidden; border-radius: var(--radius-xl, 1.25rem);">
+      <div style="position: absolute; top: 1.25rem; right: 1.25rem;">
+        <span class="badge badge-live">${u.is_active ? t("uni_active_badge") : t("uni_upcoming_badge")}</span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.5rem;">
+        <div style="width: 58px; height: 58px; border-radius: var(--radius-md); background: ${u.primary_color || "var(--primary)"}; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 1.2rem; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); flex-shrink: 0;">
+          ${code}
+        </div>
+        <div>
+          <h3 style="font-size: 1.35rem; margin-bottom: 0.2rem; font-weight: 700;">${u.name}</h3>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">
+            ${t("uni_slug_label")} <code>${u.slug}</code> &bull; ${t("uni_domain_label")} <code>@${u.email_domain}</code>
+          </div>
+        </div>
+      </div>
+
+      <p style="font-size: 0.95rem; margin-bottom: 1.25rem; color: var(--text-muted); line-height: 1.6;">
+        ${t("uni_tenant_dynamic_desc", { domain: u.email_domain })}
+      </p>
+
+      <div style="background-color: var(--bg-subtle); padding: 1rem 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; border: 1px solid var(--border-subtle);">
+        <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.5rem;">${t("uni_corridors_title")}</div>
+        <ul style="font-size: 0.88rem; color: var(--text-muted); padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem;">
+          ${corridors.map((c) => `<li>${c}</li>`).join("")}
+        </ul>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+        <a href="#/register" class="btn btn-primary btn-sm" style="font-weight: 700;">${t("uni_btn_signup", { domain: u.email_domain })}</a>
+        <a href="#/contact" class="btn btn-outline btn-sm">${t("uni_btn_support")}</a>
+      </div>
+    </div>
+  `;
+}
+
+/**
  * Universities Page View (Fully Bilingual, Modern & Comprehensive)
  * Fetches dynamic universities from backend API (/api/v1/universities)
  */
@@ -29,9 +151,22 @@ export function renderUniversitiesPage() {
       <div class="container">
         <div class="uni-overview-grid">
           
-          <!-- Left: Modern Campus Mobility Image -->
+          <!-- Left: Modern Campus Mobility Visual (Meta Animated B&W Canvas) -->
           <div class="uni-overview-visual-wrap">
-            <img src="/images/gallery-campus-road.jpg" alt="${t("uni_overview_title")}" class="uni-overview-visual-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="border-radius: var(--radius-lg); min-height: 380px;">
+              <div class="meta-orbit-ring meta-orbit-ring-lg">
+                <div class="meta-orbit-dot"></div>
+              </div>
+              <div class="meta-icon-center anim-meta-float">
+                <div class="meta-icon-badge meta-icon-badge-lg">
+                  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18"></path>
+                    <path d="M5 21V7l7-4 7 4v14"></path>
+                    <path d="M9 10h1M14 10h1M9 14h1M14 14h1M12 21v-4"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
             <div class="uni-overview-floating-tag">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
@@ -63,7 +198,7 @@ export function renderUniversitiesPage() {
             <div class="uni-overview-cards-col">
               <!-- Card 1 -->
               <div class="uni-overview-card">
-                <div class="uni-overview-card-icon">🛡️</div>
+                <div class="uni-overview-card-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
                 <div>
                   <h4 class="uni-overview-card-title">${t("uni_overview_c1_title")}</h4>
                   <p class="uni-overview-card-desc">${t("uni_overview_c1_desc")}</p>
@@ -72,7 +207,7 @@ export function renderUniversitiesPage() {
 
               <!-- Card 2 -->
               <div class="uni-overview-card">
-                <div class="uni-overview-card-icon" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">⏱️</div>
+                <div class="uni-overview-card-icon" style="background: rgba(245, 158, 11, 0.12); color: #d97706;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
                 <div>
                   <h4 class="uni-overview-card-title">${t("uni_overview_c2_title")}</h4>
                   <p class="uni-overview-card-desc">${t("uni_overview_c2_desc")}</p>
@@ -81,7 +216,7 @@ export function renderUniversitiesPage() {
 
               <!-- Card 3 -->
               <div class="uni-overview-card">
-                <div class="uni-overview-card-icon" style="background: rgba(16, 185, 129, 0.12); color: #059669;">🌐</div>
+                <div class="uni-overview-card-icon" style="background: rgba(85, 180, 240, 0.12); color: #55B4F0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></div>
                 <div>
                   <h4 class="uni-overview-card-title">${t("uni_overview_c3_title")}</h4>
                   <p class="uni-overview-card-desc">${t("uni_overview_c3_desc")}</p>
@@ -104,47 +239,13 @@ export function renderUniversitiesPage() {
           </div>
           <div id="uni-status-indicator" class="badge badge-live">
             <span class="pulse-dot"></span>
-            <span>${t("uni_checking")}</span>
+            <span>${t("uni_tenants_online", { count: TOP_UNIVERSITIES.length, plural: "s" })}</span>
           </div>
         </div>
 
-        <!-- Dynamic University Cards Grid -->
+        <!-- Dynamic University Cards Grid (Top 5: NSU, DU, AIUB, BRAC, IUB) -->
         <div id="universities-grid" class="grid grid-2">
-          <!-- DIU Default Card (pre-rendered fallback while API loads) -->
-          <div class="card" style="border: 2px solid var(--primary); position: relative; overflow: hidden; border-radius: var(--radius-xl, 1.25rem);">
-            <div style="position: absolute; top: 1.25rem; right: 1.25rem;">
-              <span class="badge badge-live">${t("uni_active_badge")}</span>
-            </div>
-
-            <div style="display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.5rem;">
-              <div style="width: 58px; height: 58px; border-radius: var(--radius-md); background: #16a34a; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 1.25rem; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);">
-                DIU
-              </div>
-              <div>
-                <h3 style="font-size: 1.35rem; margin-bottom: 0.2rem; font-weight: 700;">Daffodil International University</h3>
-                <div style="font-size: 0.85rem; color: var(--text-muted);">${t("uni_slug_label")} <code>diu</code> &bull; ${t("uni_domain_label")} <code>@diu.edu.bd</code></div>
-              </div>
-            </div>
-
-            <p style="font-size: 0.95rem; margin-bottom: 1.25rem; color: var(--text-muted); line-height: 1.6;">
-              ${t("uni_diu_desc")}
-            </p>
-
-            <div style="background-color: var(--bg-subtle); padding: 1rem 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; border: 1px solid var(--border-subtle);">
-              <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.5rem;">${t("uni_corridors_title")}</div>
-              <ul style="font-size: 0.88rem; color: var(--text-muted); padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem;">
-                <li>${t("uni_corridor1")}</li>
-                <li>${t("uni_corridor2")}</li>
-                <li>${t("uni_corridor3")}</li>
-                <li>${t("uni_corridor4")}</li>
-              </ul>
-            </div>
-
-            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-              <a href="#/register" class="btn btn-primary btn-sm" style="font-weight: 700;">${t("uni_btn_signup", { domain: "diu.edu.bd" })}</a>
-              <a href="#/contact" class="btn btn-outline btn-sm">${t("uni_btn_support")}</a>
-            </div>
-          </div>
+          ${TOP_UNIVERSITIES.map(renderUniversityCard).join("")}
         </div>
       </div>
     </section>
@@ -166,7 +267,7 @@ export function renderUniversitiesPage() {
           <!-- Step 1: Connect -->
           <div class="uni-join-card">
             <span class="uni-join-step-badge">STEP 01</span>
-            <div class="uni-join-iconbox">💬</div>
+            <div class="uni-join-iconbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>
             <h3 class="uni-join-title">${t("uni_join_step1_title")}</h3>
             <p class="uni-join-desc">${t("uni_join_step1_desc")}</p>
           </div>
@@ -174,15 +275,15 @@ export function renderUniversitiesPage() {
           <!-- Step 2: Verify -->
           <div class="uni-join-card">
             <span class="uni-join-step-badge" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">STEP 02</span>
-            <div class="uni-join-iconbox">🔒</div>
+            <div class="uni-join-iconbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
             <h3 class="uni-join-title">${t("uni_join_step2_title")}</h3>
             <p class="uni-join-desc">${t("uni_join_step2_desc")}</p>
           </div>
 
           <!-- Step 3: Launch -->
           <div class="uni-join-card">
-            <span class="uni-join-step-badge" style="background: rgba(16, 185, 129, 0.12); color: #059669;">STEP 03</span>
-            <div class="uni-join-iconbox">🚀</div>
+            <span class="uni-join-step-badge" style="background: rgba(56, 182, 255, 0.12); color: #38b6ff;">STEP 03</span>
+            <div class="uni-join-iconbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg></div>
             <h3 class="uni-join-title">${t("uni_join_step3_title")}</h3>
             <p class="uni-join-desc">${t("uni_join_step3_desc")}</p>
           </div>
@@ -203,10 +304,20 @@ export function renderUniversitiesPage() {
           </p>
         </div>
 
-        <!-- Top Row: 2 Large Images (1fr 1fr) -->
+        <!-- Top Row: 2 Meta Animated B&W Cards (1fr 1fr) -->
         <div class="uni-showcase-top-row">
           <div class="uni-showcase-card">
-            <img src="/images/slide-campus.jpg" alt="${t("uni_show_img1_title")}" class="uni-showcase-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="min-height: 280px;">
+              <div class="meta-orbit-ring meta-orbit-ring-1"></div>
+              <div class="meta-icon-center anim-meta-float">
+                <div class="meta-icon-badge">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18"></path>
+                    <path d="M5 21V7l7-4 7 4v14"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
             <div class="uni-showcase-overlay">
               <h4 class="uni-showcase-item-title">${t("uni_show_img1_title")}</h4>
               <p class="uni-showcase-item-sub">${t("uni_show_img1_sub")}</p>
@@ -214,7 +325,16 @@ export function renderUniversitiesPage() {
           </div>
 
           <div class="uni-showcase-card">
-            <img src="/images/auth-commute.jpg" alt="${t("uni_show_img2_title")}" class="uni-showcase-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="min-height: 280px;">
+              <div class="meta-orbit-ring meta-orbit-ring-1"></div>
+              <div class="meta-icon-center anim-meta-pulse">
+                <div class="meta-icon-badge">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
             <div class="uni-showcase-overlay">
               <h4 class="uni-showcase-item-title">${t("uni_show_img2_title")}</h4>
               <p class="uni-showcase-item-sub">${t("uni_show_img2_sub")}</p>
@@ -222,10 +342,19 @@ export function renderUniversitiesPage() {
           </div>
         </div>
 
-        <!-- Bottom Row: 3 Images (1fr 1fr 1fr) -->
+        <!-- Bottom Row: 3 Meta Animated B&W Cards (1fr 1fr 1fr) -->
         <div class="uni-showcase-bottom-row">
           <div class="uni-showcase-card">
-            <img src="/images/gallery-campus-road.jpg" alt="${t("uni_show_img3_title")}" class="uni-showcase-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="min-height: 240px;">
+              <div class="meta-icon-center anim-meta-float">
+                <div class="meta-icon-badge" style="width: 72px; height: 72px;">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                  </svg>
+                </div>
+              </div>
+            </div>
             <div class="uni-showcase-overlay">
               <h4 class="uni-showcase-item-title">${t("uni_show_img3_title")}</h4>
               <p class="uni-showcase-item-sub">${t("uni_show_img3_sub")}</p>
@@ -233,7 +362,16 @@ export function renderUniversitiesPage() {
           </div>
 
           <div class="uni-showcase-card">
-            <img src="/images/gallery-campus-rider.jpg" alt="${t("uni_show_img4_title")}" class="uni-showcase-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="min-height: 240px;">
+              <div class="meta-icon-center anim-meta-pulse">
+                <div class="meta-icon-badge" style="width: 72px; height: 72px;">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="M9 12l2 2 4-4"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
             <div class="uni-showcase-overlay">
               <h4 class="uni-showcase-item-title">${t("uni_show_img4_title")}</h4>
               <p class="uni-showcase-item-sub">${t("uni_show_img4_sub")}</p>
@@ -241,7 +379,19 @@ export function renderUniversitiesPage() {
           </div>
 
           <div class="uni-showcase-card">
-            <img src="/images/gallery-students-connect.jpg" alt="${t("uni_show_img5_title")}" class="uni-showcase-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="min-height: 240px;">
+              <div class="meta-icon-center anim-meta-float">
+                <div class="meta-icon-badge" style="width: 72px; height: 72px;">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                  </svg>
+                </div>
+              </div>
+            </div>
             <div class="uni-showcase-overlay">
               <h4 class="uni-showcase-item-title">${t("uni_show_img5_title")}</h4>
               <p class="uni-showcase-item-sub">${t("uni_show_img5_sub")}</p>
@@ -267,7 +417,7 @@ export function renderUniversitiesPage() {
         <div class="uni-benefit-grid">
           <!-- Card 1 -->
           <div class="uni-benefit-card">
-            <div class="uni-benefit-iconbox">🛡️</div>
+            <div class="uni-benefit-iconbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
             <h3 class="uni-benefit-title">${t("uni_benefit_f1_title")}</h3>
             <p class="uni-benefit-desc">${t("uni_benefit_f1_desc")}</p>
             <div class="uni-benefit-line"></div>
@@ -275,7 +425,7 @@ export function renderUniversitiesPage() {
 
           <!-- Card 2 -->
           <div class="uni-benefit-card">
-            <div class="uni-benefit-iconbox" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">⚡</div>
+            <div class="uni-benefit-iconbox" style="background: rgba(245, 158, 11, 0.12); color: #d97706;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
             <h3 class="uni-benefit-title">${t("uni_benefit_f2_title")}</h3>
             <p class="uni-benefit-desc">${t("uni_benefit_f2_desc")}</p>
             <div class="uni-benefit-line" style="background: linear-gradient(90deg, #d97706 0%, transparent 100%);"></div>
@@ -283,10 +433,10 @@ export function renderUniversitiesPage() {
 
           <!-- Card 3 -->
           <div class="uni-benefit-card">
-            <div class="uni-benefit-iconbox" style="background: rgba(16, 185, 129, 0.12); color: #059669;">🏢</div>
+            <div class="uni-benefit-iconbox" style="background: rgba(85, 180, 240, 0.12); color: #55B4F0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10"></path><path d="M6 10h10"></path></svg></div>
             <h3 class="uni-benefit-title">${t("uni_benefit_f3_title")}</h3>
             <p class="uni-benefit-desc">${t("uni_benefit_f3_desc")}</p>
-            <div class="uni-benefit-line" style="background: linear-gradient(90deg, #059669 0%, transparent 100%);"></div>
+            <div class="uni-benefit-line" style="background: linear-gradient(90deg, #38b6ff 0%, transparent 100%);"></div>
           </div>
         </div>
       </div>
@@ -297,9 +447,23 @@ export function renderUniversitiesPage() {
       <div class="container">
         <div class="uni-partner-grid">
           
-          <!-- Left: Students & Campus Environment Photo -->
+          <!-- Left: Meta Animated B&W Canvas -->
           <div class="uni-partner-img-wrap">
-            <img src="/images/gallery-students-connect.jpg" alt="${t("uni_partner_title")}" class="uni-partner-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="border-radius: var(--radius-lg); min-height: 340px;">
+              <div class="meta-orbit-ring meta-orbit-ring-lg">
+                <div class="meta-orbit-dot"></div>
+              </div>
+              <div class="meta-icon-center anim-meta-float">
+                <div class="meta-icon-badge meta-icon-badge-lg">
+                  <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Right: Narrative + Checklist + CTA -->
@@ -322,19 +486,19 @@ export function renderUniversitiesPage() {
 
             <div class="uni-partner-checklist">
               <div class="uni-partner-check-item">
-                <div class="uni-partner-check-icon">✓</div>
+                <div class="uni-partner-check-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
                 <span>${t("uni_partner_chk1")}</span>
               </div>
               <div class="uni-partner-check-item">
-                <div class="uni-partner-check-icon">✓</div>
+                <div class="uni-partner-check-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
                 <span>${t("uni_partner_chk2")}</span>
               </div>
               <div class="uni-partner-check-item">
-                <div class="uni-partner-check-icon">✓</div>
+                <div class="uni-partner-check-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
                 <span>${t("uni_partner_chk3")}</span>
               </div>
               <div class="uni-partner-check-item">
-                <div class="uni-partner-check-icon">✓</div>
+                <div class="uni-partner-check-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
                 <span>${t("uni_partner_chk4")}</span>
               </div>
             </div>
@@ -449,70 +613,37 @@ export async function initUniversitiesEvents() {
   try {
     const res = await apiFetch("/api/v1/universities");
     if (res.ok && Array.isArray(res.data)) {
-      const universities = res.data;
+      const apiMap = new Map();
+      res.data.forEach((u) => {
+        if (u && u.slug) apiMap.set(u.slug.toLowerCase(), u);
+      });
+
+      // Filter and merge top 5 universities (NSU, DU, AIUB, BRAC, IUB)
+      const topUniversities = TOP_UNIVERSITIES.map((top) => {
+        const fromApi = apiMap.get(top.slug.toLowerCase());
+        if (!fromApi) return top;
+        return {
+          ...top,
+          name: fromApi.name || top.name,
+          email_domain: fromApi.email_domain || top.email_domain,
+          primary_color: fromApi.primary_color || top.primary_color,
+          is_active: fromApi.is_active !== undefined ? fromApi.is_active : top.is_active,
+        };
+      });
+
       if (indicator) {
-        indicator.innerHTML = `<span class="pulse-dot"></span><span>${t("uni_tenants_online", { count: universities.length, plural: universities.length > 1 ? "s" : "" })}</span>`;
+        indicator.innerHTML = `<span class="pulse-dot"></span><span>${t("uni_tenants_online", { count: topUniversities.length, plural: topUniversities.length > 1 ? "s" : "" })}</span>`;
         indicator.className = "badge badge-live";
       }
 
-      if (grid && universities.length > 0) {
-        grid.innerHTML = universities
-          .map(
-            (u) => `
-            <div class="card" style="border: 2px solid ${u.primary_color || "var(--primary)"}; position: relative; overflow: hidden; border-radius: var(--radius-xl, 1.25rem);">
-              <div style="position: absolute; top: 1.25rem; right: 1.25rem;">
-                <span class="badge badge-live">${u.is_active ? t("uni_active_badge") : t("uni_upcoming_badge")}</span>
-              </div>
-
-              <div style="display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.5rem;">
-                <div style="width: 58px; height: 58px; border-radius: var(--radius-md); background: ${u.primary_color || "#16a34a"}; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 1.25rem; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);">
-                  ${u.slug.toUpperCase()}
-                </div>
-                <div>
-                  <h3 style="font-size: 1.35rem; margin-bottom: 0.2rem; font-weight: 700;">${u.name}</h3>
-                  <div style="font-size: 0.85rem; color: var(--text-muted);">
-                    ${t("uni_slug_label")} <code>${u.slug}</code> &bull; ${t("uni_domain_label")} <code>@${u.email_domain}</code>
-                  </div>
-                </div>
-              </div>
-
-              <p style="font-size: 0.95rem; margin-bottom: 1.25rem; color: var(--text-muted); line-height: 1.6;">
-                ${t("uni_tenant_dynamic_desc", { domain: u.email_domain })}
-              </p>
-
-              <div style="background-color: var(--bg-subtle); padding: 1rem 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.5rem; border: 1px solid var(--border-subtle);">
-                <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.5rem;">${t("uni_corridors_title")}</div>
-                <ul style="font-size: 0.88rem; color: var(--text-muted); padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem;">
-                  <li>${t("uni_corridor1")}</li>
-                  <li>${t("uni_corridor2")}</li>
-                  <li>${t("uni_corridor3")}</li>
-                  <li>${t("uni_corridor4")}</li>
-                </ul>
-              </div>
-
-              <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-                <a href="#/register" class="btn btn-primary btn-sm" style="font-weight: 700;">${t("uni_btn_signup", { domain: u.email_domain })}</a>
-                <a href="#/contact" class="btn btn-outline btn-sm">${t("uni_btn_support")}</a>
-              </div>
-            </div>
-          `
-          )
-          .join("");
-
-        // Rebind phase 2 modals for dynamically rendered buttons
-        document.querySelectorAll("[data-open-phase2-modal]").forEach((el) => {
-          el.addEventListener("click", (e) => {
-            e.preventDefault();
-            const modal = document.getElementById("phase2-modal");
-            if (modal) modal.classList.add("active");
-          });
-        });
+      if (grid && topUniversities.length > 0) {
+        grid.innerHTML = topUniversities.map(renderUniversityCard).join("");
       }
     }
   } catch (err) {
     if (indicator) {
-      indicator.innerHTML = `<span>${t("modal_badge")}</span>`;
-      indicator.className = "badge";
+      indicator.innerHTML = `<span class="pulse-dot"></span><span>${t("uni_tenants_online", { count: TOP_UNIVERSITIES.length, plural: "s" })}</span>`;
+      indicator.className = "badge badge-live";
     }
   }
 

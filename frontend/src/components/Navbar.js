@@ -2,7 +2,7 @@ import { isAuthenticated, isAdmin, getUser, clearAuth, fetchWithAuth } from "../
 import { checkBackendHealth as verifyApiHealth } from "../utils/api.js";
 import { getTheme, toggleTheme } from "../utils/theme.js";
 import { getLang, toggleLang, t } from "../utils/i18n.js";
-import { getBrandLogoUrl, getBrandName } from "../utils/branding.js";
+import { getBrandLogoUrl, getBrandName, getBrandMarkUrl } from "../utils/branding.js";
 
 /**
  * Premium Varsity Chaka Navigation Header
@@ -61,14 +61,14 @@ export function renderNavbar(activeRoute = "home") {
           
           <!-- BRAND LOGO -->
           <a href="#/" class="brand-logo" aria-label="Varsity Chaka Home">
-            <div class="brand-icon" style="background: #ffffff; border: 1.5px solid var(--border-color); padding: 4px; border-radius: 9px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); width: 40px; height: 40px; flex-shrink: 0;">
+            <div class="brand-icon">
               <img
-                src="${getBrandLogoUrl()}"
+                src="${getBrandMarkUrl()}"
                 alt="${getBrandName()}"
                 class="brand-dynamic-logo-img nav-brand-logo-img"
                 data-brand-logo-img="true"
                 style="max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain;"
-                onerror="this.src='/images/varsity-chaka-logo.svg'"
+                onerror="this.src='/images/varsity-chaka-mark.svg'"
               />
             </div>
             <div class="brand-text">
@@ -76,29 +76,23 @@ export function renderNavbar(activeRoute = "home") {
             </div>
           </a>
 
-          <!-- DESKTOP NAVIGATION MENU -->
-          <ul class="nav-menu" id="nav-menu">
-            ${links
-              .map(
-                (link) => `
-              <li>
-                <a href="${link.href}" class="nav-link ${activeRoute === link.id ? "active" : ""}">
+          <!-- DESKTOP NAVIGATION MENU (Segmented Capsule Switcher) -->
+          <nav class="nav-capsule-wrapper" aria-label="Main Navigation">
+            <div class="nav-capsule-switcher" id="nav-capsule-switcher">
+              ${links
+                .map(
+                  (link) => `
+                <a href="${link.href}" class="nav-capsule-item ${activeRoute === link.id ? "active" : ""}">
                   ${link.label}
                 </a>
-              </li>
-            `
-              )
-              .join("")}
-          </ul>
+              `
+                )
+                .join("")}
+            </div>
+          </nav>
 
           <!-- RIGHT ACTIONS AREA -->
           <div class="nav-actions">
-            
-            <!-- LIVE HEALTH BADGE (Single-line, non-breaking status) -->
-            <div id="backend-health-pill" class="badge badge-live nav-health-badge" title="API Status">
-              <span class="pulse-dot"></span>
-              <span id="backend-health-text" class="nav-health-text">${t("nav_health_live")}</span>
-            </div>
 
             <!-- BANGLA / ENGLISH SWITCHER (বাংলা | EN) -->
             <button 
@@ -183,7 +177,7 @@ export function renderNavbar(activeRoute = "home") {
                     <div class="account-menu-popover" id="account-popover">
                       <div class="account-popover-header" style="padding: 1.15rem 1.25rem 0.9rem;">
                         <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.45rem;">
-                          <div style="width: 2.75rem; height: 2.75rem; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #059669, #0d9488); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 800; flex-shrink: 0; box-shadow: 0 4px 10px rgba(5,150,105,0.25);">
+                          <div style="width: 2.75rem; height: 2.75rem; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #0284c7, #38b6ff); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 800; flex-shrink: 0; box-shadow: 0 4px 10px rgba(56, 182, 255, 0.35);">
                             ${userPhoto ? `<img src="${userPhoto}" alt="${userName}" style="width: 100%; height: 100%; object-fit: cover;" />` : userInitial}
                           </div>
                           <div style="min-width: 0; flex: 1;">
@@ -196,13 +190,13 @@ export function renderNavbar(activeRoute = "home") {
                             <div style="display: flex; align-items: center; gap: 0.35rem; margin-top: 0.25rem;">
                               <span style="display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #10b981;"></span>
                               <span style="font-size: 0.72rem; font-weight: 700; color: #10b981;">
-                                ${user && (user.is_verified || user.is_email_verified) ? (t("dash_verified_badge") || "Verified") : (admin ? t("nav_admin_user") : (t("dash_pending_badge") || "Pending"))}
+                                ${user && (user.is_verified || user.is_email_verified || user.student_id_verified || user.rider_verification_status === "approved") ? (t("dash_verified_badge") || "Verified") : (admin ? t("nav_admin_user") : (t("dash_pending_badge") || "Pending"))}
                               </span>
                             </div>
                           </div>
                         </div>
                         <div style="font-size: 0.74rem; color: var(--text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 0.35rem; border-top: 1px dashed var(--border-subtle);">
-                          🏛️ ${user && user.university_name ? user.university_name : "Daffodil International University (DIU)"}
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10"></path><path d="M6 10h10"></path></svg>${user && user.university_name ? user.university_name : "Daffodil International University (DIU)"}
                         </div>
                       </div>
                       
@@ -216,31 +210,31 @@ export function renderNavbar(activeRoute = "home") {
                               <ul class="account-popover-links">
                                 <li>
                                   <a href="#/admin/dashboard" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">📊</span>
+                                    
                                     <span>${t("nav_admin")}</span>
                                   </a>
                                 </li>
                                 <li>
                                   <a href="#/profile" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">👤</span>
+                                    
                                     <span>${t("nav_my_profile")}</span>
                                   </a>
                                 </li>
                                 <li>
                                   <a href="#/admin/verification" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">🛡️</span>
+                                    
                                     <span>Verification Center</span>
                                   </a>
                                 </li>
                                 <li>
                                   <a href="#/admin/users" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">👥</span>
+                                    
                                     <span>User Governance</span>
                                   </a>
                                 </li>
                                 <li>
                                   <a href="#/account" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">⚙️</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                                     <span>${t("nav_account_settings")}</span>
                                   </a>
                                 </li>
@@ -253,43 +247,43 @@ export function renderNavbar(activeRoute = "home") {
                               <ul class="account-popover-links">
                                 <li>
                                   <a href="#/profile" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">👤</span>
+                                    
                                     <span>${t("nav_my_profile")}</span>
                                   </a>
                                 </li>
                                 <li>
                                   <a href="#/dashboard" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">🏠</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                                     <span>${t("nav_dashboard")}</span>
                                   </a>
                                 </li>
                                 <li>
                                   <a href="#/my-rides" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">🛣️</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a4.5 4.5 0 0 0 0-9H15"></path><circle cx="18" cy="5" r="3"></circle><path d="M12 5H6a4 4 0 0 0 0 8h3"></path></svg>
                                     <span>${t("nav_my_rides")}</span>
                                   </a>
                                 </li>
                                 <li>
                                   <a href="#/offer-ride" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">➕</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                                     <span>${t("nav_offer_ride")}</span>
                                   </a>
                                 </li>
                                 <li>
                                   <a href="#/find-ride" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">🔍</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                                     <span>${t("nav_find_ride")}</span>
                                   </a>
                                 </li>
                                 <li>
                                   <a href="#/motorcycles" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">🏍️</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg>
                                     <span>${t("nav_my_motorcycles")}</span>
                                   </a>
                                 </li>
                                 <li>
                                   <a href="#/account" class="account-popover-link">
-                                    <span style="font-size: 1.05rem;">⚙️</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                                     <span>${t("nav_account_settings")}</span>
                                   </a>
                                 </li>
@@ -301,7 +295,7 @@ export function renderNavbar(activeRoute = "home") {
                       <div class="account-popover-divider"></div>
                       <div style="padding: 0.4rem 0.65rem;">
                         <button id="account-logout-btn" class="account-popover-logout" style="width: 100%; display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.85rem; border-radius: 0.6rem; color: #ef4444; font-weight: 700; font-size: 0.85rem; border: none; background: transparent; cursor: pointer; transition: background 0.2s;">
-                          <span style="font-size: 1.05rem;">🚪</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                           <span>${t("nav_logout")}</span>
                         </button>
                       </div>
@@ -309,10 +303,15 @@ export function renderNavbar(activeRoute = "home") {
                   </div>
                 `
                 : `
-                  <!-- Unauthenticated Guest CTA: Direct Login button without any profile avatar -->
-                  <a href="#/login" class="nav-guest-login-btn" aria-label="${t("nav_login")}">
-                    <span>${t("nav_login")}</span>
-                  </a>
+                  <!-- Unauthenticated Guest CTAs: Login and Sign Up buttons -->
+                  <div class="nav-guest-auth-group">
+                    <a href="#/login" class="nav-guest-login-btn" aria-label="${t("nav_login")}">
+                      <span>${t("nav_login")}</span>
+                    </a>
+                    <a href="#/register" class="nav-guest-signup-btn" aria-label="${t("nav_signup")}">
+                      <span>${t("nav_signup")}</span>
+                    </a>
+                  </div>
                 `
             }
 
@@ -357,8 +356,8 @@ export function renderNavbar(activeRoute = "home") {
               <button id="mobile-theme-btn" class="nav-icon-btn mobile-theme-pill" title="Toggle Theme">
                 ${
                   currentTheme === "dark"
-                    ? `☀️ ${t("nav_theme_light")}`
-                    : `🌙 ${t("nav_theme_dark")}`
+                    ? `<span style="display:inline-flex;align-items:center;gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>${t("nav_theme_light")}</span>`
+                    : `<span style="display:inline-flex;align-items:center;gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>${t("nav_theme_dark")}</span>`
                 }
               </button>
             </div>
@@ -374,15 +373,15 @@ export function renderNavbar(activeRoute = "home") {
                     <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem;">
                       ${
                         admin
-                          ? `<a href="#/admin/dashboard" class="btn btn-outline" style="width: 100%; text-align: center;">📊 ${t("nav_admin")}</a>`
-                          : `<a href="#/dashboard" class="btn btn-primary" style="width: 100%; text-align: center;">🏠 ${t("nav_dashboard")}</a>
+                          ? `<a href="#/admin/dashboard" class="btn btn-outline" style="width: 100%; text-align: center;">${t("nav_admin")}</a>`
+                          : `<a href="#/dashboard" class="btn btn-primary" style="width: 100%; text-align: center;">${t("nav_dashboard")}</a>
                              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                               <a href="#/find-ride" class="btn btn-outline btn-sm" style="text-align: center;">🔍 ${t("nav_find_ride")}</a>
-                               <a href="#/offer-ride" class="btn btn-outline btn-sm" style="text-align: center;">➕ ${t("nav_offer_ride")}</a>
+                               <a href="#/find-ride" class="btn btn-outline btn-sm" style="text-align: center;">${t("nav_find_ride")}</a>
+                               <a href="#/offer-ride" class="btn btn-outline btn-sm" style="text-align: center;">${t("nav_offer_ride")}</a>
                              </div>`
                       }
                     </div>
-                    <button id="mobile-logout-btn" class="btn btn-secondary" style="width: 100%;">🚪 ${t("nav_logout")}</button>
+                    <button id="mobile-logout-btn" class="btn btn-secondary" style="width: 100%;">${t("nav_logout")}</button>
                   `
                   : `
                     <a href="#/login" class="btn btn-outline" style="width: 100%; margin-bottom: 0.5rem;">${t("nav_login")}</a>
@@ -393,6 +392,10 @@ export function renderNavbar(activeRoute = "home") {
           </div>
         </div>
 
+        <!-- Hidden telemetry hooks for background health watcher -->
+        <span id="backend-health-pill" style="display: none;" aria-hidden="true">
+          <span id="backend-health-text">${t("nav_health_live")}</span>
+        </span>
       </nav>
     </header>
   `;

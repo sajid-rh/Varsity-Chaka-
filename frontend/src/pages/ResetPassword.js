@@ -5,12 +5,9 @@ export function renderResetPassword() {
     <div class="auth-page-container">
       <div class="auth-card-wrapper" style="max-width: 480px; margin: 2.5rem auto; padding: 2rem;">
         <div class="auth-form-header" style="text-align: center; margin-bottom: 1.5rem;">
-          <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); color: #10b981; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              <polyline points="9 12 11 14 15 10"></polyline>
-            </svg>
-          </div>
+          <a href="#/" style="display: inline-flex; align-items: center; justify-content: center; text-decoration: none; margin-bottom: 0.75rem;" title="Varsity Chaka">
+            <img src="/images/varsity-chaka-logo.svg" alt="Varsity Chaka" style="height: 64px; max-width: 140px; object-fit: contain;" onerror="this.src='/images/varsity-chaka-logo.png'" />
+          </a>
           <h1 class="auth-form-title" style="font-size: 1.6rem; font-weight: 700; color: var(--text-heading); margin-bottom: 0.5rem;">
             ${t("auth_reset_title") || "Set New Password"}
           </h1>

@@ -1,7 +1,12 @@
 import { getUser, clearAuth, fetchWithAuth, isAuthenticated, getAppMode, setAppMode } from "../utils/auth.js";
 import { getTheme, toggleTheme } from "../utils/theme.js";
 import { getLang, toggleLang, t } from "../utils/i18n.js";
-import { getBrandLogoUrl, getBrandName } from "../utils/branding.js";
+import { getBrandLogoUrl, getBrandName, getBrandMarkUrl } from "../utils/branding.js";
+import { setupAvatarUpload } from "../utils/avatarUpload.js";
+
+const getThemeIconSvg = (theme) => theme === 'dark' 
+  ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`
+  : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
 
 /**
  * Student / User Dashboard Layout Shell Component
@@ -25,6 +30,12 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
   const isApprovedRider = Boolean(
     (user.is_rider && user.rider_verification_status === "approved") ||
     ["admin", "superadmin", "super_admin"].includes(role)
+  );
+  const isUserVerified = Boolean(
+    user.is_verified ||
+    user.is_email_verified ||
+    user.student_id_verified ||
+    isApprovedRider
   );
   const fullName = user.full_name || user.username || t("dash_user");
   const userInitial = fullName.charAt(0).toUpperCase();
@@ -90,14 +101,8 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
             icon: navSvgIcons.dashboard,
           },
           {
-            id: "offer-ride",
-            label: t("nav_offer_ride") || "Offer a Ride",
-            href: "#/offer-ride",
-            icon: navSvgIcons["offer-ride"],
-          },
-          {
             id: "passenger-requests",
-            label: t("nav_passenger_requests") || "Find Passenger Requests",
+            label: "Passenger Requests",
             href: "#/passenger-requests",
             icon: navSvgIcons["passenger-requests"],
           },
@@ -139,46 +144,6 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
         ],
       },
       {
-        groupTitle: t("nav_group_my_vehicles") || "MY VEHICLES",
-        items: [
-          {
-            id: "my-motorcycles",
-            label: t("nav_my_motorcycles") || "My Motorcycles",
-            href: "#/my-motorcycles",
-            icon: navSvgIcons["my-motorcycles"],
-          },
-          {
-            id: "vehicle-documents",
-            label: t("nav_vehicle_documents") || "Vehicle Documents",
-            href: "#/vehicle-documents",
-            icon: navSvgIcons["vehicle-documents"],
-          },
-          {
-            id: "rider-verification",
-            label: t("nav_rider_verification") || "Rider Verification",
-            href: "#/rider-verification",
-            icon: navSvgIcons["rider-verification"],
-          },
-        ],
-      },
-      {
-        groupTitle: t("nav_group_communication") || "COMMUNICATION",
-        items: [
-          {
-            id: "notifications",
-            label: t("nav_notifications") || "Notifications",
-            href: "#/notifications",
-            icon: navSvgIcons.notifications,
-          },
-          {
-            id: "rider-messages",
-            label: t("nav_messages_support") || "Messages & Support",
-            href: "#/rider-messages",
-            icon: navSvgIcons["rider-messages"],
-          },
-        ],
-      },
-      {
         groupTitle: t("nav_group_cost_sharing") || "COST SHARING",
         items: [
           {
@@ -186,18 +151,6 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
             label: t("nav_fuel_contributions") || "Fuel Contributions",
             href: "#/fuel-contributions",
             icon: navSvgIcons["fuel-contributions"],
-          },
-          {
-            id: "rider-expenses",
-            label: t("nav_rider_expenses") || "Trip Expenses",
-            href: "#/rider-expenses",
-            icon: navSvgIcons["rider-expenses"],
-          },
-          {
-            id: "rider-reviews",
-            label: t("nav_rider_reviews") || "My Reviews",
-            href: "#/rider-reviews",
-            icon: navSvgIcons["rider-reviews"],
           },
         ],
       },
@@ -211,50 +164,10 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
             icon: navSvgIcons["rider-safety"],
           },
           {
-            id: "rider-emergency-contacts",
-            label: t("nav_emergency_contacts") || "Emergency Contacts",
-            href: "#/rider-emergency-contacts",
-            icon: navSvgIcons["rider-emergency-contacts"],
-          },
-          {
             id: "rider-report-incident",
             label: t("nav_report_incident") || "Report an Incident",
             href: "#/rider-report-incident",
             icon: navSvgIcons["rider-report-incident"],
-          },
-        ],
-      },
-      {
-        groupTitle: t("nav_group_account") || "MY ACCOUNT",
-        items: [
-          {
-            id: "profile",
-            label: t("nav_my_profile") || "My Profile",
-            href: "#/profile",
-            icon: navSvgIcons.profile,
-          },
-          {
-            id: "account",
-            label: t("nav_account_settings") || "Settings",
-            href: "#/account",
-            icon: navSvgIcons.account,
-          },
-        ],
-      },
-      {
-        groupTitle: t("nav_group_help_center") || "HELP CENTER",
-        items: [
-          {
-            id: "rider-help-faqs",
-            label: t("nav_help_faqs") || "Help & FAQs",
-            href: "#/rider-help-faqs",
-            icon: navSvgIcons["rider-help-faqs"],
-          },
-          {
-            id: "rider-contact-support",
-            label: t("nav_contact_support") || "Contact Support",
-            href: "#/rider-contact-support",
-            icon: navSvgIcons["rider-contact-support"],
           },
         ],
       },
@@ -268,12 +181,6 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
             label: t("nav_dashboard") || "Dashboard",
             href: "#/dashboard",
             icon: navSvgIcons.dashboard,
-          },
-          {
-            id: "find-ride",
-            label: t("nav_find_ride") || "Find a Ride",
-            href: "#/find-ride",
-            icon: navSvgIcons["find-ride"],
           },
           {
             id: "live-map",
@@ -313,36 +220,13 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
         ],
       },
       {
-        groupTitle: t("nav_group_communication") || "COMMUNICATION",
-        items: [
-          {
-            id: "notifications",
-            label: t("nav_notifications") || "Notifications",
-            href: "#/notifications",
-            icon: navSvgIcons.notifications,
-          },
-          {
-            id: "messages-support",
-            label: t("nav_messages_support") || "Messages & Support",
-            href: "#/messages-support",
-            icon: navSvgIcons["messages-support"],
-          },
-        ],
-      },
-      {
         groupTitle: t("nav_group_cost_sharing") || "COST SHARING",
         items: [
           {
             id: "my-contributions",
-            label: t("nav_my_contributions") || "My Contributions",
+            label: "Payment",
             href: "#/my-contributions",
             icon: navSvgIcons["my-contributions"],
-          },
-          {
-            id: "trip-expenses",
-            label: t("nav_trip_expenses") || "Trip Expenses",
-            href: "#/trip-expenses",
-            icon: navSvgIcons["trip-expenses"],
           },
           {
             id: "my-reviews",
@@ -362,39 +246,10 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
             icon: navSvgIcons["safety-center"],
           },
           {
-            id: "emergency-contacts",
-            label: t("nav_emergency_contacts") || "Emergency Contacts",
-            href: "#/emergency-contacts",
-            icon: navSvgIcons["emergency-contacts"],
-          },
-          {
             id: "report-incident",
-            label: t("nav_report_incident") || "Report an Incident",
+            label: "Report an Accident",
             href: "#/report-incident",
             icon: navSvgIcons["report-incident"],
-          },
-        ],
-      },
-      {
-        groupTitle: t("nav_group_account") || "MY ACCOUNT",
-        items: [
-          {
-            id: "profile",
-            label: t("nav_my_profile") || "My Profile",
-            href: "#/profile",
-            icon: navSvgIcons.profile,
-          },
-          {
-            id: "student-verification",
-            label: t("nav_student_verification") || "Student Verification",
-            href: "#/student-verification",
-            icon: navSvgIcons["student-verification"],
-          },
-          {
-            id: "account",
-            label: t("nav_account_settings") || "Settings",
-            href: "#/account",
-            icon: navSvgIcons.account,
           },
         ],
       },
@@ -406,12 +261,6 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
             label: t("nav_help_faqs") || "Help & FAQs",
             href: "#/help-faqs",
             icon: navSvgIcons["help-faqs"],
-          },
-          {
-            id: "contact-support",
-            label: t("nav_contact_support") || "Contact Support",
-            href: "#/contact-support",
-            icon: navSvgIcons["contact-support"],
           },
         ],
       },
@@ -431,21 +280,21 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
         <!-- Sidebar Header: Brand & Identity Matching Admin Style -->
         <div class="user-sidebar-header">
           <a href="#/dashboard" class="user-sidebar-brand" style="display: flex; align-items: center; gap: 0.75rem; text-decoration: none;" title="Varsity Chaka">
-            <div class="brand-icon" style="width: 36px; height: 36px; flex-shrink: 0; background: #ffffff; border: 1.5px solid var(--border-color); padding: 3px; border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06);" title="${getBrandName()}">
+            <div class="brand-icon" style="width: 38px; height: 38px; flex-shrink: 0; background: var(--bg-card); border: 1.5px solid var(--border-color); padding: 4px; border-radius: 9px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06);" title="${getBrandName()}">
               <img
-                src="${getBrandLogoUrl()}"
+                src="${getBrandMarkUrl()}"
                 alt="${getBrandName()}"
                 class="brand-dynamic-logo-img user-brand-logo-img"
                 data-brand-logo-img="true"
                 style="max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain;"
-                onerror="this.src='/images/varsity-chaka-logo.svg'"
+                onerror="this.src='/images/varsity-chaka-mark.svg'"
               />
             </div>
             <div class="user-sidebar-brand-text">
               <div class="user-brand-name">
-                Varsity<span style="color: ${isRiderActive ? '#f59e0b' : 'var(--primary)'};">Chaka</span>
+                Varsity<span style="color: var(--primary);">Chaka</span>
               </div>
-              <span class="badge" style="background-color: ${isRiderActive ? 'rgba(245, 158, 11, 0.15)' : 'rgba(13, 148, 136, 0.15)'}; color: ${isRiderActive ? '#f59e0b' : 'var(--primary)'}; font-size: 0.68rem; padding: 0.1rem 0.45rem; font-weight: 700; width: fit-content;">
+              <span style="color: var(--primary); font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase;">
                 ${isRiderActive ? (t("dash_mode_rider") + " Captain") : (t("dash_mode_passenger") + " Commuter")}
               </span>
             </div>
@@ -453,13 +302,13 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
 
           <!-- Close button for mobile drawer -->
           <button id="user-sidebar-close-btn" class="user-sidebar-close-btn" aria-label="Close Sidebar">
-            ✕
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
 
         <!-- Navigation Groups -->
         <nav class="user-sidebar-nav">
-          ${navGroups.map(group => `
+          ${navGroups.filter(group => group.items && group.items.length > 0).map(group => `
             <div class="user-nav-group">
               <h5 class="user-nav-group-title">${group.groupTitle}</h5>
               <ul class="user-nav-list">
@@ -490,16 +339,18 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
         <!-- Sidebar Footer (Global Standardized Two-Button Footer) -->
         <div class="user-sidebar-footer">
           <!-- Expanded Footer -->
-          <div class="user-sidebar-footer-full">
-            <a href="#/" class="sidebar-footer-public-btn user-sidebar-public-btn" id="user-sidebar-public-btn" title="${t('admin_public_site') || 'Public Site'}">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-              </svg>
-              <span>${t('admin_public_site') || 'Public Site'}</span>
-            </a>
-            <button id="user-sidebar-logout-btn" class="sidebar-footer-logout-btn user-sidebar-logout-btn" title="${t('nav_logout') || 'Log Out'}">
+          <div class="user-sidebar-footer-full" style="${isRiderActive ? '' : 'display: flex; justify-content: center;'}">
+            ${isRiderActive ? `
+              <a href="#/" class="sidebar-footer-public-btn user-sidebar-public-btn" id="user-sidebar-public-btn" title="${t('admin_public_site') || 'Public Site'}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+                <span>${t('admin_public_site') || 'Public Site'}</span>
+              </a>
+            ` : ''}
+            <button id="user-sidebar-logout-btn" class="sidebar-footer-logout-btn user-sidebar-logout-btn" style="${isRiderActive ? '' : 'width: 100%; justify-content: center;'}" title="${t('nav_logout') || 'Log Out'}">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                 <polyline points="16 17 21 12 16 7"></polyline>
@@ -511,13 +362,15 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
 
           <!-- Mini Collapsed Footer -->
           <div class="user-sidebar-footer-mini">
-            <a href="#/" class="sidebar-mini-public-btn user-sidebar-public-btn" title="${t('admin_public_site') || 'Public Site'}" aria-label="${t('admin_public_site') || 'Public Site'}">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-              </svg>
-            </a>
+            ${isRiderActive ? `
+              <a href="#/" class="sidebar-mini-public-btn user-sidebar-public-btn" title="${t('admin_public_site') || 'Public Site'}" aria-label="${t('admin_public_site') || 'Public Site'}">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+              </a>
+            ` : ''}
             <button id="user-sidebar-mini-logout-btn" class="sidebar-mini-logout-btn user-sidebar-logout-btn" title="${t('nav_logout') || 'Log Out'}" aria-label="${t('nav_logout') || 'Log Out'}">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -558,19 +411,17 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
             <!-- Prominent Dual Mode Switcher Pill in Top App Header -->
             <div class="user-header-mode-toggle" id="user-header-mode-toggle" role="group" aria-label="Operational Mode Switcher">
               <button type="button" class="mode-pill-btn ${currentMode === 'passenger' ? 'active passenger' : ''}" data-mode="passenger" title="Switch to Passenger Commuter Mode">
-                <span>👤</span>
                 <span class="mode-label">${t("dash_mode_passenger") || "Passenger"}</span>
               </button>
               <button type="button" class="mode-pill-btn ${currentMode === 'rider' && isApprovedRider ? 'active rider' : ''}" data-mode="rider" title="${isApprovedRider ? 'Switch to Rider Driver Mode' : 'Apply to become a rider'}">
-                <span>🏍️</span>
                 <span class="mode-label">${t("dash_mode_rider") || "Rider"}</span>
-                ${!isApprovedRider ? `<span class="mode-lock-icon" title="Rider verification required">🔒</span>` : ''}
+                ${!isApprovedRider ? `<span class="mode-lock-icon" title="Rider verification required" style="display: inline-flex; align-items: center; margin-left: 4px; vertical-align: middle;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>` : ''}
               </button>
             </div>
 
             <!-- Language Switcher -->
             <button id="user-lang-toggle-btn" class="user-header-icon-btn user-lang-pill" title="Switch Language / ভাষা পরিবর্তন" aria-label="Switch Language">
-              <span style="font-size: 0.95rem;">🌐</span>
+              <span style="display: inline-flex; align-items: center; margin-right: 2px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
               <span class="${currentLang === 'bn' ? 'active font-bold text-emerald-500' : ''}">বাং</span>
               <span class="user-lang-divider">|</span>
               <span class="${currentLang === 'en' ? 'active font-bold text-emerald-500' : ''}">EN</span>
@@ -578,7 +429,7 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
 
             <!-- Theme Toggle -->
             <button id="user-theme-toggle-btn" class="user-header-icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
-              ${currentTheme === 'dark' ? '☀️' : '🌙'}
+              ${getThemeIconSvg(currentTheme)}
             </button>
 
             <!-- Notification Bell Shortcut -->
@@ -590,87 +441,86 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
               <span id="user-header-notif-dot" style="display: none; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #10b981;"></span>
             </a>
 
-            <!-- ========================================================
-                 GLOBAL CIRCULAR PROFILE AVATAR TRIGGER & DROPDOWN MENU
-                 ======================================================== -->
+            <!-- Global Circular Profile Avatar Trigger & Dropdown Menu -->
             <div style="position: relative;" id="user-header-dropdown-wrap">
-              
               <!-- Circular Avatar Trigger -->
               <button type="button" id="user-header-profile-btn" class="user-header-avatar-btn" aria-haspopup="true" aria-expanded="false" title="${fullName}">
-                <div class="user-header-avatar-circle">
-                  ${userPhoto ? `<img src="${userPhoto}" alt="${fullName}">` : userInitial}
+                <div class="user-header-avatar-circle global-user-avatar-img">
+                  ${userPhoto ? `<img src="${userPhoto}" alt="${fullName}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">` : userInitial}
                 </div>
-                <span class="user-header-status-badge ${user.is_verified ? 'verified' : 'pending'}" title="${user.is_verified ? 'Verified Student' : 'Verification Pending'}"></span>
+                <span class="user-header-status-badge ${isUserVerified ? 'verified' : 'pending'}" title="${isUserVerified ? (isRiderActive ? 'Verified Rider' : 'Verified Student') : 'Verification Pending'}"></span>
               </button>
 
-              <!-- Profile Dropdown (Fiverr-style Clean Architecture) -->
-              <div id="user-profile-dropdown" class="user-dropdown-menu" role="menu">
+              <!-- Profile Dropdown (Clean Architecture) -->
+              <div id="user-profile-dropdown" class="user-dropdown-menu" role="menu" style="font-family: Inter, sans-serif; width: 280px; padding: 0;">
                 
                 <!-- Profile Summary Section -->
-                <div class="user-dropdown-header">
+                <div class="user-dropdown-header" style="padding: 1rem 1.25rem 0.85rem;">
                   <div class="user-dropdown-avatar">
-                    ${userPhoto ? `<img src="${userPhoto}" alt="${fullName}">` : userInitial}
+                    <div id="user-dropdown-avatar-inner" class="global-user-avatar-img" style="width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #55B4F0; color: #fff; font-weight: 700;">
+                      ${userPhoto ? `<img src="${userPhoto}" alt="${fullName}" style="width: 100%; height: 100%; object-fit: cover;">` : userInitial}
+                    </div>
                   </div>
                   <div class="user-dropdown-user-info">
-                    <h4 class="user-dropdown-name">${fullName}</h4>
-                    <p class="user-dropdown-sub">${userIdentifier}</p>
-                    <span class="user-dropdown-badge ${user.is_verified ? '' : 'pending'}">
-                      ${user.is_verified ? '✓ ' + (t("dash_verified_badge") || "Verified") : (t("dash_pending_badge") || "Pending")}
+                    <h4 class="user-dropdown-name" style="font-family: Inter, sans-serif; font-size: 15px; font-weight: 600; color: var(--text-main); margin: 0 0 2px;">${fullName}</h4>
+                    <p class="user-dropdown-sub" style="font-family: Inter, sans-serif; font-size: 12px; color: var(--text-muted); margin: 0 0 6px;">${userIdentifier}</p>
+                    <span class="user-dropdown-badge ${isUserVerified ? '' : 'pending'}" style="font-size: 11px; font-weight: 600;">
+                      ${isUserVerified ? (isRiderActive ? 'Verified Rider' : (t("dash_verified_badge") || "Verified")) : (t("dash_pending_badge") || "Pending")}
                     </span>
                   </div>
                 </div>
 
-                <!-- Mode Switch Section -->
-                <div class="user-dropdown-mode-sec">
-                  <button type="button" id="dropdown-mode-switch-btn" class="user-dropdown-mode-btn">
-                    <span>${currentMode === 'rider' ? '👤 ' + t('menu_switch_to_passenger') : '🏍️ ' + t('menu_switch_to_rider')}</span>
-                    <span class="user-dropdown-mode-badge">${currentMode === 'rider' ? t('dash_mode_rider') : t('dash_mode_passenger')}</span>
-                  </button>
+                <!-- MY ACCOUNT Group Header -->
+                <div style="padding: 10px 18px 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-family: Inter, sans-serif;">
+                  MY ACCOUNT
                 </div>
 
                 <!-- Menu Items -->
-                <ul class="user-dropdown-links">
+                <ul class="user-dropdown-links" style="list-style: none; margin: 0; padding: 2px 0;">
                   <li>
                     <a href="#/profile" class="user-dropdown-link" role="menuitem">
-                      <span class="icon">👤</span>
-                      <span>${t('menu_my_profile')}</span>
+                      <span class="icon" style="display: flex; align-items: center; justify-content: center; color: #334155; width: 18px; height: 18px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                      </span>
+                      <span>${t('menu_my_profile') || 'My Profile'}</span>
                     </a>
                   </li>
                   <li>
-                    <a href="#/notifications" class="user-dropdown-link" role="menuitem">
-                      <span class="icon">🔔</span>
-                      <span>${t('menu_notifications')}</span>
+                    <a href="#/vehicle-documents" class="user-dropdown-link" role="menuitem">
+                      <span class="icon" style="display: flex; align-items: center; justify-content: center; color: #334155; width: 18px; height: 18px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                      </span>
+                      <span>${t('nav_vehicle_documents') || 'Vehicle Documents'}</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#/rider-verification" class="user-dropdown-link" role="menuitem">
+                      <span class="icon" style="display: flex; align-items: center; justify-content: center; color: #334155; width: 18px; height: 18px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                      </span>
+                      <span>${t('nav_rider_verification') || 'Rider Verification'}</span>
                     </a>
                   </li>
                   <li>
                     <a href="#/account" class="user-dropdown-link" role="menuitem">
-                      <span class="icon">⚙️</span>
-                      <span>${t('menu_account_settings')}</span>
+                      <span class="icon" style="display: flex; align-items: center; justify-content: center; color: #334155; width: 18px; height: 18px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                      </span>
+                      <span>${t('menu_account_settings') || 'Account Settings'}</span>
                     </a>
                   </li>
                 </ul>
 
-                <!-- Bottom Settings Area -->
-                <div class="user-dropdown-footer">
-                  <div class="user-dropdown-setting-row">
-                    <span style="font-weight: 600; font-size: 0.78rem;">🌐 ${t('menu_language_label')}</span>
-                    <div id="dropdown-lang-pill" class="user-dropdown-pill-toggle">
-                      <span class="${currentLang === 'bn' ? 'active' : ''}">বাংলা</span>
-                      <span class="${currentLang === 'en' ? 'active' : ''}">English</span>
-                    </div>
-                  </div>
+                <!-- SESSION Group Header -->
+                <div style="padding: 8px 18px 4px; border-top: 1px solid var(--border-subtle); font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-family: Inter, sans-serif;">
+                  SESSION
+                </div>
 
-                  <div class="user-dropdown-setting-row">
-                    <span style="font-weight: 600; font-size: 0.78rem;">🌓 ${t('menu_theme_label')}</span>
-                    <div id="dropdown-theme-pill" class="user-dropdown-pill-toggle">
-                      <span class="${currentTheme === 'light' ? 'active' : ''}">${t('menu_theme_light')}</span>
-                      <span class="${currentTheme === 'dark' ? 'active' : ''}">${t('menu_theme_dark')}</span>
-                    </div>
-                  </div>
-
-                  <button type="button" id="dropdown-logout-btn" class="user-dropdown-logout-btn">
-                    <span>🚪</span>
-                    <span>${t('menu_sign_out')}</span>
+                <!-- Bottom Logout Area -->
+                <div class="user-dropdown-footer" style="padding: 6px 14px 10px;">
+                  <button type="button" id="dropdown-logout-btn" class="user-dropdown-logout-btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    <span>${t('menu_sign_out') || 'Log Out'}</span>
                   </button>
                 </div>
 
@@ -689,8 +539,11 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
         <!-- Universal Unverified Rider Modal (Accessible from any page in UserLayout) -->
         <div id="user-rider-unverified-modal" class="dash-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="user-unverified-modal-title">
           <div class="dash-modal-card">
-            <div style="width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: ${user.rider_verification_status === 'pending' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.12)'}; color: ${user.rider_verification_status === 'pending' ? '#f59e0b' : '#10b981'}; font-size: 1.75rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
-              ${user.rider_verification_status === 'pending' ? '⏳' : '🏍️'}
+            <div style="width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: ${user.rider_verification_status === 'pending' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(85, 180, 240, 0.12)'}; color: ${user.rider_verification_status === 'pending' ? '#f59e0b' : '#55B4F0'}; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
+              ${user.rider_verification_status === 'pending'
+                ? `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`
+                : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg>`
+              }
             </div>
             <h3 id="user-unverified-modal-title" style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
               ${user.rider_verification_status === 'pending' ? (t('dash_action_pending_verification_title') || 'Verification in Review') : (t('dash_mode_unverified_title') || 'Rider Mode Locked')}
@@ -790,7 +643,7 @@ export function initUserLayoutEvents() {
 
   const updateThemeUI = (theme) => {
     if (themeBtn) {
-      themeBtn.innerHTML = theme === "dark" ? "☀️" : "🌙";
+      themeBtn.innerHTML = getThemeIconSvg(theme);
     }
     const themePill = document.getElementById("dropdown-theme-pill");
     if (themePill) {
@@ -903,6 +756,46 @@ export function initUserLayoutEvents() {
         if (dot && unread > 0) dot.style.display = "block";
       })
       .catch(() => { });
+
+    // Refresh fresh profile status in background to keep verification and badge in sync with database/admin updates
+    fetchWithAuth("/api/v1/users/profile")
+      .then(res => res.ok ? res.json() : null)
+      .then(freshUser => {
+        if (!freshUser) return;
+        const cachedUser = getUser() || {};
+        if (
+          freshUser.is_verified !== cachedUser.is_verified ||
+          freshUser.rider_verification_status !== cachedUser.rider_verification_status ||
+          freshUser.is_rider !== cachedUser.is_rider ||
+          freshUser.student_id_verified !== cachedUser.student_id_verified ||
+          freshUser.is_email_verified !== cachedUser.is_email_verified
+        ) {
+          setAuth(null, freshUser);
+          const isFreshApprovedRider = Boolean(
+            (freshUser.is_rider && freshUser.rider_verification_status === "approved") ||
+            ["admin", "superadmin", "super_admin"].includes(freshUser.role)
+          );
+          const isFreshVerified = Boolean(
+            freshUser.is_verified ||
+            freshUser.is_email_verified ||
+            freshUser.student_id_verified ||
+            isFreshApprovedRider
+          );
+          const isRider = getAppMode() === "rider" && isFreshApprovedRider;
+
+          const dot = document.querySelector(".user-header-status-badge");
+          if (dot) {
+            dot.className = `user-header-status-badge ${isFreshVerified ? "verified" : "pending"}`;
+            dot.title = isFreshVerified ? (isRider ? "Verified Rider" : "Verified Student") : "Verification Pending";
+          }
+          const badge = document.querySelector(".user-dropdown-badge");
+          if (badge) {
+            badge.className = `user-dropdown-badge ${isFreshVerified ? "" : "pending"}`;
+            badge.textContent = isFreshVerified ? (isRider ? "Verified Rider" : (t("dash_verified_badge") || "Verified")) : (t("dash_pending_badge") || "Pending");
+          }
+        }
+      })
+      .catch(() => {});
   }
 
   // ========================================================
@@ -1000,7 +893,7 @@ function initProfileDropdownEvents() {
     themePill.addEventListener("click", () => {
       const nextTheme = toggleTheme();
       const themeBtn = document.getElementById("user-theme-toggle-btn");
-      if (themeBtn) themeBtn.innerHTML = nextTheme === "dark" ? "☀️" : "🌙";
+      if (themeBtn) themeBtn.innerHTML = getThemeIconSvg(nextTheme);
       const spans = themePill.querySelectorAll("span");
       if (spans.length >= 2) {
         if (nextTheme === "dark") {
@@ -1018,6 +911,29 @@ function initProfileDropdownEvents() {
   // Logout inside Dropdown
   if (dropdownLogoutBtn) {
     dropdownLogoutBtn.addEventListener("click", handleLogout);
+  }
+
+  // Profile picture upload from gallery
+  const uploadFileInput = document.getElementById("user-header-file-input");
+  const uploadBtn = document.getElementById("user-dropdown-upload-btn");
+  const avatarWrap = document.getElementById("user-dropdown-avatar-wrap");
+  const avatarTarget = document.querySelector(".user-header-avatar-circle");
+
+  if (uploadFileInput) {
+    if (uploadBtn) {
+      setupAvatarUpload({
+        containerEl: uploadBtn,
+        fileInputEl: uploadFileInput,
+        imgTargetEl: avatarTarget,
+      });
+    }
+    if (avatarWrap) {
+      setupAvatarUpload({
+        containerEl: avatarWrap,
+        fileInputEl: uploadFileInput,
+        imgTargetEl: avatarTarget,
+      });
+    }
   }
 }
 

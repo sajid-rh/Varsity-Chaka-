@@ -12,77 +12,65 @@ export function renderRiderSafetyPage() {
   return `
     <div class="rider-safety-page" style="padding: 1.5rem 0 3rem;">
       <div class="container" style="max-width: 1040px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 4px solid #f59e0b;">
+        <div class="card" style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px 24px;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; font-weight: 700; font-size: 0.75rem;">
-                🛡️ Captain Safety Charter
-              </span>
-              <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; font-weight: 700; font-size: 0.75rem;">
-                Mandatory Pillion Protection
-              </span>
-            </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
+            <h1 style="font-size: 24px; font-weight: 700; font-family: Inter, sans-serif; color: var(--text-main); margin: 0 0 0.25rem;">
               ${t("nav_safety_center") || "Safety Center"}
             </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
+            <p style="color: var(--text-light); font-size: 13px; color: var(--text-muted); font-family: Inter, sans-serif; margin: 0;">
               BRTA road regulations, university 1:1 speed limits, and emergency dispatch protocols.
             </p>
           </div>
-          <div style="display: flex; gap: 0.5rem;">
-            <a href="#/rider-emergency-contacts" class="btn btn-outline btn-sm">Emergency Contacts</a>
-            <button id="trigger-rider-sos-btn" class="btn btn-sm" style="background: #ef4444; color: #fff; font-weight: 700; border: none;">
-              🚨 Campus SOS
+          <div>
+            <button id="trigger-rider-sos-btn" class="btn btn-sm" style="background: #EF4444; color: #fff; font-weight: 600; font-family: Inter, sans-serif; border: 1px solid #EF4444; border-radius: 8px; font-size: 13px; padding: 6px 14px;">
+              Campus SOS
             </button>
           </div>
         </div>
 
-        <div id="rider-safety-alert" style="display: none; padding: 0.85rem 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.25rem; font-size: 0.9rem;"></div>
+        <div id="rider-safety-alert" style="display: none; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; font-size: 13px; font-family: Inter, sans-serif;"></div>
 
         <!-- Rider Safety Rules Grid -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
-          <div class="card" style="padding: 1.5rem; border: 1px solid var(--border-subtle);">
-            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🪖</div>
-            <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.35rem;">Clean Pillion Helmet</h4>
-            <p style="font-size: 0.82rem; color: var(--text-light); margin: 0; line-height: 1.4;">
+          <div class="card" style="padding: 1.25rem 1.4rem; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card);">
+            <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(85, 180, 240, 0.1); color: #55B4F0; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
+            <h4 style="font-size: 15px; font-weight: 600; color: var(--text-main); margin: 0 0 0.35rem; font-family: Inter, sans-serif;">Clean Pillion Helmet</h4>
+            <p style="font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.45; font-family: Inter, sans-serif;">
               Rider Captains must carry and provide a clean, secure helmet for the student pillion at all times.
             </p>
           </div>
 
-          <div class="card" style="padding: 1.5rem; border: 1px solid var(--border-subtle);">
-            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🛑</div>
-            <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.35rem;">Campus Speed Limit</h4>
-            <p style="font-size: 0.82rem; color: var(--text-light); margin: 0; line-height: 1.4;">
+          <div class="card" style="padding: 1.25rem 1.4rem; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card);">
+            <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(85, 180, 240, 0.1); color: #55B4F0; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg></div>
+            <h4 style="font-size: 15px; font-weight: 600; color: var(--text-main); margin: 0 0 0.35rem; font-family: Inter, sans-serif;">Campus Speed Limit</h4>
+            <p style="font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.45; font-family: Inter, sans-serif;">
               Strict 30 km/h speed limit within university campus boundaries. Zero aggressive maneuvers or weaving.
             </p>
           </div>
 
-          <div class="card" style="padding: 1.5rem; border: 1px solid var(--border-subtle);">
-            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🤝</div>
-            <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.35rem;">Strict 1:1 Rule</h4>
-            <p style="font-size: 0.82rem; color: var(--text-light); margin: 0; line-height: 1.4;">
+          <div class="card" style="padding: 1.25rem 1.4rem; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card);">
+            <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(85, 180, 240, 0.1); color: #55B4F0; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></div>
+            <h4 style="font-size: 15px; font-weight: 600; color: var(--text-main); margin: 0 0 0.35rem; font-family: Inter, sans-serif;">Strict 1:1 Rule</h4>
+            <p style="font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.45; font-family: Inter, sans-serif;">
               Maximum 1 passenger. Tandem seating or carrying heavy commercial luggage is strictly prohibited.
             </p>
           </div>
 
-          <div class="card" style="padding: 1.5rem; border: 1px solid var(--border-subtle);">
-            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📱</div>
-            <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.35rem;">Telemetry Broadcasting</h4>
-            <p style="font-size: 0.82rem; color: var(--text-light); margin: 0; line-height: 1.4;">
+          <div class="card" style="padding: 1.25rem 1.4rem; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card);">
+            <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(85, 180, 240, 0.1); color: #55B4F0; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg></div>
+            <h4 style="font-size: 15px; font-weight: 600; color: var(--text-main); margin: 0 0 0.35rem; font-family: Inter, sans-serif;">Telemetry Broadcasting</h4>
+            <p style="font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.45; font-family: Inter, sans-serif;">
               Broadcast GPS location during active commutes so campus safety dispatch can monitor route safety.
             </p>
           </div>
         </div>
 
         <!-- Campus Safety Hotline -->
-        <div class="card" style="padding: 1.5rem; border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-          <div>
-            <h4 style="font-size: 1rem; font-weight: 700; margin: 0 0 0.25rem;">DIU Campus Security 24/7 Operations</h4>
-            <p style="font-size: 0.82rem; color: var(--text-light); margin: 0;">
-              Direct Dispatch Hotline: <strong>+880 1847-140000</strong> • Proctorial Team: <strong>+880 1847-140111</strong>
-            </p>
-          </div>
-          <a href="#/rider-report-incident" class="btn btn-outline btn-sm">Report Safety Hazard</a>
+        <div class="card" style="padding: 1.25rem 1.5rem; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card);">
+          <h4 style="font-size: 15px; font-weight: 600; margin: 0 0 0.25rem; font-family: Inter, sans-serif; color: var(--text-main);">DIU Campus Security 24/7 Operations</h4>
+          <p style="font-size: 13px; color: var(--text-muted); margin: 0; font-family: Inter, sans-serif;">
+            Direct Dispatch Hotline: <strong>+880 1847-140000</strong> • Proctorial Team: <strong>+880 1847-140111</strong>
+          </p>
         </div>
 
       </div>
@@ -126,7 +114,7 @@ export function initRiderSafetyEvents() {
         if (res.ok) {
           alertEl.style.background = "rgba(239, 68, 68, 0.15)";
           alertEl.style.color = "#ef4444";
-          alertEl.textContent = "🚨 Emergency SOS dispatched to University Proctor and Registered Contacts.";
+          alertEl.textContent = "Emergency SOS dispatched to University Proctor and Registered Contacts.";
         } else {
           alertEl.style.background = "rgba(245, 158, 11, 0.15)";
           alertEl.style.color = "#f59e0b";
@@ -155,25 +143,17 @@ export function renderRiderEmergencyContactsPage() {
   return `
     <div class="rider-contacts-page" style="padding: 1.5rem 0 3rem;">
       <div class="container" style="max-width: 1040px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 4px solid #f59e0b;">
+        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px 24px;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; font-weight: 700; font-size: 0.75rem;">
-                👨‍👩‍👦 Emergency Support Circle
-              </span>
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem;">
-                Immediate SOS Relays
-              </span>
-            </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
+            <h1 style="font-size: 24px; font-weight: 700; font-family: Inter, sans-serif; color: var(--text-main); margin: 0 0 0.25rem;">
               ${t("nav_emergency_contacts") || "Emergency Contacts"}
             </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
+            <p style="color: var(--text-light); font-size: 13px; color: var(--text-muted); font-family: Inter, sans-serif; margin: 0;">
               Trusted contacts alerted automatically during highway or campus emergencies.
             </p>
           </div>
-          <button id="add-rider-contact-btn" class="btn btn-primary btn-sm" style="background: #f59e0b; border-color: #f59e0b; color: #fff;">
-            ➕ Add Contact
+          <button id="add-rider-contact-btn" class="btn btn-primary btn-sm" style="background: #55B4F0; border-color: #55B4F0; color: #fff; border-radius: 9px; font-weight: 600; font-family: Inter, sans-serif;">
+            Add Contact
           </button>
         </div>
 
@@ -198,7 +178,7 @@ export function renderRiderEmergencyContactsPage() {
           </div>
           <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
             <button id="cancel-rider-contact-btn" class="btn btn-outline btn-sm">Cancel</button>
-            <button id="save-rider-contact-btn" class="btn btn-primary btn-sm" style="background: #f59e0b; border-color: #f59e0b; color: #fff;">Save Contact</button>
+            <button id="save-rider-contact-btn" class="btn btn-primary btn-sm" style="background: #55B4F0; border-color: #55B4F0; color: #fff; border-radius: 9px; font-weight: 600; font-family: Inter, sans-serif;">Save Contact</button>
           </div>
         </div>
 
@@ -247,7 +227,7 @@ export async function initRiderEmergencyContactsEvents() {
         if (!contacts || contacts.length === 0) {
           container.innerHTML = `
             <div class="card text-center" style="padding: 3rem 1.5rem;">
-              <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">👥</div>
+              <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(85, 180, 240, 0.1); color: #55B4F0; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
               <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem;">No Emergency Contacts Added</h3>
               <p style="color: var(--text-light); font-size: 0.88rem; max-width: 400px; margin: 0 auto 1.25rem;">
                 Add family or trusted guardians to ensure they receive notifications if you trigger Campus SOS.
@@ -264,14 +244,14 @@ export async function initRiderEmergencyContactsEvents() {
                 <div>
                   <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
                     <strong style="font-size: 1rem; color: var(--text-main);">${c.name}</strong>
-                    <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; font-weight: 700; font-size: 0.72rem;">${c.relationship}</span>
+                    <span class="meta-tag">${c.relationship}</span>
                   </div>
                   <div style="font-size: 0.85rem; color: var(--text-light);">
-                    📞 <strong>${c.phone}</strong>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><strong>${c.phone}</strong>
                   </div>
                 </div>
-                <button class="delete-rider-contact-btn" data-id="${c.id}" style="background: none; border: none; cursor: pointer; color: var(--danger); font-size: 0.85rem;" title="Remove Contact">
-                  🗑️
+                <button class="delete-rider-contact-btn" data-id="${c.id}" style="background: none; border: none; cursor: pointer; color: var(--danger); display: flex; align-items: center; justify-content: center; padding: 4px;" title="Remove Contact">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
                 </button>
               </div>
             `).join("")}
@@ -344,48 +324,39 @@ export function renderRiderReportIncidentPage() {
 
   return `
     <div class="rider-report-incident-page" style="padding: 1.5rem 0 3rem;">
-      <div class="container" style="max-width: 900px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 4px solid #f59e0b;">
+      <div class="container" style="max-width: 820px;">
+        <div class="card" style="margin-bottom: 1.5rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px 24px;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; font-weight: 700; font-size: 0.75rem;">
-                ⚖️ Highway & Campus Safety Reporting
-              </span>
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem;">
-                Proctorial Investigation
-              </span>
-            </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
+            <h1 style="font-size: 24px; font-weight: 700; font-family: Inter, sans-serif; color: var(--text-main); margin: 0 0 0.25rem;">
               ${t("nav_report_incident") || "Report an Incident"}
             </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
+            <p style="color: var(--text-light); font-size: 13px; color: var(--text-muted); font-family: Inter, sans-serif; margin: 0;">
               Report road hazards, passenger misconduct, highway extortion, or mechanical accidents to campus authorities.
             </p>
           </div>
-          <a href="#/rider-safety" class="btn btn-outline btn-sm">Safety Protocols</a>
         </div>
 
-        <div id="rider-report-alert" style="display: none; padding: 0.85rem 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.25rem; font-size: 0.9rem;"></div>
+        <div id="rider-report-alert" style="display: none; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; font-size: 13px; font-family: Inter, sans-serif;"></div>
 
-        <div class="card" style="padding: 2rem; border: 1px solid var(--border-subtle);">
+        <div class="card" style="padding: 1.5rem 1.75rem; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card);">
           <form id="rider-report-form">
             <div style="margin-bottom: 1.25rem;">
-              <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">Incident Type *</label>
-              <select id="rider-incident-type" class="form-input" style="width: 100%; padding: 0.65rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);" required>
-                <option value="road_hazard">🚧 Highway Road Hazard / Dangerous Obstruction</option>
-                <option value="passenger_misconduct">⚠️ Passenger Misconduct / Unsafe Behavior</option>
-                <option value="accident">💥 Mechanical Breakdown / Minor Collision</option>
-                <option value="extortion">🛑 Highway Harassment / Extortion</option>
-                <option value="other">📌 Other Campus Safety Concern</option>
+              <label style="font-size: 13px; font-weight: 600; color: var(--text-main); font-family: Inter, sans-serif; display: block; margin-bottom: 0.35rem;">Incident Type *</label>
+              <select id="rider-incident-type" class="form-input" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-family: Inter, sans-serif; font-size: 13px;" required>
+                <option value="road_hazard">Highway Road Hazard / Dangerous Obstruction</option>
+                <option value="passenger_misconduct">Passenger Misconduct / Unsafe Behavior</option>
+                <option value="accident">Mechanical Breakdown / Minor Collision</option>
+                <option value="extortion">Highway Harassment / Extortion</option>
+                <option value="other">Other Campus Safety Concern</option>
               </select>
             </div>
 
-            <div style="margin-bottom: 1.25rem;">
-              <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">Detailed Incident Description *</label>
-              <textarea id="rider-incident-desc" rows="4" class="form-input" placeholder="Provide details regarding location, time, corridor, vehicle registration, and incident details." style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);" required></textarea>
+            <div style="margin-bottom: 1.5rem;">
+              <label style="font-size: 13px; font-weight: 600; color: var(--text-main); font-family: Inter, sans-serif; display: block; margin-bottom: 0.35rem;">Detailed Incident Description *</label>
+              <textarea id="rider-incident-desc" rows="4" class="form-input" placeholder="Provide details regarding location, time, corridor, vehicle registration, and incident details." style="width: 100%; padding: 0.75rem 0.85rem; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-family: Inter, sans-serif; font-size: 13px; line-height: 1.5;" required></textarea>
             </div>
 
-            <button type="submit" class="btn btn-primary" style="background: #f59e0b; border-color: #f59e0b; color: #fff; padding: 0.75rem 2rem; font-weight: 700;">
+            <button type="submit" class="btn btn-primary" style="background: #55B4F0; border-color: #55B4F0; color: #fff; padding: 0.55rem 1.4rem; font-size: 13px; font-weight: 600; font-family: Inter, sans-serif; border-radius: 8px;">
               Submit Incident Report
             </button>
           </form>
@@ -464,24 +435,16 @@ export function renderRiderHelpFaqsPage() {
   return `
     <div class="rider-faqs-page" style="padding: 1.5rem 0 3rem;">
       <div class="container" style="max-width: 960px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 4px solid #f59e0b;">
+        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px 24px;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; font-weight: 700; font-size: 0.75rem;">
-                📚 Captain Knowledge Base
-              </span>
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem;">
-                Campus Operations Handbook
-              </span>
-            </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
+            <h1 style="font-size: 24px; font-weight: 700; font-family: Inter, sans-serif; color: var(--text-main); margin: 0 0 0.25rem;">
               ${t("nav_help_faqs") || "Help & FAQs"}
             </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
+            <p style="color: var(--text-light); font-size: 13px; color: var(--text-muted); font-family: Inter, sans-serif; margin: 0;">
               Frequently asked questions regarding publishing rides, vehicle vetting, fuel ledger, and passenger coordination.
             </p>
           </div>
-          <a href="#/rider-contact-support" class="btn btn-primary btn-sm" style="background: #f59e0b; border-color: #f59e0b; color: #fff;">Contact Support</a>
+          <a href="#/rider-contact-support" class="btn btn-primary btn-sm" style="background: #55B4F0; border-color: #55B4F0; color: #fff; border-radius: 9px; font-weight: 600; font-family: Inter, sans-serif;">Contact Support</a>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 0.75rem;">
@@ -526,32 +489,35 @@ export function renderRiderMessagesSupportPage() {
   return `
     <div class="rider-messages-page" style="padding: 1.5rem 0 3rem;">
       <div class="container" style="max-width: 1040px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 4px solid #f59e0b;">
+        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px 24px;">
           <div>
             <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; font-weight: 700; font-size: 0.75rem;">
-                💬 Mobility Dispatch Desk
+              <span class="meta-tag">
+                Mobility Dispatch Desk
               </span>
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem;">
+              <span class="meta-tag">
                 Campus Dispatch Updates
               </span>
             </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
+            <h1 style="font-size: 24px; font-weight: 700; font-family: Inter, sans-serif; color: var(--text-main); margin: 0 0 0.25rem;">
               ${t("nav_messages_support") || "Messages & Support"}
             </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
+            <p style="color: var(--text-light); font-size: 13px; color: var(--text-muted); font-family: Inter, sans-serif; margin: 0;">
               Inquiries, support tickets, and university transit announcements.
             </p>
           </div>
-          <a href="#/rider-contact-support" class="btn btn-primary btn-sm" style="background: #f59e0b; border-color: #f59e0b; color: #fff;">
-            ➕ New Inquiry
+          <a href="#/rider-contact-support" class="btn btn-primary btn-sm" style="background: #55B4F0; border-color: #55B4F0; color: #fff; border-radius: 9px; font-weight: 600; font-family: Inter, sans-serif;">
+            New Inquiry
           </a>
         </div>
 
         <div class="card" style="padding: 1.75rem; border: 1px solid var(--border-subtle);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem;">
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700;">🟢 Active Announcement</span>
+              <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #0284C7;">
+                <span style="width: 5px; height: 5px; border-radius: 50%; background: #0284C7;"></span>
+                Active Announcement
+              </span>
               <strong style="color: var(--text-main);">Campus Mobility Traffic Dispatch</strong>
             </div>
             <span style="font-size: 0.78rem; color: var(--text-light);">Today</span>
@@ -582,20 +548,12 @@ export function renderRiderContactSupportPage() {
   return `
     <div class="rider-contact-page" style="padding: 1.5rem 0 3rem;">
       <div class="container" style="max-width: 900px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 4px solid #f59e0b;">
+        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px 24px;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; font-weight: 700; font-size: 0.75rem;">
-                🎧 Rider Captain Helpdesk
-              </span>
-              <span class="badge" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; font-weight: 700; font-size: 0.75rem;">
-                Priority Dispatch Assistance
-              </span>
-            </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
+            <h1 style="font-size: 24px; font-weight: 700; font-family: Inter, sans-serif; color: var(--text-main); margin: 0 0 0.25rem;">
               ${t("nav_contact_support") || "Contact Support"}
             </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
+            <p style="color: var(--text-light); font-size: 13px; color: var(--text-muted); font-family: Inter, sans-serif; margin: 0;">
               Submit a support ticket regarding motorcycle verification, fuel calculation, or passenger disputes.
             </p>
           </div>
@@ -610,11 +568,11 @@ export function renderRiderContactSupportPage() {
               <div>
                 <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">Support Category *</label>
                 <select id="rider-support-category" class="form-input" style="width: 100%; padding: 0.65rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);" required>
-                  <option value="bike_verification">🏍️ Motorcycle Registration / BRTA License Approval</option>
-                  <option value="fuel_split">⛽ Fuel Contribution Ledger Dispute</option>
-                  <option value="passenger_issue">👥 Passenger Coordination / No-show</option>
-                  <option value="app_bug">💻 App Bug / Navigation Issue</option>
-                  <option value="general">📌 General Inquiry</option>
+                  <option value="bike_verification">Motorcycle Registration / BRTA License Approval</option>
+                  <option value="fuel_split">Fuel Contribution Ledger Dispute</option>
+                  <option value="passenger_issue">Passenger Coordination / No-show</option>
+                  <option value="app_bug">App Bug / Navigation Issue</option>
+                  <option value="general">General Inquiry</option>
                 </select>
               </div>
 

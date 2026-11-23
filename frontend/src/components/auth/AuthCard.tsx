@@ -105,6 +105,16 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   }, []);
 
   const handleRoleSelect = (role: "passenger" | "rider") => {
+    if (role === "rider") {
+      // Rider Registration Option: redirect directly to the exact Rider Sign Up page
+      window.location.hash = "#/register";
+      setActiveTab("signup");
+      setRegistrationRole("rider");
+      setErrorMessage(null);
+      setRoleError(null);
+      if (onTabChange) onTabChange("signup");
+      return;
+    }
     if (loginRole === role) {
       setLoginRole(null);
     } else {
@@ -119,8 +129,8 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   // ==========================================
   const [signupStep, setSignupStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
 
-  // Step 1: Basic Information & Role
-  const [registrationRole, setRegistrationRole] = useState<"passenger" | "rider">("passenger");
+  // Step 1: Basic Information & Role (Defaults to Rider as required)
+  const [registrationRole, setRegistrationRole] = useState<"passenger" | "rider">("rider");
   const [regFullName, setRegFullName] = useState("");
   const [regEmail, setRegEmail] = useState("");
 
@@ -184,16 +194,25 @@ export const AuthCard: React.FC<AuthCardProps> = ({
 
   // Sync route hashes / params
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.includes("tab=signup") || hash.includes("#/register")) {
-      setActiveTab("signup");
-    }
-    const params = new URLSearchParams(hash.split("?")[1] || "");
-    const emailParam = params.get("email") || sessionStorage.getItem("verify_email");
-    if (emailParam) {
-      setLoginEmail(emailParam);
-      setRegEmail(emailParam);
-    }
+    const handleHashSync = () => {
+      const hash = window.location.hash || "";
+      if (hash.includes("tab=signup") || hash.includes("#/register") || hash.includes("#/signup")) {
+        setActiveTab("signup");
+        setRegistrationRole("rider");
+      } else if (hash.includes("#/login")) {
+        setActiveTab("login");
+      }
+      const params = new URLSearchParams(hash.split("?")[1] || "");
+      const emailParam = params.get("email") || sessionStorage.getItem("verify_email");
+      if (emailParam) {
+        setLoginEmail(emailParam);
+        setRegEmail(emailParam);
+      }
+    };
+
+    handleHashSync();
+    window.addEventListener("hashchange", handleHashSync);
+    return () => window.removeEventListener("hashchange", handleHashSync);
   }, []);
 
   // Auto-detect university domain from email
@@ -218,6 +237,12 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     setErrorMessage(null);
     setRoleError(null);
     setSuccessMessage(null);
+    if (tab === "signup") {
+      setRegistrationRole("rider");
+      window.location.hash = "#/register";
+    } else {
+      window.location.hash = "#/login";
+    }
     if (onTabChange) onTabChange(tab);
   };
 

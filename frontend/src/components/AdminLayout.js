@@ -3,7 +3,8 @@ import { getTheme, toggleTheme } from "../utils/theme.js";
 import { AdminService } from "../services/adminService.js";
 import { showAdminToast } from "../utils/adminToast.js";
 import { t, getLang, setLang } from "../utils/i18n.js";
-import { getBrandLogoUrl, getBrandName } from "../utils/branding.js";
+import { getBrandLogoUrl, getBrandName, getBrandMarkUrl } from "../utils/branding.js";
+import { setupAvatarUpload } from "../utils/avatarUpload.js";
 
 const sectionTitleMap = {
   "Core Mobility": "admin_sec_core_mobility",
@@ -224,17 +225,10 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
         },
         {
           id: "verification",
-          label: "Verification Center",
+          label: "Verification",
           href: "#/admin/verification",
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
-          items: [
-            { id: "verif-overview", label: "Verification Overview", href: "#/admin/verification" },
-            { id: "verif-pending", label: "Pending Verification", href: "#/admin/verification/pending" },
-            { id: "verif-students", label: "Student Verification", href: "#/admin/verification/students" },
-            { id: "verif-riders", label: "Rider Verification", href: "#/admin/verification/riders" },
-            { id: "verif-history", label: "Verification History", href: "#/admin/verification/history" },
-            { id: "verif-rejected", label: "Rejected Verification", href: "#/admin/verification/rejected" },
-          ],
+          items: [],
         },
         {
           id: "riders",
@@ -513,22 +507,22 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
       <aside class="admin-sidebar" id="admin-sidebar">
         <div class="admin-sidebar-header">
           <div class="admin-sidebar-brand-wrap" style="display: flex; align-items: center; gap: 0.75rem;">
-            <div class="brand-icon" style="width: 36px; height: 36px; flex-shrink: 0; background: #ffffff; border: 1.5px solid var(--border-color); padding: 3px; border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06);" title="${getBrandName()}">
+            <div class="brand-icon" style="width: 38px; height: 38px; flex-shrink: 0; background: var(--bg-card); border: 1.5px solid var(--border-color); padding: 4px; border-radius: 9px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06);" title="${getBrandName()}">
               <img
-                src="${getBrandLogoUrl()}"
+                src="${getBrandMarkUrl()}"
                 alt="${getBrandName()}"
                 class="brand-dynamic-logo-img admin-brand-logo-img"
                 data-brand-logo-img="true"
                 style="max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain;"
-                onerror="this.src='/images/varsity-chaka-logo.svg'"
+                onerror="this.src='/images/varsity-chaka-mark.svg'"
               />
             </div>
             <div class="admin-sidebar-brand-text">
-              <div style="font-family: var(--font-heading); font-weight: 800; font-size: 1.12rem; color: var(--text-main);">
+              <div style="font-family: var(--font-heading); font-weight: 700; font-size: 1.12rem; color: var(--text-main);">
                 Varsity<span style="color: var(--primary);">Chaka</span>
               </div>
-              <span class="badge" style="background-color: rgba(13, 148, 136, 0.15); color: var(--primary); font-size: 0.7rem; padding: 0.12rem 0.45rem;">
-                Enterprise Admin
+              <span class="badge" style="background-color: rgba(13, 148, 136, 0.12); color: var(--primary); font-size: 0.68rem; padding: 0.1rem 0.4rem; font-weight: 500;">
+                Admin
               </span>
             </div>
           </div>
@@ -551,8 +545,10 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
                   const groupLabel = groupKeyMap[group.id] ? t(groupKeyMap[group.id]) : group.label;
 
                   if (!hasSub) {
-                    // Single-item link (e.g. Dashboard)
-                    const isSingleActive = activeTab === group.id || (group.href && currentHash === group.href.toLowerCase());
+                    // Single-item link (e.g. Dashboard, Verification)
+                    const isSingleActive = activeTab === group.id || 
+                      (group.id === "verification" && (typeof activeTab === "string" && activeTab.startsWith("verif") || currentHash.startsWith("#/admin/verification"))) ||
+                      (group.href && currentHash === group.href.toLowerCase());
                     return `
                       <div class="admin-nav-item ${isSingleActive ? "active" : ""}">
                         <a href="${group.href}" title="${groupLabel}" data-tooltip="${groupLabel}">
@@ -657,7 +653,7 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
                 <line x1="3" y1="18" x2="21" y2="18"></line>
               </svg>
             </button>
-            <h2 class="admin-topbar-title" style="font-size: 1.12rem; font-weight: 800; margin: 0; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em;">${pageTitle}</h2>
+            <h2 class="admin-topbar-title" style="font-size: 1.05rem; font-weight: 600; margin: 0; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em;">${pageTitle}</h2>
           </div>
 
           <!-- Right: Enterprise Admin Controls -->
@@ -675,7 +671,7 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
             <!-- Global Language Switcher (Replaces Quick Actions completely) -->
             <div class="admin-header-dropdown-wrap" id="admin-lang-wrap" style="position: relative;">
               <button id="admin-lang-btn" class="btn btn-sm btn-outline admin-lang-btn" style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.78rem; font-weight: 700; padding: 0.42rem 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); cursor: pointer; transition: all var(--transition-fast);" aria-haspopup="true" aria-expanded="false" title="${t('admin_lang_switcher')}">
-                <span style="font-size: 0.95rem;">🌐</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
                 <span id="admin-lang-current-label">${currentLang === 'bn' ? 'বাংলা' : 'English'}</span>
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="6 9 12 15 18 9"></polyline>
@@ -684,14 +680,14 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
               <div class="admin-dropdown-menu" id="admin-lang-menu" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); width: 175px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 0.4rem; z-index: 1200;">
                 <button type="button" class="admin-lang-option ${currentLang === 'en' ? 'active-lang' : ''}" data-lang="en" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 0.65rem; border: none; background: ${currentLang === 'en' ? 'var(--bg-subtle)' : 'transparent'}; border-radius: var(--radius-md); text-align: left; color: var(--text-main); font-size: 0.84rem; font-weight: ${currentLang === 'en' ? '700' : '500'}; cursor: pointer;">
                   <span style="display: flex; align-items: center; gap: 0.55rem;">
-                    <span>🌐</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
                     <span>English</span>
                   </span>
                   ${currentLang === 'en' ? '<span style="color: var(--primary); font-weight: 800; font-size: 0.9rem;">✓</span>' : ''}
                 </button>
                 <button type="button" class="admin-lang-option ${currentLang === 'bn' ? 'active-lang' : ''}" data-lang="bn" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 0.65rem; border: none; background: ${currentLang === 'bn' ? 'var(--bg-subtle)' : 'transparent'}; border-radius: var(--radius-md); text-align: left; color: var(--text-main); font-size: 0.84rem; font-weight: ${currentLang === 'bn' ? '700' : '500'}; cursor: pointer;">
                   <span style="display: flex; align-items: center; gap: 0.55rem;">
-                    <span>🇧🇩</span>
+                    <span style="font-weight: 700; font-size: 0.8rem; color: #16A36A;">বাং</span>
                     <span>বাংলা</span>
                   </span>
                   ${currentLang === 'bn' ? '<span style="color: var(--primary); font-weight: 800; font-size: 0.9rem;">✓</span>' : ''}
@@ -734,7 +730,7 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
                 <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1rem; border-bottom: 1px solid var(--border-subtle); background: var(--bg-subtle);">
                   <div style="font-weight: 800; color: var(--text-main); font-size: 0.92rem;">Platform Notifications</div>
                   <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <span id="admin-notif-status-badge" class="badge" style="background: rgba(13, 148, 136, 0.15); color: #0d9488; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.45rem;">3 Active</span>
+                    <span id="admin-notif-status-badge" class="badge" style="background: rgba(56, 182, 255, 0.15); color: #38b6ff; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.45rem;">3 Active</span>
                     <button id="admin-mark-all-read-btn" title="Mark all notifications as read" style="background: none; border: none; font-size: 0.72rem; color: var(--primary); font-weight: 700; cursor: pointer; padding: 0.1rem 0.3rem;">Mark read</button>
                   </div>
                 </div>
@@ -790,15 +786,20 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
 
             <!-- Admin Profile Avatar & Dropdown -->
             <div class="admin-header-dropdown-wrap" id="admin-profile-wrap" style="position: relative;">
-              <button id="admin-profile-btn" class="admin-topbar-avatar-btn" aria-haspopup="true" aria-expanded="false" title="Account Menu" style="width: 36px; height: 36px; border-radius: 50%; padding: 0; border: 2px solid var(--border-subtle); background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); transition: transform 0.15s ease, border-color 0.15s ease; flex-shrink: 0;">
-                ${adminInitials}
+              <input type="file" id="admin-avatar-file-input" accept="image/*" style="display: none;" />
+              <button id="admin-profile-btn" class="admin-topbar-avatar-btn global-user-avatar-img" aria-haspopup="true" aria-expanded="false" title="Account Menu" style="width: 36px; height: 36px; border-radius: 50%; padding: 0; border: 2px solid var(--border-subtle); background: linear-gradient(135deg, #0284c7, #38b6ff); color: #fff; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); transition: transform 0.15s ease, border-color 0.15s ease; flex-shrink: 0; overflow: hidden;">
+                ${user && user.profile_photo ? `<img src="${user.profile_photo}" alt="${adminName}" style="width: 100%; height: 100%; object-fit: cover;">` : adminInitials}
               </button>
               <div class="admin-dropdown-menu" id="admin-profile-menu" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); width: 240px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 0.5rem; z-index: 500;">
                 <div style="padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border-subtle); margin-bottom: 0.35rem;">
                   <div style="font-weight: 800; color: var(--text-main); font-size: 0.9rem;">${adminName}</div>
                   <div style="font-size: 0.75rem; color: var(--text-muted);">${user ? user.email || 'admin@varsitychaka.ac' : 'admin@varsitychaka.ac'}</div>
-                  <span class="badge" style="background: rgba(13, 148, 136, 0.15); color: #0d9488; font-size: 0.68rem; margin-top: 0.35rem; display: inline-block;">National Governance</span>
+                  <span class="badge" style="background: rgba(56, 182, 255, 0.15); color: #38b6ff; font-size: 0.68rem; margin-top: 0.35rem; display: inline-block;">National Governance</span>
                 </div>
+                <button type="button" id="admin-upload-photo-btn" class="admin-dropdown-item" style="width: 100%; border: none; background: transparent; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.65rem; border-radius: var(--radius-md); color: var(--text-main); font-size: 0.82rem; font-family: inherit;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38b6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                  <span>Upload Photo from Gallery</span>
+                </button>
                 <a href="#/admin/admins" class="admin-dropdown-item" style="display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.65rem; border-radius: var(--radius-md); text-decoration: none; color: var(--text-main); font-size: 0.82rem;">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                   <span>My Profile</span>
@@ -1117,6 +1118,18 @@ export function initAdminLayoutEvents() {
     }
   });
 
+  // Super Admin profile photo upload from gallery
+  const adminUploadBtn = document.getElementById("admin-upload-photo-btn");
+  const adminFileInput = document.getElementById("admin-avatar-file-input");
+  const adminAvatarTarget = document.getElementById("admin-profile-btn");
+  if (adminUploadBtn && adminFileInput) {
+    setupAvatarUpload({
+      containerEl: adminUploadBtn,
+      fileInputEl: adminFileInput,
+      imgTargetEl: adminAvatarTarget,
+    });
+  }
+
   // Dark / Light Theme Toggle
   const themeToggleBtn = document.getElementById("admin-theme-toggle-btn");
   if (themeToggleBtn) {
@@ -1201,7 +1214,7 @@ export function initAdminLayoutEvents() {
             (r, idx) => `
           <a href="${r.url}" class="admin-search-item recent-item" data-index="${idx}" style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; border-radius: var(--radius-md); text-decoration: none; color: var(--text-main); background: var(--bg-card); border: 1px solid var(--border-subtle); transition: all var(--transition-fast);">
             <div style="display: flex; align-items: center; gap: 0.65rem;">
-              <span style="font-size: 0.95rem; opacity: 0.8;">🕒</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.8;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
               <span style="font-size: 0.84rem; font-weight: 600;">${r.title}</span>
             </div>
             ${r.badge ? `<span class="badge" style="background: var(--bg-subtle); color: var(--text-muted); font-size: 0.68rem;">${r.badge}</span>` : ""}
@@ -1378,7 +1391,7 @@ export function initAdminLayoutEvents() {
             if (dynamicResults) {
               dynamicResults.innerHTML = `
                 <div style="padding: 1.75rem; text-align: center; color: var(--text-muted); font-size: 0.82rem;">
-                  <div style="font-size: 1.5rem; margin-bottom: 0.35rem; opacity: 0.6;">🔍</div>
+                  <div style="display: flex; justify-content: center; margin-bottom: 0.35rem; opacity: 0.6;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></div>
                   ${t("admin_search_no_results")} "<strong>${q}</strong>".
                 </div>
               `;
@@ -1390,7 +1403,7 @@ export function initAdminLayoutEvents() {
           let html = `<div style="display: flex; flex-direction: column; gap: 0.35rem;">`;
 
           results.forEach((item, idx) => {
-            const iconGlyph = item.category === "users" ? "👤" : item.category === "universities" ? "🏫" : item.category === "rides" ? "🏍️" : "⚡";
+            const iconGlyph = item.category === "users" ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>` : item.category === "universities" ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10"></path><path d="M6 10h10"></path></svg>` : item.category === "rides" ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg>` : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`;
             const badgeBg = item.category === "users" ? "rgba(2, 132, 199, 0.12)" : item.category === "universities" ? "rgba(13, 148, 136, 0.12)" : item.category === "rides" ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.12)";
             const badgeColor = item.category === "users" ? "#0284c7" : item.category === "universities" ? "#0d9488" : item.category === "rides" ? "#10b981" : "#d97706";
 
@@ -1454,7 +1467,7 @@ export function initAdminLayoutEvents() {
         if (listContainer) {
           listContainer.innerHTML = `
             <div style="padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.8rem;">
-              <div style="font-size: 1.5rem; margin-bottom: 0.35rem;">✓</div>
+              <div style="display: flex; justify-content: center; margin-bottom: 0.35rem;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16A36A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
               All platform systems operational. Zero active alerts.
             </div>
           `;
@@ -1472,7 +1485,7 @@ export function initAdminLayoutEvents() {
 
       if (listContainer) {
         listContainer.innerHTML = alerts.map((a) => {
-          const icon = a.type === "critical" ? "⚠️" : a.type === "warning" ? "🛡️" : "ℹ️";
+          const icon = a.type === "critical" ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>` : a.type === "warning" ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>` : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`;
           const bgTint = a.type === "critical" ? "rgba(239, 68, 68, 0.06)" : a.type === "warning" ? "rgba(245, 158, 11, 0.06)" : "rgba(13, 148, 136, 0.05)";
           const borderTint = a.type === "critical" ? "#ef4444" : a.type === "warning" ? "#d97706" : "#0d9488";
           return `

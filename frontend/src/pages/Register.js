@@ -12,14 +12,9 @@ export function renderRegisterPage() {
         <div class="card" style="padding: 2.75rem 2.5rem; box-shadow: var(--shadow-xl);">
           
           <div class="text-center" style="margin-bottom: 2rem;">
-            <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--primary-light); color: var(--primary); margin-bottom: 1rem;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <line x1="19" y1="8" x2="19" y2="14"></line>
-                <line x1="22" y1="11" x2="16" y2="11"></line>
-              </svg>
-            </div>
+            <a href="#/" style="display: inline-flex; align-items: center; justify-content: center; text-decoration: none; margin-bottom: 0.75rem;" title="Varsity Chaka">
+              <img src="/images/varsity-chaka-logo.svg" alt="Varsity Chaka" style="height: 64px; max-width: 140px; object-fit: contain;" onerror="this.src='/images/varsity-chaka-logo.png'" />
+            </a>
             <h1 style="font-size: 1.85rem; margin-bottom: 0.5rem;">${t("nav_register")}</h1>
             <p style="font-size: 0.95rem;">${t("about_desc")}</p>
           </div>

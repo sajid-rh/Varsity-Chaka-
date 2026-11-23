@@ -27,10 +27,10 @@ export function renderMotorcyclesPage() {
       <div class="card" style="padding: 1.75rem 2rem; border-radius: 1.15rem; background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
         <div>
           <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem;">
-              🏍️ ${t("moto_badge_fleet")}
+            <span class="meta-tag">
+              ${t("moto_badge_fleet")}
             </span>
-            <span class="badge" style="background: rgba(14, 165, 233, 0.12); color: #0ea5e9; font-weight: 700; font-size: 0.72rem;">
+            <span class="meta-tag">
               1:1 Campus Safety Standard
             </span>
           </div>
@@ -59,9 +59,7 @@ export function renderMotorcyclesPage() {
         
         <!-- Summary 1: Total Motorcycles -->
         <div class="card" style="padding: 1.15rem 1.25rem; border-radius: 0.85rem; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border-subtle);">
-          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.65rem; background: rgba(16, 185, 129, 0.12); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
-            🏍️
-          </div>
+          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.65rem; background: rgba(16, 185, 129, 0.12); color: #10b981; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg></div>
           <div style="min-width: 0;">
             <p style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin: 0;">${t("moto_summary_total")}</p>
             <h3 id="stat-moto-total" style="font-size: 1.45rem; font-weight: 900; color: var(--text-main); margin: 0.15rem 0 0;">0</h3>
@@ -70,9 +68,7 @@ export function renderMotorcyclesPage() {
 
         <!-- Summary 2: Verified -->
         <div class="card" style="padding: 1.15rem 1.25rem; border-radius: 0.85rem; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border-subtle);">
-          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.65rem; background: rgba(14, 165, 233, 0.12); color: #0ea5e9; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
-            ✓
-          </div>
+          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.65rem; background: rgba(14, 165, 233, 0.12); color: #0ea5e9; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
           <div style="min-width: 0;">
             <p style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin: 0;">${t("moto_summary_verified")}</p>
             <h3 id="stat-moto-verified" style="font-size: 1.45rem; font-weight: 900; color: #0ea5e9; margin: 0.15rem 0 0;">0</h3>
@@ -81,9 +77,7 @@ export function renderMotorcyclesPage() {
 
         <!-- Summary 3: Pending Review -->
         <div class="card" style="padding: 1.15rem 1.25rem; border-radius: 0.85rem; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border-subtle);">
-          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.65rem; background: rgba(245, 158, 11, 0.12); color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
-            ⏳
-          </div>
+          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.65rem; background: rgba(245, 158, 11, 0.12); color: #f59e0b; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
           <div style="min-width: 0;">
             <p style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin: 0;">${t("moto_summary_pending")}</p>
             <h3 id="stat-moto-pending" style="font-size: 1.45rem; font-weight: 900; color: #f59e0b; margin: 0.15rem 0 0;">0</h3>
@@ -92,9 +86,7 @@ export function renderMotorcyclesPage() {
 
         <!-- Summary 4: Primary Motorcycle -->
         <div class="card" style="padding: 1.15rem 1.25rem; border-radius: 0.85rem; display: flex; align-items: center; gap: 0.85rem; border: 1px solid var(--border-subtle);">
-          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.65rem; background: rgba(99, 102, 241, 0.12); color: #6366f1; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
-            ⭐
-          </div>
+          <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.65rem; background: rgba(99, 102, 241, 0.12); color: #6366f1; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
           <div style="min-width: 0;">
             <p style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin: 0;">${t("moto_summary_primary")}</p>
             <h3 id="stat-moto-primary-name" style="font-size: 0.95rem; font-weight: 800; color: var(--text-main); margin: 0.25rem 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">None</h3>
@@ -108,7 +100,7 @@ export function renderMotorcyclesPage() {
            ============================================== -->
       <div id="motorcycles-list-container">
         <div style="text-align: center; padding: 3rem; color: var(--text-light);">
-          <div style="font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.6;">🏍️</div>
+          <div style="display: flex; justify-content: center; margin-bottom: 0.5rem; opacity: 0.6;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg></div>
           <p style="font-size: 0.88rem;">${t("moto_loading")}</p>
         </div>
       </div>
@@ -117,9 +109,7 @@ export function renderMotorcyclesPage() {
            4. SAFETY & VERIFICATION POLICY FOOTNOTE
            ============================================== -->
       <div class="card" style="padding: 1.25rem 1.5rem; border-radius: 0.85rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.06), rgba(14, 165, 233, 0.04)); border: 1px solid rgba(16, 185, 129, 0.2); display: flex; align-items: flex-start; gap: 1rem;">
-        <div style="font-size: 1.4rem; line-height: 1; flex-shrink: 0; margin-top: 0.1rem;">
-          🛡️
-        </div>
+        <div style="display: flex; align-items: center; flex-shrink: 0; margin-top: 0.1rem;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
         <div>
           <h4 style="font-size: 0.92rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.2rem;">
             ${t("moto_safety_notice_title")}
@@ -206,7 +196,7 @@ export function renderMotorcyclesPage() {
          ============================================== -->
     <div id="moto-delete-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
       <div class="card" style="width: 100%; max-width: 440px; padding: 1.75rem; border-radius: 1rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); text-align: center;">
-        <div style="font-size: 2.25rem; margin-bottom: 0.5rem;">🗑️</div>
+        <div style="display: flex; justify-content: center; margin-bottom: 0.5rem; color: #ef4444;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg></div>
         <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.4rem;">
           ${t("moto_delete_modal_title")}
         </h3>
@@ -281,7 +271,7 @@ export function initMotorcyclesEvents() {
       if (currentMotorcycles.length === 0) {
         container.innerHTML = `
           <div class="card" style="padding: 3rem 1.5rem; text-align: center; border-radius: 1rem; border: 1px dashed var(--border-subtle);">
-            <div style="font-size: 2.75rem; margin-bottom: 0.75rem;">🏍️</div>
+            <div style="display: flex; justify-content: center; margin-bottom: 0.75rem; color: #55B4F0;"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg></div>
             <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
               ${t("moto_none_found")}
             </h3>
@@ -310,8 +300,8 @@ export function initMotorcyclesEvents() {
 
                 <!-- Left: Motorcycle Icon & Specs -->
                 <div style="display: flex; align-items: center; gap: 1.15rem; min-width: 260px;">
-                  <div style="width: 3.25rem; height: 3.25rem; border-radius: 0.85rem; background: ${isPrimary ? 'rgba(16, 185, 129, 0.15)' : 'var(--bg-subtle)'}; display: flex; align-items: center; justify-content: center; font-size: 1.65rem; color: #10b981; flex-shrink: 0;">
-                    🏍️
+                  <div style="width: 3.25rem; height: 3.25rem; border-radius: 0.85rem; background: ${isPrimary ? 'rgba(85, 180, 240, 0.15)' : 'var(--bg-subtle)'}; display: flex; align-items: center; justify-content: center; color: #55B4F0; flex-shrink: 0;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg>
                   </div>
 
                   <div style="min-width: 0;">
@@ -321,13 +311,15 @@ export function initMotorcyclesEvents() {
                       </h3>
                       
                       ${isPrimary ? `
-                        <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 800; font-size: 0.68rem;">
-                          ⭐ ${t("moto_badge_active_primary")}
+                        <span class="meta-tag" style="color: #16A34A; border-color: rgba(22, 163, 74, 0.3); font-size: 11px; font-weight: 600;">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5" style="margin-right: 2px;"><polyline points="20 6 9 17 4 12"/></svg>${t("moto_badge_active_primary")}
                         </span>
                       ` : ''}
 
-                      <span class="badge" style="background: ${isVerified ? 'rgba(14, 165, 233, 0.12)' : 'rgba(245, 158, 11, 0.12)'}; color: ${isVerified ? '#0ea5e9' : '#f59e0b'}; font-weight: 700; font-size: 0.68rem;">
-                        ${isVerified ? '✓ ' + t("moto_badge_verified") : '⏳ ' + t("moto_badge_pending")}
+                      <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: ${isVerified ? '#16A34A' : '#D97706'};">
+                        ${isVerified 
+                          ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>${t("moto_badge_verified")}`
+                          : `<span style="width: 5px; height: 5px; border-radius: 50%; background: #D97706;"></span>${t("moto_badge_pending")}`}
                       </span>
                     </div>
 
@@ -350,11 +342,11 @@ export function initMotorcyclesEvents() {
                   ` : ''}
 
                   <button class="btn btn-outline btn-sm edit-bike-btn" data-id="${bike.id}" style="font-size: 0.75rem; font-weight: 700; padding: 0.35rem 0.65rem; border-radius: 0.5rem;" title="${t("moto_btn_edit")}">
-                    ✏️ <span class="hidden sm:inline">${t("moto_btn_edit")}</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg><span class="hidden sm:inline">${t("moto_btn_edit")}</span>
                   </button>
 
-                  <button class="btn btn-sm delete-bike-btn" data-id="${bike.id}" data-primary="${isPrimary}" style="font-size: 0.75rem; color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.06); padding: 0.35rem 0.65rem; border-radius: 0.5rem;" title="${t("moto_btn_delete")}">
-                    🗑️
+                  <button class="btn btn-sm delete-bike-btn" data-id="${bike.id}" data-primary="${isPrimary}" style="font-size: 0.75rem; color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.06); padding: 0.35rem 0.65rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;" title="${t("moto_btn_delete")}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
                   </button>
                 </div>
 

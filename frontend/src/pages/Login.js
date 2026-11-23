@@ -39,7 +39,7 @@ export async function initLoginEvents(initialTab = "login") {
 
   // Determine active tab
   let activeTab = initialTab;
-  if (hash.includes("tab=signup") || hash.includes("#/register")) {
+  if (hash.includes("tab=signup") || hash.includes("#/register") || hash.includes("#/signup")) {
     activeTab = "signup";
   }
 

@@ -113,9 +113,12 @@ class UserResponse(BaseModel):
     rider_rejection_reason: Optional[str] = None
     rider_applied_at: Optional[datetime] = None
     rider_verified_at: Optional[datetime] = None
+    rider_verified_by_id: Optional[int] = None
+    rider_verified_by_name: Optional[str] = None
     rating_avg: float = 5.0
     rating_count: int = 0
     is_email_verified: bool
+    is_verified: bool = False
     is_active: bool
     must_change_password: bool = False
     message: Optional[str] = None

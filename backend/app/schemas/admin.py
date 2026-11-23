@@ -180,6 +180,9 @@ class AdminRiderQueueItem(BaseModel):
     id: Optional[int] = None
     full_name: str
     email: str
+    phone: Optional[str] = None
+    department: Optional[str] = None
+    batch: Optional[str] = None
     student_id: Optional[str] = None
     university_id: int
     university_name: Optional[str] = None
@@ -189,6 +192,11 @@ class AdminRiderQueueItem(BaseModel):
     rider_verification_status: str
     rider_applied_at: Optional[datetime] = None
     rider_verified_at: Optional[datetime] = None
+    decision_date: Optional[datetime] = None
+    rider_verified_by_id: Optional[int] = None
+    reviewed_by_name: Optional[str] = None
+    reviewed_by_email: Optional[str] = None
+    reviewing_university_admin: Optional[str] = None
     rider_rejection_reason: Optional[str] = None
     driving_license_number: Optional[str] = None
     driving_license_expiry: Optional[str] = None
@@ -204,6 +212,10 @@ class AdminRiderQueueResponse(BaseModel):
     page: int
     per_page: int
     total_pages: int
+    total_pending: Optional[int] = 0
+    total_approved: Optional[int] = 0
+    total_rejected: Optional[int] = 0
+    university_stats: Optional[List[Dict[str, Any]]] = None
 
 
 class AdminLicenseExpiryStats(BaseModel):

@@ -181,9 +181,32 @@ export function renderAboutPage() {
 
           <div class="about-action-grid">
             
-            <!-- Large Featured Commuting Card -->
+            <!-- Large Featured Commuting Card (Meta Animated B&W Canvas) -->
             <div class="about-action-feature-card">
-              <img src="/images/gallery-campus-road.jpg" alt="University students commuting safely on wide campus road" class="about-action-img" loading="lazy" />
+              <div class="meta-bw-canvas">
+                <div class="meta-orbit-ring meta-orbit-ring-lg">
+                  <div class="meta-orbit-dot"></div>
+                </div>
+                <div class="meta-icon-center anim-meta-float">
+                  <div class="meta-icon-badge meta-icon-badge-lg">
+                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="5.5" cy="17.5" r="3.5"></circle>
+                      <circle cx="18.5" cy="17.5" r="3.5"></circle>
+                      <path d="M15 6h-3l-2.5 4.5H16l1.5-2.5H21"></path>
+                      <path d="M9.5 10.5 6 17.5"></path>
+                      <path d="M14 17.5l-3.5-7"></path>
+                      <circle cx="12" cy="5" r="1.5" fill="#ffffff"></circle>
+                    </svg>
+                  </div>
+                </div>
+                <!-- Dynamic Waypoint Trail (Animated) -->
+                <svg style="position: absolute; bottom: 120px; width: 80%; height: 40px; pointer-events: none;" viewBox="0 0 400 40">
+                  <path d="M 20 20 Q 200 -5 380 20" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" class="anim-meta-dash" />
+                  <circle cx="20" cy="20" r="4" fill="#ffffff" />
+                  <circle cx="200" cy="8" r="4" fill="#ffffff" class="anim-meta-pulse" />
+                  <circle cx="380" cy="20" r="5" fill="#ffffff" />
+                </svg>
+              </div>
               <div class="about-action-overlay">
                 <span class="action-tag">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -194,13 +217,19 @@ export function renderAboutPage() {
               </div>
             </div>
 
-            <!-- Supporting Visual Cards Grid -->
+            <!-- Supporting Visual Cards Grid (Meta Animated B&W Icons) -->
             <div class="about-action-side-cards">
               
               <!-- Card 1 -->
               <div class="about-action-mini-card">
-                <div class="mini-card-thumb">
-                  <img src="/images/gallery-campus-rider.jpg" alt="Student rider with safety helmet" loading="lazy" />
+                <div class="meta-icon-thumb">
+                  <div class="meta-thumb-ring"></div>
+                  <div class="anim-meta-float">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                      <path d="M9 12l2 2 4-4"></path>
+                    </svg>
+                  </div>
                 </div>
                 <div class="mini-card-details">
                   <span class="mini-card-badge">Safer Daily Commutes</span>
@@ -211,8 +240,16 @@ export function renderAboutPage() {
 
               <!-- Card 2 -->
               <div class="about-action-mini-card">
-                <div class="mini-card-thumb">
-                  <img src="/images/gallery-students-connect.jpg" alt="Students matching routes on smartphone" loading="lazy" />
+                <div class="meta-icon-thumb">
+                  <div class="meta-thumb-ring"></div>
+                  <div class="anim-meta-pulse">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                      <path d="M12 2v2"></path>
+                      <path d="M12 20v2"></path>
+                    </svg>
+                  </div>
                 </div>
                 <div class="mini-card-details">
                   <span class="mini-card-badge">Smart Route Matching</span>
@@ -223,8 +260,15 @@ export function renderAboutPage() {
 
               <!-- Card 3 -->
               <div class="about-action-mini-card">
-                <div class="mini-card-thumb">
-                  <img src="/images/slide-costshare.jpg" alt="Fair fuel cost sharing on campus commute" loading="lazy" />
+                <div class="meta-icon-thumb">
+                  <div class="meta-thumb-ring"></div>
+                  <div class="anim-meta-float">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                      <circle cx="12" cy="12" r="2.5"></circle>
+                      <path d="M6 12h.01M18 12h.01"></path>
+                    </svg>
+                  </div>
                 </div>
                 <div class="mini-card-details">
                   <span class="mini-card-badge">Fair Cost Sharing</span>
@@ -270,17 +314,17 @@ export function renderAboutPage() {
                   <svg class="about-route-svg" viewBox="0 0 700 360" preserveAspectRatio="xMidYMid meet">
                     <defs>
                       <linearGradient id="routeGradTeal" x1="0%" y1="100%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#0d9488" />
+                        <stop offset="0%" stop-color="#38b6ff" />
                         <stop offset="60%" stop-color="#0284c7" />
                         <stop offset="100%" stop-color="#2563eb" />
                       </linearGradient>
                       <linearGradient id="routeGradBlue" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stop-color="#2563eb" />
                         <stop offset="50%" stop-color="#38bdf8" />
-                        <stop offset="100%" stop-color="#0d9488" />
+                        <stop offset="100%" stop-color="#38b6ff" />
                       </linearGradient>
                       <filter id="routeGlowTeal" x="-20%" y="-20%" width="140%" height="140%">
-                        <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0d9488" flood-opacity="0.45" />
+                        <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#38b6ff" flood-opacity="0.45" />
                       </filter>
                       <filter id="routeGlowBlue" x="-20%" y="-20%" width="140%" height="140%">
                         <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#2563eb" flood-opacity="0.4" />
@@ -318,18 +362,18 @@ export function renderAboutPage() {
                     <path d="M 130 265 C 220 265, 260 85, 390 80 S 490 80, 575 80" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-dasharray="7,11" fill="none" class="animated-route-flow-reverse" />
 
                     <!-- Corridor C: Central Zone -> Main Campus Connector -->
-                    <path d="M 575 80 C 620 140, 620 205, 580 265" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-dasharray="5,6" fill="none" opacity="0.7" />
+                    <path d="M 575 80 C 620 140, 620 205, 580 265" stroke="#38b6ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="5,6" fill="none" opacity="0.7" />
 
                     <!-- Waypoint Dots -->
-                    <circle cx="215" cy="130" r="4" fill="#ffffff" stroke="#0d9488" stroke-width="2" />
+                    <circle cx="215" cy="130" r="4" fill="#ffffff" stroke="#38b6ff" stroke-width="2" />
                     <circle cx="475" cy="225" r="4" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
                     <circle cx="270" cy="180" r="4" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
 
                     <!-- Commuter Mobility Markers (Pulsing Motorcycle Indicators) -->
                     <!-- Commuter on Corridor A -->
                     <g transform="translate(235, 145)">
-                      <circle cx="0" cy="0" r="14" fill="#0d9488" opacity="0.25" class="about-pulse" />
-                      <circle cx="0" cy="0" r="8" fill="#0d9488" stroke="#ffffff" stroke-width="2.5" />
+                      <circle cx="0" cy="0" r="14" fill="#38b6ff" opacity="0.25" class="about-pulse" />
+                      <circle cx="0" cy="0" r="8" fill="#38b6ff" stroke="#ffffff" stroke-width="2.5" />
                       <circle cx="0" cy="0" r="3" fill="#ffffff" />
                     </g>
                     <!-- Commuter on Corridor B -->
@@ -344,7 +388,7 @@ export function renderAboutPage() {
                       <circle cx="0" cy="0" r="10" fill="#0f766e" opacity="0.2" class="about-pulse" />
                       <circle cx="0" cy="0" r="6" fill="#0f766e" stroke="#ffffff" stroke-width="2" />
                       <rect x="-56" y="-32" width="112" height="23" rx="6" fill="#0f766e" />
-                      <text x="0" y="-17" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle" font-family="sans-serif">🏫 North Campus</text>
+                      <text x="0" y="-17" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle" font-family="sans-serif">North Campus</text>
                     </g>
 
                     <!-- Location 2: City Gate -->
@@ -352,16 +396,16 @@ export function renderAboutPage() {
                       <circle cx="0" cy="0" r="10" fill="#1e293b" opacity="0.2" />
                       <circle cx="0" cy="0" r="6" fill="#1e293b" stroke="#ffffff" stroke-width="2" />
                       <rect x="-46" y="-30" width="92" height="22" rx="6" fill="#1e293b" />
-                      <text x="0" y="-16" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle" font-family="sans-serif">📍 City Gate</text>
+                      <text x="0" y="-16" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle" font-family="sans-serif">City Gate</text>
                     </g>
 
                     <!-- Location 3: Student Hub -->
                     <g transform="translate(350, 175)">
-                      <circle cx="0" cy="0" r="13" fill="#0d9488" opacity="0.25" class="about-pulse" />
-                      <circle cx="0" cy="0" r="7" fill="#ffffff" stroke="#0d9488" stroke-width="2.5" />
-                      <circle cx="0" cy="0" r="3" fill="#0d9488" />
-                      <rect x="-54" y="-32" width="108" height="23" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.6" />
-                      <text x="0" y="-17" fill="#0f766e" font-size="9.5" font-weight="800" text-anchor="middle" font-family="sans-serif">⚡ Student Hub</text>
+                      <circle cx="0" cy="0" r="13" fill="#38b6ff" opacity="0.25" class="about-pulse" />
+                      <circle cx="0" cy="0" r="7" fill="#ffffff" stroke="#38b6ff" stroke-width="2.5" />
+                      <circle cx="0" cy="0" r="3" fill="#38b6ff" />
+                      <rect x="-54" y="-32" width="108" height="23" rx="6" fill="#ffffff" stroke="#38b6ff" stroke-width="1.6" />
+                      <text x="0" y="-17" fill="#0f766e" font-size="9.5" font-weight="800" text-anchor="middle" font-family="sans-serif">Student Hub</text>
                     </g>
 
                     <!-- Location 4: Central University Zone -->
@@ -369,7 +413,7 @@ export function renderAboutPage() {
                       <circle cx="0" cy="0" r="12" fill="#1d4ed8" opacity="0.25" class="about-pulse" />
                       <circle cx="0" cy="0" r="6.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2" />
                       <rect x="-76" y="-32" width="152" height="23" rx="6" fill="#1d4ed8" />
-                      <text x="0" y="-17" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle" font-family="sans-serif">🏛️ Central University Zone</text>
+                      <text x="0" y="-17" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle" font-family="sans-serif">Central University Zone</text>
                     </g>
 
                     <!-- Location 5: Main Campus -->
@@ -377,7 +421,7 @@ export function renderAboutPage() {
                       <circle cx="0" cy="0" r="14" fill="#065f46" opacity="0.3" class="about-pulse" />
                       <circle cx="0" cy="0" r="8" fill="#065f46" stroke="#ffffff" stroke-width="2.5" />
                       <rect x="-58" y="-34" width="116" height="24" rx="6" fill="#065f46" stroke="#34d399" stroke-width="1.3" />
-                      <text x="0" y="-18" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">🎓 Main Campus</text>
+                      <text x="0" y="-18" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">Main Campus</text>
                     </g>
                   </svg>
                 </div>
@@ -520,11 +564,28 @@ export function renderAboutPage() {
 
           <div class="about-gallery-wrapper">
             
-            <!-- Top Row: Exactly 2 Images (1fr 1fr) -->
+            <!-- Top Row: Exactly 2 Meta Animated B&W Cards (1fr 1fr) -->
             <div class="about-gallery-top-row">
-              <!-- Image 1 -->
+              <!-- Card 1 -->
               <div class="about-gallery-card gallery-card-top">
-                <img src="/images/slide-campus.jpg" alt="University students commuting responsibly around campus" class="gallery-photo" loading="lazy" />
+                <div class="meta-bw-canvas">
+                  <div class="meta-orbit-ring meta-orbit-ring-1">
+                    <div class="meta-orbit-dot"></div>
+                  </div>
+                  <div class="meta-icon-center anim-meta-float">
+                    <div class="meta-icon-badge">
+                      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 21h18"></path>
+                        <path d="M5 21V7l7-4 7 4v14"></path>
+                        <path d="M9 10h1"></path>
+                        <path d="M14 10h1"></path>
+                        <path d="M9 14h1"></path>
+                        <path d="M14 14h1"></path>
+                        <path d="M12 21v-4"></path>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
                 <div class="gallery-photo-overlay">
                   <span class="gallery-pill">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -534,9 +595,22 @@ export function renderAboutPage() {
                 </div>
               </div>
 
-              <!-- Image 2 -->
+              <!-- Card 2 -->
               <div class="about-gallery-card gallery-card-top">
-                <img src="/images/gallery-campus-rider.jpg" alt="University student smiling in helmet beside motorcycle" class="gallery-photo" loading="lazy" />
+                <div class="meta-bw-canvas">
+                  <div class="meta-orbit-ring meta-orbit-ring-1">
+                    <div class="meta-orbit-dot"></div>
+                  </div>
+                  <div class="meta-icon-center anim-meta-pulse">
+                    <div class="meta-icon-badge">
+                      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <circle cx="12" cy="11" r="3"></circle>
+                        <path d="M12 8v0"></path>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
                 <div class="gallery-photo-overlay">
                   <span class="gallery-pill">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
@@ -547,11 +621,24 @@ export function renderAboutPage() {
               </div>
             </div>
 
-            <!-- Bottom Row: Exactly 3 Images (1fr 1fr 1fr) -->
+            <!-- Bottom Row: Exactly 3 Meta Animated B&W Cards (1fr 1fr 1fr) -->
             <div class="about-gallery-bottom-row">
-              <!-- Image 3 -->
+              <!-- Card 3 -->
               <div class="about-gallery-card gallery-card-bottom">
-                <img src="/images/gallery-students-connect.jpg" alt="Students checking smartphone ride map on campus" class="gallery-photo" loading="lazy" />
+                <div class="meta-bw-canvas">
+                  <div class="meta-orbit-ring meta-orbit-ring-1"></div>
+                  <div class="meta-icon-center anim-meta-float">
+                    <div class="meta-icon-badge" style="width: 76px; height: 76px;">
+                      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
                 <div class="gallery-photo-overlay">
                   <span class="gallery-pill">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
@@ -561,9 +648,19 @@ export function renderAboutPage() {
                 </div>
               </div>
 
-              <!-- Image 4 -->
+              <!-- Card 4 -->
               <div class="about-gallery-card gallery-card-bottom">
-                <img src="/images/slide-costshare.jpg" alt="Students sharing motorcycle ride responsibly" class="gallery-photo" loading="lazy" />
+                <div class="meta-bw-canvas">
+                  <div class="meta-orbit-ring meta-orbit-ring-1"></div>
+                  <div class="meta-icon-center anim-meta-pulse">
+                    <div class="meta-icon-badge" style="width: 76px; height: 76px;">
+                      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
                 <div class="gallery-photo-overlay">
                   <span class="gallery-pill">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="6" y1="12" x2="18" y2="12"></line></svg>
@@ -573,9 +670,20 @@ export function renderAboutPage() {
                 </div>
               </div>
 
-              <!-- Image 5 -->
+              <!-- Card 5 -->
               <div class="about-gallery-card gallery-card-bottom">
-                <img src="/images/auth-commute.jpg" alt="University students arriving at campus together" class="gallery-photo" loading="lazy" />
+                <div class="meta-bw-canvas">
+                  <div class="meta-orbit-ring meta-orbit-ring-1"></div>
+                  <div class="meta-icon-center anim-meta-float">
+                    <div class="meta-icon-badge" style="width: 76px; height: 76px;">
+                      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 14 10"></polyline>
+                        <path d="M16 2l3 3-3 3"></path>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
                 <div class="gallery-photo-overlay">
                   <span class="gallery-pill">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>

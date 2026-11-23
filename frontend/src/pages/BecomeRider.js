@@ -1,5 +1,6 @@
 import { getUser, setAuth, fetchWithAuth, isAuthenticated } from "../utils/auth.js";
 import { t } from "../utils/i18n.js";
+import { cropImage } from "../utils/imageCropper.js";
 
 /**
  * Phase 4: Rider Multi-Step Application Experience
@@ -99,21 +100,14 @@ function renderApprovedView(user, university) {
         
         <!-- Header Hero -->
         <div class="card" style="padding: 2rem; border-radius: 1rem; border-left: 6px solid #10b981; background: var(--bg-card); box-shadow: 0 6px 20px rgba(0,0,0,0.05);">
-          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
-                ✓ ${t("rider_badge_community")}
-              </span>
-              <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #6366f1; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
-                🏛️ ${university}
-              </span>
-            </div>
-            <span class="badge badge-live" style="font-size: 0.72rem; padding: 0.25rem 0.65rem;">Active Vetted Peer</span>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.5rem;">
+            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0;">
+              ${t("rider_already_rider_title")}
+            </h1>
+            <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #16A34A;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Active Vetted Peer
+            </span>
           </div>
-
-          <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
-            ${t("rider_already_rider_title")}
-          </h1>
           <p style="color: var(--text-light); font-size: 0.92rem; margin: 0; line-height: 1.5;">
             ${t("rider_already_verified_text")}
           </p>
@@ -122,7 +116,7 @@ function renderApprovedView(user, university) {
         <!-- Verified Credentials Details Card -->
         <div class="card" style="padding: 2rem; border-radius: 1rem; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
           <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0 0 1.25rem; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
-            <span>🛡️</span> Verified Campus Credentials
+            Verified Campus Credentials
           </h3>
 
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
@@ -143,20 +137,20 @@ function renderApprovedView(user, university) {
             <div style="background: var(--bg-subtle, #f8fafc); padding: 1rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle);">
               <div style="font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 700;">Student ID Vetting</div>
               <div style="font-size: 1rem; font-weight: 800; color: #10b981; margin-top: 0.25rem; display: flex; align-items: center; gap: 0.35rem;">
-                <span>✓</span> Verified Institutional ID
+                Verified Institutional ID
               </div>
             </div>
           </div>
 
           <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
             <a href="#/offer-ride" class="btn btn-primary" style="padding: 0.75rem 1.75rem; font-weight: 700; border-radius: 0.65rem;">
-              🏍️ ${t("dash_btn_offer_ride")}
+              ${t("dash_btn_offer_ride")}
             </a>
             <a href="#/my-motorcycles" class="btn btn-outline" style="padding: 0.75rem 1.5rem; font-weight: 700; border-radius: 0.65rem;">
-              📋 ${t("nav_my_motorcycles")}
+              ${t("nav_my_motorcycles")}
             </a>
             <a href="#/dashboard" class="btn btn-outline" style="padding: 0.75rem 1.5rem; font-weight: 700; border-radius: 0.65rem;">
-              🏠 ${t("nav_dashboard")}
+              ${t("nav_dashboard")}
             </a>
           </div>
         </div>
@@ -178,23 +172,14 @@ function renderPendingView(user, university) {
         
         <!-- Pending Banner -->
         <div class="card" style="padding: 2rem; border-radius: 1rem; border-left: 6px solid #f59e0b; background: var(--bg-card); box-shadow: 0 6px 20px rgba(0,0,0,0.05);">
-          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #d97706; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
-                ⏳ ${t("rider_status_pending_title")}
-              </span>
-              <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #6366f1; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
-                🏛️ ${university}
-              </span>
-            </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.5rem;">
+            <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0;">
+              ${t("rider_status_pending_title")}
+            </h1>
             <button id="btn-refresh-status" class="btn btn-outline btn-sm" style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem;">
-              🔄 ${t("rider_btn_refresh_status")}
+              ${t("rider_btn_refresh_status")}
             </button>
           </div>
-
-          <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
-            ${t("rider_status_pending_title")}
-          </h1>
           <p style="color: var(--text-light); font-size: 0.92rem; margin: 0; line-height: 1.5;">
             ${t("rider_status_pending_desc")}
           </p>
@@ -214,7 +199,7 @@ function renderPendingView(user, university) {
             <!-- Step 1 -->
             <div style="display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; z-index: 3; flex: 1;">
               <div style="width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #10b981; color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; box-shadow: 0 0 0 4px #d1fae5;">
-                ✓
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </div>
               <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); margin-top: 0.5rem;">
                 ${t("rider_status_step_submitted")}
@@ -225,7 +210,7 @@ function renderPendingView(user, university) {
             <!-- Step 2 -->
             <div style="display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; z-index: 3; flex: 1;">
               <div style="width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #f59e0b; color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; box-shadow: 0 0 0 4px #fef3c7; animation: pulse 2s infinite;">
-                🔍
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
               </div>
               <div style="font-size: 0.85rem; font-weight: 700; color: #d97706; margin-top: 0.5rem;">
                 ${t("rider_status_step_review")}
@@ -274,15 +259,6 @@ function renderRejectedView(user, university) {
         
         <!-- Rejection Header -->
         <div class="card" style="padding: 2rem; border-radius: 1rem; border-left: 6px solid #ef4444; background: var(--bg-card); box-shadow: 0 6px 20px rgba(0,0,0,0.05);">
-          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-            <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #dc2626; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
-              ⚠️ ${t("rider_status_rejected_title")}
-            </span>
-            <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #6366f1; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px;">
-              🏛️ ${university}
-            </span>
-          </div>
-
           <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
             ${t("rider_status_rejected_title")}
           </h1>
@@ -308,7 +284,7 @@ function renderRejectedView(user, university) {
 
           <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
             <button id="btn-reapply-rider" class="btn btn-primary" style="padding: 0.75rem 2rem; font-weight: 700; border-radius: 0.65rem; background: linear-gradient(135deg, #10b981 0%, #0f766e 100%);">
-              📝 ${t("rider_btn_reapply")}
+              ${t("rider_btn_reapply")}
             </button>
             <a href="#/dashboard" class="btn btn-outline" style="padding: 0.75rem 1.5rem; font-weight: 700; border-radius: 0.65rem;">
               ← ${t("nav_dashboard")}
@@ -332,8 +308,9 @@ function renderRevokedView(user, university) {
       <div class="container" style="max-width: 840px; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.5rem;">
         
         <div class="card" style="padding: 2rem; border-radius: 1rem; border-left: 6px solid #6b7280; background: var(--bg-card); box-shadow: 0 6px 20px rgba(0,0,0,0.05);">
-          <span class="badge" style="background: rgba(107, 114, 128, 0.15); color: #374151; font-weight: 700; font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 9999px; margin-bottom: 0.75rem; display: inline-block;">
-            🚫 ${t("rider_status_revoked_title")}
+          <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #DC2626; margin-bottom: 0.75rem;">
+            <span style="width: 6px; height: 6px; border-radius: 50%; background: #DC2626;"></span>
+            ${t("rider_status_revoked_title")}
           </span>
 
           <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
@@ -381,15 +358,6 @@ function renderWizardView(user, university) {
         
         <!-- Hero Header Card -->
         <div class="card" style="padding: 1.75rem 2rem; border-radius: 1rem; border-left: 5px solid #10b981; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);">
-          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.65rem;">
-            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 9999px;">
-              🏍️ ${t("rider_badge_community")}
-            </span>
-            <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #6366f1; font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 9999px;">
-              🏛️ ${university}
-            </span>
-          </div>
-
           <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.25;">
             ${t("rider_application_title")}
           </h1>
@@ -405,7 +373,7 @@ function renderWizardView(user, university) {
             <!-- Step 1 Tab -->
             <div class="wizard-step-tab ${currentStep === 1 ? 'active' : (currentStep > 1 ? 'completed' : '')}" data-step="1" style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; flex: 1; min-width: 180px;">
               <div style="width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; background: ${currentStep === 1 ? '#10b981' : (currentStep > 1 ? '#059669' : '#e2e8f0')}; color: ${currentStep >= 1 && currentStep !== 0 ? '#ffffff' : '#64748b'};">
-                ${currentStep > 1 ? '✓' : '1'}
+                ${currentStep > 1 ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '1'}
               </div>
               <div>
                 <div style="font-size: 0.85rem; font-weight: 700; color: ${currentStep === 1 ? 'var(--text-main)' : 'var(--text-light)'};">
@@ -421,7 +389,7 @@ function renderWizardView(user, university) {
             <!-- Step 2 Tab -->
             <div class="wizard-step-tab ${currentStep === 2 ? 'active' : (currentStep > 2 ? 'completed' : '')}" data-step="2" style="display: flex; align-items: center; gap: 0.6rem; cursor: ${currentStep >= 2 ? 'pointer' : 'default'}; flex: 1; min-width: 180px;">
               <div style="width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; background: ${currentStep === 2 ? '#10b981' : (currentStep > 2 ? '#059669' : '#e2e8f0')}; color: ${currentStep >= 2 ? '#ffffff' : '#64748b'};">
-                ${currentStep > 2 ? '✓' : '2'}
+                ${currentStep > 2 ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '2'}
               </div>
               <div>
                 <div style="font-size: 0.85rem; font-weight: 700; color: ${currentStep === 2 ? 'var(--text-main)' : 'var(--text-light)'};">
@@ -480,7 +448,7 @@ function renderWizardView(user, university) {
                   <div style="font-size: 0.95rem; font-weight: 800; color: var(--text-main);">${user.full_name || "Student"}</div>
                   <div style="font-size: 0.8rem; color: var(--text-muted);">${user.email} &bull; ID: ${user.student_id || "Registered"}</div>
                 </div>
-                <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+                <span class="meta-tag">
                   Tenant: ${university}
                 </span>
               </div>
@@ -489,7 +457,7 @@ function renderWizardView(user, university) {
               <div class="offer-grid-two" style="margin-bottom: 1.75rem;">
                 <div class="offer-field-group">
                   <label class="offer-label" for="rider-license-no">
-                    <span>🪪</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
                     <span>${t("rider_lbl_license_no")}</span>
                     <span style="color: #ef4444;">*</span>
                   </label>
@@ -499,7 +467,7 @@ function renderWizardView(user, university) {
 
                 <div class="offer-field-group">
                   <label class="offer-label" for="rider-license-expiry">
-                    <span>📅</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                     <span>${t("rider_lbl_license_expiry")}</span>
                     <span style="color: #ef4444;">*</span>
                   </label>
@@ -522,13 +490,13 @@ function renderWizardView(user, university) {
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
                 
                 <!-- Upload 1: License Front -->
-                ${renderFileUploadCard("license_front", t("rider_lbl_license_front"), true, "🪪")}
+                ${renderFileUploadCard("license_front", t("rider_lbl_license_front"), true, `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#55B4F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>`)}
 
                 <!-- Upload 2: License Back -->
-                ${renderFileUploadCard("license_back", t("rider_lbl_license_back"), true, "🔄")}
+                ${renderFileUploadCard("license_back", t("rider_lbl_license_back"), true, `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#55B4F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 21h5v-5"></path></svg>`)}
 
                 <!-- Upload 3: Student ID Card -->
-                ${renderFileUploadCard("student_id_card", t("rider_lbl_student_id"), true, "🎓")}
+                ${renderFileUploadCard("student_id_card", t("rider_lbl_student_id"), true, `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#55B4F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>`)}
 
               </div>
 
@@ -560,7 +528,7 @@ function renderWizardView(user, university) {
               <div class="offer-grid-two" style="margin-bottom: 1.25rem;">
                 <div class="offer-field-group">
                   <label class="offer-label" for="rider-moto-brand">
-                    <span>🏷️</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
                     <span>${t("rider_lbl_moto_brand")}</span>
                     <span style="color: #ef4444;">*</span>
                   </label>
@@ -569,7 +537,7 @@ function renderWizardView(user, university) {
 
                 <div class="offer-field-group">
                   <label class="offer-label" for="rider-moto-model">
-                    <span>🏍️</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg>
                     <span>${t("rider_lbl_moto_model")}</span>
                     <span style="color: #ef4444;">*</span>
                   </label>
@@ -581,7 +549,7 @@ function renderWizardView(user, university) {
               <div class="grid-three-moto" style="margin-bottom: 1.5rem;">
                 <div class="offer-field-group">
                   <label class="offer-label" for="rider-moto-plate">
-                    <span>🔢</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
                     <span>${t("rider_lbl_license_plate")}</span>
                     <span style="color: #ef4444;">*</span>
                   </label>
@@ -590,7 +558,7 @@ function renderWizardView(user, university) {
 
                 <div class="offer-field-group">
                   <label class="offer-label" for="rider-moto-color">
-                    <span>🎨</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
                     <span>${t("rider_lbl_moto_color")}</span>
                     <span style="color: #ef4444;">*</span>
                   </label>
@@ -599,7 +567,7 @@ function renderWizardView(user, university) {
 
                 <div class="offer-field-group">
                   <label class="offer-label" for="rider-moto-cc">
-                    <span>⚙️</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                     <span>${t("rider_lbl_moto_cc")}</span>
                   </label>
                   <input type="number" id="rider-moto-cc" class="offer-input" placeholder="150" min="50" max="500" value="${f.motorcycle_cc}">
@@ -608,7 +576,7 @@ function renderWizardView(user, university) {
 
               <div class="offer-field-group" style="margin-bottom: 1.75rem;">
                 <label class="offer-label" for="rider-moto-reg">
-                  <span>📄</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                   <span>${t("rider_lbl_reg_no")}</span>
                 </label>
                 <input type="text" id="rider-moto-reg" class="offer-input" placeholder="e.g. REG-DH-98214" value="${f.registration_number}" autocomplete="off">
@@ -626,8 +594,8 @@ function renderWizardView(user, university) {
               </div>
 
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
-                ${renderFileUploadCard("registration_doc", t("rider_lbl_reg_doc"), false, "📑")}
-                ${renderFileUploadCard("motorcycle_photo", t("rider_lbl_moto_photo"), false, "📸")}
+                ${renderFileUploadCard("registration_doc", t("rider_lbl_reg_doc"), false, `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#55B4F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10"></path><path d="M6 10h10"></path></svg>`)}
+                ${renderFileUploadCard("motorcycle_photo", t("rider_lbl_moto_photo"), false, `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#55B4F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>`)}
               </div>
 
               <!-- Step 2 Navigation Actions -->
@@ -665,10 +633,10 @@ function renderWizardView(user, university) {
                   </h4>
                   <div style="display: flex; gap: 0.5rem;">
                     <button type="button" id="btn-edit-step1" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.65rem;">
-                      ✏️ Edit Step 1
+                      Edit Step 1
                     </button>
                     <button type="button" id="btn-edit-step2" class="btn btn-outline btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.65rem;">
-                      ✏️ Edit Step 2
+                      Edit Step 2
                     </button>
                   </div>
                 </div>
@@ -717,7 +685,7 @@ function renderWizardView(user, university) {
                   <input type="checkbox" id="rider-pledge-capacity" required>
                   <div style="min-width: 0; flex: 1;">
                     <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">
-                      🛡️ <strong>${t("rider_pledge_1_bold")}</strong>
+                      <strong>${t("rider_pledge_1_bold")}</strong>
                     </div>
                     <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.2rem;">
                       ${t("rider_pledge_1_text")}
@@ -729,7 +697,7 @@ function renderWizardView(user, university) {
                   <input type="checkbox" id="rider-pledge-helmet" required>
                   <div style="min-width: 0; flex: 1;">
                     <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">
-                      🪖 <strong>${t("rider_pledge_2_bold")}</strong>
+                      <strong>${t("rider_pledge_2_bold")}</strong>
                     </div>
                     <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.2rem;">
                       ${t("rider_pledge_2_text")}
@@ -741,7 +709,7 @@ function renderWizardView(user, university) {
                   <input type="checkbox" id="rider-pledge-cost" required>
                   <div style="min-width: 0; flex: 1;">
                     <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">
-                      🤝 <strong>${t("rider_pledge_3_bold")}</strong>
+                      <strong>${t("rider_pledge_3_bold")}</strong>
                     </div>
                     <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 0.2rem;">
                       ${t("rider_pledge_3_text")}
@@ -800,7 +768,7 @@ function renderFileUploadCard(id, label, isRequired, icon) {
           ${previewUrl && previewUrl.startsWith("data:image") ? `
             <img src="${previewUrl}" alt="Preview" style="max-height: 65px; border-radius: 0.4rem; object-fit: contain; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
           ` : `
-            <div style="font-size: 2rem;">📄</div>
+            <div style="display: flex; justify-content: center; color: #55B4F0;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
           `}
           <div style="text-align: center; width: 100%;">
             <div id="filename-${id}" style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; margin: 0 auto;">
@@ -810,9 +778,16 @@ function renderFileUploadCard(id, label, isRequired, icon) {
               ${currentFile ? formatFileSize(currentFile.size) : ""} &bull; Ready
             </div>
           </div>
-          <button type="button" class="btn btn-outline btn-sm btn-clear-file" data-target="${id}" style="font-size: 0.72rem; padding: 0.2rem 0.6rem; border-color: #cbd5e1;">
-            ✕ Remove
-          </button>
+          <div style="display: flex; gap: 0.45rem; align-items: center; margin-top: 0.25rem;">
+            ${previewUrl && previewUrl.startsWith("data:image") ? `
+              <button type="button" class="btn btn-outline btn-sm btn-crop-file" data-target="${id}" style="font-size: 0.72rem; padding: 0.2rem 0.65rem; border-color: #38b6ff; color: #0284c7; background: var(--bg-card); font-weight: 700; border-radius: 6px;">
+                Crop
+              </button>
+            ` : ""}
+            <button type="button" class="btn btn-outline btn-sm btn-clear-file" data-target="${id}" style="font-size: 0.72rem; padding: 0.2rem 0.6rem; border-color: #cbd5e1; border-radius: 6px;">
+              Remove
+            </button>
+          </div>
         </div>
       </div>
       
@@ -1259,7 +1234,7 @@ function setupFileUploadHandlers() {
 
     // Click to open file dialog
     dropzone.addEventListener("click", (e) => {
-      if (e.target.classList.contains("btn-clear-file")) return;
+      if (e.target.closest(".btn-clear-file") || e.target.closest(".btn-crop-file")) return;
       input.click();
     });
 
@@ -1298,9 +1273,45 @@ function setupFileUploadHandlers() {
       removeFile(id);
     });
   });
+
+  // Re-crop file handlers
+  document.querySelectorAll(".btn-crop-file").forEach((btn) => {
+    btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      const id = btn.getAttribute("data-target");
+      const currentFile = applicationState.files[id];
+      if (!currentFile) return;
+
+      const docTitles = {
+        license_front: "Crop Driving License (Front)",
+        license_back: "Crop Driving License (Back)",
+        student_id_card: "Crop Student ID Card",
+        registration_doc: "Crop Vehicle Registration Document",
+        motorcycle_photo: "Crop Motorcycle Photo",
+      };
+      const isVehiclePhoto = id === "motorcycle_photo";
+
+      const cropResult = await cropImage(currentFile, {
+        mode: "document",
+        title: docTitles[id] || "Crop Document",
+        subtitle: "Straighten, rotate, and frame your document clearly.",
+        defaultPreset: isVehiclePhoto ? "4:3" : "id-card",
+      });
+
+      if (cropResult) {
+        const croppedFile = new File([cropResult.blob], currentFile.name.replace(/\.[^/.]+$/, "") + ".jpg", {
+          type: "image/jpeg",
+          lastModified: Date.now(),
+        });
+        applicationState.files[id] = croppedFile;
+        applicationState.previews[id] = cropResult.dataUrl;
+        updateFileDropzoneUI(id, croppedFile, cropResult.dataUrl);
+      }
+    });
+  });
 }
 
-function handleSelectedFile(id, file) {
+async function handleSelectedFile(id, file) {
   const maxBytes = 10 * 1024 * 1024;
   const ext = "." + file.name.split(".").pop().toLowerCase();
   const allowedExts = [".jpg", ".jpeg", ".png", ".pdf"];
@@ -1316,6 +1327,38 @@ function handleSelectedFile(id, file) {
   }
 
   clearFileError(id);
+
+  // If file is an image, launch modern crop tool
+  if (file.type.startsWith("image/") || [".jpg", ".jpeg", ".png"].includes(ext)) {
+    const docTitles = {
+      license_front: "Crop Driving License (Front)",
+      license_back: "Crop Driving License (Back)",
+      student_id_card: "Crop Student ID Card",
+      registration_doc: "Crop Vehicle Registration Document",
+      motorcycle_photo: "Crop Motorcycle Photo",
+    };
+    const isVehiclePhoto = id === "motorcycle_photo";
+
+    const cropResult = await cropImage(file, {
+      mode: "document",
+      title: docTitles[id] || "Crop Document",
+      subtitle: "Straighten, rotate, and frame your document clearly.",
+      defaultPreset: isVehiclePhoto ? "4:3" : "id-card",
+    });
+
+    if (cropResult) {
+      const croppedFile = new File([cropResult.blob], file.name.replace(/\.[^/.]+$/, "") + ".jpg", {
+        type: "image/jpeg",
+        lastModified: Date.now(),
+      });
+      applicationState.files[id] = croppedFile;
+      applicationState.previews[id] = cropResult.dataUrl;
+      updateFileDropzoneUI(id, croppedFile, cropResult.dataUrl);
+      return;
+    }
+  }
+
+  // If cancelled crop or PDF, store as-is
   applicationState.files[id] = file;
 
   // Generate thumbnail or preview
@@ -1358,6 +1401,60 @@ function updateFileDropzoneUI(id, file, previewDataUrl) {
         selectedView.insertBefore(img, selectedView.firstChild);
       }
       img.src = previewDataUrl;
+    }
+
+    // Ensure crop button is visible for images
+    let cropBtn = selectedView.querySelector(".btn-crop-file");
+    if (!cropBtn && previewDataUrl) {
+      const actionsWrap = selectedView.querySelector("div:last-child");
+      if (actionsWrap) {
+        cropBtn = document.createElement("button");
+        cropBtn.type = "button";
+        cropBtn.className = "btn btn-outline btn-sm btn-crop-file";
+        cropBtn.setAttribute("data-target", id);
+        cropBtn.style.fontSize = "0.72rem";
+        cropBtn.style.padding = "0.2rem 0.65rem";
+        cropBtn.style.borderColor = "#38b6ff";
+        cropBtn.style.color = "#0284c7";
+        cropBtn.style.background = "#ffffff";
+        cropBtn.style.fontWeight = "700";
+        cropBtn.style.borderRadius = "6px";
+        cropBtn.innerHTML = "Crop";
+        actionsWrap.insertBefore(cropBtn, actionsWrap.firstChild);
+      }
+    }
+    if (cropBtn) {
+      cropBtn.onclick = async (e) => {
+        e.stopPropagation();
+        const currentFile = applicationState.files[id];
+        if (!currentFile) return;
+
+        const docTitles = {
+          license_front: "Crop Driving License (Front)",
+          license_back: "Crop Driving License (Back)",
+          student_id_card: "Crop Student ID Card",
+          registration_doc: "Crop Vehicle Registration Document",
+          motorcycle_photo: "Crop Motorcycle Photo",
+        };
+        const isVehiclePhoto = id === "motorcycle_photo";
+
+        const cropResult = await cropImage(currentFile, {
+          mode: "document",
+          title: docTitles[id] || "Crop Document",
+          subtitle: "Straighten, rotate, and frame your document clearly.",
+          defaultPreset: isVehiclePhoto ? "4:3" : "id-card",
+        });
+
+        if (cropResult) {
+          const croppedFile = new File([cropResult.blob], currentFile.name.replace(/\.[^/.]+$/, "") + ".jpg", {
+            type: "image/jpeg",
+            lastModified: Date.now(),
+          });
+          applicationState.files[id] = croppedFile;
+          applicationState.previews[id] = cropResult.dataUrl;
+          updateFileDropzoneUI(id, croppedFile, cropResult.dataUrl);
+        }
+      };
     }
   }
   if (filenameEl) filenameEl.textContent = file.name;
@@ -1420,9 +1517,9 @@ function populateStep3Review() {
     const file = applicationState.files[d.key];
     if (file) {
       return `
-        <div style="display: flex; align-items: center; justify-content: space-between; background: #ffffff; border: 1px solid var(--border-subtle); padding: 0.65rem 1rem; border-radius: 0.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); border: 1px solid var(--border-subtle); padding: 0.65rem 1rem; border-radius: 0.5rem;">
           <div style="display: flex; align-items: center; gap: 0.5rem; min-width: 0;">
-            <span style="font-size: 1.1rem;">📄</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
             <div style="min-width: 0;">
               <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">${d.label}</div>
               <div style="font-size: 0.72rem; color: var(--text-muted); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 300px;">
@@ -1430,16 +1527,16 @@ function populateStep3Review() {
               </div>
             </div>
           </div>
-          <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 9999px;">
-            ✓ Attached
+          <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #16A34A;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Attached
           </span>
         </div>
       `;
     } else {
       return `
-        <div style="display: flex; align-items: center; justify-content: space-between; background: #ffffff; border: 1px dashed var(--border-subtle); padding: 0.65rem 1rem; border-radius: 0.5rem; opacity: 0.6;">
+        <div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); border: 1px dashed var(--border-subtle); padding: 0.65rem 1rem; border-radius: 0.5rem; opacity: 0.6;">
           <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <span style="font-size: 1.1rem;">⚪</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle></svg>
             <div style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted);">${d.label}</div>
           </div>
           <span style="font-size: 0.72rem; color: var(--text-muted);">

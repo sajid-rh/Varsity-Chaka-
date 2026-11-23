@@ -61,8 +61,19 @@ class UserService:
         """
         email_clean = reg_in.email.lower().strip()
 
-        # 1. Fetch university
-        university = db.get(University, reg_in.university_id)
+        # 1. Fetch university (from university_id or auto-resolved via email domain)
+        university = None
+        if getattr(reg_in, "university_id", None):
+            university = db.get(University, reg_in.university_id)
+        if not university and email_clean and "@" in email_clean:
+            active_unis = db.scalars(
+                select(University).where(University.is_active == True, University.is_archived == False)
+            ).all()
+            for u in active_unis:
+                if UserService.validate_university_email_domain(email_clean, u):
+                    university = u
+                    break
+
         if not university or not university.is_active or getattr(university, "is_archived", False):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -127,10 +138,14 @@ class UserService:
             emergency_contact_phone=reg_in.emergency_contact_phone.strip() if reg_in.emergency_contact_phone else None,
             profile_photo=reg_in.profile_photo if reg_in.profile_photo else None,
             role=UserRole.STUDENT,
-            is_rider=is_rider_selected,
+            is_rider=False,  # Unverified until University Admin explicitly reviews and approves
             is_passenger=True,
             driving_license_number=license_num.strip() if (license_num and str(license_num).strip()) else None,
             rider_verification_status="pending" if is_rider_selected else "unverified",
+            rider_applied_at=datetime.now(timezone.utc) if is_rider_selected else None,
+            rider_verified_at=None,
+            rider_verified_by_id=None,
+            rider_rejection_reason=None,
             is_email_verified=False,
             verification_code=v_code,
             verification_code_expires_at=expires_at,

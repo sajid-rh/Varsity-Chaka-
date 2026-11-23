@@ -157,7 +157,7 @@ export function renderEmptyState({
   actionHref = "",
 }) {
   return `
-    <div style="text-align: center; padding: 3.5rem 1.5rem; background: #ffffff; border-radius: var(--radius-lg); border: 1px dashed var(--border-subtle); margin: 1rem 0;">
+    <div style="text-align: center; padding: 3.5rem 1.5rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border-subtle); margin: 1rem 0;">
       <div style="width: 54px; height: 54px; border-radius: 50%; background: var(--bg-subtle); color: var(--text-light); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
         ${icon}
       </div>

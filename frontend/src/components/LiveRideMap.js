@@ -103,24 +103,24 @@ export class LiveRideMap {
       maxZoom: 19,
     }).addTo(this.map);
 
-    // Origin Icon (Emerald 📍)
+    // Origin Icon (Emerald Pin)
     const originIcon = L.divIcon({
       className: "custom-map-pin origin-pin",
       html: `
         <div style="background: #10b981; color: white; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4); border: 2px solid #ffffff;">
-          📍
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
         </div>
       `,
       iconSize: [34, 34],
       iconAnchor: [17, 34],
     });
 
-    // Destination Icon (Crimson 🏛️)
+    // Destination Icon (Crimson Destination)
     const destIcon = L.divIcon({
       className: "custom-map-pin dest-pin",
       html: `
         <div style="background: #ef4444; color: white; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4); border: 2px solid #ffffff;">
-          🏛️
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10h16M2 10l10-7 10 7M6 10v10M10 10v10M14 10v10M18 10v10M2 20h20"/></svg>
         </div>
       `,
       iconSize: [34, 34],
@@ -146,14 +146,14 @@ export class LiveRideMap {
     const bounds = L.latLngBounds([startCoords, endCoords]);
     this.map.fitBounds(bounds, { padding: [50, 50] });
 
-    // Rider Marker (Motorcycle 🏍️)
+    // Rider Marker (Motorcycle)
     const riderIcon = L.divIcon({
       className: "custom-rider-pin",
       html: `
         <div style="position: relative; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
           <div style="position: absolute; width: 36px; height: 36px; border-radius: 50%; background: rgba(59, 130, 246, 0.25); animation: pulse-ring 1.8s infinite;"></div>
           <div style="background: #2563eb; color: white; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 2px solid #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4); z-index: 2;">
-            🏍️
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>
           </div>
         </div>
       `,
@@ -180,7 +180,7 @@ export class LiveRideMap {
 
     this.riderMarker.getPopup().setContent(`
       <div style="font-family: inherit; font-size: 0.85rem;">
-        <strong style="color: #2563eb;">🏍️ Rider Position</strong><br>
+        <strong style="color: #2563eb;">Rider Position</strong><br>
         Speed: <b>${speedStr}</b><br>
         Updated: <span>${timeStr}</span>
       </div>

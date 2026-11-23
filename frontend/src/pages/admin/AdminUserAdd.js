@@ -59,9 +59,9 @@ export function renderAdminUserAddPage() {
           <tr>
             <td><strong>Tanvir Ahmed</strong><br><small style="color: var(--text-muted);">tanvir.student@diu.edu.bd</small></td>
             <td><code>Daffodil Intl University</code></td>
-            <td><span class="badge" style="background: rgba(13, 148, 136, 0.1); color: var(--primary);">STUDENT</span></td>
+            <td><span class="badge" style="background: rgba(56, 182, 255, 0.1); color: var(--primary);">STUDENT</span></td>
             <td><span class="badge badge-active">Active</span></td>
-            <td><span style="color: #10b981; font-weight: 700;">✓ Yes</span></td>
+            <td><span style="color: #10b981; font-weight: 700;">Yes</span></td>
             <td style="text-align: right;"><button class="btn btn-sm btn-outline">...</button></td>
           </tr>
           <tr>
@@ -69,7 +69,7 @@ export function renderAdminUserAddPage() {
             <td><code>BRAC University</code></td>
             <td><span class="badge" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">RIDER</span></td>
             <td><span class="badge badge-active">Active</span></td>
-            <td><span style="color: #10b981; font-weight: 700;">✓ Yes</span></td>
+            <td><span style="color: #10b981; font-weight: 700;">Yes</span></td>
             <td style="text-align: right;"><button class="btn btn-sm btn-outline">...</button></td>
           </tr>
           <tr>
@@ -77,7 +77,7 @@ export function renderAdminUserAddPage() {
             <td><code>System Wide</code></td>
             <td><span class="badge" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">ADMIN</span></td>
             <td><span class="badge badge-active">Active</span></td>
-            <td><span style="color: #10b981; font-weight: 700;">✓ Yes</span></td>
+            <td><span style="color: #10b981; font-weight: 700;">Yes</span></td>
             <td style="text-align: right;"><button class="btn btn-sm btn-outline">...</button></td>
           </tr>
         </tbody>
@@ -232,7 +232,7 @@ export function renderAdminUserAddPage() {
         <header class="vc-modal-header">
           <!-- Left: User Icon + Title & Subtitle -->
           <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0;">
-            <span style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(13, 148, 136, 0.12); color: var(--primary, #0d9488); font-size: 0.8rem; font-weight: 800; flex-shrink: 0;">
+            <span style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(56, 182, 255, 0.12); color: var(--primary, #38b6ff); font-size: 0.8rem; font-weight: 800; flex-shrink: 0;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                 <circle cx="12" cy="7" r="4"></circle>
@@ -302,7 +302,7 @@ export function renderAdminUserAddPage() {
           <!-- Security Policy Assurance Banner -->
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-left: 4px solid var(--primary); border-radius: var(--radius-md); padding: 0.75rem 1.15rem; margin-bottom: 1.25rem; box-shadow: var(--shadow-xs);">
             <div style="display: flex; align-items: center; gap: 0.65rem;">
-              <span style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(13, 148, 136, 0.12); color: var(--primary); flex-shrink: 0;">
+              <span style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(56, 182, 255, 0.12); color: var(--primary); flex-shrink: 0;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                 </svg>
@@ -364,7 +364,7 @@ export function renderAdminUserAddPage() {
               <!-- SECTION 1: IDENTITY & CREDENTIALS -->
               <fieldset style="border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 1rem;">
                 <div style="display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--border-subtle);">
-                  <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(13, 148, 136, 0.12); color: var(--primary, #0d9488); font-size: 0.7rem; font-weight: 800;">1</span>
+                  <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(56, 182, 255, 0.12); color: var(--primary, #38b6ff); font-size: 0.7rem; font-weight: 800;">1</span>
                   <div>
                     <h3 style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin: 0; text-transform: uppercase; letter-spacing: 0.03em;">
                       ${t("admin_users_add_sec_identity") || "Section 1 — Identity & Credentials"}
@@ -464,7 +464,7 @@ export function renderAdminUserAddPage() {
               <!-- SECTION 2: INSTITUTIONAL PARAMETERS -->
               <fieldset style="border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 1rem;">
                 <div style="display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--border-subtle);">
-                  <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(13, 148, 136, 0.12); color: var(--primary, #0d9488); font-size: 0.7rem; font-weight: 800;">2</span>
+                  <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(56, 182, 255, 0.12); color: var(--primary, #38b6ff); font-size: 0.7rem; font-weight: 800;">2</span>
                   <div>
                     <h3 style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin: 0; text-transform: uppercase; letter-spacing: 0.03em;">
                       ${t("admin_users_add_sec_institutional") || "Section 2 — Institutional Parameters"}
@@ -529,7 +529,7 @@ export function renderAdminUserAddPage() {
               <!-- SECTION 3: CAPABILITIES & ACCOUNT STATUS -->
               <fieldset style="border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 1rem;">
                 <div style="display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--border-subtle);">
-                  <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(13, 148, 136, 0.12); color: var(--primary, #0d9488); font-size: 0.7rem; font-weight: 800;">3</span>
+                  <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(56, 182, 255, 0.12); color: var(--primary, #38b6ff); font-size: 0.7rem; font-weight: 800;">3</span>
                   <div>
                     <h3 style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin: 0; text-transform: uppercase; letter-spacing: 0.03em;">
                       ${t("admin_users_add_sec_capabilities") || "Section 3 — Capabilities & Account Status"}

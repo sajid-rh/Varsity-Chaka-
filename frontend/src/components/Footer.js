@@ -1,5 +1,5 @@
 import { t } from "../utils/i18n.js";
-import { getBrandLogoUrl, getBrandName } from "../utils/branding.js";
+import { getBrandLogoUrl, getBrandName, getBrandMarkUrl } from "../utils/branding.js";
 
 /**
  * Premium Varsity Chaka Global Footer Component
@@ -14,14 +14,14 @@ export function renderFooter() {
           <!-- Col 1: Brand & Identity -->
           <div class="footer-col-brand">
             <a href="#/" class="brand-logo footer-brand-logo">
-              <div class="brand-icon" style="background: #ffffff; border: 1.5px solid var(--border-color); padding: 4px; border-radius: 9px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); width: 36px; height: 36px; flex-shrink: 0;">
+              <div class="brand-icon" style="background: var(--bg-card); border: 1.5px solid var(--border-color); padding: 4px; border-radius: 9px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06); width: 38px; height: 38px; flex-shrink: 0;">
                 <img
-                  src="${getBrandLogoUrl()}"
+                  src="${getBrandMarkUrl()}"
                   alt="${getBrandName()}"
                   class="brand-dynamic-logo-img footer-brand-logo-img"
                   data-brand-logo-img="true"
                   style="max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain;"
-                  onerror="this.src='/images/varsity-chaka-logo.svg'"
+                  onerror="this.src='/images/varsity-chaka-mark.svg'"
                 />
               </div>
               <div class="brand-text">Varsity<span style="color: var(--primary);">Chaka</span></div>

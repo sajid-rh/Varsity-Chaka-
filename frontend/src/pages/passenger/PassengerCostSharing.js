@@ -10,65 +10,77 @@ export function renderContributionsPage() {
   }
 
   return `
-    <div class="passenger-contributions-page" style="padding: 1.5rem 0 3rem;">
-      <div class="container" style="max-width: 1040px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div class="passenger-contributions-page" style="background: var(--bg-subtle); min-height: 100vh; padding: 2rem 2.5rem 3rem; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+      <div style="max-width: 1080px; margin: 0 auto;">
+        <!-- Compact Left-Aligned Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem;">
-                ⛽ Non-Profit Fuel Cost-Sharing
-              </span>
-              <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; font-weight: 700; font-size: 0.75rem;">
-                Zero Commercial Markup
-              </span>
-            </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
-              ${t("nav_my_contributions") || "My Contributions"}
+            <h1 style="font-size: 24px; font-weight: 700; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.2;">
+              ${t("nav_my_contributions") || "Fuel Ledger & Contributions"}
             </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
+            <p style="font-size: 14px; color: var(--text-muted); margin: 0;">
               Transparent campus fuel ledger and fair cost-sharing history.
             </p>
           </div>
-          <a href="#/trip-expenses" class="btn btn-outline btn-sm">📊 View Savings Calculator</a>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="#/checkout" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; background: #55B4F0; color: #FFFFFF; text-decoration: none; transition: background 0.15s ease;" onmouseover="this.style.background='#339FE5'" onmouseout="this.style.background='#55B4F0'">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+              Payment Gateway
+            </a>
+            <a href="#/trip-expenses" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); text-decoration: none; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='#FFFFFF'">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Savings Calculator
+            </a>
+          </div>
         </div>
 
         <!-- Ledger KPI Cards -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
-          <div class="card" style="padding: 1.25rem 1.5rem; border: 1px solid var(--border-subtle);">
-            <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Fuel Contributed</div>
-            <div id="contrib-total" style="font-size: 1.85rem; font-weight: 800; color: #10b981; margin: 0.35rem 0;">৳0</div>
-            <div style="font-size: 0.78rem; color: var(--text-light);">Direct peer-to-peer fuel split</div>
-          </div>
-          <div class="card" style="padding: 1.25rem 1.5rem; border: 1px solid var(--border-subtle);">
-            <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Completed Commutes</div>
-            <div id="contrib-trips" style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); margin: 0.35rem 0;">0</div>
-            <div style="font-size: 0.78rem; color: var(--text-light);">Safe 1:1 student rides</div>
-          </div>
-          <div class="card" style="padding: 1.25rem 1.5rem; border: 1px solid var(--border-subtle);">
-            <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Average per Commute</div>
-            <div id="contrib-avg" style="font-size: 1.85rem; font-weight: 800; color: #3b82f6; margin: 0.35rem 0;">৳0</div>
-            <div style="font-size: 0.78rem; color: var(--text-light);">Standard campus corridor split</div>
-          </div>
-        </div>
-
-        <!-- Campus Cost Sharing Policy Banner -->
-        <div class="card" style="padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; background: var(--bg-surface); border: 1px solid var(--border-subtle);">
-          <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
-            <span style="font-size: 1.35rem;">📜</span>
-            <div>
-              <h4 style="font-size: 0.95rem; font-weight: 700; margin: 0 0 0.25rem; color: var(--text-main);">Varsity Chaka Fair Cost-Sharing Charter</h4>
-              <p style="font-size: 0.82rem; color: var(--text-light); margin: 0; line-height: 1.45;">
-                In accordance with university mobility guidelines, Varsity Chaka operates strictly as an institutional carpooling/ridesharing utility. Contributions strictly cover real motorcycle fuel usage and campus parking tolls with 0% platform commission and no commercial fare metering.
-              </p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+              <span style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Total Fuel Contributed</span>
+              <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(22, 163, 106, 0.1); display: flex; align-items: center; justify-content: center; color: #16A36A;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
             </div>
+            <div id="contrib-total" style="font-size: 26px; font-weight: 700; color: #16A36A; line-height: 1.2;">৳0</div>
+            <div style="font-size: 12px; color: #94A3B8; margin-top: 4px;">Direct peer-to-peer fuel split</div>
+          </div>
+
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+              <span style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Completed Commutes</span>
+              <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(85, 180, 240, 0.1); display: flex; align-items: center; justify-content: center; color: #55B4F0;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+            </div>
+            <div id="contrib-trips" style="font-size: 26px; font-weight: 700; color: var(--text-main); line-height: 1.2;">0</div>
+            <div style="font-size: 12px; color: #94A3B8; margin-top: 4px;">Safe 1:1 verified student rides</div>
+          </div>
+
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+              <span style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Average per Commute</span>
+              <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(245, 158, 11, 0.1); display: flex; align-items: center; justify-content: center; color: #F59E0B;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+            </div>
+            <div id="contrib-avg" style="font-size: 26px; font-weight: 700; color: #55B4F0; line-height: 1.2;">৳0</div>
+            <div style="font-size: 12px; color: #94A3B8; margin-top: 4px;">Standard campus corridor split</div>
           </div>
         </div>
 
-        <!-- Ledger Table -->
-        <div class="card" style="padding: 1.5rem; border: 1px solid var(--border-subtle);">
-          <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Commute Fuel Ledger</h3>
+        <!-- Transactions Container -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);">
+            <h2 style="font-size: 16px; font-weight: 600; color: var(--text-main); margin: 0;">Recent Fuel Contributions</h2>
+            <span style="font-size: 12px; color: #94A3B8;">Direct settlement</span>
+          </div>
           <div id="contributions-table-container">
-            <div style="text-align: center; padding: 2rem; color: var(--text-light);">Loading contribution ledger...</div>
+            <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.75" style="margin-bottom: 8px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              <p style="font-size: 14px; margin: 0;">Loading fuel ledger records...</p>
+            </div>
           </div>
         </div>
 
@@ -78,9 +90,6 @@ export function renderContributionsPage() {
 }
 
 export async function initContributionsEvents() {
-  const container = document.getElementById("contributions-table-container");
-  if (!container) return;
-
   try {
     const res = await fetchWithAuth("/api/v1/my-rides");
     if (res.ok) {
@@ -95,62 +104,75 @@ export async function initContributionsEvents() {
 
       const avg = completed.length > 0 ? Math.round(total / completed.length) : 0;
 
-      document.getElementById("contrib-total").textContent = `৳${total}`;
-      document.getElementById("contrib-trips").textContent = completed.length;
-      document.getElementById("contrib-avg").textContent = `৳${avg}`;
+      const totalEl = document.getElementById("contrib-total");
+      const tripsEl = document.getElementById("contrib-trips");
+      const avgEl = document.getElementById("contrib-avg");
+      if (totalEl) totalEl.textContent = `৳${total}`;
+      if (tripsEl) tripsEl.textContent = completed.length;
+      if (avgEl) avgEl.textContent = `৳${avg}`;
 
-      if (completed.length === 0) {
+      const container = document.getElementById("contributions-table-container");
+      if (container) {
+        if (completed.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 2.5rem 1rem;">
+              <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(85, 180, 240, 0.1); color: #55B4F0; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <h3 style="font-size: 15px; font-weight: 600; color: var(--text-main); margin: 0 0 6px;">No completed commutes recorded yet</h3>
+              <p style="font-size: 13px; color: var(--text-muted); margin: 0 auto 16px; max-width: 420px;">Once you complete rides with student captains, your non-profit fuel share ledger will update here automatically.</p>
+              <a href="#/find-ride" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: #55B4F0; color: #FFFFFF; font-size: 13px; font-weight: 600; border-radius: 9px; text-decoration: none;">Find a Ride</a>
+            </div>
+          `;
+          return;
+        }
+
         container.innerHTML = `
-          <div style="text-align: center; padding: 2rem 1rem; color: var(--text-light);">
-            <div style="font-size: 2rem; margin-bottom: 0.5rem;">⛽</div>
-            <p style="font-size: 0.9rem; margin: 0;">No completed commutes recorded yet. Once you complete rides with student captains, your fuel share ledger will update here.</p>
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--border-subtle); text-align: left; color: var(--text-muted); font-weight: 600;">
+                  <th style="padding: 10px 8px;">Date</th>
+                  <th style="padding: 10px 8px;">Corridor</th>
+                  <th style="padding: 10px 8px;">Origin & Destination</th>
+                  <th style="padding: 10px 8px;">Rider Captain</th>
+                  <th style="padding: 10px 8px; text-align: right;">Fuel Contribution</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${completed.map(r => {
+                  const date = r.completed_at ? new Date(r.completed_at).toLocaleDateString() : (r.ride?.departure_time ? new Date(r.ride.departure_time).toLocaleDateString() : 'Recent');
+                  return `
+                    <tr style="border-bottom: 1px solid var(--border-subtle); transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='transparent'">
+                      <td style="padding: 12px 8px; color: var(--text-muted);">${date}</td>
+                      <td style="padding: 12px 8px;">
+                        <span style="display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; background: rgba(85, 180, 240, 0.1); color: #0284c7;">
+                          ${r.ride?.corridor || "Campus"}
+                        </span>
+                      </td>
+                      <td style="padding: 12px 8px; font-weight: 600; color: var(--text-main);">
+                        ${r.ride?.origin} &rarr; ${r.ride?.destination}
+                      </td>
+                      <td style="padding: 12px 8px; color: var(--text-muted);">
+                        ${r.rider?.full_name || "Verified Student Rider"}
+                      </td>
+                      <td style="padding: 12px 8px; text-align: right; font-weight: 700; color: #16A36A;">
+                        ৳${r.ride?.contribution_bdt || 0}
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
           </div>
         `;
-        return;
       }
-
-      container.innerHTML = `
-        <div style="overflow-x: auto;">
-          <table class="table" style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
-            <thead>
-              <tr style="border-bottom: 1px solid var(--border-subtle); text-align: left; color: var(--text-muted);">
-                <th style="padding: 0.75rem 0.5rem;">Date</th>
-                <th style="padding: 0.75rem 0.5rem;">Corridor</th>
-                <th style="padding: 0.75rem 0.5rem;">Origin & Destination</th>
-                <th style="padding: 0.75rem 0.5rem;">Rider Captain</th>
-                <th style="padding: 0.75rem 0.5rem; text-align: right;">Fuel Contribution</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${completed.map(r => {
-                const date = r.completed_at ? new Date(r.completed_at).toLocaleDateString() : (r.ride?.departure_time ? new Date(r.ride.departure_time).toLocaleDateString() : 'Recent');
-                return `
-                  <tr style="border-bottom: 1px solid var(--border-subtle);">
-                    <td style="padding: 0.75rem 0.5rem; color: var(--text-muted);">${date}</td>
-                    <td style="padding: 0.75rem 0.5rem;">
-                      <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem;">
-                        ${r.ride?.corridor || "Campus"}
-                      </span>
-                    </td>
-                    <td style="padding: 0.75rem 0.5rem; font-weight: 600; color: var(--text-main);">
-                      ${r.ride?.origin} &rarr; ${r.ride?.destination}
-                    </td>
-                    <td style="padding: 0.75rem 0.5rem; color: var(--text-muted);">
-                      ${r.rider?.full_name || "Verified Student Rider"}
-                    </td>
-                    <td style="padding: 0.75rem 0.5rem; text-align: right; font-weight: 700; color: #10b981;">
-                      ৳${r.ride?.contribution_bdt || 0}
-                    </td>
-                  </tr>
-                `;
-              }).join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
     }
   } catch (e) {
-    container.innerHTML = `<div style="text-align: center; color: var(--danger);">Error loading fuel contributions.</div>`;
+    const container = document.getElementById("contributions-table-container");
+    if (container) {
+      container.innerHTML = `<div style="text-align: center; color: #EF4444; padding: 1.5rem; font-size: 14px;">Error loading fuel contributions.</div>`;
+    }
   }
 }
 
@@ -163,51 +185,48 @@ export function renderTripExpensesPage() {
   }
 
   return `
-    <div class="passenger-expenses-page" style="padding: 1.5rem 0 3rem;">
-      <div class="container" style="max-width: 1040px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div class="passenger-expenses-page" style="background: var(--bg-subtle); min-height: 100vh; padding: 2rem 2.5rem 3rem; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+      <div style="max-width: 1080px; margin: 0 auto;">
+        <!-- Compact Left-Aligned Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; font-weight: 700; font-size: 0.75rem;">
-                📈 Student Commuter Budget
-              </span>
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem;">
-                Up to 70% Commute Savings
-              </span>
-            </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
-              ${t("nav_trip_expenses") || "Trip Expenses & Savings"}
+            <h1 style="font-size: 24px; font-weight: 700; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.2;">
+              ${t("nav_trip_expenses") || "Trip Expenses & Savings Calculator"}
             </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
+            <p style="font-size: 14px; color: var(--text-muted); margin: 0;">
               Compare your non-profit Varsity Chaka fuel contributions against commercial ride apps and highway CNG fares.
             </p>
           </div>
-          <a href="#/find-ride" class="btn btn-primary btn-sm">Find a Ride</a>
+          <a href="#/find-ride" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; background: #55B4F0; color: #FFFFFF; text-decoration: none; transition: background 0.15s ease;" onmouseover="this.style.background='#339FE5'" onmouseout="this.style.background='#55B4F0'">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+            Find a Ride
+          </a>
         </div>
 
         <!-- Savings Comparative Metrics -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
           
-          <div class="card" style="padding: 1.5rem; border: 1px solid #10b981; position: relative;">
-            <div style="font-size: 0.78rem; font-weight: 700; color: #10b981; text-transform: uppercase;">Varsity Chaka Peer Sharing</div>
-            <div style="font-size: 2.2rem; font-weight: 800; color: #10b981; margin: 0.35rem 0;">৳50 - ৳70</div>
-            <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4;">
+          <div style="background: var(--bg-card); border: 1.5px solid #16A36A; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); position: relative;">
+            <div style="position: absolute; top: 12px; right: 12px; background: rgba(22, 163, 106, 0.1); color: #16A36A; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase;">Most Affordable</div>
+            <div style="font-size: 12px; font-weight: 600; color: #16A36A; text-transform: uppercase; letter-spacing: 0.5px;">Varsity Chaka Peer Sharing</div>
+            <div style="font-size: 28px; font-weight: 700; color: #16A36A; margin: 6px 0 4px;">৳50 - ৳70</div>
+            <div style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">
               Pure fuel splitting per campus commute. No surge pricing, no commercial markup, zero platform deductions.
             </div>
           </div>
 
-          <div class="card" style="padding: 1.5rem; border: 1px solid var(--border-subtle);">
-            <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Commercial Ride-Hailing Apps</div>
-            <div style="font-size: 2.2rem; font-weight: 800; color: var(--danger); margin: 0.35rem 0;">৳220 - ৳350</div>
-            <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4;">
-              Commercial motorcycle taxi rates with peak highway surge multipliers, company commissions, and driver profits.
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Commercial Ride-Hailing Apps</div>
+            <div style="font-size: 28px; font-weight: 700; color: #EF4444; margin: 6px 0 4px;">৳220 - ৳350</div>
+            <div style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">
+              Commercial motorcycle rates with peak highway surge multipliers, company commissions, and driver profits.
             </div>
           </div>
 
-          <div class="card" style="padding: 1.5rem; border: 1px solid var(--border-subtle);">
-            <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Private Highway CNG Auto</div>
-            <div style="font-size: 2.2rem; font-weight: 800; color: #eab308; margin: 0.35rem 0;">৳300 - ৳500</div>
-            <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4;">
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Private Highway CNG Auto</div>
+            <div style="font-size: 28px; font-weight: 700; color: #F59E0B; margin: 6px 0 4px;">৳300 - ৳500</div>
+            <div style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">
               Typical private auto fare between Mirpur/Dhanmondi and Ashulia Smart City gates.
             </div>
           </div>
@@ -215,12 +234,17 @@ export function renderTripExpensesPage() {
         </div>
 
         <!-- Interactive Monthly Savings Calculator -->
-        <div class="card" style="padding: 1.75rem; border: 1px solid var(--border-subtle); margin-bottom: 1.5rem;">
-          <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Campus Commute Monthly Savings Calculator</h3>
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); margin-bottom: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 1.25rem;">
+            <div style="width: 28px; height: 28px; border-radius: 6px; background: rgba(85, 180, 240, 0.1); display: flex; align-items: center; justify-content: center; color: #55B4F0;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+            </div>
+            <h2 style="font-size: 16px; font-weight: 600; color: var(--text-main); margin: 0;">Campus Commute Monthly Savings Calculator</h2>
+          </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; align-items: end;">
             <div>
-              <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">Weekly Campus Days</label>
-              <select id="calc-days" class="form-input" style="width: 100%; padding: 0.6rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);">
+              <label style="font-size: 13px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">Weekly Campus Days</label>
+              <select id="calc-days" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-size: 13px; outline: none;">
                 <option value="3">3 Days (Part-Time / Labs)</option>
                 <option value="4">4 Days (Regular Schedule)</option>
                 <option value="5" selected>5 Days (Full-Time Commuter)</option>
@@ -228,15 +252,15 @@ export function renderTripExpensesPage() {
               </select>
             </div>
             <div>
-              <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">Trips Per Day</label>
-              <select id="calc-trips" class="form-input" style="width: 100%; padding: 0.6rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);">
+              <label style="font-size: 13px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">Trips Per Day</label>
+              <select id="calc-trips" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-size: 13px; outline: none;">
                 <option value="1">1 Trip (One-Way)</option>
                 <option value="2" selected>2 Trips (Round Trip)</option>
               </select>
             </div>
-            <div style="background: var(--bg-surface); padding: 0.75rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
-              <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Estimated Monthly Savings</div>
-              <div id="calc-result" style="font-size: 1.65rem; font-weight: 800; color: #10b981;">৳7,200</div>
+            <div style="background: var(--bg-subtle); padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+              <div style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Estimated Monthly Savings</div>
+              <div id="calc-result" style="font-size: 24px; font-weight: 700; color: #16A36A; line-height: 1.2; margin-top: 2px;">৳7,200</div>
             </div>
           </div>
         </div>
@@ -275,84 +299,83 @@ export function renderMyReviewsPage() {
   }
 
   return `
-    <div class="passenger-reviews-page" style="padding: 1.5rem 0 3rem;">
-      <div class="container" style="max-width: 1040px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div class="passenger-reviews-page" style="background: var(--bg-subtle); min-height: 100vh; padding: 2rem 2.5rem 3rem; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+      <div style="max-width: 1080px; margin: 0 auto;">
+        <!-- Compact Left-Aligned Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(234, 179, 8, 0.15); color: #ca8a04; font-weight: 700; font-size: 0.75rem;">
-                ⭐ Peer Accountability & Trust
-              </span>
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem;">
-                100% University Verified
-              </span>
-            </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
-              ${t("nav_my_reviews") || "My Reviews"}
+            <h1 style="font-size: 24px; font-weight: 700; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.2;">
+              ${t("nav_my_reviews") || "My Reviews & Standing"}
             </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
+            <p style="font-size: 14px; color: var(--text-muted); margin: 0;">
               Community ratings and reviews received from student commuting companions.
             </p>
           </div>
-          <button id="write-review-btn" class="btn btn-primary btn-sm">⭐ Rate a Rider</button>
+          <button id="write-review-btn" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; background: #55B4F0; color: #FFFFFF; border: none; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='#339FE5'" onmouseout="this.style.background='#55B4F0'">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Rate a Rider
+          </button>
         </div>
 
-        <div id="review-alert" style="display: none; padding: 0.85rem 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.25rem; font-size: 0.9rem;"></div>
+        <div id="review-alert" style="display: none; padding: 10px 16px; border-radius: 8px; margin-bottom: 1.25rem; font-size: 13px; font-weight: 500;"></div>
 
-        <!-- Write Review Modal / Inline Card -->
-        <div id="write-review-card" class="card" style="display: none; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid var(--primary);">
-          <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Submit Ride Experience & Rating</h3>
+        <!-- Write Review Card -->
+        <div id="write-review-card" style="display: none; background: var(--bg-card); border: 1.5px solid #55B4F0; border-radius: 12px; padding: 20px; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(85, 180, 240, 0.08);">
+          <h2 style="font-size: 16px; font-weight: 600; color: var(--text-main); margin: 0 0 14px;">Submit Ride Experience & Rating</h2>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
             <div>
-              <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">Select Completed Trip</label>
-              <select id="review-ride-select" class="form-input" style="width: 100%; padding: 0.55rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);">
+              <label style="font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 5px;">Select Completed Trip</label>
+              <select id="review-ride-select" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-size: 13px; outline: none;">
                 <option value="">Loading completed rides...</option>
               </select>
             </div>
             <div>
-              <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">Rating</label>
-              <select id="review-rating-select" class="form-input" style="width: 100%; padding: 0.55rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);">
-                <option value="5">⭐⭐⭐⭐⭐ 5 - Excellent (Safe & Punctual)</option>
-                <option value="4">⭐⭐⭐⭐ 4 - Good Commute</option>
-                <option value="3">⭐⭐⭐ 3 - Average</option>
-                <option value="2">⭐⭐ 2 - Subpar Safety</option>
-                <option value="1">⭐ 1 - Unsatisfactory</option>
+              <label style="font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 5px;">Rating</label>
+              <select id="review-rating-select" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-size: 13px; outline: none;">
+                <option value="5">5 - Excellent (Safe & Punctual)</option>
+                <option value="4">4 - Good Commute</option>
+                <option value="3">3 - Average</option>
+                <option value="2">2 - Subpar Safety</option>
+                <option value="1">1 - Unsatisfactory</option>
               </select>
             </div>
           </div>
           <div style="margin-bottom: 1rem;">
-            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">Comments / Feedback</label>
-            <textarea id="review-comment-input" rows="3" class="form-input" placeholder="How was helmet compliance, riding speed, and punctuality?" style="width: 100%; padding: 0.6rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);"></textarea>
+            <label style="font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 5px;">Comments / Feedback</label>
+            <textarea id="review-comment-input" rows="3" placeholder="How was helmet compliance, riding speed, and punctuality?" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-size: 13px; outline: none; font-family: inherit; resize: vertical; box-sizing: border-box;"></textarea>
           </div>
           <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
-            <button id="cancel-review-btn" class="btn btn-outline btn-sm">Cancel</button>
-            <button id="submit-review-btn" class="btn btn-primary btn-sm">Submit Review</button>
+            <button id="cancel-review-btn" style="padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-subtle); cursor: pointer;">Cancel</button>
+            <button id="submit-review-btn" style="padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; background: #55B4F0; color: #FFFFFF; border: none; cursor: pointer;">Submit Review</button>
           </div>
         </div>
 
         <!-- Community Trust Rating Card -->
-        <div class="card" style="padding: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; border: 1px solid var(--border-subtle);">
-          <div style="display: flex; align-items: center; gap: 1rem;">
-            <div style="font-size: 3rem; font-weight: 800; color: #ca8a04;">5.0</div>
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 20px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+          <div style="display: flex; align-items: center; gap: 1.25rem;">
+            <div style="font-size: 38px; font-weight: 700; color: #F59E0B; line-height: 1;">5.0</div>
             <div>
-              <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);">Campus Trust Standing</div>
-              <div style="font-size: 0.82rem; color: var(--text-light);">Verified Student Commuter in good community standing</div>
+              <div style="font-size: 15px; font-weight: 600; color: var(--text-main);">Campus Trust Standing</div>
+              <div style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">Verified Student Commuter in good institutional standing</div>
             </div>
           </div>
-          <div style="display: flex; gap: 0.5rem;">
-            <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.8rem; padding: 0.35rem 0.75rem;">
-              ✓ 100% Punctuality
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; background: rgba(22, 163, 106, 0.1); color: #16A36A;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              100% Punctuality
             </span>
-            <span class="badge" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; font-weight: 700; font-size: 0.8rem; padding: 0.35rem 0.75rem;">
-              ✓ Helmet Compliant
+            <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; background: rgba(85, 180, 240, 0.1); color: #0284c7;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Helmet Compliant
             </span>
           </div>
         </div>
 
         <!-- Reviews List Container -->
         <div id="reviews-list-container">
-          <div class="card" style="padding: 2.5rem; text-align: center; color: var(--text-light);">
-            Loading community reviews...
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 2.5rem; text-align: center; color: var(--text-muted);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.75" style="margin-bottom: 8px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <p style="font-size: 14px; margin: 0;">Loading community reviews...</p>
           </div>
         </div>
 
@@ -377,8 +400,8 @@ export async function initMyReviewsEvents() {
   const showAlert = (msg, isErr = false) => {
     if (!alertEl) return;
     alertEl.style.display = "block";
-    alertEl.style.background = isErr ? "rgba(239, 68, 68, 0.15)" : "rgba(16, 185, 129, 0.15)";
-    alertEl.style.color = isErr ? "#ef4444" : "#10b981";
+    alertEl.style.background = isErr ? "rgba(239, 68, 68, 0.1)" : "rgba(22, 163, 106, 0.1)";
+    alertEl.style.color = isErr ? "#EF4444" : "#16A36A";
     alertEl.textContent = msg;
     setTimeout(() => { alertEl.style.display = "none"; }, 5000);
   };
@@ -420,28 +443,31 @@ export async function initMyReviewsEvents() {
       const reviews = await res.json();
       if (!reviews || reviews.length === 0) {
         container.innerHTML = `
-          <div class="card text-center" style="padding: 3rem 1.5rem;">
-            <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">⭐</div>
-            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem;">No Reviews Yet</h3>
-            <p style="color: var(--text-light); font-size: 0.88rem; max-width: 400px; margin: 0 auto 1.25rem;">
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 2.5rem 1.5rem; text-align: center;">
+            <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(85, 180, 240, 0.1); color: #55B4F0; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3 style="font-size: 15px; font-weight: 600; color: var(--text-main); margin: 0 0 6px;">No Reviews Yet</h3>
+            <p style="color: var(--text-muted); font-size: 13px; max-width: 420px; margin: 0 auto;">
               Reviews from your student commuting companions will appear here once trips are completed.
             </p>
           </div>
         `;
       } else {
         container.innerHTML = `
-          <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
             ${reviews.map(rev => `
-              <div class="card" style="padding: 1.25rem 1.5rem; border: 1px solid var(--border-subtle);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                  <div style="font-weight: 700; color: var(--text-main);">
+              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <div style="font-weight: 600; color: var(--text-main); font-size: 14px;">
                     ${rev.reviewer?.full_name || "Peer Student"}
                   </div>
-                  <div style="color: #ca8a04; font-weight: 700; font-size: 0.95rem;">
-                    ${"⭐".repeat(rev.rating || 5)} (${rev.rating}/5)
+                  <div style="color: #F59E0B; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 4px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="#F59E0B" stroke="#F59E0B"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    ${rev.rating || 5}/5
                   </div>
                 </div>
-                <p style="font-size: 0.88rem; color: var(--text-light); margin: 0;">
+                <p style="font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.4;">
                   "${rev.comment || "Safe, polite, and great university commute companion."}"
                 </p>
               </div>
@@ -451,17 +477,19 @@ export async function initMyReviewsEvents() {
       }
     } else {
       container.innerHTML = `
-        <div class="card text-center" style="padding: 2.5rem 1.5rem;">
-          <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">⭐</div>
-          <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem;">Peer Trust Ratings</h3>
-          <p style="color: var(--text-light); font-size: 0.88rem; max-width: 400px; margin: 0 auto;">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 2.5rem 1.5rem; text-align: center;">
+          <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(22, 163, 106, 0.1); color: #16A36A; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 style="font-size: 15px; font-weight: 600; color: var(--text-main); margin: 0 0 6px;">Peer Trust Ratings</h3>
+          <p style="color: var(--text-muted); font-size: 13px; max-width: 420px; margin: 0 auto;">
             You maintain a verified 5.0 institutional rating with 0 safety infractions recorded.
           </p>
         </div>
       `;
     }
   } catch (e) {
-    container.innerHTML = `<div class="card text-center" style="padding: 2rem; color: var(--text-light);">No reviews yet.</div>`;
+    container.innerHTML = `<div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 2rem; text-align: center; color: var(--text-muted); font-size: 14px;">No reviews yet.</div>`;
   }
 
   // Handle Review Submission

@@ -30,6 +30,7 @@ import { renderMotorcyclesPage, initMotorcyclesEvents } from "./pages/Motorcycle
 import { renderOfferRidePage, initOfferRideEvents } from "./pages/OfferRide.js";
 import { renderFindRidePage, initFindRideEvents } from "./pages/FindRide.js";
 import { renderRideDetailsPage, initRideDetailsEvents } from "./pages/RideDetails.js";
+import { renderCheckoutPage, initCheckoutEvents } from "./pages/CheckoutPage.jsx";
 import { renderMyRidesPage, initMyRidesEvents } from "./pages/MyRides.js";
 import { renderNotificationsPage, initNotificationsEvents } from "./pages/Notifications.js";
 
@@ -243,6 +244,14 @@ const routes = {
       initLoginEvents("signup");
     },
   },
+  signup: {
+    title: "Sign Up | Varsity Chaka",
+    render: () => renderLoginPage("signup"),
+    standalone: true,
+    init: () => {
+      initLoginEvents("signup");
+    },
+  },
   login: {
     title: "Sign In | Varsity Chaka",
     render: () => renderLoginPage("login"),
@@ -376,6 +385,22 @@ const routes = {
     render: renderRideDetailsPage,
     init: () => {
       initRideDetailsEvents();
+    },
+  },
+  checkout: {
+    title: "Payment Gateway · bKash & Banking | Varsity Chaka",
+    render: renderCheckoutPage,
+    protected: true,
+    init: () => {
+      initCheckoutEvents();
+    },
+  },
+  payment: {
+    title: "Payment Gateway · bKash & Banking | Varsity Chaka",
+    render: renderCheckoutPage,
+    protected: true,
+    init: () => {
+      initCheckoutEvents();
     },
   },
   "my-rides": {
@@ -2329,6 +2354,8 @@ export function renderApp() {
     "offer-ride",
     "find-ride",
     "rides/details",
+    "checkout",
+    "payment",
     "my-rides",
     "notifications",
     "account",
@@ -2459,6 +2486,8 @@ export function initRouter() {
       "offer-ride",
       "find-ride",
       "rides/details",
+      "checkout",
+      "payment",
       "my-rides",
       "notifications",
       "account",

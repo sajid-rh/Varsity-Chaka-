@@ -16,6 +16,7 @@ from app.models.admin_invitation import AdminInvitation, InvitationStatus
 from app.models.contact_message import ContactMessage
 from app.models.support_ticket import SupportTicket
 from app.models.saved_route import SavedRoute
+from app.models.payment import PaymentTransaction
 
 __all__ = [
     "Base",
@@ -38,6 +39,7 @@ __all__ = [
     "ContactMessage",
     "SupportTicket",
     "SavedRoute",
+    "PaymentTransaction",
 ]
 
 

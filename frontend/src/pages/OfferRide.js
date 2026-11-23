@@ -27,7 +27,7 @@ export function renderOfferRidePage() {
         <div class="container" style="max-width: 800px; margin: 0 auto; padding: 0 1rem;">
           <div class="card" style="padding: 3rem 2rem; border-radius: 1rem; text-align: center; background: var(--bg-card); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); border-top: 5px solid #f59e0b;">
             <div style="width: 4rem; height: 4rem; border-radius: 50%; background: rgba(245, 158, 11, 0.15); color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.5rem;">
-              🛡️
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             </div>
             <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.75rem;">
               ${t("offer_not_verified_title")}
@@ -37,7 +37,7 @@ export function renderOfferRidePage() {
             </p>
             <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
               <a href="#/become-a-rider" class="btn btn-primary" style="padding: 0.75rem 1.75rem; font-weight: 700;">
-                🏍️ ${t("offer_btn_become_rider")}
+                ${t("offer_btn_become_rider")}
               </a>
               <a href="#/dashboard" class="btn btn-outline" style="padding: 0.75rem 1.5rem; font-weight: 700;">
                 ${t("btn_back_dashboard") || "Return to Dashboard"}
@@ -60,23 +60,11 @@ export function renderOfferRidePage() {
       <div class="container" style="max-width: 920px; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.5rem;">
         
         <!-- HERO BANNER -->
-        <div class="card" style="padding: 1.75rem 2rem; border-radius: 1rem; border-left: 5px solid #10b981; background: var(--bg-card); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04); position: relative; overflow: hidden;">
-          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.65rem;">
-            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.35rem;">
-              🏍️ ${t("offer_badge_campus_sharing")}
-            </span>
-            <span class="badge" style="background: rgba(99, 102, 241, 0.12); color: #6366f1; font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.35rem;">
-              🛡️ ${t("offer_badge_limit")}
-            </span>
-            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 9999px;">
-              ✓ Verified Rider
-            </span>
-          </div>
-
-          <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.25;">
+        <div class="card" style="padding: 1.25rem 1.5rem; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-card); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03); position: relative; overflow: hidden;">
+          <h1 style="font-size: 24px; font-weight: 700; color: var(--text-main); margin: 0 0 4px; line-height: 1.25; font-family: Inter, sans-serif;">
             ${t("offer_page_title")}
           </h1>
-          <p style="color: var(--text-light); font-size: 0.88rem; line-height: 1.5; margin: 0; max-width: 680px;">
+          <p style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin: 0; max-width: 680px; font-family: Inter, sans-serif;">
             ${t("offer_page_desc")}
           </p>
         </div>
@@ -93,7 +81,7 @@ export function renderOfferRidePage() {
               <!-- Travel Corridor -->
               <div class="offer-field-group">
                 <label class="offer-label" for="offer-corridor">
-                  <span>🗺️</span>
+                  
                   <span>${t("offer_lbl_corridor")}</span>
                   <span style="color: #ef4444;">*</span>
                 </label>
@@ -112,7 +100,7 @@ export function renderOfferRidePage() {
               <!-- Registered Motorcycle Selector -->
               <div class="offer-field-group">
                 <label class="offer-label" for="offer-motorcycle">
-                  <span>🏍️</span>
+                  
                   <span>${t("offer_lbl_motorcycle")}</span>
                   <span style="color: #ef4444;">*</span>
                 </label>
@@ -128,7 +116,7 @@ export function renderOfferRidePage() {
               <!-- Specific Pickup Location -->
               <div class="offer-field-group">
                 <label class="offer-label" for="offer-origin">
-                  <span>📍</span>
+                  
                   <span>${t("offer_lbl_origin")}</span>
                   <span style="color: #ef4444;">*</span>
                 </label>
@@ -139,7 +127,7 @@ export function renderOfferRidePage() {
               <!-- Drop-off Destination -->
               <div class="offer-field-group">
                 <label class="offer-label" for="offer-destination">
-                  <span>🏛️</span>
+                  
                   <span>${t("offer_lbl_destination")}</span>
                   <span style="color: #ef4444;">*</span>
                 </label>
@@ -153,7 +141,7 @@ export function renderOfferRidePage() {
               <!-- Departure Date -->
               <div class="offer-field-group">
                 <label class="offer-label" for="offer-date">
-                  <span>📅</span>
+                  
                   <span>${t("offer_lbl_date")}</span>
                   <span style="color: #ef4444;">*</span>
                 </label>
@@ -163,7 +151,7 @@ export function renderOfferRidePage() {
               <!-- Departure Time -->
               <div class="offer-field-group">
                 <label class="offer-label" for="offer-time">
-                  <span>⏰</span>
+                  
                   <span>${t("offer_lbl_time")}</span>
                   <span style="color: #ef4444;">*</span>
                 </label>
@@ -177,14 +165,14 @@ export function renderOfferRidePage() {
               <!-- Available Seats Input -->
               <div class="offer-field-group">
                 <label class="offer-label" for="offer-seats">
-                  <span>👤</span>
+                  
                   <span>${t("offer_lbl_seats")}</span>
                   <span style="color: #ef4444;">*</span>
                 </label>
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
                   <input type="number" id="offer-seats" class="offer-input" min="1" max="2" value="1" style="max-width: 120px;" required>
                   <span style="font-size: 0.8rem; color: #10b981; font-weight: 700; background: rgba(16, 185, 129, 0.12); padding: 0.35rem 0.75rem; border-radius: 6px;">
-                    🛡️ Strict 1:1 Safety Policy
+                    Strict 1:1 Safety Policy
                   </span>
                 </div>
                 <span class="offer-helper">${t("offer_hint_capacity_safe")}</span>
@@ -193,7 +181,7 @@ export function renderOfferRidePage() {
               <!-- Fuel Cost-Sharing Contribution -->
               <div class="offer-field-group">
                 <label class="offer-label" for="offer-cost">
-                  <span>⛽</span>
+                  
                   <span>${t("offer_lbl_contribution")} (BDT)</span>
                   <span style="color: #ef4444;">*</span>
                 </label>
@@ -211,7 +199,7 @@ export function renderOfferRidePage() {
               <!-- Passenger Helmet Option -->
               <div class="offer-field-group">
                 <label class="offer-label">
-                  <span>🪖</span>
+                  
                   <span>${t("offer_lbl_helmet_support")}</span>
                 </label>
                 <label class="offer-safety-card" for="offer-helmet">
@@ -230,7 +218,7 @@ export function renderOfferRidePage() {
               <!-- Rider Notes -->
               <div class="offer-field-group">
                 <label class="offer-label" for="offer-notes">
-                  <span>📝</span>
+                  
                   <span>${t("offer_lbl_notes")}</span>
                 </label>
                 <textarea id="offer-notes" class="offer-textarea" rows="2" placeholder="${t("offer_placeholder_notes")}"></textarea>
@@ -243,7 +231,7 @@ export function renderOfferRidePage() {
               <a href="#/dashboard" class="btn btn-outline" style="min-height: 44px; padding: 0.65rem 1.35rem; font-size: 0.88rem; font-weight: 700; border-radius: 0.65rem; text-decoration: none;">
                 &larr; ${t("offer_btn_cancel")}
               </a>
-              <button type="submit" id="offer-submit-btn" class="btn btn-primary" style="min-height: 44px; padding: 0.75rem 2.25rem; font-size: 0.92rem; font-weight: 700; border-radius: 0.65rem; background: linear-gradient(135deg, #10b981 0%, #0f766e 100%); border: none; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); cursor: pointer;">
+              <button type="submit" id="offer-submit-btn" class="btn btn-primary" style="min-height: 42px; padding: 0.7rem 2rem; font-size: 14px; font-weight: 600; border-radius: 9px; background: #55B4F0; border: none; box-shadow: 0 4px 14px rgba(85, 180, 240, 0.35); cursor: pointer; font-family: Inter, sans-serif;">
                 ${t("offer_btn_publish_ride")}
               </button>
             </div>
@@ -338,14 +326,14 @@ export function initOfferRideEvents() {
           estimateCard.innerHTML = `
             <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 0.75rem; font-size: 0.82rem; margin-top: 0.4rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                <span style="font-weight: 700; color: #10b981;">⛽ Fair Peer Split: ৳${est.suggested_contribution_bdt}</span>
+                <span style="font-weight: 700; color: #10b981;">Fair Peer Split: ৳${est.suggested_contribution_bdt}</span>
                 <span style="font-size: 0.75rem; color: var(--text-light);">${est.distance_km} km • ~${est.eta_minutes} mins</span>
               </div>
               <div style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.4;">
                 Full fuel cost: ৳${est.total_fuel_cost_bdt} (${est.fuel_liters_needed}L). 50% fair passenger split is ৳${est.suggested_contribution_bdt} (max ceiling: ৳${maxSplit}).
               </div>
               <div style="font-size: 0.73rem; color: #3b82f6; margin-top: 0.25rem;">
-                ⚡ Passenger saves ~৳${est.student_savings_bdt} compared to commercial ride-hailing (~৳${est.commercial_alternative_bdt}).
+                Passenger saves ~৳${est.student_savings_bdt} compared to commercial ride-hailing (~৳${est.commercial_alternative_bdt}).
               </div>
             </div>
           `;

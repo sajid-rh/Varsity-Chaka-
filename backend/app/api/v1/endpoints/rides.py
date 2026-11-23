@@ -372,6 +372,7 @@ def get_ride_details(
 
 
 @router.put("/{ride_id}/cancel", response_model=RideResponse, summary="Cancel Offered Ride")
+@router.post("/{ride_id}/cancel", response_model=RideResponse, summary="Cancel Offered Ride (POST alias)")
 def cancel_ride(
     ride_id: int,
     current_user: User = Depends(get_current_user),
@@ -392,6 +393,7 @@ def cancel_ride(
 
 
 @router.put("/{ride_id}/start", response_model=RideResponse, summary="Start Ride Offer (Rider)")
+@router.post("/{ride_id}/start", response_model=RideResponse, summary="Start Ride Offer (POST alias)")
 def start_ride(
     ride_id: int,
     current_user: User = Depends(get_current_user),
@@ -423,6 +425,7 @@ def start_ride(
 
 
 @router.put("/{ride_id}/complete", response_model=RideResponse, summary="Mark Ride as Completed")
+@router.post("/{ride_id}/complete", response_model=RideResponse, summary="Mark Ride as Completed (POST alias)")
 def complete_ride(
     ride_id: int,
     current_user: User = Depends(get_current_user),

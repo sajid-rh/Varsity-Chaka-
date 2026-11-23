@@ -62,15 +62,23 @@ export class UniAdminService {
     const res = await fetchWithAuth(`/api/v1/uni-admin/riders/${userId}/verify`, {
       method: "POST",
     });
-    if (!res.ok) throw new Error("Failed to approve rider application.");
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "Failed to approve rider application.");
+    }
     return await res.json();
   }
 
   static async rejectRider(userId, reason) {
     const res = await fetchWithAuth(`/api/v1/uni-admin/riders/${userId}/reject?reason=${encodeURIComponent(reason)}`, {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason }),
     });
-    if (!res.ok) throw new Error("Failed to reject rider application.");
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || "Failed to reject rider application.");
+    }
     return await res.json();
   }
 

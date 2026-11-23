@@ -27,10 +27,10 @@ export function renderAccountPage() {
       <div class="card" style="padding: 1.75rem 2rem; border-radius: 1.15rem; background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
         <div>
           <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem;">
-              ⚙️ ${t("acc_badge")}
+            <span class="meta-tag">
+              ${t("acc_badge")}
             </span>
-            <span class="badge" style="background: rgba(14, 165, 233, 0.12); color: #0ea5e9; font-weight: 700; font-size: 0.72rem;">
+            <span class="meta-tag">
               ${t("acc_badge_route")}
             </span>
           </div>
@@ -105,7 +105,7 @@ export function renderAccountPage() {
               ${t("acc_role")}
             </div>
             <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
-              <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 800;" id="acc-role-badge">
+              <span class="meta-tag" style="font-weight: 600; font-size: 12px;" id="acc-role-badge">
                 ${user ? user.role : t("acc_verified_student")}
               </span>
             </div>
@@ -116,13 +116,14 @@ export function renderAccountPage() {
             <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">
               ${t("acc_status")}
             </div>
-            <div style="display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
-              <span class="badge badge-live">
+            <div style="display: inline-flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem;">
+              <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: #16A34A;">
                 <span class="pulse-dot"></span>
                 <span>${user && user.is_active ? t("acc_active") : "Inactive"}</span>
               </span>
-              <span class="badge" style="background: ${user && user.is_verified ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)'}; color: ${user && user.is_verified ? '#10b981' : '#f59e0b'}; font-weight: 700;">
-                ${user && user.is_verified ? t("acc_verified") : "Unverified"}
+              <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: ${user && (user.is_verified || user.is_email_verified || user.student_id_verified || user.rider_verification_status === 'approved') ? '#16A34A' : '#D97706'};">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                ${user && (user.is_verified || user.is_email_verified || user.student_id_verified || user.rider_verification_status === 'approved') ? t("acc_verified") : "Unverified"}
               </span>
             </div>
           </div>
@@ -130,7 +131,7 @@ export function renderAccountPage() {
 
         <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle); display: flex; gap: 0.75rem;">
           <a href="#/profile" class="btn btn-primary btn-sm" style="font-size: 0.82rem;">
-            👤 ${t("dash_edit_profile")}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -2px; margin-right: 4px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${t("dash_edit_profile")}
           </a>
         </div>
       </div>

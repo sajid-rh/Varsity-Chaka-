@@ -68,6 +68,11 @@ class User(Base):
     rider_rejection_reason: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     rider_applied_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     rider_verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    rider_verified_by_id: Mapped[Optional[int]] = mapped_column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL", use_alter=True, name="fk_users_rider_verified_by_id"),
+        nullable=True
+    )
 
     # Community Ratings & Reviews stats
     rating_avg: Mapped[float] = mapped_column(Float, default=5.0, nullable=False)
@@ -105,6 +110,7 @@ class User(Base):
     # Relationships
     university: Mapped["University"] = relationship("University", back_populates="users", foreign_keys=[university_id])
     motorcycles: Mapped[List["Motorcycle"]] = relationship("Motorcycle", back_populates="user", cascade="all, delete-orphan")
+    rider_verified_by: Mapped[Optional["User"]] = relationship("User", foreign_keys=[rider_verified_by_id], remote_side="User.id", post_update=True)
 
     def __repr__(self) -> str:
         return f"<User(id={self.id}, email='{self.email}', university_id={self.university_id}, role='{self.role}')>"

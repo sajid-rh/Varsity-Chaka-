@@ -46,6 +46,13 @@ def build_user_response(user: User, message: Optional[str] = None) -> UserRespon
         score += 20
     pct = max(20, min(100, score))
 
+    is_verified_val = bool(
+        getattr(user, "is_email_verified", False) or
+        getattr(user, "student_id_verified", False) or
+        (getattr(user, "is_rider", False) and getattr(user, "rider_verification_status", None) == "approved") or
+        getattr(user, "role", None) in ("admin", "super_admin", "superadmin", "university_admin")
+    )
+
     return UserResponse(
         id=user.id,
         university_id=user.university_id,
@@ -76,9 +83,12 @@ def build_user_response(user: User, message: Optional[str] = None) -> UserRespon
         rider_rejection_reason=getattr(user, "rider_rejection_reason", None),
         rider_applied_at=getattr(user, "rider_applied_at", None),
         rider_verified_at=getattr(user, "rider_verified_at", None),
+        rider_verified_by_id=getattr(user, "rider_verified_by_id", None),
+        rider_verified_by_name=(user.rider_verified_by.full_name if getattr(user, "rider_verified_by", None) else None),
         rating_avg=getattr(user, "rating_avg", 5.0),
         rating_count=getattr(user, "rating_count", 0),
         is_email_verified=user.is_email_verified,
+        is_verified=is_verified_val,
         is_active=user.is_active,
         must_change_password=getattr(user, "must_change_password", False),
         message=message,

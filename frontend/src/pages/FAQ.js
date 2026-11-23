@@ -9,7 +9,7 @@ export function renderFAQPage() {
       id: "basics",
       name: t("faq_cat_basics"),
       sub: t("faq_cat_basics_sub"),
-      icon: "💡",
+      icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>`,
       items: [
         { q: t("faq_q1"), a: t("faq_a1") },
         { q: t("faq_q2"), a: t("faq_a2") },
@@ -20,7 +20,7 @@ export function renderFAQPage() {
       id: "safety",
       name: t("faq_cat_safety"),
       sub: t("faq_cat_safety_sub"),
-      icon: "🛡️",
+      icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
       items: [
         { q: t("faq_q4"), a: t("faq_a4") },
         { q: t("faq_q5"), a: t("faq_a5") },
@@ -31,7 +31,7 @@ export function renderFAQPage() {
       id: "ethics",
       name: t("faq_cat_ethics"),
       sub: t("faq_cat_ethics_sub"),
-      icon: "⛽",
+      icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`,
       items: [
         { q: t("faq_q7"), a: t("faq_a7") },
         { q: t("faq_q8"), a: t("faq_a8") },
@@ -41,7 +41,7 @@ export function renderFAQPage() {
       id: "tenancy",
       name: t("faq_cat_tenancy"),
       sub: t("faq_cat_tenancy_sub"),
-      icon: "🏛️",
+      icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10"></path><path d="M6 10h10"></path></svg>`,
       items: [
         { q: t("faq_q9"), a: t("faq_a9") },
         { q: t("faq_q10"), a: t("faq_a10") },
@@ -91,16 +91,16 @@ export function renderFAQPage() {
             ${t("faq_cat_all")}
           </button>
           <button class="faq-cat-btn" data-category="basics">
-            💡 ${t("faq_cat_basics")}
+            ${t("faq_cat_basics")}
           </button>
           <button class="faq-cat-btn" data-category="safety">
-            🛡️ ${t("faq_cat_safety")}
+            ${t("faq_cat_safety")}
           </button>
           <button class="faq-cat-btn" data-category="ethics">
-            ⛽ ${t("faq_cat_ethics")}
+            ${t("faq_cat_ethics")}
           </button>
           <button class="faq-cat-btn" data-category="tenancy">
-            🏛️ ${t("faq_cat_tenancy")}
+            ${t("faq_cat_tenancy")}
           </button>
         </div>
       </div>
@@ -122,21 +122,21 @@ export function renderFAQPage() {
         <div class="faq-quick-grid">
           <!-- Card 1: Who Can Join -->
           <div class="faq-quick-card card-accent-teal">
-            <div class="faq-quick-iconbox">🎓</div>
+            <div class="faq-quick-iconbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></div>
             <h3 class="faq-quick-title">${t("faq_quick_c1_title")}</h3>
             <p class="faq-quick-desc">${t("faq_quick_c1_desc")}</p>
           </div>
 
           <!-- Card 2: How Does a Ride Work -->
           <div class="faq-quick-card card-accent-amber">
-            <div class="faq-quick-iconbox">🏍️</div>
+            <div class="faq-quick-iconbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg></div>
             <h3 class="faq-quick-title">${t("faq_quick_c2_title")}</h3>
             <p class="faq-quick-desc">${t("faq_quick_c2_desc")}</p>
           </div>
 
           <!-- Card 3: How Is Safety Maintained -->
           <div class="faq-quick-card card-accent-emerald">
-            <div class="faq-quick-iconbox">🛡️</div>
+            <div class="faq-quick-iconbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
             <h3 class="faq-quick-title">${t("faq_quick_c3_title")}</h3>
             <p class="faq-quick-desc">${t("faq_quick_c3_desc")}</p>
           </div>
@@ -186,7 +186,7 @@ export function renderFAQPage() {
 
         <!-- No Results Fallback State -->
         <div id="faq-no-results" style="display: none; text-align: center; padding: 4rem 1.5rem; background: var(--bg-card); border-radius: var(--radius-xl); border: 1px solid var(--border-subtle); margin-top: 1rem;">
-          <div style="font-size: 2.5rem; margin-bottom: 1rem;">🔍</div>
+          <div style="display: flex; justify-content: center; margin-bottom: 1rem; color: #55B4F0;"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></div>
           <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-main);">${t("faq_no_results")}</h3>
           <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">Try searching with different terms or explore all categories.</p>
           <button id="faq-reset-btn" class="btn btn-outline btn-sm" style="border-radius: 9999px;">
@@ -202,9 +202,22 @@ export function renderFAQPage() {
       <div class="container">
         <div class="faq-help-grid">
           
-          <!-- Left: High Quality Student Connection Photo -->
+          <!-- Left: Meta Animated B&W Canvas -->
           <div class="faq-help-img-wrap">
-            <img src="/images/gallery-students-connect.jpg" alt="${t("faq_help_title")}" class="faq-help-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="border-radius: var(--radius-lg); min-height: 340px;">
+              <div class="meta-orbit-ring meta-orbit-ring-lg">
+                <div class="meta-orbit-dot"></div>
+              </div>
+              <div class="meta-icon-center anim-meta-float">
+                <div class="meta-icon-badge meta-icon-badge-lg">
+                  <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Right: Guidance & Support CTAs -->
@@ -240,8 +253,8 @@ export function renderFAQPage() {
     <section class="faq-still-section">
       <div class="container">
         <div class="faq-still-card">
-          <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(15, 118, 110, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin: 0 auto 1.25rem;">
-            💬
+          <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(85, 180, 240, 0.1); color: #55B4F0; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
           </div>
           <h2 style="font-size: clamp(1.85rem, 3.5vw, 2.25rem); font-weight: 800; color: var(--text-main); margin-bottom: 0.75rem;">
             ${t("faq_still_title")}
@@ -274,7 +287,7 @@ export function renderFAQPage() {
         <div class="faq-trust-grid">
           <!-- Trust Indicator 1 -->
           <div class="faq-trust-card">
-            <div class="faq-trust-check-icon">✓</div>
+            <div class="faq-trust-check-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
             <div>
               <h4 class="faq-trust-card-title">${t("faq_trust_i1")}</h4>
               <p class="faq-trust-card-sub">${t("faq_trust_i1_sub")}</p>
@@ -283,7 +296,7 @@ export function renderFAQPage() {
 
           <!-- Trust Indicator 2 -->
           <div class="faq-trust-card">
-            <div class="faq-trust-check-icon">✓</div>
+            <div class="faq-trust-check-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
             <div>
               <h4 class="faq-trust-card-title">${t("faq_trust_i2")}</h4>
               <p class="faq-trust-card-sub">${t("faq_trust_i2_sub")}</p>
@@ -292,7 +305,7 @@ export function renderFAQPage() {
 
           <!-- Trust Indicator 3 -->
           <div class="faq-trust-card">
-            <div class="faq-trust-check-icon">✓</div>
+            <div class="faq-trust-check-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
             <div>
               <h4 class="faq-trust-card-title">${t("faq_trust_i3")}</h4>
               <p class="faq-trust-card-sub">${t("faq_trust_i3_sub")}</p>
