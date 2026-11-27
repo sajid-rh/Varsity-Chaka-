@@ -3,7 +3,7 @@ from typing import Optional, List
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status, Form, File, UploadFile
 from sqlalchemy.orm import Session
-from sqlalchemy import select, desc
+from sqlalchemy import select, desc, func
 
 from app.api.deps import get_current_user
 from app.api.v1.endpoints.auth import build_user_response
@@ -52,9 +52,21 @@ def update_user_profile(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Allows student to update non-credential profile details."""
+    """Allows student or admin to update profile details including username and profile photo."""
     if profile_in.full_name is not None:
         current_user.full_name = profile_in.full_name.strip()
+    if profile_in.username is not None and profile_in.username.strip():
+        new_username = profile_in.username.strip().lower()
+        if new_username != (current_user.username or "").lower():
+            existing = db.scalars(
+                select(User).where(func.lower(User.username) == new_username, User.id != current_user.id)
+            ).first()
+            if existing:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Username '{new_username}' is already taken.",
+                )
+            current_user.username = new_username
     if profile_in.phone is not None:
         current_user.phone = profile_in.phone.strip()
     if profile_in.department is not None:

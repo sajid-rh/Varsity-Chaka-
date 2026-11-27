@@ -165,6 +165,7 @@ class UniUserItem(BaseModel):
     rider_verification_status: str
     student_id_verified: bool
     is_active: bool
+    profile_photo: Optional[str] = None
     created_at: str
 
 class UniRiderItem(BaseModel):

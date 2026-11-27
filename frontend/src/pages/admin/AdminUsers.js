@@ -60,9 +60,9 @@ export function renderAdminUsersPage(subpage = "all") {
       </button>
 
       <!-- 2. Dynamic Total Users Badge (Immediately after Back Button) -->
-      <div id="user-toolbar-total-badge" class="admin-toolbar-total-badge">
-        <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: inline-block; box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);"></span>
-        <span id="user-toolbar-total-label">${
+      <div id="user-toolbar-total-badge" class="admin-toolbar-total-badge" style="background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important;">
+        <span style="width: 7px; height: 7px; border-radius: 50%; background: #0f172a; display: inline-block;"></span>
+        <span id="user-toolbar-total-label" style="color: #0f172a;">${
           subpage === "students"
             ? (t("admin_users_tab_students") || "Students") + ":"
             : subpage === "riders"
@@ -75,8 +75,8 @@ export function renderAdminUsersPage(subpage = "all") {
             ? (t("admin_users_tab_activity") || "Activity") + ":"
             : (t("admin_users_total_count_label") || "Total Users") + ":"
         }</span>
-        <span id="user-toolbar-total-count" style="font-weight: 800; font-size: 0.82rem; font-variant-numeric: tabular-nums;">--</span>
-        <span id="user-toolbar-system-total" style="font-size: 0.74rem; font-weight: 500; opacity: 0.85; margin-left: 0.2rem; display: ${["students", "riders", "administrators", "admins", "suspended", "activity"].includes(subpage) ? "inline" : "none"};"></span>
+        <span id="user-toolbar-total-count" style="font-weight: 800; font-size: 0.82rem; font-variant-numeric: tabular-nums; color: #0f172a;">--</span>
+        <span id="user-toolbar-system-total" style="font-size: 0.74rem; font-weight: 500; opacity: 0.85; margin-left: 0.2rem; color: #0f172a; display: ${["students", "riders", "administrators", "admins", "suspended", "activity"].includes(subpage) ? "inline" : "none"};"></span>
       </div>
 
       <!-- 3. Search Input -->
@@ -178,21 +178,12 @@ export function renderAdminUsersPage(subpage = "all") {
       </table>
     </div>
 
-    <!-- Footer Stats & Security Badge -->
-    <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-muted); padding: 0 0.25rem; flex-wrap: wrap; gap: 0.6rem;">
-      <div id="user-count-footer" style="display: flex; align-items: center; gap: 0.45rem; font-weight: 500;">
+    <!-- Footer Stats & Pagination -->
+    <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #0f172a; padding: 0 0.25rem; flex-wrap: wrap; gap: 0.75rem;">
+      <div id="user-count-footer" style="display: flex; align-items: center; gap: 0.45rem; font-weight: 500; color: #0f172a;">
         <span>Showing records from database</span>
       </div>
-      <div style="display: flex; align-items: center; gap: 0.45rem; color: var(--text-light); font-size: 0.78rem;">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-        </svg>
-        <span id="user-security-badge-label">${
-          subpage === "activity"
-            ? (t("admin_activity_security_badge") || "Enterprise Audit Log: Immutable Event Stream")
-            : (t("admin_users_security_badge") || "Security: Institutional Domain Enforced")
-        }</span>
-      </div>
+      <div id="user-pagination-container" style="display: flex; align-items: center; gap: 0.45rem;"></div>
     </div>
 
     <!-- Modals Containers -->
@@ -207,6 +198,8 @@ let cachedUsers = [];
 let cachedActivities = [];
 let cachedUniversities = [];
 let currentFilter = "all";
+let currentPage = 1;
+const PAGE_SIZE = 10;
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
@@ -228,6 +221,7 @@ export async function initAdminUsersEvents(subpage = "all") {
   const uniFilter = document.getElementById("user-university-filter");
   const refreshBtn = document.getElementById("user-refresh-btn");
   const footer = document.getElementById("user-count-footer");
+  const paginationContainer = document.getElementById("user-pagination-container");
   const refreshSvg = document.getElementById("refresh-icon-svg");
   const backBtn = document.getElementById("user-toolbar-back-btn");
   const totalCountEl = document.getElementById("user-toolbar-total-count");
@@ -447,7 +441,10 @@ export async function initAdminUsersEvents(subpage = "all") {
     }
   }
 
-  function applyFiltersAndRender() {
+  function applyFiltersAndRender(resetPage = true) {
+    if (resetPage) {
+      currentPage = 1;
+    }
     if (currentFilter === "activity") {
       if (!cachedActivities) return;
       let filtered = [...cachedActivities];
@@ -587,6 +584,7 @@ export async function initAdminUsersEvents(subpage = "all") {
         `;
       }
 
+      if (paginationContainer) paginationContainer.innerHTML = "";
       if (footer) {
         const totalSystem = Array.isArray(cachedUsers) ? cachedUsers.length : 0;
         footer.innerHTML = `
@@ -879,6 +877,7 @@ export async function initAdminUsersEvents(subpage = "all") {
           </tr>
         `;
       }
+      if (paginationContainer) paginationContainer.innerHTML = "";
       if (footer) {
         const totalSystem = cachedUsers.length;
         if (currentFilter === "students") {
@@ -919,57 +918,50 @@ export async function initAdminUsersEvents(subpage = "all") {
     const currentUser = getUser();
     const currentUserId = currentUser ? currentUser.id : null;
 
-    tbody.innerHTML = users
+    const totalCount = users.length;
+    const totalPages = Math.ceil(totalCount / PAGE_SIZE) || 1;
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    const startIndex = (currentPage - 1) * PAGE_SIZE;
+    const endIndex = Math.min(startIndex + PAGE_SIZE, totalCount);
+    const paginatedUsers = users.slice(startIndex, endIndex);
+
+    tbody.innerHTML = paginatedUsers
       .map((u) => {
         const isSelf = currentUserId && (u.id === currentUserId || u.email === (currentUser && currentUser.email));
         const isAdminRole = ["admin", "super_admin", "university_admin"].includes(u.role);
 
-        // Avatar role-tinting
-        const avatarBg = isAdminRole
-          ? "rgba(147, 51, 234, 0.12)"
-          : u.is_rider
-          ? "rgba(13, 148, 136, 0.12)"
-          : "rgba(14, 165, 233, 0.12)";
-        const avatarColor = isAdminRole
-          ? "#7e22ce"
-          : u.is_rider
-          ? "#0f766e"
-          : "#0369a1";
-        const avatarBorder = isAdminRole
-          ? "rgba(147, 51, 234, 0.25)"
-          : u.is_rider
-          ? "rgba(13, 148, 136, 0.25)"
-          : "rgba(14, 165, 233, 0.25)";
+        // Avatar monochrome black styling
+        const avatarBg = "#f1f5f9";
+        const avatarColor = "#0f172a";
+        const avatarBorder = "#cbd5e1";
 
         // Role Badge
         const roleLabel = isAdminRole
           ? t("admin_users_badge_admin") || "Admin"
           : t("admin_users_badge_student") || "Student";
-        const roleBadge = isAdminRole
-          ? `<span class="badge" style="background: rgba(147, 51, 234, 0.12); color: #7e22ce; border: 1px solid rgba(147, 51, 234, 0.25); font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px;">${roleLabel}</span>`
-          : `<span class="badge" style="background: rgba(14, 165, 233, 0.12); color: #0284c7; border: 1px solid rgba(14, 165, 233, 0.25); font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px;">${roleLabel}</span>`;
+        const roleBadge = `<span class="badge" style="background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px;">${roleLabel}</span>`;
 
         // Rider Badge
         const riderLabel = t("admin_users_badge_rider") || "Rider";
         const riderBadge = u.is_rider
-          ? `<span class="badge" style="background: rgba(13, 148, 136, 0.12); color: #0d9488; border: 1px solid rgba(13, 148, 136, 0.25); font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.25rem;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="17" r="4"></circle><circle cx="18" cy="17" r="4"></circle><path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path></svg><span>${riderLabel}</span></span>`
-          : `<span style="font-size: 0.8rem; color: var(--text-light);">&mdash;</span>`;
+          ? `<span class="badge" style="background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.25rem;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="17" r="4"></circle><circle cx="18" cy="17" r="4"></circle><path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path></svg><span>${riderLabel}</span></span>`
+          : `<span style="font-size: 0.8rem; color: #0f172a;">&mdash;</span>`;
 
         // Verification Badge
         const verifLabel = u.is_email_verified
           ? t("admin_users_badge_verified") || "Verified"
           : t("admin_users_badge_unverified") || "Unverified";
         const verifyBadge = u.is_email_verified
-          ? `<span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #047857; border: 1px solid rgba(16, 185, 129, 0.25); font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.25rem;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>${verifLabel}</span></span>`
-          : `<span class="badge" style="background: rgba(239, 68, 68, 0.12); color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.25); font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.25rem;"><span>${verifLabel}</span></span>`;
+          ? `<span class="badge" style="background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.25rem;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>${verifLabel}</span></span>`
+          : `<span class="badge" style="background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; font-weight: 700; font-size: 0.7rem; padding: 0.16rem 0.48rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.25rem;"><span>${verifLabel}</span></span>`;
 
         // Status
         const statusLabel = u.is_active
           ? t("admin_users_badge_active") || "Active"
           : t("admin_users_badge_suspended") || "Suspended";
-        const activeBadge = u.is_active
-          ? `<span style="color: #059669; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.35rem;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #059669; display: inline-block;"></span><span>${statusLabel}</span></span>`
-          : `<span style="color: #dc2626; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.35rem;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #dc2626; display: inline-block;"></span><span>${statusLabel}</span></span>`;
+        const activeBadge = `<span style="color: #0f172a; font-weight: 700; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 0.35rem;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #0f172a; display: inline-block;"></span><span>${statusLabel}</span></span>`;
 
         const initial = (u.full_name || "U").charAt(0).toUpperCase();
 
@@ -978,15 +970,12 @@ export async function initAdminUsersEvents(subpage = "all") {
             <!-- User & Identity -->
             <td>
               <div style="display: flex; align-items: center; gap: 0.6rem;">
-                <div style="width: 30px; height: 30px; border-radius: 50%; background: ${avatarBg}; color: ${avatarColor}; border: 1.5px solid ${avatarBorder}; font-weight: 800; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: var(--shadow-xs);">
+                <div style="width: 30px; height: 30px; border-radius: 50%; background: ${avatarBg}; color: ${avatarColor}; border: 1.5px solid ${avatarBorder}; font-weight: 800; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                   ${initial}
                 </div>
                 <div style="min-width: 0;">
-                  <div style="font-weight: 700; color: var(--text-main); font-size: 0.85rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                    ${u.full_name}
-                  </div>
-                  <div style="font-size: 0.72rem; color: var(--text-light); margin-top: 0.1rem; font-family: var(--font-mono, monospace);">
-                    ${u.username ? `@${u.username}` : (u.student_id ? `ID: ${u.student_id}` : "Peer")}
+                  <div style="font-weight: 700; color: #0f172a; font-size: 0.85rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(u.full_name)}">
+                    ${escapeHtml(u.full_name)}
                   </div>
                 </div>
               </div>
@@ -994,13 +983,12 @@ export async function initAdminUsersEvents(subpage = "all") {
 
             <!-- Email Address -->
             <td>
-              <code style="background: var(--bg-subtle); padding: 0.16rem 0.4rem; border-radius: 4px; font-size: 0.75rem; font-family: var(--font-mono, monospace); color: var(--text-muted); border: 1px solid var(--border-subtle); display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;" title="${escapeHtml(u.email)}">${u.email}</code>
+              <code style="background: var(--bg-subtle); padding: 0.16rem 0.4rem; border-radius: 4px; font-size: 0.75rem; font-family: var(--font-mono, monospace); color: #0f172a; font-weight: 600; border: 1px solid var(--border-subtle); display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;" title="${escapeHtml(u.email)}">${escapeHtml(u.email)}</code>
             </td>
 
             <!-- University -->
             <td>
-              <div style="font-weight: 600; color: var(--text-main); font-size: 0.82rem; line-height: 1.25; word-break: break-word;">${u.university_name || "DIU"}</div>
-              <div style="font-size: 0.7rem; color: var(--text-light); margin-top: 0.1rem;">Tenant #${u.university_id || 1}</div>
+              <div style="font-weight: 600; color: #0f172a; font-size: 0.82rem; line-height: 1.25; word-break: break-word;">${escapeHtml(u.university_name || "DIU")}</div>
             </td>
 
             <!-- Role -->
@@ -1155,38 +1143,87 @@ export async function initAdminUsersEvents(subpage = "all") {
       .join("");
 
     if (footer) {
-      const totalSystem = cachedUsers.length;
-      if (currentFilter === "students") {
-        const totalStudents = cachedUsers.filter(
-          (u) =>
-            !["admin", "super_admin", "university_admin"].includes(u.role) &&
-            (u.role === "student" || u.role === "passenger")
-        ).length;
-        footer.innerHTML = `
-          <span>Showing <strong>${users.length}</strong> of <strong>${totalStudents}</strong> registered students &amp; passengers</span>
-          <span style="opacity: 0.75; font-size: 0.75rem; margin-left: 0.35rem;">(${totalSystem} total system accounts)</span>
-        `;
-      } else if (currentFilter === "riders") {
-        const totalRiders = cachedUsers.filter((u) => Boolean(u.is_rider) === true).length;
-        footer.innerHTML = `
-          <span>Showing <strong>${users.length}</strong> of <strong>${totalRiders}</strong> registered riders</span>
-          <span style="opacity: 0.75; font-size: 0.75rem; margin-left: 0.35rem;">(${totalSystem} total system accounts)</span>
-        `;
-      } else if (currentFilter === "administrators" || currentFilter === "admins") {
-        const totalAdmins = cachedUsers.filter((u) => ["admin", "super_admin", "university_admin"].includes(u.role)).length;
-        footer.innerHTML = `
-          <span>Showing <strong>${users.length}</strong> of <strong>${totalAdmins}</strong> registered administrators</span>
-          <span style="opacity: 0.75; font-size: 0.75rem; margin-left: 0.35rem;">(${totalSystem} total system accounts)</span>
-        `;
-      } else if (currentFilter === "suspended") {
-        const totalSuspended = cachedUsers.filter((u) => u.is_active === false).length;
-        footer.innerHTML = `
-          <span>Showing <strong>${users.length}</strong> of <strong>${totalSuspended}</strong> suspended user accounts</span>
-          <span style="opacity: 0.75; font-size: 0.75rem; margin-left: 0.35rem;">(${totalSystem} total system accounts)</span>
-        `;
-      } else {
-        footer.textContent = t("admin_users_showing_records", { count: users.length, total: totalSystem }) || `Showing ${users.length} of ${totalSystem} total registered accounts`;
+      footer.innerHTML = `
+        <div style="font-size: 0.82rem; color: #0f172a; font-weight: 500;">
+          Showing <strong style="color: #0f172a; font-weight: 700;">${startIndex + 1}</strong> to <strong style="color: #0f172a; font-weight: 700;">${endIndex}</strong> of <strong style="color: #0f172a; font-weight: 700;">${totalCount}</strong> user accounts
+        </div>
+      `;
+    }
+
+    if (paginationContainer) {
+      paginationContainer.innerHTML =
+        totalPages > 1
+          ? `
+          <div class="admin-pagination" style="display: flex; align-items: center; gap: 0.35rem;">
+            <button
+              type="button"
+              id="user-page-prev"
+              class="btn btn-outline btn-sm admin-pagination-btn"
+              style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 600; color: #0f172a; border-radius: var(--radius-md); ${
+                currentPage <= 1 ? "opacity: 0.4; cursor: not-allowed;" : "cursor: pointer;"
+              }"
+              ${currentPage <= 1 ? "disabled" : ""}
+            >
+              &laquo; Prev
+            </button>
+            ${Array.from({ length: totalPages }, (_, i) => i + 1)
+              .map(
+                (p) => `
+              <button
+                type="button"
+                class="btn btn-sm admin-user-page-num-btn"
+                data-page="${p}"
+                style="min-width: 32px; height: 32px; padding: 0 0.5rem; font-size: 0.8rem; font-weight: ${
+                  p === currentPage ? "800" : "600"
+                }; border-radius: var(--radius-md); ${
+                  p === currentPage
+                    ? "background: #0f172a; color: #ffffff; border: 1px solid #0f172a; box-shadow: none;"
+                    : "background: var(--bg-card); color: #0f172a; border: 1px solid var(--border-subtle); cursor: pointer;"
+                }"
+              >
+                ${p}
+              </button>
+            `
+              )
+              .join("")}
+            <button
+              type="button"
+              id="user-page-next"
+              class="btn btn-outline btn-sm admin-pagination-btn"
+              style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 600; color: #0f172a; border-radius: var(--radius-md); ${
+                currentPage >= totalPages ? "opacity: 0.4; cursor: not-allowed;" : "cursor: pointer;"
+              }"
+              ${currentPage >= totalPages ? "disabled" : ""}
+            >
+              Next &raquo;
+            </button>
+          </div>
+        `
+          : "";
+
+      const prevBtn = document.getElementById("user-page-prev");
+      const nextBtn = document.getElementById("user-page-next");
+      if (prevBtn && currentPage > 1) {
+        prevBtn.addEventListener("click", () => {
+          currentPage--;
+          renderTableRows(users);
+        });
       }
+      if (nextBtn && currentPage < totalPages) {
+        nextBtn.addEventListener("click", () => {
+          currentPage++;
+          renderTableRows(users);
+        });
+      }
+      document.querySelectorAll(".admin-user-page-num-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const targetPage = parseInt(e.currentTarget.getAttribute("data-page"), 10);
+          if (targetPage && targetPage !== currentPage) {
+            currentPage = targetPage;
+            renderTableRows(users);
+          }
+        });
+      });
     }
 
     // Attach Event Handlers

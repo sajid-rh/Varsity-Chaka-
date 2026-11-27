@@ -550,6 +550,30 @@ export const AuthCard: React.FC<AuthCardProps> = ({
           <BrandLogo size={isAdminLogin ? "lg" : "md"} />
         </div>
 
+        {/* Administrative Portal Badge */}
+        {isAdminLogin && (
+          <div
+            className="admin-portal-badge"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "0.5rem",
+              background: "rgba(2, 132, 199, 0.08)",
+              border: "1px solid rgba(2, 132, 199, 0.2)",
+              borderRadius: "8px",
+              padding: "0.55rem 0.85rem",
+              marginBottom: "1.1rem",
+              color: "#0284c7",
+              fontSize: "0.86rem",
+              fontWeight: 650,
+            }}
+          >
+            <ShieldCheck size={18} />
+            <span>Administrative Portal Access</span>
+          </div>
+        )}
+
         {/* Compact Student Login Role Selection (Placed Below Logo) */}
         {activeTab === "login" && !isAdminLogin && (
           <div className="login-role-selection-section">
@@ -627,10 +651,10 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         {/* ======================================================== */}
         {activeTab === "login" && (
           <form className="clean-auth-form clean-login-form" onSubmit={handleLoginSubmit}>
-            {/* University Email / Username Field */}
+            {/* Username or Email Field */}
             <div className="clean-input-group">
               <label htmlFor="clean-email-input" className="sr-only">
-                University Email / Username
+                Username or Email
               </label>
               <div className="clean-pill-container">
                 <Mail className="clean-leading-icon" size={18} />
@@ -638,7 +662,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
                   id="clean-email-input"
                   type="text"
                   className="clean-pill-input"
-                  placeholder="University Email / Username"
+                  placeholder="Username or Email"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
                   autoComplete="username email"
@@ -709,22 +733,73 @@ export const AuthCard: React.FC<AuthCardProps> = ({
               <span>{isLoading ? "Signing In..." : "Log In"}</span>
             </button>
 
-            {/* Subtle Divider with 'or' */}
-            <div className="clean-divider-box">
-              <div className="clean-divider-line" />
-              <span className="clean-divider-text">or</span>
-              <div className="clean-divider-line" />
-            </div>
+            {isAdminLogin ? (
+              <div style={{ textAlign: "center", marginTop: "1.2rem" }}>
+                <a
+                  href="#/login"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    window.location.hash = "#/login";
+                  }}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.4rem",
+                    fontSize: "0.85rem",
+                    color: "#64748b",
+                    fontWeight: 600,
+                    textDecoration: "none",
+                    cursor: "pointer",
+                  }}
+                >
+                  <ArrowLeft size={15} />
+                  <span>Return to Student Login</span>
+                </a>
+              </div>
+            ) : (
+              <>
+                {/* Subtle Divider with 'or' */}
+                <div className="clean-divider-box">
+                  <div className="clean-divider-line" />
+                  <span className="clean-divider-text">or</span>
+                  <div className="clean-divider-line" />
+                </div>
 
-            {/* Outlined Create New Account Button */}
-            <button
-              type="button"
-              className="clean-outline-account-btn"
-              onClick={() => handleTabSwitch("signup")}
-            >
-              <UserPlus size={18} className="clean-btn-icon" />
-              <span>Create New Account</span>
-            </button>
+                {/* Outlined Create New Account Button */}
+                <button
+                  type="button"
+                  className="clean-outline-account-btn"
+                  onClick={() => handleTabSwitch("signup")}
+                >
+                  <UserPlus size={18} className="clean-btn-icon" />
+                  <span>Create New Account</span>
+                </button>
+
+                {/* Institutional Administrator Login Link */}
+                <div style={{ textAlign: "center", marginTop: "1.2rem" }}>
+                  <a
+                    href="#/admin/login"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      window.location.hash = "#/admin/login";
+                    }}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "0.35rem",
+                      fontSize: "0.82rem",
+                      color: "#94a3b8",
+                      fontWeight: 600,
+                      textDecoration: "none",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <ShieldCheck size={14} />
+                    <span>Institutional Administrator Login &rarr;</span>
+                  </a>
+                </div>
+              </>
+            )}
           </form>
         )}
 

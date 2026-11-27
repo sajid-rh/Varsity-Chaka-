@@ -533,6 +533,7 @@ class UniAdminService:
                 rider_verification_status=u.rider_verification_status or "unverified",
                 student_id_verified=bool(u.student_id_verified),
                 is_active=bool(u.is_active),
+                profile_photo=u.profile_photo,
                 created_at=u.created_at.strftime("%Y-%m-%d %H:%M") if u.created_at else "",
             )
             for u in users
@@ -591,6 +592,7 @@ class UniAdminService:
             rider_verification_status=new_user.rider_verification_status or "unverified",
             student_id_verified=new_user.student_id_verified,
             is_active=new_user.is_active,
+            profile_photo=new_user.profile_photo,
             created_at=new_user.created_at.strftime("%Y-%m-%d %H:%M") if new_user.created_at else "",
         )
 
@@ -625,6 +627,7 @@ class UniAdminService:
             rider_verification_status=user.rider_verification_status or "unverified",
             student_id_verified=user.student_id_verified,
             is_active=user.is_active,
+            profile_photo=user.profile_photo,
             created_at=user.created_at.strftime("%Y-%m-%d %H:%M") if user.created_at else "",
         )
 
@@ -694,7 +697,11 @@ class UniAdminService:
                     rider_rejection_reason=r.rider_rejection_reason,
                     applied_at=r.rider_applied_at.strftime("%Y-%m-%d %H:%M") if r.rider_applied_at else (r.created_at.strftime("%Y-%m-%d") if r.created_at else None),
                     decision_date=r.rider_verified_at.strftime("%Y-%m-%d %H:%M") if r.rider_verified_at else None,
-                    reviewed_by_name=r.rider_verified_by.full_name if r.rider_verified_by else None,
+                    reviewed_by_name=(
+                        r.rider_verified_by.full_name
+                        if r.rider_verified_by
+                        else ((r.university.name + " Administrator") if r.rider_verification_status in ("approved", "rejected") and r.university else ("University Administrator" if r.rider_verification_status in ("approved", "rejected") else None))
+                    ),
                     reviewed_by_email=r.rider_verified_by.email if r.rider_verified_by else None,
                     rating_avg=getattr(r, "rating_avg", 5.0),
                     rating_count=getattr(r, "rating_count", 0),

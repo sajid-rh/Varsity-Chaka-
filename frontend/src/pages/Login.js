@@ -16,8 +16,14 @@ export function renderLoginPage(initialTab = "login") {
 }
 
 export async function initLoginEvents(initialTab = "login") {
-  const hash = window.location.hash;
-  const isAdminLoginRequest = hash.includes("admin=1") || hash.includes("role=admin") || hash.includes("admin/login");
+  const hash = window.location.hash || "";
+  const search = window.location.search || "";
+  const isAdminLoginRequest =
+    hash.includes("admin=1") ||
+    hash.includes("role=admin") ||
+    hash.includes("admin/login") ||
+    search.includes("admin=1") ||
+    search.includes("role=admin");
 
   // If already authenticated:
   if (isAuthenticated()) {

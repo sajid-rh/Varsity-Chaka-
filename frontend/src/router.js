@@ -682,13 +682,6 @@ const routes = {
 
 
   // Admin Portal Routes (Phase 3 Enterprise Architecture - 22 Areas)
-  "admin/login": {
-    title: "Sign In | Varsity Chaka",
-    render: () => {
-      window.location.hash = "#/login?admin=1";
-      return "";
-    },
-  },
   // 1. Dashboard
   admin: {
     title: "Executive Command Center | Varsity Chaka Admin",
