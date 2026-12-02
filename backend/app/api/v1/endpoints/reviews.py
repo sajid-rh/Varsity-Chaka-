@@ -28,45 +28,46 @@ def submit_review(
     if not ride:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ride not found.")
 
-    is_rider = (current_user.id == ride.rider_id)
-    is_passenger = db.scalars(
-        select(RideRequest).where(
-            RideRequest.ride_id == ride.id,
-            RideRequest.passenger_id == current_user.id,
-            RideRequest.status.in_(["accepted", "confirmed", "started", "completed"]),
-        )
-    ).first() is not None
-
-    if not (is_rider or is_passenger):
+    # Enforce strict policy: Only passengers can review riders, and only after payment confirmation from the rider
+    if current_user.id == ride.rider_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="You are not a participant in this ride.",
+            detail="Only passengers can review riders. Riders cannot submit reviews.",
         )
 
     if rev_in.reviewee_id == current_user.id:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You cannot review yourself.")
 
-    if is_rider:
-        # Rider reviewing passenger: reviewee must be an accepted/confirmed/started/completed passenger on this ride
-        valid_passenger = db.scalars(
-            select(RideRequest).where(
-                RideRequest.ride_id == ride.id,
-                RideRequest.passenger_id == rev_in.reviewee_id,
-                RideRequest.status.in_(["accepted", "confirmed", "started", "completed"]),
-            )
-        ).first()
-        if not valid_passenger:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Reviewee was not a confirmed passenger on this ride.",
-            )
-    elif is_passenger:
-        # Passenger reviewing rider: reviewee must be the offering rider
-        if rev_in.reviewee_id != ride.rider_id:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Passenger can only review the rider of this trip.",
-            )
+    if rev_in.reviewee_id != ride.rider_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Passenger can only review the rider of this trip.",
+        )
+
+    passenger_req = db.scalars(
+        select(RideRequest).where(
+            RideRequest.ride_id == ride.id,
+            RideRequest.passenger_id == current_user.id,
+        )
+    ).first()
+
+    if not passenger_req:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not a registered passenger on this ride.",
+        )
+
+    if passenger_req.status != "completed":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Reviews can only be submitted after the trip has been completed.",
+        )
+
+    if passenger_req.payment_status != "paid":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Reviews can only be submitted after payment confirmation from the rider.",
+        )
 
     # Prevent duplicate review for the same ride by the same reviewer
     existing = db.scalars(
@@ -78,7 +79,7 @@ def submit_review(
     ).first()
 
     if existing:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="You have already reviewed this user for this ride.")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="You have already reviewed this rider for this ride.")
 
     review = Review(
         ride_id=rev_in.ride_id,

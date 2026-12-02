@@ -46,6 +46,13 @@ def build_user_response(user: User, message: Optional[str] = None) -> UserRespon
         score += 20
     pct = max(20, min(100, score))
 
+    is_verified_val = bool(
+        getattr(user, "is_email_verified", False) or
+        getattr(user, "student_id_verified", False) or
+        (getattr(user, "is_rider", False) and getattr(user, "rider_verification_status", None) == "approved") or
+        getattr(user, "role", None) in ("admin", "super_admin", "superadmin", "university_admin")
+    )
+
     return UserResponse(
         id=user.id,
         university_id=user.university_id,
@@ -76,9 +83,12 @@ def build_user_response(user: User, message: Optional[str] = None) -> UserRespon
         rider_rejection_reason=getattr(user, "rider_rejection_reason", None),
         rider_applied_at=getattr(user, "rider_applied_at", None),
         rider_verified_at=getattr(user, "rider_verified_at", None),
+        rider_verified_by_id=getattr(user, "rider_verified_by_id", None),
+        rider_verified_by_name=(user.rider_verified_by.full_name if getattr(user, "rider_verified_by", None) else None),
         rating_avg=getattr(user, "rating_avg", 5.0),
         rating_count=getattr(user, "rating_count", 0),
         is_email_verified=user.is_email_verified,
+        is_verified=is_verified_val,
         is_active=user.is_active,
         must_change_password=getattr(user, "must_change_password", False),
         message=message,
@@ -101,7 +111,7 @@ def register(
 ):
     user, _ = UserService.register_user(db, reg_in)
     return RegisterResponse(
-        message="Registration successful! Please verify your university email using the verification code.",
+        message="Registration successful! We have sent a verification link to your university email address. Please click the link to activate your account.",
         user=build_user_response(user),
         dev_verification_code=None,
     )
@@ -111,29 +121,53 @@ def register(
     "/verify-email",
     response_model=UserResponse,
     summary="Verify University Email",
-    description="Verifies the user account using the 6-digit verification code.",
+    description="Verifies the user account using the single-click URL token or 6-digit verification code.",
+    dependencies=[Depends(rate_limit(max_requests=25, window_seconds=60, key_prefix="verify_email"))],
 )
 def verify_email(
     verify_in: VerifyEmailRequest,
     db: Session = Depends(get_db)
 ):
-    user = UserService.verify_email(db, email=verify_in.email, code=verify_in.code)
-    return build_user_response(user)
+    user = UserService.verify_email(
+        db,
+        email=verify_in.email,
+        code=verify_in.code,
+        token=verify_in.token
+    )
+    return build_user_response(user, message="Your email address has been verified successfully. You can now log in.")
+
+
+@router.get(
+    "/verify-email",
+    response_model=UserResponse,
+    summary="Verify University Email via URL Token",
+    description="Validates the token from the Brevo email verification link.",
+    dependencies=[Depends(rate_limit(max_requests=25, window_seconds=60, key_prefix="verify_email_get"))],
+)
+def verify_email_via_link(
+    token: str = Query(..., min_length=16, description="Cryptographic token from verification link"),
+    email: Optional[str] = Query(None, description="Optional university email address"),
+    db: Session = Depends(get_db)
+):
+    user = UserService.verify_email(db, email=email, token=token)
+    return build_user_response(user, message="Your email address has been verified successfully. You can now log in.")
 
 
 @router.post(
     "/resend-verification",
     response_model=MessageResponse,
-    summary="Resend Email Verification Code",
-    description="Generates a new verification code for an unverified account.",
-    dependencies=[Depends(rate_limit(max_requests=10, window_seconds=60, key_prefix="resend"))],
+    summary="Resend Email Verification Link",
+    description="Generates and dispatches a new verification link via Brevo SMTP.",
+    dependencies=[Depends(rate_limit(max_requests=5, window_seconds=60, key_prefix="resend"))],
 )
 def resend_verification(
     resend_in: ResendVerificationRequest,
     db: Session = Depends(get_db)
 ):
     UserService.resend_verification(db, email=resend_in.email)
-    return MessageResponse(message="A new verification code has been issued.")
+    return MessageResponse(
+        message="A new verification email has been dispatched. Please check your university inbox and spam folder."
+    )
 
 
 @router.post(
@@ -151,10 +185,51 @@ def login(
 
     active_mode = None
     if user.role == UserRole.STUDENT:
-        if login_in.role_intent:
-            active_mode = str(login_in.role_intent).lower().strip()
-        else:
-            active_mode = "passenger"
+        if not login_in.role_intent:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Please select Passenger or Rider before logging in.",
+            )
+        active_mode = str(login_in.role_intent).lower().strip()
+        if active_mode not in ("passenger", "rider"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid role selected. Allowed: 'passenger' or 'rider'.",
+            )
+        if active_mode == "rider" and not user.is_rider:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This account is registered as a Passenger. You cannot log in as a Rider. If you want to use the Rider dashboard, please register as a Rider.",
+            )
+        if active_mode == "rider" and (user.rider_verification_status != "approved" or not user.student_id_verified):
+            if user.rider_verification_status == "rejected":
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=user.rider_rejection_reason or "Your Rider verification was rejected by the University Admin / Superadmin.",
+                )
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Your Rider account is pending verification and approval by your University Admin & Superadmin. You will get access once approved.",
+            )
+        if active_mode == "passenger" and not user.is_passenger:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This account is registered as a Rider. You cannot log in as a Passenger. If you want to use the Passenger dashboard, please register as a Passenger.",
+            )
+        if active_mode == "passenger" and not user.student_id_verified and (
+            getattr(user, "student_id_card_url", None)
+            or getattr(user, "nid_card_url", None)
+            or user.rider_verification_status in ("pending", "rejected")
+        ):
+            if user.rider_verification_status == "rejected":
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=user.rider_rejection_reason or "Your Passenger verification was rejected by the University Admin / Superadmin.",
+                )
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Your Passenger account is pending verification and approval by your University Admin & Superadmin. You will get access once approved.",
+            )
 
     extra_claims = {"mode": active_mode} if active_mode else None
     token = create_access_token(subject=user.id, extra_claims=extra_claims)

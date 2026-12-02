@@ -82,13 +82,19 @@ class FareService:
         liters_needed = round(road_km / mileage, 3)
         total_fuel_cost = round(liters_needed * fuel_price, 2)
 
-        # Peer cost share: 50% split with rider + small maintenance fee
-        suggested_contrib = int(round((total_fuel_cost / 2.0) + platform_fee))
-        # Ensure floor of ৳25 and ceiling of ৳250 for realistic campus commutes
-        suggested_contrib = max(25, min(250, suggested_contrib))
+        # Campus ride fare formula: ৳8 per km, fixed to ৳50 minimum when distance * 8 < 50
+        base_fare = 50
+        per_km_rate = 8.0
+        suggested_contrib = int(round(road_km * per_km_rate))
+        # Ensure floor of ৳50 with no upper cap
+        suggested_contrib = max(base_fare, suggested_contrib)
 
-        # Commercial benchmark comparison (commercial CNG/Pathao/Uber motorcycle base ~ ৳18/km)
-        commercial_alt = max(50, int(round(road_km * 18.0)))
+        # System owner receives 5% commission; rider receives the remaining 95%
+        platform_fee = round(suggested_contrib * 0.05, 2)
+        rider_earnings = round(suggested_contrib - platform_fee, 2)
+
+        # Commercial benchmark comparison (commercial bike ~ ৳15/km)
+        commercial_alt = max(60, int(round(road_km * 15.0)))
         student_savings = max(0, commercial_alt - suggested_contrib)
 
         return CostBreakdown(
@@ -99,6 +105,10 @@ class FareService:
             fuel_liters_needed=liters_needed,
             total_fuel_cost_bdt=total_fuel_cost,
             platform_maintenance_fee_bdt=platform_fee,
+            base_fare_bdt=base_fare,
+            per_km_rate_bdt=per_km_rate,
+            platform_fee_percent=5.0,
+            rider_earnings_bdt=rider_earnings,
             suggested_contribution_bdt=suggested_contrib,
             commercial_alternative_bdt=commercial_alt,
             student_savings_bdt=student_savings,

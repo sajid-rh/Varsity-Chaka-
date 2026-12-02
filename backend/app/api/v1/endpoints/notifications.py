@@ -24,7 +24,7 @@ def get_user_notifications(
     notifs = db.scalars(
         select(Notification)
         .where(Notification.user_id == current_user.id)
-        .order_by(desc(Notification.created_at))
+        .order_by(desc(Notification.created_at), desc(Notification.id))
         .limit(50)
     ).all()
     return notifs

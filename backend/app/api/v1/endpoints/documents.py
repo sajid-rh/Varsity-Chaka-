@@ -1,12 +1,16 @@
 import logging
+from typing import Optional
 from mimetypes import guess_type
 from pathlib import Path
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import FileResponse
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import security
+from app.core.security import decode_access_token
+from app.services.user_service import UserService
 from app.core.storage import (
     ALLOWED_EXTENSIONS,
     VALID_CATEGORIES,
@@ -22,6 +26,64 @@ logger = logging.getLogger("varsity_chaka.documents")
 router = APIRouter()
 
 
+def get_document_viewer_user(
+    token: Optional[str] = Query(None, description="Optional bearer token for media/iframe streaming"),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
+    db: Session = Depends(get_db),
+) -> User:
+    """
+    Authenticates document viewers via Authorization Bearer header OR ?token= query parameter.
+    Enables secure streaming to browser <img>, <object>, and <iframe> elements without
+    exposing private verification documents publicly.
+    """
+    auth_token = None
+    if credentials and credentials.credentials:
+        auth_token = credentials.credentials
+    elif token and token.strip():
+        auth_token = token.strip()
+
+    if not auth_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication token is missing. Please log in.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    payload = decode_access_token(auth_token)
+    if not payload:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication token is invalid or has expired.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user_id = payload.get("sub")
+    if not user_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token payload is missing subject identifier.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    try:
+        user_id_int = int(user_id)
+    except (ValueError, TypeError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid subject format in token.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user = UserService.get_by_id(db, user_id_int)
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="The user associated with this token is invalid or inactive.",
+        )
+
+    return user
+
+
 @router.get(
     "/{category}/{filename}",
     summary="Secure Document Streaming",
@@ -30,7 +92,7 @@ router = APIRouter()
 def stream_document(
     category: str,
     filename: str,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_document_viewer_user),
     db: Session = Depends(get_db),
 ):
     """
