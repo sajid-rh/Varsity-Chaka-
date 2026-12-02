@@ -14,73 +14,73 @@ export function renderStudentVerificationPage() {
   const isRiderApproved = user.is_rider && user.rider_verification_status === "approved";
 
   return `
-    <div class="passenger-verification-page" style="padding: 1.5rem 0 3rem;">
-      <div class="container" style="max-width: 960px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div class="passenger-verification-page" style="padding: 0.5rem 0 2.5rem; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+      <div style="max-width: 1080px; margin: 0 auto;">
+        <!-- Compact Left-Aligned Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem;">
-                🎓 Academic Identity Vetting
-              </span>
-              <span class="badge" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; font-weight: 700; font-size: 0.75rem;">
-                Daffodil International University
-              </span>
-            </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
-              ${t("nav_student_verification") || "Student Verification"}
+            <h1 style="font-size: 24px; font-weight: 700; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.2;">
+              ${t("nav_student_verification") || "Student Verification Status"}
             </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
-              Your verified university student status, institutional email vetting, and Rider eligibility.
+            <p style="font-size: 14px; color: var(--text-muted); margin: 0;">
+              Your verified university student credentials, institutional email vetting, and Rider eligibility.
             </p>
           </div>
-          <a href="#/profile" class="btn btn-outline btn-sm">Edit Profile</a>
+          <a href="#/profile" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); text-decoration: none; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='#FFFFFF'">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Edit Profile
+          </a>
         </div>
 
         <!-- Verification Status Cards Grid -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
           
           <!-- Student Commuter Status -->
-          <div class="card" style="padding: 1.5rem; border: 1px solid var(--border-subtle); border-top: 4px solid #10b981;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-              <div style="font-size: 1.75rem;">🎒</div>
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700;">
-                ✓ Active Student
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-top: 3px solid #16A36A; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(22, 163, 106, 0.1); color: #16A36A; display: flex; align-items: center; justify-content: center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </div>
+              <span style="display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: rgba(22, 163, 106, 0.1); color: #16A36A;">
+                Active Student
               </span>
             </div>
-            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">
+            <h3 style="font-size: 16px; font-weight: 600; margin: 0 0 6px; color: var(--text-main);">
               Passenger Verification
             </h3>
-            <p style="font-size: 0.82rem; color: var(--text-light); line-height: 1.4; margin-bottom: 1rem;">
-              Verified via institutional domain (<code>${user.email || 'student@diu.edu.bd'}</code>). Eligible to book campus rides along all corridors.
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.45; margin: 0 0 14px;">
+              Verified via institutional domain (<code style="font-size: 12px; background: #F1F5F9; padding: 2px 6px; border-radius: 4px; color: var(--text-main);">${user.email || 'student@diu.edu.bd'}</code>). Eligible to book campus rides along all corridors.
             </p>
-            <div style="font-size: 0.8rem; color: var(--text-muted); padding-top: 0.75rem; border-top: 1px solid var(--border-subtle);">
-              Student ID: <strong>${user.student_id || '211-15-XXXX'}</strong>
+            <div style="font-size: 12px; color: var(--text-muted); padding-top: 10px; border-top: 1px solid var(--border-subtle);">
+              Student ID: <strong style="color: var(--text-main);">${user.student_id || '211-15-XXXX'}</strong>
             </div>
           </div>
 
           <!-- Rider Captain Status -->
-          <div class="card" style="padding: 1.5rem; border: 1px solid var(--border-subtle); border-top: 4px solid ${isRiderApproved ? '#10b981' : '#f59e0b'};">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-              <div style="font-size: 1.75rem;">🏍️</div>
-              <span class="badge" style="background: ${isRiderApproved ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)'}; color: ${isRiderApproved ? '#10b981' : '#f59e0b'}; font-weight: 700;">
-                ${isRiderApproved ? '✓ Verified Captain' : (user.rider_verification_status === 'pending' ? '⏳ Under Review' : 'Not Registered')}
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-top: 3px solid ${isRiderApproved ? '#16A36A' : '#F59E0B'}; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <div style="width: 32px; height: 32px; border-radius: 8px; background: ${isRiderApproved ? 'rgba(22, 163, 106, 0.1)' : 'rgba(245, 158, 11, 0.1)'}; color: ${isRiderApproved ? '#16A36A' : '#F59E0B'}; display: flex; align-items: center; justify-content: center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>
+              </div>
+              <span style="display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: ${isRiderApproved ? 'rgba(22, 163, 106, 0.1)' : 'rgba(245, 158, 11, 0.1)'}; color: ${isRiderApproved ? '#16A36A' : '#F59E0B'};">
+                ${isRiderApproved ? 'Verified Captain' : (user.rider_verification_status === 'pending' ? 'Under Review' : 'Not Registered')}
               </span>
             </div>
-            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">
+            <h3 style="font-size: 16px; font-weight: 600; margin: 0 0 6px; color: var(--text-main);">
               Rider Captain Eligibility
             </h3>
-            <p style="font-size: 0.82rem; color: var(--text-light); line-height: 1.4; margin-bottom: 1rem;">
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.45; margin: 0 0 14px;">
               ${isRiderApproved
-      ? 'Your BRTA driving license and motorcycle papers are vetted. You can switch to Rider Mode anytime.'
-      : 'Offer rides on campus by submitting your valid BRTA driving license and bike registration.'}
+                ? 'Your BRTA driving license and motorcycle papers are vetted. You can switch to Rider Mode anytime.'
+                : 'Offer rides on campus by submitting your valid BRTA driving license and bike registration.'}
             </p>
-            <div style="padding-top: 0.75rem; border-top: 1px solid var(--border-subtle);">
+            <div style="padding-top: 10px; border-top: 1px solid var(--border-subtle);">
               ${isRiderApproved ? `
-                <button class="btn btn-primary btn-sm switch-to-rider-shortcut" style="width: 100%;">
+                <button class="switch-to-rider-shortcut" style="width: 100%; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; background: #55B4F0; color: #FFFFFF; border: none; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='#339FE5'" onmouseout="this.style.background='#55B4F0'">
                   Switch to Rider Mode
                 </button>
               ` : `
-                <a href="#/become-a-rider" class="btn btn-outline btn-sm" style="display: block; text-align: center;">
+                <a href="#/become-a-rider" style="display: block; text-align: center; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); text-decoration: none; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='#FFFFFF'">
                   Become a Verified Rider
                 </a>
               `}
@@ -90,31 +90,37 @@ export function renderStudentVerificationPage() {
         </div>
 
         <!-- Verification Details & Requirements -->
-        <div class="card" style="padding: 1.75rem; border: 1px solid var(--border-subtle);">
-          <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">University Verification Checklist</h3>
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+          <h2 style="font-size: 16px; font-weight: 600; margin: 0 0 14px; color: var(--text-main);">University Verification Checklist</h2>
           
-          <div style="display: flex; flex-direction: column; gap: 0.85rem;">
-            <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--bg-surface); border-radius: var(--radius-md);">
-              <span style="color: #10b981; font-size: 1.25rem;">✓</span>
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg-subtle); border-radius: 8px; border: 1px solid var(--border-subtle);">
+              <div style="width: 24px; height: 24px; border-radius: 6px; background: rgba(22, 163, 106, 0.1); color: #16A36A; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
               <div>
-                <strong style="font-size: 0.88rem; color: var(--text-main);">Institutional Email Verified</strong>
-                <div style="font-size: 0.8rem; color: var(--text-light);">${user.email || 'student@diu.edu.bd'} confirmed active</div>
+                <div style="font-size: 13px; font-weight: 600; color: var(--text-main);">Institutional Email Verified</div>
+                <div style="font-size: 12px; color: var(--text-muted);">${user.email || 'student@diu.edu.bd'} confirmed active</div>
               </div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--bg-surface); border-radius: var(--radius-md);">
-              <span style="color: #10b981; font-size: 1.25rem;">✓</span>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg-subtle); border-radius: 8px; border: 1px solid var(--border-subtle);">
+              <div style="width: 24px; height: 24px; border-radius: 6px; background: rgba(22, 163, 106, 0.1); color: #16A36A; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
               <div>
-                <strong style="font-size: 0.88rem; color: var(--text-main);">University Enrollment Standing</strong>
-                <div style="font-size: 0.8rem; color: var(--text-light);">Undergraduate / Graduate Student at DIU Ashulia Smart City</div>
+                <div style="font-size: 13px; font-weight: 600; color: var(--text-main);">University Enrollment Standing</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Undergraduate / Graduate Student at DIU Ashulia Smart City</div>
               </div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--bg-surface); border-radius: var(--radius-md);">
-              <span style="color: #10b981; font-size: 1.25rem;">✓</span>
+            <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg-subtle); border-radius: 8px; border: 1px solid var(--border-subtle);">
+              <div style="width: 24px; height: 24px; border-radius: 6px; background: rgba(22, 163, 106, 0.1); color: #16A36A; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
               <div>
-                <strong style="font-size: 0.88rem; color: var(--text-main);">Safety Charter Acknowledgment</strong>
-                <div style="font-size: 0.8rem; color: var(--text-light);">Agreed to 1:1 safety rules and mandatory helmet compliance</div>
+                <div style="font-size: 13px; font-weight: 600; color: var(--text-main);">Safety Charter Acknowledgment</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Agreed to 1:1 safety rules and mandatory helmet compliance</div>
               </div>
             </div>
           </div>
@@ -128,7 +134,6 @@ export function renderStudentVerificationPage() {
 export function initStudentVerificationEvents() {
   document.querySelectorAll(".switch-to-rider-shortcut").forEach(btn => {
     btn.addEventListener("click", () => {
-      // Trigger mode switch via existing custom event
       import("../../utils/auth.js").then(({ setAppMode }) => {
         setAppMode("rider");
         window.dispatchEvent(new CustomEvent("appModeChanged", { detail: { mode: "rider" } }));
@@ -146,32 +151,29 @@ export function renderMessagesSupportPage() {
   }
 
   return `
-    <div class="passenger-messages-page" style="padding: 1.5rem 0 3rem;">
-      <div class="container" style="max-width: 1040px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div class="passenger-messages-page" style="padding: 0.5rem 0 2.5rem; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+      <div style="max-width: 1080px; margin: 0 auto;">
+        <!-- Compact Left-Aligned Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem;">
-                💬 Student Commuter Helpdesk
-              </span>
-              <span class="badge" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; font-weight: 700; font-size: 0.75rem;">
-                Inquiries & Dispatch
-              </span>
-            </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
-              ${t("nav_messages_support") || "Messages & Support"}
+            <h1 style="font-size: 24px; font-weight: 700; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.2;">
+              ${t("nav_messages_support") || "Messages & Support Desk"}
             </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
+            <p style="font-size: 14px; color: var(--text-muted); margin: 0;">
               Communicate with university support admins, view inquiry responses, and send messages.
             </p>
           </div>
-          <a href="#/contact-support" class="btn btn-primary btn-sm">➕ New Inquiry</a>
+          <a href="#/contact-support" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; background: #55B4F0; color: #FFFFFF; text-decoration: none; transition: background 0.15s ease;" onmouseover="this.style.background='#339FE5'" onmouseout="this.style.background='#55B4F0'">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+            New Inquiry
+          </a>
         </div>
 
         <!-- Inquiries / Messages Container -->
         <div id="messages-list-container">
-          <div class="card" style="padding: 2.5rem; text-align: center; color: var(--text-light);">
-            Loading your support tickets and messages...
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 2.5rem; text-align: center; color: var(--text-muted);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.75" style="margin-bottom: 8px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <p style="font-size: 14px; margin: 0;">Loading your support tickets and messages...</p>
           </div>
         </div>
 
@@ -191,59 +193,61 @@ export async function initMessagesSupportEvents() {
 
     if (!tickets || tickets.length === 0) {
       container.innerHTML = `
-        <div class="card text-center" style="padding: 3rem 1.5rem; border: 1px dashed var(--border-subtle);">
-          <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">💬</div>
-          <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--text-main);">No Support Tickets Yet</h3>
-          <p style="color: var(--text-light); font-size: 0.88rem; max-width: 440px; margin: 0 auto 1.25rem; line-height: 1.5;">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 2.5rem 1.5rem; text-align: center;">
+          <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(85, 180, 240, 0.1); color: #55B4F0; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h3 style="font-size: 15px; font-weight: 600; margin: 0 0 6px; color: var(--text-main);">No Support Tickets Yet</h3>
+          <p style="color: var(--text-muted); font-size: 13px; max-width: 420px; margin: 0 auto 16px; line-height: 1.5;">
             Have a question about campus corridors, lost a personal item, or need help with a ride? Submit an inquiry and our campus desk will assist you.
           </p>
-          <a href="#/contact-support" class="btn btn-primary btn-sm">➕ Submit New Inquiry</a>
+          <a href="#/contact-support" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: #55B4F0; color: #FFFFFF; font-size: 13px; font-weight: 600; border-radius: 9px; text-decoration: none;">Submit New Inquiry</a>
         </div>
       `;
       return;
     }
 
     container.innerHTML = `
-      <div style="display: flex; flex-direction: column; gap: 1rem;">
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
         ${tickets.map(t => {
-      const dateStr = t.created_at ? new Date(t.created_at).toLocaleDateString() : "Recent";
-      const isResolved = t.status === "resolved";
-      const statusBadge = isResolved
-        ? `<span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700;">✓ Resolved</span>`
-        : `<span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; font-weight: 700;">⏳ ${t.status.toUpperCase()}</span>`;
+          const dateStr = t.created_at ? new Date(t.created_at).toLocaleDateString() : "Recent";
+          const isResolved = t.status === "resolved";
+          const statusBadge = isResolved
+            ? `<span style="display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: #16A34A;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Resolved</span>`
+            : `<span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #D97706;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #D97706;"></span>${t.status.toUpperCase()}</span>`;
 
-      return `
-            <div class="card" style="padding: 1.5rem; border: 1px solid var(--border-subtle); border-left: 4px solid ${isResolved ? '#10b981' : '#f59e0b'};">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+          return `
+            <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-left: 3px solid ${isResolved ? '#16A34A' : '#D97706'}; border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 6px;">
                 <div>
-                  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 4px;">
                     ${statusBadge}
-                    <span class="badge" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6; font-size: 0.75rem;">${t.category}</span>
+                    <span class="meta-tag">${t.category}</span>
                   </div>
-                  <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin: 0;">${t.subject}</h3>
+                  <h3 style="font-size: 15px; font-weight: 600; color: var(--text-main); margin: 0;">${t.subject}</h3>
                 </div>
-                <span style="font-size: 0.8rem; color: var(--text-muted);">${dateStr}</span>
+                <span style="font-size: 12px; color: #94A3B8;">${dateStr}</span>
               </div>
-              <p style="font-size: 0.88rem; color: var(--text-light); line-height: 1.45; margin: 0 0 0.75rem;">
+              <p style="font-size: 13px; color: var(--text-muted); line-height: 1.45; margin: 0 0 10px;">
                 ${t.description}
               </p>
               ${t.admin_response ? `
-                <div style="background: var(--bg-surface); padding: 0.75rem 1rem; border-radius: var(--radius-md); border-left: 3px solid var(--primary); margin-bottom: 0.5rem;">
-                  <strong style="font-size: 0.8rem; color: var(--primary); display: block; margin-bottom: 0.2rem;">🏛️ Campus Desk Response:</strong>
-                  <p style="font-size: 0.84rem; color: var(--text-main); margin: 0; line-height: 1.4;">${t.admin_response}</p>
+                <div style="background: var(--bg-subtle); padding: 10px 14px; border-radius: 8px; border-left: 3px solid #55B4F0; margin-bottom: 8px;">
+                  <strong style="font-size: 12px; color: #0284c7; display: block; margin-bottom: 2px;">Campus Desk Response:</strong>
+                  <p style="font-size: 13px; color: var(--text-main); margin: 0; line-height: 1.4;">${t.admin_response}</p>
                 </div>
               ` : ''}
-              <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">
+              <div style="font-size: 12px; color: #94A3B8; font-weight: 500;">
                 Ticket #${t.ticket_number}
               </div>
             </div>
           `;
-    }).join("")}
+        }).join("")}
       </div>
     `;
   } catch (err) {
     container.innerHTML = `
-      <div class="card text-center" style="padding: 2rem; color: var(--danger);">
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 2rem; text-align: center; color: #EF4444; font-size: 14px;">
         Error loading support messages. Please refresh or try again later.
       </div>
     `;
@@ -259,8 +263,8 @@ const FAQS = [
     a: "When you search for a ride on the 'Find a Ride' page, our smart corridor matching engine compares your departure point (e.g. Mirpur 10, Dhanmondi, Uttara) with verified university riders heading toward campus at the same time."
   },
   {
-    q: "How does the fuel cost-sharing contribution work?",
-    a: "Varsity Chaka is strictly non-profit. The fuel contribution (typically ৳50-৳70) is calculated based on the actual distance and motorcycle fuel consumption, allowing students to split everyday fuel costs without commercial markups."
+    q: "How does the fuel fare-sharing contribution work?",
+    a: "Varsity Chaka is strictly non-profit. The fuel contribution (typically ৳50-৳70) is calculated based on the actual distance and motorcycle fuel consumption, allowing students to split everyday fuel fares without commercial markups."
   },
   {
     q: "Are helmets mandatory for passengers?",
@@ -278,42 +282,33 @@ const FAQS = [
 
 export function renderHelpFaqsPage() {
   return `
-    <div class="passenger-faqs-page" style="padding: 1.5rem 0 3rem;">
-      <div class="container" style="max-width: 960px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-          <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem;">
-                📚 Knowledge Base & FAQs
-              </span>
-              <span class="badge" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; font-weight: 700; font-size: 0.75rem;">
-                Campus Commuter Guide
-              </span>
-            </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
-              ${t("nav_help_faqs") || "Help & FAQs"}
-            </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
-              Frequently asked questions about campus rides, cost-sharing, safety rules, and booking procedures.
-            </p>
-          </div>
-          <a href="#/contact-support" class="btn btn-primary btn-sm">Contact Support</a>
+    <div class="passenger-faqs-page" style="padding: 0.5rem 0 2.5rem; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+      <div style="max-width: 960px; margin: 0 auto;">
+        <!-- Compact Left-Aligned Header (No Contact Support button) -->
+        <div style="margin-bottom: 1.75rem;">
+          <h1 style="font-size: 24px; font-weight: 700; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.2;">
+            ${t("nav_help_faqs") || "Help & Frequently Asked Questions"}
+          </h1>
+          <p style="font-size: 14px; color: var(--text-muted); margin: 0;">
+            Frequently asked questions about campus rides, fare-sharing, safety rules, and booking procedures.
+          </p>
         </div>
 
         <!-- Search Bar -->
-        <div class="card" style="padding: 0.75rem 1.25rem; margin-bottom: 1.5rem; border: 1px solid var(--border-subtle);">
-          <input type="text" id="faq-search-input" placeholder="🔍 Search FAQs (e.g. helmet, cost, cancellation)..." style="width: 100%; border: none; outline: none; background: transparent; color: var(--text-main); font-size: 0.9rem;">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px 14px; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+          <input type="text" id="faq-search-input" placeholder="Search FAQs (e.g. helmet, fare, cancellation)..." style="width: 100%; border: none; outline: none; background: transparent; color: var(--text-main); font-size: 13px; font-family: inherit;">
         </div>
 
         <!-- Accordions -->
-        <div id="faq-accordion-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div id="faq-accordion-list" style="display: flex; flex-direction: column; gap: 0.65rem;">
           ${FAQS.map((faq, idx) => `
-            <div class="card faq-item" style="padding: 1.25rem 1.5rem; border: 1px solid var(--border-subtle); cursor: pointer;">
-              <div class="faq-question" style="display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--text-main); font-size: 0.95rem;">
+            <div class="faq-item" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px 18px; cursor: pointer; transition: border-color 0.15s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.02);" onmouseover="this.style.borderColor='#CBD5E1'" onmouseout="this.style.borderColor='#E2EAF2'">
+              <div class="faq-question" style="display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: var(--text-main); font-size: 14px;">
                 <span>${faq.q}</span>
-                <span class="faq-toggle-icon" style="font-size: 1.1rem; color: var(--primary);">+</span>
+                <span class="faq-toggle-icon" style="font-size: 16px; font-weight: 700; color: #55B4F0; line-height: 1;">+</span>
               </div>
-              <div class="faq-answer" style="display: none; padding-top: 0.85rem; font-size: 0.88rem; color: var(--text-light); line-height: 1.5; border-top: 1px solid var(--border-subtle); margin-top: 0.75rem;">
+              <div class="faq-answer" style="display: none; padding-top: 10px; font-size: 13px; color: var(--text-muted); line-height: 1.5; border-top: 1px solid var(--border-subtle); margin-top: 10px;">
                 ${faq.a}
               </div>
             </div>
@@ -357,58 +352,55 @@ export function renderContactSupportPage() {
   }
 
   return `
-    <div class="passenger-contact-page" style="padding: 1.5rem 0 3rem;">
-      <div class="container" style="max-width: 900px;">
-        <div class="card" style="padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div class="passenger-contact-page" style="padding: 0.5rem 0 2.5rem; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+      <div style="max-width: 900px; margin: 0 auto;">
+        <!-- Compact Left-Aligned Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;">
           <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.75rem;">
-                🎧 Campus Support Desk
-              </span>
-              <span class="badge" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; font-weight: 700; font-size: 0.75rem;">
-                Fast Resolution
-              </span>
-            </div>
-            <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
-              ${t("nav_contact_support") || "Contact Support"}
+            <h1 style="font-size: 24px; font-weight: 700; color: var(--text-main); margin: 0 0 0.35rem; line-height: 1.2;">
+              ${t("nav_contact_support") || "Contact Campus Support"}
             </h1>
-            <p style="color: var(--text-light); font-size: 0.9rem; margin: 0;">
+            <p style="font-size: 14px; color: var(--text-muted); margin: 0;">
               Need help with a ride, lost an item, or have questions for campus mobility administrators?
             </p>
           </div>
-          <a href="#/help-faqs" class="btn btn-outline btn-sm">Browse FAQs</a>
+          <a href="#/help-faqs" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); text-decoration: none; transition: background 0.15s ease;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='#FFFFFF'">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+            Browse FAQs
+          </a>
         </div>
 
-        <div id="support-alert" style="display: none; padding: 0.85rem 1.25rem; border-radius: var(--radius-md); margin-bottom: 1.25rem; font-size: 0.9rem;"></div>
+        <div id="support-alert" style="display: none; padding: 10px 16px; border-radius: 8px; margin-bottom: 1.25rem; font-size: 13px; font-weight: 500;"></div>
 
         <!-- Contact Support Form -->
-        <div class="card" style="padding: 2rem; border: 1px solid var(--border-subtle);">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
           <form id="contact-support-form">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem;">
               <div>
-                <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">Inquiry Topic *</label>
-                <select id="support-topic" class="form-input" style="width: 100%; padding: 0.65rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);" required>
-                  <option value="ride_issue">🏍️ Ride / Booking Assistance</option>
-                  <option value="lost_found">🎒 Lost & Found on Campus</option>
-                  <option value="fuel_split">⛽ Fuel Contribution Clarification</option>
-                  <option value="account_verification">🎓 Student Identity / Email Verification</option>
-                  <option value="technical_bug">💻 App Bug / Technical Issue</option>
-                  <option value="general">📌 General Campus Inquiry</option>
+                <label style="font-size: 13px; font-weight: 600; color: var(--text-main); display: block; margin-bottom: 6px;">Inquiry Topic *</label>
+                <select id="support-topic" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-size: 13px; outline: none; box-sizing: border-box;" required>
+                  <option value="ride_issue">Ride / Booking Assistance</option>
+                  <option value="lost_found">Lost & Found on Campus</option>
+                  <option value="fuel_split">Fuel Contribution Clarification</option>
+                  <option value="account_verification">Student Identity / Email Verification</option>
+                  <option value="technical_bug">App Bug / Technical Issue</option>
+                  <option value="general">General Campus Inquiry</option>
                 </select>
               </div>
 
               <div>
-                <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">Subject *</label>
-                <input type="text" id="support-subject" class="form-input" placeholder="e.g. Left water bottle on motorcycle" style="width: 100%; padding: 0.65rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);" required>
+                <label style="font-size: 13px; font-weight: 600; color: var(--text-main); display: block; margin-bottom: 6px;">Subject *</label>
+                <input type="text" id="support-subject" placeholder="e.g. Left water bottle on motorcycle" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-size: 13px; outline: none; box-sizing: border-box;" required>
               </div>
             </div>
 
-            <div style="margin-bottom: 1.25rem;">
-              <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-main); display: block; margin-bottom: 0.35rem;">Message / Details *</label>
-              <textarea id="support-message" rows="4" class="form-input" placeholder="Please provide details so our team can assist you promptly." style="width: 100%; padding: 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main);" required></textarea>
+            <div style="margin-bottom: 1.5rem;">
+              <label style="font-size: 13px; font-weight: 600; color: var(--text-main); display: block; margin-bottom: 6px;">Message / Details *</label>
+              <textarea id="support-message" rows="4" placeholder="Please provide details so our team can assist you promptly." style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-size: 13px; outline: none; font-family: inherit; resize: vertical; box-sizing: border-box;" required></textarea>
             </div>
 
-            <button type="submit" class="btn btn-primary" style="padding: 0.75rem 2rem; font-weight: 700;">
+            <button type="submit" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; font-size: 14px; font-weight: 600; border-radius: 9px; background: #55B4F0; color: #FFFFFF; border: none; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='#339FE5'" onmouseout="this.style.background='#55B4F0'">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
               Send Inquiry to Campus Desk
             </button>
           </form>
@@ -427,8 +419,8 @@ export function initContactSupportEvents() {
   const showAlert = (msg, isErr = false) => {
     if (!alertEl) return;
     alertEl.style.display = "block";
-    alertEl.style.background = isErr ? "rgba(239, 68, 68, 0.15)" : "rgba(16, 185, 129, 0.15)";
-    alertEl.style.color = isErr ? "#ef4444" : "#10b981";
+    alertEl.style.background = isErr ? "rgba(239, 68, 68, 0.1)" : "rgba(22, 163, 106, 0.1)";
+    alertEl.style.color = isErr ? "#EF4444" : "#16A36A";
     alertEl.textContent = msg;
     window.scrollTo({ top: 100, behavior: "smooth" });
   };
