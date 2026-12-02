@@ -11,6 +11,8 @@
     "preview": "npm --prefix frontend run preview",
     "test:backend": "powershell -Command \"Set-Location backend; .\\venv\\Scripts\\python.exe -m pytest tests -v\"",
     "dev": "npm run start:frontend"
+  },
+  "dependencies": {
+    "@lottiefiles/dotlottie-react": "^0.22.3"
   }
 }
-

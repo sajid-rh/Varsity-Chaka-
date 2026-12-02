@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mapbox Directions Test</title>
+  <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.29.0/mapbox-gl.css" rel="stylesheet">
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.29.0/mapbox-gl.js"></script>
+  <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-directions/v4.3.2/mapbox-gl-directions.js"></script>
+  <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-directions/v4.3.2/mapbox-gl-directions.css" type="text/css">
+  <style>
+    body { margin: 0; padding: 0; }
+    #map { position: absolute; top: 0; bottom: 0; width: 100%; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    const TOKEN = 'pk.eyJ1Ijoic2FqaWRyYWhhbWFuNzIyIiwiYSI6ImNtd3V0b2U2bzAyZm0yenNkNXlyeWNlY3gifQ.jF4nUrDGVt612aq_e3ocKw';
+
+    const map = new mapboxgl.Map({
+      accessToken: TOKEN,
+      container: 'map',
+      style: 'mapbox://styles/mapbox/streets-v12',
+      center: [90.32, 23.88],
+      zoom: 12
+    });
+
+    map.addControl(new MapboxDirections({ accessToken: TOKEN }), 'top-left');
+  </script>
+</body>
+</html>
