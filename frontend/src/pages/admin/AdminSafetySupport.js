@@ -1,6 +1,7 @@
 import { renderAdminLayout, initAdminLayoutEvents } from "../../components/AdminLayout.js";
 import { showAdminToast } from "../../utils/adminToast.js";
 import { fetchWithAuth } from "../../utils/auth.js";
+import { modernPrompt } from "../../utils/modalDialog.js";
 import {
   renderPageHeader,
   renderFilterBar,
@@ -276,7 +277,7 @@ export async function initAdminSafetyEvents() {
     container.querySelectorAll(".resolve-incident-btn").forEach(btn => {
       btn.addEventListener("click", async () => {
         const incId = btn.getAttribute("data-id");
-        const resolution = prompt("Enter resolution notes for this incident:", "Investigated and verified safe by campus safety desk.");
+        const resolution = await modernPrompt("Enter resolution notes for this incident:", "Investigated and verified safe by campus safety desk.", "Resolve Incident");
         if (resolution === null) return;
 
         btn.disabled = true;

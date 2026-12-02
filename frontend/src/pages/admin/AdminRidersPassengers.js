@@ -124,7 +124,7 @@ export function renderAdminPassengersPage(subpage = "all") {
 
   const headerHtml = renderPageHeader({
     title,
-    subtitle: "Manage student commuter accounts, cost-sharing authorizations, and campus activity.",
+    subtitle: "Manage student commuter accounts, fare-sharing authorizations, and campus activity.",
     breadcrumbs: [
       { label: "Passengers", href: "#/admin/passengers" },
       { label: title },

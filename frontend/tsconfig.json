@@ -11,6 +11,10 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
+    "paths": {
+      "@/*": ["./src/*"],
+      "cn": ["./src/lib/cn.ts"]
+    },
     "strict": false,
     "noUnusedLocals": false,
     "noUnusedParameters": false,

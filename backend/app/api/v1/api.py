@@ -17,12 +17,15 @@ from app.api.v1.endpoints import (
     contact,
     support,
     platform,
+    payments,
+    messages,
 )
 
 api_router = APIRouter()
 
 api_router.include_router(health.router, tags=["Health"])
 api_router.include_router(platform.router, prefix="/platform", tags=["Platform & Branding"])
+api_router.include_router(payments.router, prefix="/payments", tags=["Payments & Fuel Gateway"])
 api_router.include_router(universities.router, prefix="/universities", tags=["Universities"])
 api_router.include_router(auth.router, prefix="/auth", tags=["Authentication"])
 api_router.include_router(admin.router, prefix="/admin", tags=["Admin Portal"])
@@ -38,6 +41,7 @@ api_router.include_router(reviews.router, prefix="/reviews", tags=["Reviews & Ra
 api_router.include_router(documents.router, prefix="/documents", tags=["Documents"])
 api_router.include_router(contact.router, prefix="/contact", tags=["Contact & Inquiries"])
 api_router.include_router(support.router, prefix="/support", tags=["Support & Helpdesk"])
+api_router.include_router(messages.router, prefix="/messages", tags=["Direct Messages"])
 
 
 

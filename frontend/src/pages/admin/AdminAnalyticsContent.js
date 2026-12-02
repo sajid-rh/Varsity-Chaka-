@@ -42,7 +42,7 @@ export function renderAdminAnalyticsPage(subpage = "overview") {
           <option value="rides">Rides Ledger CSV</option>
           <option value="users">Users Directory CSV</option>
           <option value="universities">Universities Adoption CSV</option>
-          <option value="finance">Fuel Cost-Sharing CSV</option>
+          <option value="finance">Fuel Fare-Sharing CSV</option>
         </select>
         <button id="export-report-btn" class="btn btn-outline btn-sm" style="display:flex; align-items:center; gap:0.4rem;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -119,7 +119,7 @@ export function renderAdminAnalyticsPage(subpage = "overview") {
           <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">High corridor reliability</div>
         </div>
         <div class="card" style="padding: 1.25rem;">
-          <div style="font-size: 0.8rem; color: var(--text-muted);">Total Fuel Cost Shared</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Total Fuel Fare Shared</div>
           <div id="ana-kpi-fuel" style="font-size: 1.8rem; font-weight: 800; color: #2563eb;">--</div>
           <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">Peer Student Savings</div>
         </div>

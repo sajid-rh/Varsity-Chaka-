@@ -124,78 +124,41 @@ export async function initAdminVerificationEvents(subpage = "overview") {
 
     container.innerHTML = `
       <!-- Stats Summary Grid -->
-      <div class="grid grid-4" style="gap: 1.25rem; margin-bottom: 2rem;">
-        <div class="admin-stat-card">
-          <div>
-            <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.05em;">Verified Students</div>
-            <div style="font-size: 2rem; font-weight: 800; color: #059669; margin-top: 0.25rem;">${summary.verified_students}</div>
-            <div style="font-size: 0.8rem; color: #059669; margin-top: 0.25rem;">Email validated peers</div>
-          </div>
-          <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-          </div>
+      <div class="grid grid-4" style="gap: 0.85rem; margin-bottom: 1.5rem;">
+        <div class="card" style="padding: 0.85rem 1.15rem; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-card); box-shadow: var(--shadow-xs, 0 1px 3px rgba(0,0,0,0.03));">
+          <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 0.35rem;">Verified Students</div>
+          <div style="font-family: var(--font-heading); font-size: 1.85rem; font-weight: 800; color: #059669; line-height: 1;">${summary.verified_students}</div>
         </div>
 
-        <div class="admin-stat-card">
-          <div>
-            <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.05em;">Pending Email</div>
-            <div style="font-size: 2rem; font-weight: 800; color: #d97706; margin-top: 0.25rem;">${summary.pending_email_verifications}</div>
-            <div style="font-size: 0.8rem; color: #d97706; margin-top: 0.25rem;">Unconfirmed OTP codes</div>
-          </div>
-          <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-          </div>
+        <div class="card" style="padding: 0.85rem 1.15rem; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-card); box-shadow: var(--shadow-xs, 0 1px 3px rgba(0,0,0,0.03));">
+          <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 0.35rem;">Pending Email</div>
+          <div style="font-family: var(--font-heading); font-size: 1.85rem; font-weight: 800; color: #d97706; line-height: 1;">${summary.pending_email_verifications}</div>
         </div>
 
-        <div class="admin-stat-card">
-          <div>
-            <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.05em;">Registered Riders</div>
-            <div style="font-size: 2rem; font-weight: 800; color: var(--secondary); margin-top: 0.25rem;">${summary.registered_riders}</div>
-            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Bike-offering candidates</div>
-          </div>
-          <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--bg-subtle); color: var(--secondary); display: flex; align-items: center; justify-content: center;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="4"></circle><circle cx="18" cy="17" r="4"></circle><path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path></svg>
-          </div>
+        <div class="card" style="padding: 0.85rem 1.15rem; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-card); box-shadow: var(--shadow-xs, 0 1px 3px rgba(0,0,0,0.03));">
+          <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 0.35rem;">Registered Riders</div>
+          <div style="font-family: var(--font-heading); font-size: 1.85rem; font-weight: 800; color: #0284c7; line-height: 1;">${summary.registered_riders}</div>
         </div>
 
-        <div class="admin-stat-card">
-          <div>
-            <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.05em;">Document Review</div>
-            <div style="font-size: 2rem; font-weight: 800; color: #64748b; margin-top: 0.25rem;">Phase 4</div>
-            <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 0.25rem;">License &amp; BRTA check</div>
-          </div>
-          <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: #f1f5f9; color: #64748b; display: flex; align-items: center; justify-content: center;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-          </div>
+        <div class="card" style="padding: 0.85rem 1.15rem; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-card); box-shadow: var(--shadow-xs, 0 1px 3px rgba(0,0,0,0.03));">
+          <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 0.35rem;">Document Review</div>
+          <div style="font-family: var(--font-heading); font-size: 1.85rem; font-weight: 800; color: #64748b; line-height: 1;">${summary.pending_rider_documents !== undefined ? summary.pending_rider_documents : 0}</div>
         </div>
       </div>
 
       <!-- Quick Queues Section -->
-      <div class="grid grid-2" style="gap: 1.5rem; margin-bottom: 2rem;">
-        <div class="card" style="padding: 1.75rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-            <h4 style="font-size: 1.1rem; margin: 0;">Institutional Email Verification Status</h4>
-            <span class="badge badge-live">Live DIU Enforced</span>
-          </div>
-          <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.25rem;">
-            Varsity Chaka verifies student identities using real university domain checks. 
-            Students must verify an OTP code delivered to their <code>@diu.edu.bd</code> mailbox to unlock peer ride cost-sharing.
-          </p>
-          <div style="display: flex; gap: 0.75rem;">
-            <a href="#/admin/verification/pending" class="btn btn-outline btn-sm">Review Pending Queue (${summary.pending_email_verifications}) &rarr;</a>
+      <div class="grid grid-2" style="gap: 1rem; margin-bottom: 1.5rem;">
+        <div class="card" style="padding: 1.1rem 1.35rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+          <h4 style="font-size: 1rem; font-weight: 700; margin: 0; color: var(--text-main);">Institutional Email Verification Status</h4>
+          <div>
+            <a href="#/admin/verification/pending" class="btn btn-outline btn-sm" style="font-weight: 600; font-size: 0.82rem; padding: 0.45rem 0.9rem; border-radius: var(--radius-md);">Review Pending Queue (${summary.pending_email_verifications}) &rarr;</a>
           </div>
         </div>
 
-        <div class="card" style="padding: 1.75rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-            <h4 style="font-size: 1.1rem; margin: 0;">Rider Document Review Pipeline</h4>
-            <span class="badge" style="background: var(--bg-subtle); color: var(--text-muted);">Phase 4 Roadmap</span>
-          </div>
-          <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.25rem;">
-            Rider driving license scanning, motorcycle BRTA registration verification, and helmet policy adherence are designed for the Phase 4 verification pipeline.
-          </p>
-          <div style="display: flex; gap: 0.75rem;">
-            <a href="#/admin/verification/riders" class="btn btn-outline btn-sm">Inspect Rider Candidates (${summary.registered_riders}) &rarr;</a>
+        <div class="card" style="padding: 1.1rem 1.35rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+          <h4 style="font-size: 1rem; font-weight: 700; margin: 0; color: var(--text-main);">Rider Document Review Pipeline</h4>
+          <div>
+            <a href="#/admin/verification/riders" class="btn btn-outline btn-sm" style="font-weight: 600; font-size: 0.82rem; padding: 0.45rem 0.9rem; border-radius: var(--radius-md);">Inspect Rider Candidates (${summary.registered_riders}) &rarr;</a>
           </div>
         </div>
       </div>
@@ -221,11 +184,16 @@ export async function initAdminVerificationEvents(subpage = "overview") {
                       .map(
                         (u) => `
                     <tr>
-                      <td><strong>${u.full_name}</strong></td>
-                      <td><code>${u.email}</code></td>
-                      <td>${u.student_id || "N/A"}</td>
-                      <td>${u.university_name || "DIU"}</td>
-                      <td><span class="badge badge-live" style="font-size: 0.72rem;">Verified</span></td>
+                      <td><strong style="color: var(--text-main); font-weight: 700;">${u.full_name}</strong></td>
+                      <td><code style="font-size: 0.82rem; color: var(--text-muted); background: transparent; padding: 0;">${u.email}</code></td>
+                      <td style="color: var(--text-main);">${u.student_id || "N/A"}</td>
+                      <td style="color: var(--text-main);">${u.university_name || "DIU"}</td>
+                      <td>
+                        <span style="display: inline-flex; align-items: center; gap: 0.45rem; color: #10b981; font-weight: 600; font-size: 0.86rem;">
+                          <span style="width: 7px; height: 7px; border-radius: 50%; background-color: #10b981; display: inline-block;"></span>
+                          Verified
+                        </span>
+                      </td>
                     </tr>
                   `
                       )
@@ -346,7 +314,7 @@ export async function initAdminVerificationEvents(subpage = "overview") {
           <div>
             <h4 style="font-size: 1.05rem; margin: 0;">Verified University Students Register</h4>
             <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0.25rem 0 0 0;">
-              Student accounts with verified <code>@diu.edu.bd</code> credentials eligible for campus cost-sharing rides.
+              Student accounts with verified <code>@diu.edu.bd</code> credentials eligible for campus fare-sharing rides.
             </p>
           </div>
           <span class="badge badge-live">${verifiedStudents.length} Verified</span>
@@ -407,7 +375,7 @@ export async function initAdminVerificationEvents(subpage = "overview") {
     container.innerHTML = `
       <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
         <span class="pulse-dot"></span>
-        <div style="margin-top: 0.5rem;">Loading rider verification queue...</div>
+        <div style="margin-top: 0.5rem;">Loading rider verification monitoring data...</div>
       </div>
     `;
 
@@ -416,45 +384,78 @@ export async function initAdminVerificationEvents(subpage = "overview") {
       const items = data.items || [];
       const total = data.total || 0;
 
-      // Calculate status breakdown from current view
-      const pendingCount = items.filter((i) => i.rider_verification_status === "pending").length;
-      const approvedCount = items.filter((i) => i.rider_verification_status === "approved").length;
-      const rejectedCount = items.filter((i) => i.rider_verification_status === "rejected").length;
-      const revokedCount = items.filter((i) => i.rider_verification_status === "revoked").length;
-
-      const currentUser = getUser();
-      const isSuperAdmin = currentUser?.role === "super_admin" || currentUser?.role === "superadmin";
+      // Extract monitoring metrics across institutions
+      const pendingCount = data.total_pending !== undefined ? data.total_pending : items.filter((i) => i.rider_verification_status === "pending").length;
+      const approvedCount = data.total_approved !== undefined ? data.total_approved : items.filter((i) => i.rider_verification_status === "approved").length;
+      const rejectedCount = data.total_rejected !== undefined ? data.total_rejected : items.filter((i) => i.rider_verification_status === "rejected").length;
+      const uniStats = data.university_stats || [];
 
       container.innerHTML = `
+        <!-- Monitoring Authority Notice -->
+        <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 0.75rem; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(56, 189, 248, 0.2); color: #0284c7; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <div style="font-weight: 700; color: var(--text-main); font-size: 0.92rem;">University Verification Monitoring (Read-Only)</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem;">
+                Verification decisions are exclusively managed by each university's administration. Superadmin maintains global visibility for monitoring, compliance tracking, and audit accountability.
+              </div>
+            </div>
+          </div>
+          <span style="font-size: 0.72rem; font-weight: 700; background: #e2e8f0; color: #475569; padding: 0.25rem 0.65rem; border-radius: 9999px;">
+            Read-Only Audit Mode
+          </span>
+        </div>
+
         <!-- KPI Overview Cards -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
           <div class="card" style="padding: 1.25rem; border-radius: 0.75rem; border-left: 4px solid #6366f1;">
-            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Queue Records</div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Requests (All Universities)</div>
             <div style="font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-top: 0.25rem;">${total}</div>
           </div>
 
           <div class="card" style="padding: 1.25rem; border-radius: 0.75rem; border-left: 4px solid #f59e0b;">
             <div style="font-size: 0.75rem; font-weight: 700; color: #d97706; text-transform: uppercase; display: flex; align-items: center; gap: 0.35rem;">
-              <span class="pulse-dot" style="width: 8px; height: 8px; background: #f59e0b;"></span> Pending Vetting
+              <span class="pulse-dot" style="width: 8px; height: 8px; background: #f59e0b;"></span> Pending Campus Vetting
             </div>
             <div style="font-size: 1.6rem; font-weight: 800; color: #d97706; margin-top: 0.25rem;">${pendingCount}</div>
           </div>
 
           <div class="card" style="padding: 1.25rem; border-radius: 0.75rem; border-left: 4px solid #10b981;">
-            <div style="font-size: 0.75rem; font-weight: 700; color: #10b981; text-transform: uppercase;">Approved Riders</div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: #10b981; text-transform: uppercase;">Approved by University</div>
             <div style="font-size: 1.6rem; font-weight: 800; color: #10b981; margin-top: 0.25rem;">${approvedCount}</div>
           </div>
 
           <div class="card" style="padding: 1.25rem; border-radius: 0.75rem; border-left: 4px solid #ef4444;">
-            <div style="font-size: 0.75rem; font-weight: 700; color: #dc2626; text-transform: uppercase;">Rejected Requests</div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: #dc2626; text-transform: uppercase;">Rejected by University</div>
             <div style="font-size: 1.6rem; font-weight: 800; color: #dc2626; margin-top: 0.25rem;">${rejectedCount}</div>
           </div>
-
-          <div class="card" style="padding: 1.25rem; border-radius: 0.75rem; border-left: 4px solid #6b7280;">
-            <div style="font-size: 0.75rem; font-weight: 700; color: #4b5563; text-transform: uppercase;">Revoked Riders</div>
-            <div style="font-size: 1.6rem; font-weight: 800; color: #4b5563; margin-top: 0.25rem;">${revokedCount}</div>
-          </div>
         </div>
+
+        <!-- University Breakdown Statistics -->
+        ${
+          uniStats.length > 0
+            ? `
+              <div class="card" style="padding: 1rem 1.25rem; border-radius: 0.75rem; margin-bottom: 1.5rem; background: var(--bg-card);">
+                <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.75rem;">University-Level Activity Overview</div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem;">
+                  ${uniStats.map(u => `
+                    <div style="background: var(--bg-subtle, #f8fafc); border: 1px solid var(--border-subtle); border-radius: 0.5rem; padding: 0.75rem;">
+                      <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-main);">${u.university_name}</div>
+                      <div style="display: flex; gap: 0.65rem; margin-top: 0.35rem; font-size: 0.75rem;">
+                        <span style="color: #d97706; font-weight: 600;">Pending: ${u.pending_count}</span>
+                        <span style="color: #10b981; font-weight: 600;">Approved: ${u.approved_count}</span>
+                        <span style="color: #dc2626; font-weight: 600;">Rejected: ${u.rejected_count}</span>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            `
+            : ""
+        }
 
         <!-- Filter & Search Toolbar -->
         <div class="card" style="padding: 1.25rem; border-radius: 0.85rem; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
@@ -462,36 +463,35 @@ export async function initAdminVerificationEvents(subpage = "overview") {
             
             <!-- Status Filter Pills -->
             <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-              <button class="btn btn-sm queue-filter-btn ${riderQueueParams.status_filter === 'all' ? 'btn-primary' : 'btn-outline'}" data-status="all">All (${total})</button>
-              <button class="btn btn-sm queue-filter-btn ${riderQueueParams.status_filter === 'pending' ? 'btn-primary' : 'btn-outline'}" data-status="pending" style="${riderQueueParams.status_filter === 'pending' ? 'background: #f59e0b; border-color: #f59e0b;' : ''}">Pending</button>
-              <button class="btn btn-sm queue-filter-btn ${riderQueueParams.status_filter === 'approved' ? 'btn-primary' : 'btn-outline'}" data-status="approved" style="${riderQueueParams.status_filter === 'approved' ? 'background: #10b981; border-color: #10b981;' : ''}">Approved</button>
-              <button class="btn btn-sm queue-filter-btn ${riderQueueParams.status_filter === 'rejected' ? 'btn-primary' : 'btn-outline'}" data-status="rejected" style="${riderQueueParams.status_filter === 'rejected' ? 'background: #ef4444; border-color: #ef4444;' : ''}">Rejected</button>
-              <button class="btn btn-sm queue-filter-btn ${riderQueueParams.status_filter === 'revoked' ? 'btn-primary' : 'btn-outline'}" data-status="revoked">Revoked</button>
+              <button class="btn btn-sm queue-filter-btn ${riderQueueParams.status_filter === 'all' ? 'btn-primary' : 'btn-outline'}" data-status="all">All Records (${total})</button>
+              <button class="btn btn-sm queue-filter-btn ${riderQueueParams.status_filter === 'pending' ? 'btn-primary' : 'btn-outline'}" data-status="pending" style="${riderQueueParams.status_filter === 'pending' ? 'background: #f59e0b; border-color: #f59e0b;' : ''}">Pending (${pendingCount})</button>
+              <button class="btn btn-sm queue-filter-btn ${riderQueueParams.status_filter === 'approved' ? 'btn-primary' : 'btn-outline'}" data-status="approved" style="${riderQueueParams.status_filter === 'approved' ? 'background: #10b981; border-color: #10b981;' : ''}">Approved (${approvedCount})</button>
+              <button class="btn btn-sm queue-filter-btn ${riderQueueParams.status_filter === 'rejected' ? 'btn-primary' : 'btn-outline'}" data-status="rejected" style="${riderQueueParams.status_filter === 'rejected' ? 'background: #ef4444; border-color: #ef4444;' : ''}">Rejected (${rejectedCount})</button>
             </div>
 
             <!-- Search input -->
             <div style="display: flex; gap: 0.5rem; align-items: center; flex: 1; max-width: 380px;">
               <div style="position: relative; width: 100%;">
                 <input type="text" id="rider-queue-search" class="offer-input" placeholder="Search by name, student ID, license #..." value="${riderQueueParams.search || ''}" style="padding-left: 2.25rem; font-size: 0.85rem; height: 38px;">
-                <span style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem;">🔍</span>
+                <span style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: flex; align-items: center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
               </div>
             </div>
 
           </div>
         </div>
 
-        <!-- Applications Data Table -->
+        <!-- Read-Only Applications Monitoring Table -->
         <div class="admin-table-container">
           <table class="admin-table">
             <thead>
               <tr>
                 <th>Applicant</th>
                 <th>University Tenant</th>
-                <th>Student ID</th>
                 <th>Applied Date</th>
                 <th>BRTA License &amp; Expiry</th>
-                <th>Verification Status</th>
-                <th style="text-align: right;">Cockpit Actions</th>
+                <th>Status</th>
+                <th>Decision &amp; Reviewing Admin</th>
+                <th style="text-align: right;">Monitoring Details</th>
               </tr>
             </thead>
             <tbody>
@@ -501,28 +501,52 @@ export async function initAdminVerificationEvents(subpage = "overview") {
                       .map((item) => {
                         const statusBadge =
                           item.rider_verification_status === "approved"
-                            ? `<span class="badge badge-live" style="font-size: 0.75rem;">✓ Approved</span>`
+                            ? `<span class="badge badge-live" style="font-size: 0.75rem;">Approved</span>`
                             : item.rider_verification_status === "pending"
-                            ? `<span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #d97706; font-size: 0.75rem; font-weight: 700;">⏳ Pending Review</span>`
+                            ? `<span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #d97706; font-size: 0.75rem; font-weight: 700;">Pending Review</span>`
                             : item.rider_verification_status === "rejected"
-                            ? `<span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #dc2626; font-size: 0.75rem; font-weight: 700;">✕ Rejected</span>`
-                            : `<span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.75rem; font-weight: 700;">🚫 Revoked</span>`;
+                            ? `<span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #dc2626; font-size: 0.75rem; font-weight: 700;">Rejected</span>`
+                            : `<span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.75rem; font-weight: 700;">Revoked</span>`;
 
                         const appliedStr = item.rider_applied_at ? new Date(item.rider_applied_at).toLocaleDateString() : "N/A";
                         const isExpired = item.driving_license_expiry && new Date(item.driving_license_expiry) < new Date();
+
+                        let decisionAudit = `<span style="font-size: 0.75rem; color: var(--text-muted);">Awaiting University Review</span>`;
+                        if (item.rider_verification_status === "approved") {
+                          decisionAudit = `
+                            <div style="font-size: 0.75rem; font-weight: 600; color: #10b981;">
+                              Approved on ${item.rider_verified_at ? new Date(item.rider_verified_at).toLocaleDateString() : "N/A"}
+                            </div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted);">
+                              ${item.reviewing_university_admin || item.reviewed_by_name || "University Admin"}
+                            </div>
+                          `;
+                        } else if (item.rider_verification_status === "rejected") {
+                          decisionAudit = `
+                            <div style="font-size: 0.75rem; font-weight: 600; color: #dc2626;">
+                              Rejected on ${item.rider_verified_at ? new Date(item.rider_verified_at).toLocaleDateString() : "N/A"}
+                            </div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted);">
+                              ${item.reviewing_university_admin || item.reviewed_by_name || "University Admin"}
+                            </div>
+                            <div style="font-size: 0.7rem; color: #dc2626; font-weight: 600; margin-top: 0.15rem; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${item.rider_rejection_reason || ''}">
+                              Reason: ${item.rider_rejection_reason || "Document criteria unfulfilled"}
+                            </div>
+                          `;
+                        }
 
                         return `
                           <tr>
                             <td>
                               <div style="font-weight: 700; color: var(--text-main);">${item.full_name}</div>
                               <div style="font-size: 0.78rem; color: var(--text-light);">${item.email} &bull; ${item.phone || "No phone"}</div>
+                              <div style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace;">ID: ${item.student_id || "N/A"}</div>
                             </td>
                             <td>
                               <span class="badge" style="background: rgba(99, 102, 241, 0.1); color: #6366f1; font-size: 0.72rem;">
                                 ${item.university_name || item.university_slug || "Campus"}
                               </span>
                             </td>
-                            <td><code>${item.student_id || "N/A"}</code></td>
                             <td><span style="font-size: 0.82rem; color: var(--text-muted);">${appliedStr}</span></td>
                             <td>
                               <div style="font-weight: 700; font-size: 0.82rem;">${item.driving_license_number || "Not on file"}</div>
@@ -532,30 +556,11 @@ export async function initAdminVerificationEvents(subpage = "overview") {
                               </div>
                             </td>
                             <td>${statusBadge}</td>
+                            <td>${decisionAudit}</td>
                             <td style="text-align: right;">
-                              <div style="display: inline-flex; gap: 0.35rem; align-items: center;">
-                                <button class="btn btn-outline btn-sm btn-inspect-applicant" data-user-id="${item.user_id || item.id}" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;" title="Inspect Profile & Documents">
-                                  🔍 Review
-                                </button>
-                                ${
-                                  item.rider_verification_status === "pending"
-                                    ? `
-                                      <button class="btn btn-primary btn-sm btn-quick-approve" data-user-id="${item.user_id || item.id}" data-name="${item.full_name}" style="font-size: 0.75rem; padding: 0.3rem 0.65rem; background: #10b981; border-color: #10b981;">
-                                        ✓ Verify
-                                      </button>
-                                      <button class="btn btn-outline btn-sm btn-quick-reject" data-user-id="${item.user_id || item.id}" data-name="${item.full_name}" style="font-size: 0.75rem; padding: 0.3rem 0.65rem; color: #dc2626; border-color: rgba(239,68,68,0.4);">
-                                        ✕ Reject
-                                      </button>
-                                    `
-                                    : item.rider_verification_status === "approved"
-                                    ? `
-                                      <button class="btn btn-outline btn-sm btn-quick-revoke" data-user-id="${item.user_id || item.id}" data-name="${item.full_name}" style="font-size: 0.75rem; padding: 0.3rem 0.65rem; color: #4b5563; border-color: #d1d5db;">
-                                        🚫 Revoke
-                                      </button>
-                                    `
-                                    : ""
-                                }
-                              </div>
+                              <button class="btn btn-outline btn-sm btn-inspect-applicant" data-user-id="${item.user_id || item.id}" style="font-size: 0.75rem; padding: 0.3rem 0.65rem;" title="Inspect Profile & Documents (Read-Only)">
+                                Inspect Details
+                              </button>
                             </td>
                           </tr>
                         `;
@@ -564,7 +569,7 @@ export async function initAdminVerificationEvents(subpage = "overview") {
                   : `
                     <tr>
                       <td colspan="7" style="text-align: center; padding: 3.5rem 1rem; color: var(--text-muted);">
-                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📋</div>
+                        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(85, 180, 240, 0.1); color: #55B4F0; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg></div>
                         <div style="font-size: 1rem; font-weight: 700; color: var(--text-main);">No Rider Applications Match Current Filter</div>
                         <div style="font-size: 0.85rem; margin-top: 0.25rem;">Adjust search terms or status criteria to inspect other applicants.</div>
                       </td>
@@ -596,43 +601,6 @@ export async function initAdminVerificationEvents(subpage = "overview") {
         });
       }
 
-      // Wire quick actions
-      document.querySelectorAll(".btn-quick-approve").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const userId = btn.getAttribute("data-user-id");
-          const name = btn.getAttribute("data-name");
-          showConfirm({
-            title: "Approve Rider Verification",
-            message: `Are you sure you want to verify and approve <strong>${name}</strong> as an active campus rider? This will enable ride posting capabilities.`,
-            onConfirm: async () => {
-              try {
-                await adminService.verifyRider(userId);
-                showAdminToast(`${name} has been verified as an approved rider!`, "success");
-                renderRiderCockpit();
-              } catch (err) {
-                showAdminToast(err.message || "Approval failed.", "error");
-              }
-            },
-          });
-        });
-      });
-
-      document.querySelectorAll(".btn-quick-reject").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const userId = btn.getAttribute("data-user-id");
-          const name = btn.getAttribute("data-name");
-          showRejectPromptModal(userId, name);
-        });
-      });
-
-      document.querySelectorAll(".btn-quick-revoke").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const userId = btn.getAttribute("data-user-id");
-          const name = btn.getAttribute("data-name");
-          showRevokePromptModal(userId, name);
-        });
-      });
-
       document.querySelectorAll(".btn-inspect-applicant").forEach((btn) => {
         btn.addEventListener("click", () => {
           const userId = btn.getAttribute("data-user-id");
@@ -646,8 +614,8 @@ export async function initAdminVerificationEvents(subpage = "overview") {
     } catch (err) {
       container.innerHTML = `
         <div class="card" style="padding: 2.5rem; text-align: center; color: var(--danger);">
-          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">⚠️</div>
-          <div style="font-weight: 700; font-size: 1.05rem;">Failed to load rider verification queue</div>
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #ef4444; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
+          <div style="font-weight: 700; font-size: 1.05rem;">Failed to load rider verification monitoring data</div>
           <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0.5rem 0 1.25rem;">
             ${err.message || "Please check backend connection and admin authentication."}
           </p>
@@ -693,7 +661,7 @@ export async function initAdminVerificationEvents(subpage = "overview") {
             <!-- Section 1: Driving License Information -->
             <div style="background: var(--bg-subtle, #f8fafc); border: 1px solid var(--border-subtle); border-radius: 0.75rem; padding: 1.25rem;">
               <h4 style="font-size: 0.95rem; font-weight: 800; margin: 0 0 0.85rem; color: var(--text-main); display: flex; align-items: center; gap: 0.4rem;">
-                <span>🪪</span> Official BRTA Driving License Credentials
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55B4F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: middle;"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>Official BRTA Driving License Credentials
               </h4>
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
                 <div>
@@ -716,7 +684,7 @@ export async function initAdminVerificationEvents(subpage = "overview") {
             <!-- Section 2: Submitted Verification Documents -->
             <div>
               <h4 style="font-size: 0.95rem; font-weight: 800; margin: 0 0 0.85rem; color: var(--text-main); display: flex; align-items: center; gap: 0.4rem;">
-                <span>📄</span> Submitted Verification Documents
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55B4F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: middle;"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>Submitted Verification Documents
               </h4>
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
                 
@@ -735,7 +703,7 @@ export async function initAdminVerificationEvents(subpage = "overview") {
             <!-- Section 3: Registered Motorcycles & Vehicle Documents -->
             <div>
               <h4 style="font-size: 0.95rem; font-weight: 800; margin: 0 0 0.85rem; color: var(--text-main); display: flex; align-items: center; gap: 0.4rem;">
-                <span>🏍️</span> Registered Motorcycles &amp; Fleet Vetting
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55B4F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: middle;"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg>Registered Motorcycles &amp; Fleet Vetting
               </h4>
               
               ${
@@ -750,27 +718,22 @@ export async function initAdminVerificationEvents(subpage = "overview") {
                         </div>
                         <div style="display: flex; align-items: center; gap: 0.5rem;">
                           <span class="badge" style="background: ${m.is_verified ? 'rgba(16, 185, 129, 0.15)' : '#fee2e2'}; color: ${m.is_verified ? '#10b981' : '#b91c1c'}; font-size: 0.72rem;">
-                            ${m.is_verified ? '✓ Verified Motorcycle' : 'Unverified'}
+                            ${m.is_verified ? 'Verified Motorcycle' : 'Unverified'}
                           </span>
-                          ${
-                            !m.is_verified
-                              ? `<button class="btn btn-outline btn-sm btn-verify-bike" data-bike-id="${m.id}" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; color: #10b981;">Approve Bike</button>`
-                              : `<button class="btn btn-outline btn-sm btn-reject-bike" data-bike-id="${m.id}" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; color: #dc2626;">Reject Bike</button>`
-                          }
                         </div>
                       </div>
 
                       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1rem;">
                         <div><span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">Plate:</span> <strong style="font-size: 0.88rem;">${m.license_plate}</strong></div>
                         <div><span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">Color:</span> <strong style="font-size: 0.88rem;">${m.color}</strong></div>
-                        <div><span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">CC:</span> <strong style="font-size: 0.88rem;">${m.engine_cc || 150} CC</strong></div>
+                        <div><span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">CC:</span> <strong style="font-size: 0.88rem;">${m.cc || m.engine_cc || 150} CC</strong></div>
                         <div><span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">Reg #:</span> <strong style="font-size: 0.88rem;">${m.registration_number || "N/A"}</strong></div>
                       </div>
 
                       <!-- Vehicle Documents -->
                       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
-                        ${renderDocumentCardItem("Registration Blue Book", m.registration_document_url)}
-                        ${renderDocumentCardItem("Motorcycle Photo", m.photo_url)}
+                        ${renderDocumentCardItem("Registration Blue Book", m.registration_document_url || m.registration_doc_url)}
+                        ${renderDocumentCardItem("Motorcycle Photo", m.photo_url || m.motorcycle_photo_url)}
                       </div>
                     </div>
                   `
@@ -780,31 +743,49 @@ export async function initAdminVerificationEvents(subpage = "overview") {
               }
             </div>
 
-          </div>
-
-          <!-- Footer Actions -->
-          <div style="padding: 1.25rem 2rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; background: var(--bg-card); position: sticky; bottom: 0;">
-            <button id="btn-modal-close-footer" class="btn btn-outline btn-sm">Close</button>
-            <div style="display: flex; gap: 0.5rem;">
+            <!-- Section 4: Institutional Decision Record -->
+            <div style="background: var(--bg-subtle, #f8fafc); border: 1px solid var(--border-subtle); border-radius: 0.75rem; padding: 1.25rem;">
+              <h4 style="font-size: 0.95rem; font-weight: 800; margin: 0 0 0.5rem; color: var(--text-main); display: flex; align-items: center; gap: 0.4rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55B4F0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Institutional Verification Audit Trail
+              </h4>
               ${
-                isPending
+                applicant.rider_verification_status === "approved"
                   ? `
-                    <button id="btn-modal-reject" class="btn btn-outline btn-sm" style="color: #dc2626; border-color: rgba(239,68,68,0.4);">
-                      ✕ Reject Application
-                    </button>
-                    <button id="btn-modal-verify" class="btn btn-primary btn-sm" style="background: #10b981; border-color: #10b981; font-weight: 700;">
-                      ✓ Approve & Verify Rider
-                    </button>
+                    <div style="color: #10b981; font-weight: 700; font-size: 0.88rem;">Approved by University Administration</div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.35rem;">
+                      Decision Date: <strong>${applicant.rider_verified_at ? new Date(applicant.rider_verified_at).toLocaleString() : "N/A"}</strong>
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
+                      Reviewing University Admin: <strong>${applicant.reviewing_university_admin || applicant.reviewed_by_name || "Institutional Administrator"}</strong>
+                    </div>
                   `
-                  : isApproved
+                  : applicant.rider_verification_status === "rejected"
                   ? `
-                    <button id="btn-modal-revoke" class="btn btn-outline btn-sm" style="color: #4b5563; border-color: #d1d5db;">
-                      🚫 Revoke Rider Status
-                    </button>
+                    <div style="color: #dc2626; font-weight: 700; font-size: 0.88rem;">Rejected by University Administration</div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.35rem;">
+                      Decision Date: <strong>${applicant.rider_verified_at ? new Date(applicant.rider_verified_at).toLocaleString() : "N/A"}</strong>
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
+                      Reviewing University Admin: <strong>${applicant.reviewing_university_admin || applicant.reviewed_by_name || "Institutional Administrator"}</strong>
+                    </div>
+                    <div style="font-size: 0.82rem; color: #dc2626; font-weight: 600; margin-top: 0.4rem; padding: 0.5rem 0.75rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: 0.35rem;">
+                      Rejection Reason: ${applicant.rider_rejection_reason || "Document mismatch"}
+                    </div>
                   `
-                  : ""
+                  : `
+                    <div style="color: #d97706; font-weight: 700; font-size: 0.88rem;">Pending Institutional Review</div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.35rem;">
+                      This application is queued for vetting by <strong>${applicant.university_name || "the university's"}</strong> administration.
+                    </div>
+                  `
               }
             </div>
+
+          </div>
+
+          <!-- Footer Actions (Read-Only) -->
+          <div style="padding: 1.25rem 2rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; align-items: center; background: var(--bg-card); position: sticky; bottom: 0;">
+            <button id="btn-modal-close-footer" class="btn btn-outline btn-sm">Close</button>
           </div>
 
         </div>
@@ -828,74 +809,12 @@ export async function initAdminVerificationEvents(subpage = "overview") {
         }
       });
     });
-
-    // Verification actions from within modal
-    document.getElementById("btn-modal-verify")?.addEventListener("click", () => {
-      closeModal();
-      showConfirm({
-        title: "Approve Rider Verification",
-        message: `Verify and approve <strong>${applicant.full_name}</strong> as an active campus rider?`,
-        onConfirm: async () => {
-          try {
-            await adminService.verifyRider(applicant.user_id || applicant.id);
-            showAdminToast(`${applicant.full_name} has been approved!`, "success");
-            renderRiderCockpit();
-          } catch (err) {
-            showAdminToast(err.message || "Approval failed.", "error");
-          }
-        },
-      });
-    });
-
-    document.getElementById("btn-modal-reject")?.addEventListener("click", () => {
-      closeModal();
-      showRejectPromptModal(applicant.user_id || applicant.id, applicant.full_name);
-    });
-
-    document.getElementById("btn-modal-revoke")?.addEventListener("click", () => {
-      closeModal();
-      showRevokePromptModal(applicant.user_id || applicant.id, applicant.full_name);
-    });
-
-    // Motorcycle actions
-    modalContainer.querySelectorAll(".btn-verify-bike").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const bikeId = btn.getAttribute("data-bike-id");
-        try {
-          await adminService.verifyMotorcycle(bikeId);
-          showAdminToast("Motorcycle approved successfully.", "success");
-          closeModal();
-          renderRiderCockpit();
-        } catch (err) {
-          showAdminToast(err.message || "Failed to verify motorcycle.", "error");
-        }
-      });
-    });
-
-    modalContainer.querySelectorAll(".btn-reject-bike").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const bikeId = btn.getAttribute("data-bike-id");
-        const reason = prompt("Enter motorcycle rejection reason:");
-        if (!reason || reason.trim().length < 5) {
-          showAdminToast("Rejection reason must be at least 5 characters.", "warning");
-          return;
-        }
-        try {
-          await adminService.rejectMotorcycle(bikeId, reason.trim());
-          showAdminToast("Motorcycle rejected.", "info");
-          closeModal();
-          renderRiderCockpit();
-        } catch (err) {
-          showAdminToast(err.message || "Failed to reject motorcycle.", "error");
-        }
-      });
-    });
   }
 
   function renderDocumentCardItem(title, docPath) {
     if (!docPath) {
       return `
-        <div style="background: #ffffff; border: 1px dashed var(--border-subtle); padding: 0.85rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: space-between; opacity: 0.6;">
+        <div style="background: var(--bg-card); border: 1px dashed var(--border-subtle); padding: 0.85rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: space-between; opacity: 0.6;">
           <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">${title}</div>
           <span style="font-size: 0.72rem; color: var(--text-muted);">Not provided</span>
         </div>
@@ -903,16 +822,16 @@ export async function initAdminVerificationEvents(subpage = "overview") {
     }
 
     return `
-      <div style="background: #ffffff; border: 1px solid var(--border-subtle); padding: 0.85rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); padding: 0.85rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
         <div style="display: flex; align-items: center; gap: 0.5rem; min-width: 0;">
-          <span style="font-size: 1.2rem;">📄</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
           <div style="min-width: 0;">
             <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">${title}</div>
             <div style="font-size: 0.7rem; color: #10b981; font-weight: 600;">Authenticated Vault Link</div>
           </div>
         </div>
         <button type="button" class="btn btn-outline btn-sm btn-open-lightbox" data-doc-url="${docPath}" data-doc-title="${title}" style="font-size: 0.75rem; padding: 0.25rem 0.65rem; border-color: #10b981; color: #10b981;">
-          🔍 Inspect
+          Inspect
         </button>
       </div>
     `;
@@ -938,19 +857,19 @@ export async function initAdminVerificationEvents(subpage = "overview") {
         <!-- Toolbar Header -->
         <div style="height: 60px; background: rgba(30, 41, 59, 0.95); border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; padding: 0 1.5rem; color: white;">
           <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <span style="font-size: 1.25rem;">🛡️</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
             <span style="font-weight: 700; font-size: 0.95rem;">${docTitle}</span>
             <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 0.7rem;">Secure Stream</span>
           </div>
 
           <!-- Controls -->
           <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <button id="lb-zoom-in" class="btn btn-outline btn-sm" style="color: white; border-color: rgba(255,255,255,0.2);" title="Zoom In">🔍 +</button>
-            <button id="lb-zoom-out" class="btn btn-outline btn-sm" style="color: white; border-color: rgba(255,255,255,0.2);" title="Zoom Out">🔍 -</button>
+            <button id="lb-zoom-in" class="btn btn-outline btn-sm" style="color: white; border-color: rgba(255,255,255,0.2);" title="Zoom In">+</button>
+            <button id="lb-zoom-out" class="btn btn-outline btn-sm" style="color: white; border-color: rgba(255,255,255,0.2);" title="Zoom Out">-</button>
             <button id="lb-zoom-reset" class="btn btn-outline btn-sm" style="color: white; border-color: rgba(255,255,255,0.2);" title="Reset Zoom">1:1</button>
             <button id="lb-rotate" class="btn btn-outline btn-sm" style="color: white; border-color: rgba(255,255,255,0.2);" title="Rotate 90°">↻ Rotate</button>
             <a id="lb-download" href="#" target="_blank" class="btn btn-outline btn-sm" style="color: white; border-color: rgba(255,255,255,0.2);" download>⬇ Download</a>
-            <button id="lb-close" class="btn btn-primary btn-sm" style="background: #ef4444; border-color: #ef4444; font-weight: 800; margin-left: 0.5rem;">✕ Close</button>
+            <button id="lb-close" class="btn btn-primary btn-sm" style="background: #ef4444; border-color: #ef4444; font-weight: 800; margin-left: 0.5rem;">Close</button>
           </div>
         </div>
 
@@ -1038,7 +957,7 @@ export async function initAdminVerificationEvents(subpage = "overview") {
       if (viewport) {
         viewport.innerHTML = `
           <div style="background: rgba(239,68,68,0.2); border: 1px solid #ef4444; border-radius: 0.75rem; padding: 2rem; color: white; text-align: center; max-width: 440px;">
-            <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">⚠️</div>
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #ef4444; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
             <div style="font-weight: 700; font-size: 1rem;">Document Access Blocked</div>
             <p style="font-size: 0.85rem; color: #fca5a5; margin: 0.5rem 0 1rem;">
               ${err.message || "Failed to load document. Tenant access control or file integrity issue."}
@@ -1127,7 +1046,7 @@ export async function initAdminVerificationEvents(subpage = "overview") {
           </div>
           <div class="admin-modal-body" style="display: flex; flex-direction: column; gap: 0.75rem;">
             <p style="font-size: 0.88rem; color: var(--text-main); margin: 0; line-height: 1.5;">
-              ⚠️ <strong>Warning:</strong> Revoking <strong>${applicantName}</strong> will immediately disable rider privileges and automatically cancel any active or pending rides hosted by this user.
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><strong>Warning:</strong> Revoking <strong>${applicantName}</strong> will immediately disable rider privileges and automatically cancel any active or pending rides hosted by this user.
             </p>
             <div class="offer-field-group">
               <label class="offer-label" for="revoke-reason-input" style="font-size: 0.8rem;">

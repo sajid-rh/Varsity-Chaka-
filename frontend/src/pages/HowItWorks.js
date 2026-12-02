@@ -1,4 +1,5 @@
 import { t } from "../utils/i18n.js";
+import { renderInfoSubnav } from "../components/InfoSubnav.js";
 
 /**
  * How It Works Page View (Fully Bilingual, Modern & Comprehensive)
@@ -8,6 +9,8 @@ export function renderHowItWorksPage() {
     <!-- SECTION 1: HERO / OPERATIONAL BLUEPRINT -->
     <section class="hiw-hero-section">
       <div class="container text-center" style="max-width: 820px;">
+        ${renderInfoSubnav("how-it-works")}
+
         <span class="hiw-hero-badge">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
@@ -80,7 +83,7 @@ export function renderHowItWorksPage() {
           <!-- Step 5 -->
           <div class="hiw-step-card step-theme-emerald">
             <div class="hiw-step-header">
-              <span class="hiw-step-badge-num" style="color: #059669;">${t("hiw_step_label")} 5</span>
+              <span class="hiw-step-badge-num" style="color: #38b6ff;">${t("hiw_step_label")} 5</span>
               <span class="hiw-step-badge-phase badge-emerald">${t("hiw_step5_badge")}</span>
             </div>
             <h3 class="hiw-step-title">${t("hiw_step5_title")}</h3>
@@ -96,9 +99,25 @@ export function renderHowItWorksPage() {
       <div class="container">
         <div class="hiw-journey-grid">
           
-          <!-- Left Column: Visual Presentation -->
+          <!-- Left Column: Visual Presentation (Meta Animated B&W Canvas) -->
           <div class="hiw-journey-visual-wrap">
-            <img src="/images/gallery-campus-road.jpg" alt="${t("hiw_journey_img_alt")}" class="hiw-journey-visual-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="border-radius: var(--radius-lg); min-height: 380px;">
+              <div class="meta-orbit-ring meta-orbit-ring-lg">
+                <div class="meta-orbit-dot"></div>
+              </div>
+              <div class="meta-icon-center anim-meta-float">
+                <div class="meta-icon-badge meta-icon-badge-lg">
+                  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="5.5" cy="17.5" r="3.5"></circle>
+                    <circle cx="18.5" cy="17.5" r="3.5"></circle>
+                    <path d="M15 6h-3l-2.5 4.5H16l1.5-2.5H21"></path>
+                    <path d="M9.5 10.5 6 17.5"></path>
+                    <path d="M14 17.5l-3.5-7"></path>
+                    <circle cx="12" cy="5" r="1.5" fill="#ffffff"></circle>
+                  </svg>
+                </div>
+              </div>
+            </div>
             <div class="hiw-journey-floating-pill">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
@@ -216,9 +235,18 @@ export function renderHowItWorksPage() {
           <!-- Card 1 -->
           <div class="hiw-student-card">
             <div class="hiw-student-img-wrap">
-              <img src="/images/auth-commute.jpg" alt="${t("hiw_student_c1_title")}" class="hiw-student-img" loading="lazy" />
+              <div class="meta-bw-canvas" style="min-height: 180px;">
+                <div class="meta-icon-center anim-meta-float" style="margin-bottom: 0;">
+                  <div class="meta-icon-badge" style="width: 72px; height: 72px;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                      <path d="M9 12l2 2 4-4"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
               <div class="hiw-student-icon-pill">
-                <span>🛡️</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
               </div>
             </div>
             <div class="hiw-student-body">
@@ -230,9 +258,18 @@ export function renderHowItWorksPage() {
           <!-- Card 2 -->
           <div class="hiw-student-card">
             <div class="hiw-student-img-wrap">
-              <img src="/images/gallery-students-connect.jpg" alt="${t("hiw_student_c2_title")}" class="hiw-student-img" loading="lazy" />
+              <div class="meta-bw-canvas" style="min-height: 180px;">
+                <div class="meta-icon-center anim-meta-pulse" style="margin-bottom: 0;">
+                  <div class="meta-icon-badge" style="width: 72px; height: 72px;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
               <div class="hiw-student-icon-pill">
-                <span>⏱️</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
               </div>
             </div>
             <div class="hiw-student-body">
@@ -244,9 +281,18 @@ export function renderHowItWorksPage() {
           <!-- Card 3 -->
           <div class="hiw-student-card">
             <div class="hiw-student-img-wrap">
-              <img src="/images/slide-campus.jpg" alt="${t("hiw_student_c3_title")}" class="hiw-student-img" loading="lazy" />
+              <div class="meta-bw-canvas" style="min-height: 180px;">
+                <div class="meta-icon-center anim-meta-float" style="margin-bottom: 0;">
+                  <div class="meta-icon-badge" style="width: 72px; height: 72px;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                      <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
               <div class="hiw-student-icon-pill">
-                <span>🎓</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
               </div>
             </div>
             <div class="hiw-student-body">
@@ -291,7 +337,7 @@ export function renderHowItWorksPage() {
                   <td class="col-feature">${t("hiw_row1_feat")}</td>
                   <td class="col-vc">
                     <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38b6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                       ${t("hiw_row1_vc")}
                     </span>
                   </td>
@@ -301,7 +347,7 @@ export function renderHowItWorksPage() {
                   <td class="col-feature">${t("hiw_row2_feat")}</td>
                   <td class="col-vc">
                     <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38b6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                       ${t("hiw_row2_vc")}
                     </span>
                   </td>
@@ -311,7 +357,7 @@ export function renderHowItWorksPage() {
                   <td class="col-feature">${t("hiw_row3_feat")}</td>
                   <td class="col-vc">
                     <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38b6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                       ${t("hiw_row3_vc")}
                     </span>
                   </td>
@@ -321,7 +367,7 @@ export function renderHowItWorksPage() {
                   <td class="col-feature">${t("hiw_row4_feat")}</td>
                   <td class="col-vc">
                     <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38b6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                       ${t("hiw_row4_vc")}
                     </span>
                   </td>
@@ -331,7 +377,7 @@ export function renderHowItWorksPage() {
                   <td class="col-feature">${t("hiw_row5_feat")}</td>
                   <td class="col-vc">
                     <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38b6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                       ${t("hiw_row5_vc")}
                     </span>
                   </td>
@@ -349,9 +395,21 @@ export function renderHowItWorksPage() {
       <div class="container">
         <div class="hiw-safety-grid">
           
-          <!-- Left Column: Visual -->
+          <!-- Left Column: Visual (Meta Animated B&W Canvas) -->
           <div class="hiw-safety-visual-wrap">
-            <img src="/images/gallery-campus-rider.jpg" alt="${t("hiw_safety_title")}" class="hiw-safety-visual-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="border-radius: var(--radius-lg); min-height: 380px;">
+              <div class="meta-orbit-ring meta-orbit-ring-lg">
+                <div class="meta-orbit-dot"></div>
+              </div>
+              <div class="meta-icon-center anim-meta-pulse">
+                <div class="meta-icon-badge meta-icon-badge-lg">
+                  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <circle cx="12" cy="11" r="3"></circle>
+                  </svg>
+                </div>
+              </div>
+            </div>
             <div class="hiw-safety-pill-tag">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
@@ -374,28 +432,28 @@ export function renderHowItWorksPage() {
             <div class="hiw-safety-features-grid">
               <!-- Point 1 -->
               <div class="hiw-safety-feat-item">
-                <div class="hiw-safety-feat-icon">🏫</div>
+                <div class="hiw-safety-feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10"></path><path d="M6 10h10"></path></svg></div>
                 <h4 class="hiw-safety-feat-title">${t("hiw_safety_p1_title")}</h4>
                 <p class="hiw-safety-feat-desc">${t("hiw_safety_p1_desc")}</p>
               </div>
 
               <!-- Point 2 -->
               <div class="hiw-safety-feat-item">
-                <div class="hiw-safety-feat-icon">🪖</div>
+                <div class="hiw-safety-feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
                 <h4 class="hiw-safety-feat-title">${t("hiw_safety_p2_title")}</h4>
                 <p class="hiw-safety-feat-desc">${t("hiw_safety_p2_desc")}</p>
               </div>
 
               <!-- Point 3 -->
               <div class="hiw-safety-feat-item">
-                <div class="hiw-safety-feat-icon">📍</div>
+                <div class="hiw-safety-feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>
                 <h4 class="hiw-safety-feat-title">${t("hiw_safety_p3_title")}</h4>
                 <p class="hiw-safety-feat-desc">${t("hiw_safety_p3_desc")}</p>
               </div>
 
               <!-- Point 4 -->
               <div class="hiw-safety-feat-item">
-                <div class="hiw-safety-feat-icon">⭐</div>
+                <div class="hiw-safety-feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
                 <h4 class="hiw-safety-feat-title">${t("hiw_safety_p4_title")}</h4>
                 <p class="hiw-safety-feat-desc">${t("hiw_safety_p4_desc")}</p>
               </div>
@@ -427,7 +485,19 @@ export function renderHowItWorksPage() {
           <!-- Card 1: Peer-to-Peer -->
           <div class="hiw-diff-card">
             <div class="hiw-diff-img-wrap">
-              <img src="/images/gallery-students-connect.jpg" alt="${t("hiw_diff_c1_title")}" class="hiw-diff-img" loading="lazy" />
+              <div class="meta-bw-canvas" style="min-height: 160px;">
+                <div class="meta-icon-center anim-meta-float" style="margin-bottom: 0;">
+                  <div class="meta-icon-badge" style="width: 68px; height: 68px;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="18" cy="5" r="3"></circle>
+                      <circle cx="6" cy="12" r="3"></circle>
+                      <circle cx="18" cy="19" r="3"></circle>
+                      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="hiw-diff-body">
               <div class="hiw-diff-icon-bar">
@@ -447,7 +517,16 @@ export function renderHowItWorksPage() {
           <!-- Card 2: Non-Commercial -->
           <div class="hiw-diff-card">
             <div class="hiw-diff-img-wrap">
-              <img src="/images/slide-costshare.jpg" alt="${t("hiw_diff_c2_title")}" class="hiw-diff-img" loading="lazy" />
+              <div class="meta-bw-canvas" style="min-height: 160px;">
+                <div class="meta-icon-center anim-meta-pulse" style="margin-bottom: 0;">
+                  <div class="meta-icon-badge" style="width: 68px; height: 68px;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="12" y1="1" x2="12" y2="23"></line>
+                      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="hiw-diff-body">
               <div class="hiw-diff-icon-bar" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">
@@ -465,10 +544,19 @@ export function renderHowItWorksPage() {
           <!-- Card 3: Campus-Focused -->
           <div class="hiw-diff-card">
             <div class="hiw-diff-img-wrap">
-              <img src="/images/slide-rideshare.jpg" alt="${t("hiw_diff_c3_title")}" class="hiw-diff-img" loading="lazy" />
+              <div class="meta-bw-canvas" style="min-height: 160px;">
+                <div class="meta-icon-center anim-meta-float" style="margin-bottom: 0;">
+                  <div class="meta-icon-badge" style="width: 68px; height: 68px;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="hiw-diff-body">
-              <div class="hiw-diff-icon-bar" style="background: rgba(16, 185, 129, 0.12); color: #059669;">
+              <div class="hiw-diff-icon-bar" style="background: rgba(56, 182, 255, 0.12); color: #38b6ff;">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                   <circle cx="12" cy="10" r="3"></circle>
@@ -476,7 +564,7 @@ export function renderHowItWorksPage() {
               </div>
               <h3 class="hiw-diff-title">${t("hiw_diff_c3_title")}</h3>
               <p class="hiw-diff-desc">${t("hiw_diff_c3_desc")}</p>
-              <div class="hiw-diff-accent-line" style="background: linear-gradient(90deg, #059669 0%, transparent 100%);"></div>
+              <div class="hiw-diff-accent-line" style="background: linear-gradient(90deg, #38b6ff 0%, transparent 100%);"></div>
             </div>
           </div>
         </div>
@@ -499,7 +587,16 @@ export function renderHowItWorksPage() {
         <div class="hiw-story-grid">
           <!-- Story 1 -->
           <div class="hiw-story-card">
-            <img src="/images/gallery-campus-road.jpg" alt="${t("hiw_story_img1_title")}" class="hiw-story-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="min-height: 240px;">
+              <div class="meta-icon-center anim-meta-float">
+                <div class="meta-icon-badge">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18"></path>
+                    <path d="M5 21V7l7-4 7 4v14"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
             <div class="hiw-story-overlay">
               <h4 class="hiw-story-title">${t("hiw_story_img1_title")}</h4>
               <p class="hiw-story-sub">${t("hiw_story_img1_sub")}</p>
@@ -508,7 +605,15 @@ export function renderHowItWorksPage() {
 
           <!-- Story 2 -->
           <div class="hiw-story-card">
-            <img src="/images/gallery-campus-rider.jpg" alt="${t("hiw_story_img2_title")}" class="hiw-story-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="min-height: 240px;">
+              <div class="meta-icon-center anim-meta-pulse">
+                <div class="meta-icon-badge">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
             <div class="hiw-story-overlay">
               <h4 class="hiw-story-title">${t("hiw_story_img2_title")}</h4>
               <p class="hiw-story-sub">${t("hiw_story_img2_sub")}</p>
@@ -517,7 +622,16 @@ export function renderHowItWorksPage() {
 
           <!-- Story 3 -->
           <div class="hiw-story-card">
-            <img src="/images/slide-campus.jpg" alt="${t("hiw_story_img3_title")}" class="hiw-story-img" loading="lazy" />
+            <div class="meta-bw-canvas" style="min-height: 240px;">
+              <div class="meta-icon-center anim-meta-float">
+                <div class="meta-icon-badge">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                </div>
+              </div>
+            </div>
             <div class="hiw-story-overlay">
               <h4 class="hiw-story-title">${t("hiw_story_img3_title")}</h4>
               <p class="hiw-story-sub">${t("hiw_story_img3_sub")}</p>

@@ -12,6 +12,7 @@ from app.models.university import University
 from app.models.motorcycle import Motorcycle
 from app.models.ride import Ride
 from app.models.ride_request import RideRequest
+from app.models.notification import Notification
 from app.models.incident_report import IncidentReport
 from pydantic import BaseModel, Field
 from app.schemas.ride import (
@@ -246,32 +247,20 @@ def offer_ride(
         else f"{origin_clean} - {dest_clean}"
     )
 
-    # Authoritative Fare Calculation & Bound Enforcement (Phase 8)
+    # Authoritative Fare Calculation & Floor Enforcement (No Upper Limit)
     try:
         cost_breakdown = FareService.calculate_cost_breakdown(
             db=db, origin=origin_clean, destination=dest_clean, corridor=corridor_val
         )
         suggested_fare = cost_breakdown.suggested_contribution_bdt
-        # Authoritative peer cost sharing: floor ৳25, hard university ceiling ৳250, corridor ceiling
-        corridor_ceiling = min(250, max(120, int(round(suggested_fare * 2.5))))
         if ride_in.contribution_bdt is None or ride_in.contribution_bdt <= 0:
             final_contrib = suggested_fare
-        elif ride_in.contribution_bdt > 250:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Requested contribution ৳{ride_in.contribution_bdt} exceeds the maximum authorized university peer fuel ceiling of ৳250.",
-            )
-        elif ride_in.contribution_bdt > corridor_ceiling:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Requested contribution ৳{ride_in.contribution_bdt} exceeds the maximum authorized peer fuel split of ৳{corridor_ceiling} for this corridor.",
-            )
         else:
-            final_contrib = max(25, ride_in.contribution_bdt)
+            final_contrib = max(50, ride_in.contribution_bdt)
     except HTTPException:
         raise
     except Exception:
-        final_contrib = ride_in.contribution_bdt or 70
+        final_contrib = max(50, ride_in.contribution_bdt or 50)
 
     ride = Ride(
         rider_id=current_user.id,
@@ -372,6 +361,7 @@ def get_ride_details(
 
 
 @router.put("/{ride_id}/cancel", response_model=RideResponse, summary="Cancel Offered Ride")
+@router.post("/{ride_id}/cancel", response_model=RideResponse, summary="Cancel Offered Ride (POST alias)")
 def cancel_ride(
     ride_id: int,
     current_user: User = Depends(get_current_user),
@@ -392,6 +382,7 @@ def cancel_ride(
 
 
 @router.put("/{ride_id}/start", response_model=RideResponse, summary="Start Ride Offer (Rider)")
+@router.post("/{ride_id}/start", response_model=RideResponse, summary="Start Ride Offer (POST alias)")
 def start_ride(
     ride_id: int,
     current_user: User = Depends(get_current_user),
@@ -416,6 +407,15 @@ def start_ride(
         if req.status == "confirmed":
             req.status = "started"
             req.started_at = now
+            db.add(
+                Notification(
+                    user_id=req.passenger_id,
+                    title="The trip has started.",
+                    message=f"{current_user.full_name} has started your trip on corridor '{ride.corridor}'. Track real-time movement on the live map!",
+                    type="trip",
+                    link="#/live-map",
+                )
+            )
 
     db.commit()
     db.refresh(ride)
@@ -423,6 +423,7 @@ def start_ride(
 
 
 @router.put("/{ride_id}/complete", response_model=RideResponse, summary="Mark Ride as Completed")
+@router.post("/{ride_id}/complete", response_model=RideResponse, summary="Mark Ride as Completed (POST alias)")
 def complete_ride(
     ride_id: int,
     current_user: User = Depends(get_current_user),

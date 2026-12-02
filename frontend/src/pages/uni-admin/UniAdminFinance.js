@@ -4,7 +4,7 @@ import { showAdminToast } from "../../utils/adminToast.js";
 import { getUser } from "../../utils/auth.js";
 
 /**
- * University Admin - Payments & Cost Sharing Page
+ * University Admin - Payments & Fare Sharing Page
  */
 export function renderUniAdminFinancePage() {
   const user = getUser() || {};
@@ -14,8 +14,8 @@ export function renderUniAdminFinancePage() {
     <!-- Top Action Toolbar -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
       <div>
-        <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary); margin: 0;">Payments & Cost Sharing</h2>
-        <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">Fuel cost-sharing audit, commuter fare transactions & financial telemetry for <strong>${uniName}</strong></p>
+        <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary); margin: 0;">Payments & Fare Sharing</h2>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">Fuel fare-sharing audit, commuter fare transactions & financial telemetry for <strong>${uniName}</strong></p>
       </div>
       <div style="display: flex; gap: 0.5rem;">
         <button id="uni-fin-refresh-btn" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">
@@ -28,7 +28,7 @@ export function renderUniAdminFinancePage() {
     <!-- Financial KPI Cards -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
       <div class="admin-stat-card">
-        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">TOTAL COST SHARED</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">TOTAL FARE SHARED</div>
         <div style="font-size: 1.6rem; font-weight: 800; color: #10b981; margin: 0.25rem 0;" id="fin-gross-vol">৳ --</div>
         <div style="font-size: 0.72rem; color: var(--text-muted);">Fuel contribution across campus</div>
       </div>
@@ -52,7 +52,7 @@ export function renderUniAdminFinancePage() {
     <!-- Cost Sharing Transactions Table -->
     <div class="card" style="border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface); padding: 0;">
       <div style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color);">
-        <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin: 0;">Recent Ride Cost-Sharing Settlements</h3>
+        <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin: 0;">Recent Ride Fare-Sharing Settlements</h3>
       </div>
       <div class="table-responsive">
         <table class="table admin-table" style="width: 100%; font-size: 0.82rem; margin: 0;">

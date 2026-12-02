@@ -1,9 +1,19 @@
-import { getUser, fetchWithAuth, isAuthenticated } from "../utils/auth.js";
+import { getUser, fetchWithAuth, isAuthenticated, getAppMode } from "../utils/auth.js";
 import { t } from "../utils/i18n.js";
+import {
+  sortNotificationsNewest,
+  formatNotifRelativeTime,
+  formatCompactNotifMessage,
+  escapeHtml,
+  resolveNotifTargetUrl,
+  getNotifCategoryMeta,
+  getNotifAccentColor,
+  markNotificationsChecked,
+  syncAllNotifCountBadges,
+} from "../utils/notificationsUi.js";
 
 /**
- * Varsity Chaka - Premium Student Notifications Management Page
- * Rendered exclusively inside the Student Dashboard Application Shell.
+ * Varsity Chaka - Compact Modern Student Notifications Management Page
  */
 export function renderNotificationsPage() {
   if (!isAuthenticated()) {
@@ -18,71 +28,118 @@ export function renderNotificationsPage() {
     `;
   }
 
+  const { accent, soft } = getNotifAccentColor();
+
   return `
-    <div class="notifications-management-page" style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 980px;">
+    <style>
+      .vc-notif-page {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        max-width: 960px;
+        width: 100%;
+        margin: 0 auto;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      .vc-notif-header {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding: 0.9rem 1.25rem;
+        border-radius: 12px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      .vc-notif-row {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.78rem 1.05rem;
+        border-radius: 12px;
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+      }
+      .vc-notif-row:hover {
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      }
+      @media (max-width: 640px) {
+        .vc-notif-row {
+          flex-wrap: wrap;
+          align-items: flex-start;
+        }
+        .vc-notif-row-right {
+          width: 100%;
+          justify-content: space-between;
+          padding-left: 44px;
+        }
+      }
+    </style>
+
+    <div class="notifications-management-page vc-notif-page">
       
-      <!-- ==============================================
-           1. HERO BANNER & HEADER
-           ============================================== -->
-      <div class="card" style="padding: 1.75rem 2rem; border-radius: 1.15rem; background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
-        <div>
-          <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
-            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 700; font-size: 0.72rem;">
-              🔔 ${t("notif_badge_inbox")}
-            </span>
-            <span id="notif-header-unread-badge" class="badge" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b; font-weight: 700; font-size: 0.72rem;">
-              ...
+      <!-- 1. COMPACT MODERN HEADER -->
+      <div class="vc-notif-header">
+        <div style="display: flex; align-items: center; gap: 0.7rem;">
+          <div style="width: 34px; height: 34px; border-radius: 10px; background: ${soft}; color: ${accent}; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+            <h1 style="font-size: 18px; font-weight: 700; color: var(--text-main); margin: 0;">
+              ${t("notif_page_title") || "Notifications"}
+            </h1>
+            <span id="notif-header-unread-badge" style="font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--bg-subtle); padding: 2px 9px; border-radius: 999px;">
+              0 unread
             </span>
           </div>
-          <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.25rem;">
-            ${t("notif_page_title")}
-          </h1>
-          <p style="color: var(--text-light); font-size: 0.85rem; margin: 0; max-width: 620px; line-height: 1.4;">
-            ${t("notif_page_desc")}
-          </p>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
-          <button id="notif-clear-read-btn" class="btn btn-outline btn-sm" style="font-size: 0.8rem; padding: 0.5rem 0.9rem;">
-            🗑️ ${t("notif_btn_clear_read")}
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" id="notif-clear-read-btn" class="btn btn-outline btn-sm" style="font-size: 12px; font-weight: 600; border-radius: 8px; padding: 6px 12px; border: 1px solid var(--border-subtle);">
+            ${t("notif_btn_clear_read") || "Clear Read"}
           </button>
-          <button id="notif-mark-all-btn" class="btn btn-primary btn-sm" style="font-size: 0.8rem; padding: 0.5rem 1rem; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);">
-            ${t("notif_btn_mark_all_read")}
+          <button type="button" id="notif-mark-all-btn" class="btn btn-primary btn-sm" style="font-size: 12px; font-weight: 600; border-radius: 8px; padding: 6px 13px; background: ${accent}; border-color: ${accent}; color: #fff;">
+            ${t("notif_btn_mark_all_read") || "Mark All Read"}
           </button>
         </div>
       </div>
 
       <!-- Action Feedback Alert Box -->
-      <div id="notif-alert" style="display: none; padding: 0.85rem 1.15rem; border-radius: 0.75rem; font-size: 0.85rem; font-weight: 600;"></div>
+      <div id="notif-alert" style="display: none; padding: 0.6rem 0.95rem; border-radius: 8px; font-size: 12.5px; font-weight: 600;"></div>
 
-      <!-- ==============================================
-           2. FILTER TABS (All, Unread, Rides, Verification, System)
-           ============================================== -->
-      <div style="display: flex; align-items: center; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem; border-bottom: 1.5px solid var(--border-subtle);">
-        <button class="notif-filter-btn active" data-filter="all" style="padding: 0.55rem 1.1rem; border: none; background: transparent; font-size: 0.85rem; font-weight: 700; color: #10b981; border-bottom: 2.5px solid #10b981; cursor: pointer; white-space: nowrap; margin-bottom: -2px;">
-          ${t("notif_filter_all")} (<span id="count-filter-all">0</span>)
-        </button>
-        <button class="notif-filter-btn" data-filter="unread" style="padding: 0.55rem 1.1rem; border: none; background: transparent; font-size: 0.85rem; font-weight: 600; color: var(--text-light); cursor: pointer; white-space: nowrap; margin-bottom: -2px;">
-          ${t("notif_filter_unread")} (<span id="count-filter-unread">0</span>)
-        </button>
-        <button class="notif-filter-btn" data-filter="rides" style="padding: 0.55rem 1.1rem; border: none; background: transparent; font-size: 0.85rem; font-weight: 600; color: var(--text-light); cursor: pointer; white-space: nowrap; margin-bottom: -2px;">
-          🏍️ ${t("notif_filter_rides")}
-        </button>
-        <button class="notif-filter-btn" data-filter="verification" style="padding: 0.55rem 1.1rem; border: none; background: transparent; font-size: 0.85rem; font-weight: 600; color: var(--text-light); cursor: pointer; white-space: nowrap; margin-bottom: -2px;">
-          🛡️ ${t("notif_filter_verification")}
-        </button>
-        <button class="notif-filter-btn" data-filter="system" style="padding: 0.55rem 1.1rem; border: none; background: transparent; font-size: 0.85rem; font-weight: 600; color: var(--text-light); cursor: pointer; white-space: nowrap; margin-bottom: -2px;">
-          ⚡ ${t("notif_filter_system")}
-        </button>
+      <!-- 2. MODERN BOXED FILTER TABS -->
+      <div class="vc-box-tabs-wrap">
+        <div class="vc-box-tabs notif-tabs-bar" role="tablist" aria-label="Notification filters">
+          <button type="button" role="tab" aria-selected="true" class="vc-box-tab notif-filter-btn active" data-filter="all">
+            <span>All</span>
+            <span class="vc-box-tab-badge" id="count-filter-all">0</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="vc-box-tab notif-filter-btn" data-filter="unread">
+            <span>Unread</span>
+            <span class="vc-box-tab-badge" id="count-filter-unread">0</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="vc-box-tab notif-filter-btn" data-filter="rides">
+            <span>Ride Updates</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="vc-box-tab notif-filter-btn" data-filter="verification">
+            <span>Verification</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="vc-box-tab notif-filter-btn" data-filter="system">
+            <span>Safety &amp; System</span>
+          </button>
+        </div>
       </div>
 
-      <!-- ==============================================
-           3. NOTIFICATIONS FEED LIST
-           ============================================== -->
+      <!-- 3. COMPACT NOTIFICATIONS FEED LIST -->
       <div id="notifications-list-container">
-        <div style="text-align: center; padding: 3rem; color: var(--text-light);">
-          <div style="font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.6;">🔔</div>
-          <p style="font-size: 0.88rem;">${t("notif_loading")}</p>
+        <div style="text-align: center; padding: 2.25rem; color: var(--text-muted);">
+          <p style="font-size: 12.5px; margin: 0;">${t("notif_loading") || "Loading notifications..."}</p>
         </div>
       </div>
 
@@ -90,9 +147,6 @@ export function renderNotificationsPage() {
   `;
 }
 
-/**
- * Initializes notification interactions, filters, real-time read state, and deep linking
- */
 export function initNotificationsEvents() {
   if (!isAuthenticated()) return;
 
@@ -103,6 +157,7 @@ export function initNotificationsEvents() {
   const markAllBtn = document.getElementById("notif-mark-all-btn");
   const clearReadBtn = document.getElementById("notif-clear-read-btn");
   const alertBox = document.getElementById("notif-alert");
+  const { accent, soft } = getNotifAccentColor();
 
   const showAlert = (msg, isError = false) => {
     if (!alertBox) return;
@@ -114,7 +169,7 @@ export function initNotificationsEvents() {
 
     setTimeout(() => {
       if (alertBox) alertBox.style.display = "none";
-    }, 4000);
+    }, 3500);
   };
 
   const updateHeaderCounters = (notifs) => {
@@ -126,68 +181,15 @@ export function initNotificationsEvents() {
     const countUnreadEl = document.getElementById("count-filter-unread");
 
     if (unreadBadge) {
-      if (unreadCount > 0) {
-        unreadBadge.textContent = t("notif_unread_count", { count: unreadCount });
-        unreadBadge.style.background = "rgba(245, 158, 11, 0.15)";
-        unreadBadge.style.color = "#f59e0b";
-      } else {
-        unreadBadge.textContent = t("notif_all_read_badge");
-        unreadBadge.style.background = "rgba(16, 185, 129, 0.15)";
-        unreadBadge.style.color = "#10b981";
-      }
+      unreadBadge.textContent = `${unreadCount} unread`;
+      unreadBadge.style.color = unreadCount > 0 ? accent : "var(--text-muted)";
+      unreadBadge.style.background = unreadCount > 0 ? soft : "var(--bg-subtle)";
     }
 
     if (countAllEl) countAllEl.innerText = totalCount;
     if (countUnreadEl) countUnreadEl.innerText = unreadCount;
 
-    // Synchronize topbar notification dot
-    const topbarDot = document.getElementById("user-header-notif-dot");
-    if (topbarDot) {
-      topbarDot.style.display = unreadCount > 0 ? "block" : "none";
-    }
-  };
-
-  /**
-   * Resolves appropriate deep link ensuring user stays within Student Dashboard Shell
-   */
-  const resolveDeepLink = (notif) => {
-    if (notif.link) {
-      // Normalize external or absolute links to internal dashboard routes
-      if (notif.link.includes("my-rides")) return "#/my-rides";
-      if (notif.link.includes("motorcycles")) return "#/my-motorcycles";
-      if (notif.link.includes("profile")) return "#/profile";
-      if (notif.link.includes("rides/")) {
-        const idMatch = notif.link.match(/rides\/(\d+)/);
-        return idMatch ? `#/rides/${idMatch[1]}` : "#/find-ride";
-      }
-      return notif.link.startsWith("#") ? notif.link : `#${notif.link}`;
-    }
-
-    // Heuristic categorization based on type or title
-    const type = (notif.type || "").toLowerCase();
-    const title = (notif.title || "").toLowerCase();
-
-    if (type.includes("request") || type.includes("booking") || title.includes("request") || title.includes("ride")) {
-      return "#/my-rides";
-    }
-    if (type.includes("motorcycle") || title.includes("motorcycle") || title.includes("bike")) {
-      return "#/my-motorcycles";
-    }
-    if (type.includes("verification") || title.includes("verification") || title.includes("license")) {
-      return "#/profile";
-    }
-    return "#/dashboard";
-  };
-
-  const getCategoryIcon = (notif) => {
-    const type = (notif.type || "").toLowerCase();
-    const title = (notif.title || "").toLowerCase();
-
-    if (title.includes("accepted") || title.includes("approved")) return "✅";
-    if (title.includes("cancel") || title.includes("declined")) return "❌";
-    if (type.includes("request") || title.includes("request")) return "🏍️";
-    if (type.includes("verification") || title.includes("verification")) return "🛡️";
-    return "🔔";
+    syncAllNotifCountBadges(notifs);
   };
 
   const filterNotifications = (notifs, filter) => {
@@ -220,13 +222,15 @@ export function initNotificationsEvents() {
 
     if (filtered.length === 0) {
       container.innerHTML = `
-        <div class="card" style="padding: 3.5rem 1.5rem; text-align: center; border-radius: 1rem; border: 1px dashed var(--border-subtle);">
-          <div style="font-size: 2.75rem; margin-bottom: 0.75rem;">🔔</div>
-          <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
-            ${t("notif_empty_title")}
+        <div class="card" style="padding: 2.25rem 1.25rem; text-align: center; border-radius: 12px; background: var(--bg-card); border: 1px dashed var(--border-subtle);">
+          <div style="width: 36px; height: 36px; border-radius: 10px; background: ${soft}; color: ${accent}; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          </div>
+          <h3 style="font-size: 14.5px; font-weight: 700; color: var(--text-main); margin: 0 0 3px;">
+            ${t("notif_empty_title") || "No Notifications"}
           </h3>
-          <p style="color: var(--text-light); max-width: 440px; margin: 0 auto; font-size: 0.82rem; line-height: 1.45;">
-            ${t("notif_empty_desc")}
+          <p style="color: var(--text-muted); max-width: 380px; margin: 0 auto; font-size: 12px; line-height: 1.4;">
+            ${t("notif_empty_desc") || "When you receive updates about rides, payments, or safety alerts, they will appear here."}
           </p>
         </div>
       `;
@@ -234,63 +238,53 @@ export function initNotificationsEvents() {
     }
 
     container.innerHTML = `
-      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+      <div style="display: flex; flex-direction: column; gap: 0.55rem;">
         ${filtered.map(n => {
           const isRead = Boolean(n.is_read);
-          const icon = getCategoryIcon(n);
-          const deepLink = resolveDeepLink(n);
+          const iconObj = getNotifCategoryMeta(n);
+          const deepLink = resolveNotifTargetUrl(n);
+          const compactMsg = formatCompactNotifMessage(n.message || "");
 
           return `
-            <div class="card notif-item-card" data-id="${n.id}" data-link="${deepLink}" style="padding: 1.15rem 1.4rem; border-radius: 0.85rem; border: 1px solid ${isRead ? 'var(--border-subtle)' : '#10b981'}; background: ${isRead ? 'var(--bg-card)' : 'rgba(16, 185, 129, 0.05)'}; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; position: relative; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;">
+            <div class="vc-notif-row notif-item-card" data-id="${n.id}" data-link="${deepLink}" style="border: 1px solid ${isRead ? 'var(--border-subtle)' : accent}; background: ${isRead ? 'var(--bg-card)' : soft};">
               
-              <!-- Unread Accent Dot Indicator -->
-              ${!isRead ? `
-                <div style="position: absolute; top: 14px; left: 10px; width: 7px; height: 7px; border-radius: 50%; background: #10b981;"></div>
-              ` : ''}
-
-              <!-- Content Area -->
-              <div style="display: flex; align-items: flex-start; gap: 1rem; min-width: 0; padding-left: ${!isRead ? '0.65rem' : '0'};">
-                <div style="width: 2.5rem; height: 2.5rem; border-radius: 0.65rem; background: ${isRead ? 'var(--bg-subtle)' : 'rgba(16, 185, 129, 0.12)'}; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; margin-top: 0.1rem;">
-                  ${icon}
+              <!-- Left & Middle: Icon + Precise Notification Summary -->
+              <div style="display: flex; align-items: center; gap: 0.85rem; min-width: 0; flex: 1;">
+                <div style="width: 36px; height: 36px; border-radius: 10px; background: ${iconObj.bg}; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  ${iconObj.svg}
                 </div>
 
-                <div style="min-width: 0;">
+                <div style="min-width: 0; flex: 1;">
                   <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
-                    <h4 style="font-size: 0.95rem; font-weight: ${isRead ? '700' : '800'}; color: var(--text-main); margin: 0;">
-                      ${n.title}
+                    <h4 style="font-size: 13.5px; font-weight: ${isRead ? '600' : '700'}; color: var(--text-main); margin: 0; line-height: 1.3;">
+                      ${escapeHtml(n.title || "Notification")}
                     </h4>
-                    ${!isRead ? `
-                      <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 800; font-size: 0.65rem;">
-                        NEW
-                      </span>
-                    ` : ''}
+                    ${!isRead ? `<span style="width: 6px; height: 6px; border-radius: 50%; background: ${accent}; display: inline-block; flex-shrink: 0;"></span>` : ''}
                   </div>
 
-                  <p style="font-size: 0.8rem; color: var(--text-light); margin: 0.25rem 0 0.45rem; line-height: 1.45;">
-                    ${n.message}
+                  <p title="${escapeHtml(n.message || "")}" style="font-size: 12.5px; color: var(--text-muted); margin: 3px 0 0; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    ${escapeHtml(compactMsg)}
                   </p>
-
-                  <div style="display: flex; align-items: center; gap: 0.85rem; font-size: 0.72rem; color: var(--text-light); flex-wrap: wrap;">
-                    <span>🕒 ${formatRelativeTime(n.created_at)}</span>
-                    <span style="opacity: 0.4;">•</span>
-                    <span style="color: #10b981; font-weight: 700; text-decoration: underline;">
-                      ${t("notif_view_action")} →
-                    </span>
-                  </div>
                 </div>
               </div>
 
-              <!-- Action Buttons (Mark Read / Delete) -->
-              <div class="notif-actions" style="display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0;" onclick="event.stopPropagation();">
-                ${!isRead ? `
-                  <button class="btn btn-outline btn-sm notif-read-btn" data-id="${n.id}" style="padding: 0.3rem 0.65rem; font-size: 0.72rem; font-weight: 700; border-radius: 0.5rem;" title="${t("notif_btn_mark_read")}">
-                    ✓ ${t("notif_btn_mark_read")}
-                  </button>
-                ` : ''}
+              <!-- Right: Timestamp + View + Actions cleanly on same row -->
+              <div class="vc-notif-row-right notif-actions" style="display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0;">
+                <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 500; white-space: nowrap;">${formatNotifRelativeTime(n.created_at)}</span>
+                <span style="font-size: 12px; color: ${accent}; font-weight: 700; white-space: nowrap;">
+                  ${t("notif_view_action") || "View"} &rarr;
+                </span>
+                <div style="display: flex; align-items: center; gap: 0.35rem;" onclick="event.stopPropagation();">
+                  ${!isRead ? `
+                    <button type="button" class="btn btn-outline btn-sm notif-read-btn" data-id="${n.id}" style="padding: 4px 9px; font-size: 11px; font-weight: 600; border-radius: 7px; border: 1px solid var(--border-subtle); background: var(--bg-card);" title="${t("notif_btn_mark_read") || "Mark as read"}">
+                      Read
+                    </button>
+                  ` : ''}
 
-                <button class="btn btn-sm notif-delete-btn" data-id="${n.id}" style="padding: 0.3rem 0.55rem; font-size: 0.72rem; border-radius: 0.5rem; background: transparent; border: 1px solid var(--border-subtle); color: var(--text-light);" title="Delete">
-                  🗑️
-                </button>
+                  <button type="button" class="btn btn-sm notif-delete-btn" data-id="${n.id}" style="padding: 5px 7px; border-radius: 7px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-muted); display: flex; align-items: center; justify-content: center;" title="Delete">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+                  </button>
+                </div>
               </div>
 
             </div>
@@ -299,7 +293,6 @@ export function initNotificationsEvents() {
       </div>
     `;
 
-    // Item click -> mark read and navigate to deep link
     container.querySelectorAll(".notif-item-card").forEach(card => {
       card.addEventListener("click", async () => {
         const id = card.getAttribute("data-id");
@@ -320,7 +313,6 @@ export function initNotificationsEvents() {
       });
     });
 
-    // Mark single as read button
     container.querySelectorAll(".notif-read-btn").forEach(btn => {
       btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-id");
@@ -338,7 +330,6 @@ export function initNotificationsEvents() {
       });
     });
 
-    // Delete single notification button
     container.querySelectorAll(".notif-delete-btn").forEach(btn => {
       btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-id");
@@ -361,38 +352,35 @@ export function initNotificationsEvents() {
       const res = await fetchWithAuth("/api/v1/notifications");
       if (!res.ok) throw new Error("API error");
       const notifs = await res.json();
-      allNotifications = Array.isArray(notifs) ? notifs : [];
+      const rawNotifs = Array.isArray(notifs) ? notifs : [];
 
+      allNotifications = sortNotificationsNewest(rawNotifs);
+      markNotificationsChecked(allNotifications, true);
       updateHeaderCounters(allNotifications);
       renderList();
     } catch {
       if (container) {
-        container.innerHTML = `<p style="color: #ef4444; text-align: center; padding: 2rem;">${t("notif_failed_load")}</p>`;
+        container.innerHTML = `<p style="color: #ef4444; text-align: center; padding: 1.5rem; font-size: 13px;">${t("notif_failed_load") || "Failed to load notifications."}</p>`;
       }
     }
   };
 
-  // Filter Buttons Handler
   document.querySelectorAll(".notif-filter-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".notif-filter-btn").forEach(b => {
         b.classList.remove("active");
-        b.style.fontWeight = "600";
-        b.style.color = "var(--text-light)";
-        b.style.borderBottom = "none";
+        b.setAttribute("aria-selected", "false");
       });
 
       btn.classList.add("active");
-      btn.style.fontWeight = "700";
-      btn.style.color = "#10b981";
-      btn.style.borderBottom = "2.5px solid #10b981";
+      btn.setAttribute("aria-selected", "true");
+      btn.scrollIntoView({ block: "nearest", inline: "nearest" });
 
       activeFilter = btn.getAttribute("data-filter");
       renderList();
     });
   });
 
-  // Mark All Read Handler
   markAllBtn?.addEventListener("click", async () => {
     try {
       const res = await fetchWithAuth("/api/v1/notifications/read-all", { method: "POST" });
@@ -400,14 +388,13 @@ export function initNotificationsEvents() {
         allNotifications.forEach(n => { n.is_read = true; });
         updateHeaderCounters(allNotifications);
         renderList();
-        showAlert(t("notif_marked_all_read_success"));
+        showAlert(t("notif_marked_all_read_success") || "All notifications marked as read.");
       }
     } catch {
       showAlert("Failed to mark all as read", true);
     }
   });
 
-  // Clear Read Notifications Handler
   clearReadBtn?.addEventListener("click", async () => {
     try {
       const res = await fetchWithAuth("/api/v1/notifications", { method: "DELETE" });
@@ -415,7 +402,7 @@ export function initNotificationsEvents() {
         allNotifications = allNotifications.filter(n => !n.is_read);
         updateHeaderCounters(allNotifications);
         renderList();
-        showAlert(t("notif_cleared_success"));
+        showAlert(t("notif_cleared_success") || "Read notifications cleared.");
       }
     } catch {
       showAlert("Failed to clear read notifications", true);
@@ -423,29 +410,4 @@ export function initNotificationsEvents() {
   });
 
   loadNotifications();
-}
-
-/**
- * Helper to display human-friendly relative time (e.g. "10 minutes ago", "Yesterday")
- */
-function formatRelativeTime(dateStr) {
-  if (!dateStr) return "";
-  try {
-    const d = new Date(dateStr);
-    const now = new Date();
-    const diffSec = Math.floor((now - d) / 1000);
-
-    if (diffSec < 60) return "Just now";
-    const diffMin = Math.floor(diffSec / 60);
-    if (diffMin < 60) return `${diffMin}m ago`;
-    const diffHours = Math.floor(diffMin / 60);
-    if (diffHours < 24) return `${diffHours}h ago`;
-    const diffDays = Math.floor(diffHours / 24);
-    if (diffDays === 1) return "Yesterday";
-    if (diffDays < 7) return `${diffDays}d ago`;
-
-    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  } catch {
-    return dateStr;
-  }
 }

@@ -281,10 +281,10 @@ export function renderAdminUniversityAddPage() {
           <!-- Multi-Tenant Security Policy Banner -->
           <div
             class="admin-tenant-security-banner"
-            style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; background: var(--bg-main); border: 1px solid var(--border-subtle); border-left: 3px solid var(--primary, #0d9488); border-radius: var(--radius-md); padding: 0.65rem 0.95rem; margin-bottom: 1.25rem;"
+            style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; background: var(--bg-main); border: 1px solid var(--border-subtle); border-left: 3px solid var(--primary, #38b6ff); border-radius: var(--radius-md); padding: 0.65rem 0.95rem; margin-bottom: 1.25rem;"
           >
             <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
-              <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(13, 148, 136, 0.12); color: var(--primary, #0d9488); flex-shrink: 0;">
+              <span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(56, 182, 255, 0.12); color: var(--primary, #38b6ff); flex-shrink: 0;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                 </svg>
@@ -294,7 +294,7 @@ export function renderAdminUniversityAddPage() {
                   ${t("admin_unis_banner_title") || "Multi-Tenant Domain Isolation & Partitioning"}
                 </div>
                 <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.1rem; line-height: 1.35;">
-                  ${t("admin_unis_banner_desc") || "Varsity Chaka enforces strict multi-tenant partitioning. Commuters only discover and cost-share rides with verified peers from their own institution."}
+                  ${t("admin_unis_banner_desc") || "Varsity Chaka enforces strict multi-tenant partitioning. Commuters only discover and fare-share rides with verified peers from their own institution."}
                 </div>
               </div>
             </div>
@@ -345,7 +345,7 @@ export function renderAdminUniversityAddPage() {
                   <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem;">
                     <div style="display: flex; align-items: center; gap: 0.45rem;">
                       <span style="font-weight: 800; font-size: 0.85rem; color: var(--text-main);" id="success-admin-name">Administrator Name</span>
-                      <span class="badge" style="background: rgba(13, 148, 136, 0.12); color: var(--primary, #0d9488); font-size: 0.68rem; font-weight: 700;">University Admin</span>
+                      <span class="badge" style="background: rgba(56, 182, 255, 0.12); color: var(--primary, #38b6ff); font-size: 0.68rem; font-weight: 700;">University Admin</span>
                     </div>
                     <span id="success-admin-status-badge" class="badge" style="background: #fef3c7; color: #92400e; font-size: 0.7rem; font-weight: 700;">Pending Activation</span>
                   </div>
@@ -353,7 +353,7 @@ export function renderAdminUniversityAddPage() {
                 </div>
 
                 <!-- Activation Link Box -->
-                <div id="success-activation-box" style="margin-bottom: 1rem; padding: 0.85rem 1rem; background: var(--bg-card); border: 1px dashed var(--primary, #0d9488); border-radius: var(--radius-md);">
+                <div id="success-activation-box" style="margin-bottom: 1rem; padding: 0.85rem 1rem; background: var(--bg-card); border: 1px dashed var(--primary, #38b6ff); border-radius: var(--radius-md);">
                   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem;">
                     <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-main);">Administrator Activation Link</span>
                     <span style="font-size: 0.7rem; color: var(--text-light);">Valid for 48 Hours</span>
@@ -389,7 +389,7 @@ export function renderAdminUniversityAddPage() {
             <!-- SECTION A: UNIVERSITY IDENTITY -->
             <fieldset style="border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.95rem;">
               <div style="display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--border-subtle);">
-                <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(13, 148, 136, 0.12); color: var(--primary, #0d9488); font-size: 0.68rem; font-weight: 800;">A</span>
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(56, 182, 255, 0.12); color: var(--primary, #38b6ff); font-size: 0.68rem; font-weight: 800;">A</span>
                 <div>
                   <h4 style="font-size: 0.86rem; font-weight: 700; color: var(--text-main); margin: 0;">
                     ${t("admin_unis_sec_identity") || "Section A — University Identity"}
@@ -469,7 +469,7 @@ export function renderAdminUniversityAddPage() {
             <!-- SECTION B: BRANDING & CAMPUS INFORMATION -->
             <fieldset style="border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.95rem;">
               <div style="display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--border-subtle);">
-                <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(13, 148, 136, 0.12); color: var(--primary, #0d9488); font-size: 0.68rem; font-weight: 800;">B</span>
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(56, 182, 255, 0.12); color: var(--primary, #38b6ff); font-size: 0.68rem; font-weight: 800;">B</span>
                 <div>
                   <h4 style="font-size: 0.86rem; font-weight: 700; color: var(--text-main); margin: 0;">
                     ${t("admin_unis_sec_branding") || "Section B — Branding & Campus Information"}
@@ -559,7 +559,7 @@ export function renderAdminUniversityAddPage() {
             <!-- SECTION C: TENANT CONFIGURATION -->
             <fieldset style="border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.95rem;">
               <div style="display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--border-subtle);">
-                <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(13, 148, 136, 0.12); color: var(--primary, #0d9488); font-size: 0.68rem; font-weight: 800;">C</span>
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(56, 182, 255, 0.12); color: var(--primary, #38b6ff); font-size: 0.68rem; font-weight: 800;">C</span>
                 <div>
                   <h4 style="font-size: 0.86rem; font-weight: 700; color: var(--text-main); margin: 0;">
                     ${t("admin_unis_sec_config") || "Section C — Tenant Configuration"}
@@ -593,7 +593,7 @@ export function renderAdminUniversityAddPage() {
             <fieldset style="border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.95rem;">
               <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--border-subtle);">
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                  <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(13, 148, 136, 0.12); color: var(--primary, #0d9488); font-size: 0.68rem; font-weight: 800;">D</span>
+                  <span style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(56, 182, 255, 0.12); color: var(--primary, #38b6ff); font-size: 0.68rem; font-weight: 800;">D</span>
                   <div>
                     <h4 style="font-size: 0.86rem; font-weight: 700; color: var(--text-main); margin: 0;">
                       Section D — Initial University Administrator
@@ -633,7 +633,7 @@ export function renderAdminUniversityAddPage() {
                 <div class="form-group">
                   <label for="new-uni-admin-email" style="display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">
                     <span>Institutional Email <span style="color: #ef4444;">*</span></span>
-                    <span id="admin-email-domain-badge" style="font-size: 0.68rem; font-weight: 600; font-family: var(--font-mono, monospace); color: var(--primary, #0d9488);">Domain: @...</span>
+                    <span id="admin-email-domain-badge" style="font-size: 0.68rem; font-weight: 600; font-family: var(--font-mono, monospace); color: var(--primary, #38b6ff);">Domain: @...</span>
                   </label>
                   <input
                     type="email"
@@ -676,9 +676,9 @@ export function renderAdminUniversityAddPage() {
                     Assigned Account Role
                   </label>
                   <div style="display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.85rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--primary, #0d9488); flex-shrink: 0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--primary, #38b6ff); flex-shrink: 0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                     <span style="font-weight: 700; font-size: 0.84rem; color: var(--text-main);">University Administrator</span>
-                    <span class="badge" style="margin-left: auto; background: rgba(13, 148, 136, 0.1); color: var(--primary, #0d9488); font-size: 0.68rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 4px;">Role Fixed</span>
+                    <span class="badge" style="margin-left: auto; background: rgba(56, 182, 255, 0.1); color: var(--primary, #38b6ff); font-size: 0.68rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 4px;">Role Fixed</span>
                   </div>
                   <span style="font-size: 0.72rem; color: var(--text-light); margin-top: 0.25rem; display: block; line-height: 1.35;">
                     Scoped tenant administrative authority for this university only.
@@ -692,7 +692,7 @@ export function renderAdminUniversityAddPage() {
                   Account Activation Method
                 </label>
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
-                  <label id="opt-method-invite" style="display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.65rem 0.85rem; border: 1.5px solid var(--primary, #0d9488); background: rgba(13, 148, 136, 0.05); border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s ease;">
+                  <label id="opt-method-invite" style="display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.65rem 0.85rem; border: 1.5px solid var(--primary, #38b6ff); background: rgba(56, 182, 255, 0.05); border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s ease;">
                     <input type="radio" name="admin_activation_method" value="email_invite" checked style="margin-top: 0.2rem; cursor: pointer;" />
                     <div>
                       <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">Email Invitation</div>
@@ -805,8 +805,8 @@ export function initAdminUniversityAddEvents() {
     r.addEventListener("change", () => {
       if (r.value === "email_invite") {
         if (optMethodInvite) {
-          optMethodInvite.style.border = "1.5px solid var(--primary, #0d9488)";
-          optMethodInvite.style.background = "rgba(13, 148, 136, 0.05)";
+          optMethodInvite.style.border = "1.5px solid var(--primary, #38b6ff)";
+          optMethodInvite.style.background = "rgba(56, 182, 255, 0.05)";
         }
         if (optMethodDev) {
           optMethodDev.style.border = "1px solid var(--border-subtle)";
@@ -814,8 +814,8 @@ export function initAdminUniversityAddEvents() {
         }
       } else {
         if (optMethodDev) {
-          optMethodDev.style.border = "1.5px solid var(--primary, #0d9488)";
-          optMethodDev.style.background = "rgba(13, 148, 136, 0.05)";
+          optMethodDev.style.border = "1.5px solid var(--primary, #38b6ff)";
+          optMethodDev.style.background = "rgba(56, 182, 255, 0.05)";
         }
         if (optMethodInvite) {
           optMethodInvite.style.border = "1px solid var(--border-subtle)";
@@ -980,8 +980,8 @@ export function initAdminUniversityAddEvents() {
     if (slugOverrideBadge) slugOverrideBadge.style.display = "none";
     if (adminEmailDomainBadge) adminEmailDomainBadge.textContent = "Domain: @...";
     if (optMethodInvite) {
-      optMethodInvite.style.border = "1.5px solid var(--primary, #0d9488)";
-      optMethodInvite.style.background = "rgba(13, 148, 136, 0.05)";
+      optMethodInvite.style.border = "1.5px solid var(--primary, #38b6ff)";
+      optMethodInvite.style.background = "rgba(56, 182, 255, 0.05)";
     }
     if (optMethodDev) {
       optMethodDev.style.border = "1px solid var(--border-subtle)";

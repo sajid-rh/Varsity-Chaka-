@@ -120,7 +120,7 @@ export function renderUniAdminCampusPage() {
       </div>
 
       <div style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
-        <div style="width: 80px; height: 80px; border-radius: 12px; background: #ffffff; border: 1.5px solid var(--border-color); display: flex; align-items: center; justify-content: center; padding: 0.35rem; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+        <div style="width: 80px; height: 80px; border-radius: 12px; background: var(--bg-card); border: 1.5px solid var(--border-color); display: flex; align-items: center; justify-content: center; padding: 0.35rem; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
           <img id="uni-logo-preview" src="/assets/images/universities/diu-logo.svg" alt="University Logo" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
         </div>
 

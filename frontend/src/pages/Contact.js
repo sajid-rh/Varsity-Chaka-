@@ -9,33 +9,7 @@ export function renderContactPage() {
     <!-- 1. IMPROVED HERO SECTION -->
     <section class="contact-hero-section">
       <div class="container text-center" style="max-width: 820px;">
-        <span class="contact-hero-badge">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-          </svg>
-          ${t("contact_badge")}
-        </span>
         <h1 class="contact-hero-title">${t("contact_title")}</h1>
-        <p class="contact-hero-desc">
-          ${t("contact_hero_sub")}
-        </p>
-
-        <!-- Trust Indicators Strip -->
-        <div class="contact-trust-pill-strip">
-          <div class="contact-trust-pill-item">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span>${t("contact_trust_i1")}</span>
-          </div>
-          <span style="opacity: 0.3;">•</span>
-          <div class="contact-trust-pill-item">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-            <span>${t("contact_trust_i2")}</span>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -63,7 +37,7 @@ export function renderContactPage() {
             <div class="contact-hubs-list">
               <!-- Hub 1: DIU Smart City Hub -->
               <div class="contact-hub-card">
-                <div class="contact-hub-iconbox">📍</div>
+                <div class="contact-hub-iconbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>
                 <div>
                   <h3 class="contact-hub-title">${t("contact_hub1_title")}</h3>
                   <p class="contact-hub-addr">${t("contact_hub1_addr")}</p>
@@ -71,23 +45,13 @@ export function renderContactPage() {
                 </div>
               </div>
 
-              <!-- Hub 2: DIU Dhanmondi Hub -->
-              <div class="contact-hub-card">
-                <div class="contact-hub-iconbox" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">🏛️</div>
-                <div>
-                  <h3 class="contact-hub-title">${t("contact_hub2_title")}</h3>
-                  <p class="contact-hub-addr">${t("contact_hub2_addr")}</p>
-                  <span class="contact-hub-badge" style="color: #d97706;">${t("contact_hub2_role")}</span>
-                </div>
-              </div>
-
               <!-- Hub 3: Electronic Support Desk -->
               <div class="contact-hub-card">
-                <div class="contact-hub-iconbox" style="background: rgba(16, 185, 129, 0.12); color: #059669;">✉️</div>
+                <div class="contact-hub-iconbox" style="background: rgba(85, 180, 240, 0.12); color: #55B4F0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg></div>
                 <div>
                   <h3 class="contact-hub-title">${t("contact_hub3_title")}</h3>
                   <p class="contact-hub-addr"><code>${t("contact_hub3_addr")}</code></p>
-                  <span class="contact-hub-badge" style="color: #059669;">${t("contact_hub3_role")}</span>
+                  <span class="contact-hub-badge" style="color: #38b6ff;">${t("contact_hub3_role")}</span>
                 </div>
               </div>
             </div>
@@ -107,7 +71,7 @@ export function renderContactPage() {
           <!-- Right Column: Send a Message Form Card -->
           <div class="contact-form-card" id="contact-form-wrapper">
             <div class="contact-form-header-wrap">
-              <span style="font-size: 1.4rem;">💬</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
               <h3 class="contact-form-title">${t("contact_form_title")}</h3>
             </div>
             <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.75rem; line-height: 1.6;">
@@ -166,143 +130,10 @@ export function renderContactPage() {
                 </svg>
               </button>
 
-              <div id="contact-success" class="form-feedback success" style="display: none; font-size: 0.95rem; text-align: center; padding: 1rem; background-color: rgba(16, 185, 129, 0.12); color: #065f46; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 0.75rem;"></div>
+              <div id="contact-success" class="form-feedback success" style="display: none; font-size: 0.95rem; text-align: center; padding: 1rem; background-color: rgba(56, 182, 255, 0.12); color: #065f46; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 0.75rem;"></div>
             </form>
           </div>
 
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. HOW WE CAN HELP YOU? (repeat(3, 1fr)) -->
-    <section class="contact-help-section">
-      <div class="container">
-        <div class="text-center" style="max-width: 680px; margin: 0 auto 3rem auto;">
-          <span class="contact-hero-badge">${t("contact_help_badge")}</span>
-          <h2 style="font-size: clamp(1.85rem, 3.5vw, 2.35rem); font-weight: 800; color: var(--text-main); margin-bottom: 0.75rem;">
-            ${t("contact_help_title")}
-          </h2>
-          <p style="color: var(--text-muted); font-size: 1.05rem;">
-            ${t("contact_help_desc")}
-          </p>
-        </div>
-
-        <div class="contact-help-grid">
-          <!-- Card 1: Route & Commute Help -->
-          <div class="contact-help-card card-accent-teal">
-            <div class="contact-help-iconbox">🗺️</div>
-            <h3 class="contact-help-card-title">${t("contact_help_c1_title")}</h3>
-            <p class="contact-help-card-desc">${t("contact_help_c1_desc")}</p>
-          </div>
-
-          <!-- Card 2: Account & Verification -->
-          <div class="contact-help-card card-accent-amber">
-            <div class="contact-help-iconbox">🛡️</div>
-            <h3 class="contact-help-card-title">${t("contact_help_c2_title")}</h3>
-            <p class="contact-help-card-desc">${t("contact_help_c2_desc")}</p>
-          </div>
-
-          <!-- Card 3: General Questions -->
-          <div class="contact-help-card card-accent-emerald">
-            <div class="contact-help-iconbox">💬</div>
-            <h3 class="contact-help-card-title">${t("contact_help_c3_title")}</h3>
-            <p class="contact-help-card-desc">${t("contact_help_c3_desc")}</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. STUDENT SUPPORT VISUAL SECTION (1fr 1fr) -->
-    <section class="contact-student-section">
-      <div class="container">
-        <div class="contact-student-grid">
-          
-          <!-- Left: High Quality Realistic Student Image -->
-          <div class="contact-student-img-wrap">
-            <img src="/images/gallery-students-connect.jpg" alt="${t("contact_student_title")}" class="contact-student-img" loading="lazy" />
-          </div>
-
-          <!-- Right: Narrative + Checklist + CTA -->
-          <div>
-            <span class="contact-hero-badge" style="margin-bottom: 0.75rem;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-              ${t("contact_student_badge")}
-            </span>
-            <h2 style="font-size: clamp(1.85rem, 3.5vw, 2.35rem); font-weight: 800; color: var(--text-main); line-height: 1.25; margin-bottom: 0.75rem;">
-              ${t("contact_student_title")}
-            </h2>
-            <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem;">
-              ${t("contact_student_desc")}
-            </p>
-
-            <div class="contact-student-checklist">
-              <div class="contact-student-check-item">
-                <div class="contact-student-check-icon">✓</div>
-                <span>${t("contact_student_chk1")}</span>
-              </div>
-              <div class="contact-student-check-item">
-                <div class="contact-student-check-icon">✓</div>
-                <span>${t("contact_student_chk2")}</span>
-              </div>
-              <div class="contact-student-check-item">
-                <div class="contact-student-check-icon">✓</div>
-                <span>${t("contact_student_chk3")}</span>
-              </div>
-            </div>
-
-            <div>
-              <a href="#/how-it-works" class="btn btn-primary" style="font-weight: 700; padding: 0.85rem 1.85rem;">
-                ${t("contact_student_btn")} →
-              </a>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. RESPONSE PROCESS SECTION ("What Happens Next?") (repeat(3, 1fr)) -->
-    <section class="contact-process-section">
-      <div class="container">
-        <div class="text-center" style="max-width: 680px; margin: 0 auto 3rem auto;">
-          <span class="contact-hero-badge">${t("contact_process_badge")}</span>
-          <h2 style="font-size: clamp(1.85rem, 3.5vw, 2.35rem); font-weight: 800; color: var(--text-main); margin-bottom: 0.75rem;">
-            ${t("contact_process_title")}
-          </h2>
-          <p style="color: var(--text-muted); font-size: 1.05rem;">
-            ${t("contact_process_desc")}
-          </p>
-        </div>
-
-        <div class="contact-process-grid">
-          <!-- Step 1 -->
-          <div class="contact-process-card">
-            <span class="contact-process-step-badge">STEP 01</span>
-            <div class="contact-process-iconbox">📩</div>
-            <h3 class="contact-process-title">${t("contact_process_s1_title")}</h3>
-            <p class="contact-process-desc">${t("contact_process_s1_desc")}</p>
-          </div>
-
-          <!-- Step 2 -->
-          <div class="contact-process-card">
-            <span class="contact-process-step-badge" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">STEP 02</span>
-            <div class="contact-process-iconbox">🔍</div>
-            <h3 class="contact-process-title">${t("contact_process_s2_title")}</h3>
-            <p class="contact-process-desc">${t("contact_process_s2_desc")}</p>
-          </div>
-
-          <!-- Step 3 -->
-          <div class="contact-process-card">
-            <span class="contact-process-step-badge" style="background: rgba(16, 185, 129, 0.12); color: #059669;">STEP 03</span>
-            <div class="contact-process-iconbox">🎯</div>
-            <h3 class="contact-process-title">${t("contact_process_s3_title")}</h3>
-            <p class="contact-process-desc">${t("contact_process_s3_desc")}</p>
-          </div>
         </div>
       </div>
     </section>
@@ -321,7 +152,7 @@ export function renderContactPage() {
           <!-- Option 1: FAQ -->
           <a href="#/faq" class="contact-quick-link-card">
             <div class="contact-quick-top">
-              <div class="contact-quick-icon">❓</div>
+              <div class="contact-quick-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
               <div class="contact-quick-arrow">→</div>
             </div>
             <h3 class="contact-quick-card-title">${t("contact_quick_c1_title")}</h3>
@@ -331,7 +162,7 @@ export function renderContactPage() {
           <!-- Option 2: Safety Guidelines -->
           <a href="#/safety" class="contact-quick-link-card">
             <div class="contact-quick-top">
-              <div class="contact-quick-icon" style="background: rgba(16, 185, 129, 0.1); color: #059669;">🛡️</div>
+              <div class="contact-quick-icon" style="background: rgba(85, 180, 240, 0.12); color: #55B4F0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
               <div class="contact-quick-arrow">→</div>
             </div>
             <h3 class="contact-quick-card-title">${t("contact_quick_c2_title")}</h3>
@@ -341,7 +172,7 @@ export function renderContactPage() {
           <!-- Option 3: How It Works -->
           <a href="#/how-it-works" class="contact-quick-link-card">
             <div class="contact-quick-top">
-              <div class="contact-quick-icon" style="background: rgba(245, 158, 11, 0.1); color: #d97706;">⚡</div>
+              <div class="contact-quick-icon" style="background: rgba(245, 158, 11, 0.1); color: #d97706;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
               <div class="contact-quick-arrow">→</div>
             </div>
             <h3 class="contact-quick-card-title">${t("contact_quick_c3_title")}</h3>

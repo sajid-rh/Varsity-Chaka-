@@ -19,7 +19,9 @@ import {
   Bike,
   Compass,
   ShieldCheck,
-  FileText
+  FileText,
+  Sparkles,
+  Upload
 } from "lucide-react";
 import { setAuth, getRoleRedirectPath, setAppMode } from "../../utils/auth";
 import { apiFetch } from "../../utils/api";
@@ -69,8 +71,16 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   const [loginPassword, setLoginPassword] = useState("");
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  // Dynamic Student Login Role Selection (Unselected by default, explicit Passenger vs Rider)
-  const [loginRole, setLoginRole] = useState<"passenger" | "rider" | null>(null);
+  // Dynamic Student Login Role Selection (Unselected by default, explicit Passenger vs Rider unless specified in URL)
+  const [loginRole, setLoginRole] = useState<"passenger" | "rider" | null>(() => {
+    if (typeof window !== "undefined") {
+      const hash = window.location.hash || "";
+      const search = window.location.search || "";
+      if (hash.includes("role=passenger") || search.includes("role=passenger")) return "passenger";
+      if (hash.includes("role=rider") || search.includes("role=rider")) return "rider";
+    }
+    return null;
+  });
   const [roleError, setRoleError] = useState<string | null>(null);
   const [isAdminLogin, setIsAdminLogin] = useState<boolean>(() => {
     if (initialAdminLogin) return true;
@@ -81,37 +91,53 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         hash.includes("admin=1") ||
         hash.includes("role=admin") ||
         hash.includes("admin/login") ||
+        hash.includes("uni-admin") ||
+        hash.includes("role=uni-admin") ||
+        hash.includes("role=university_admin") ||
         search.includes("admin=1") ||
-        search.includes("role=admin")
+        search.includes("role=admin") ||
+        search.includes("uni-admin") ||
+        search.includes("role=uni-admin") ||
+        search.includes("role=university_admin")
       );
     }
     return false;
   });
 
   useEffect(() => {
-    const checkAdmin = () => {
+    const checkRoleAndAdmin = () => {
       const hash = window.location.hash || "";
       const search = window.location.search || "";
       setIsAdminLogin(
         hash.includes("admin=1") ||
         hash.includes("role=admin") ||
         hash.includes("admin/login") ||
+        hash.includes("uni-admin") ||
+        hash.includes("role=uni-admin") ||
+        hash.includes("role=university_admin") ||
         search.includes("admin=1") ||
-        search.includes("role=admin")
+        search.includes("role=admin") ||
+        search.includes("uni-admin") ||
+        search.includes("role=uni-admin") ||
+        search.includes("role=university_admin")
       );
+      if (hash.includes("role=passenger") || search.includes("role=passenger")) {
+        setLoginRole("passenger");
+        setRegistrationRole("passenger");
+      } else if (hash.includes("role=rider") || search.includes("role=rider")) {
+        setLoginRole("rider");
+        setRegistrationRole("rider");
+      }
     };
-    window.addEventListener("hashchange", checkAdmin);
-    return () => window.removeEventListener("hashchange", checkAdmin);
+    checkRoleAndAdmin();
+    window.addEventListener("hashchange", checkRoleAndAdmin);
+    return () => window.removeEventListener("hashchange", checkRoleAndAdmin);
   }, []);
 
   const handleRoleSelect = (role: "passenger" | "rider") => {
-    if (loginRole === role) {
-      setLoginRole(null);
-    } else {
-      setLoginRole(role);
-      setRoleError(null);
-      setErrorMessage(null);
-    }
+    setLoginRole((prev) => (prev === role ? null : role));
+    setRoleError(null);
+    setErrorMessage(null);
   };
 
   // ==========================================
@@ -119,10 +145,11 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   // ==========================================
   const [signupStep, setSignupStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
 
-  // Step 1: Basic Information & Role
-  const [registrationRole, setRegistrationRole] = useState<"passenger" | "rider">("passenger");
+  // Step 1: Basic Information & Role (Defaults to Rider as required)
+  const [registrationRole, setRegistrationRole] = useState<"passenger" | "rider">("rider");
   const [regFullName, setRegFullName] = useState("");
   const [regEmail, setRegEmail] = useState("");
+  const [regGender, setRegGender] = useState<"male" | "female" | "">("");
 
   // Step 2: Academic Information
   const [universities, setUniversities] = useState<UniversityItem[]>([]);
@@ -130,6 +157,8 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   const [regStudentId, setRegStudentId] = useState("");
   const [regDepartment, setRegDepartment] = useState("");
   const [regBatch, setRegBatch] = useState("");
+  const [regUniIdCardImage, setRegUniIdCardImage] = useState<string | null>(null);
+  const [regNidCardImage, setRegNidCardImage] = useState<string | null>(null);
 
   // Step 3: Account Security
   const [regPassword, setRegPassword] = useState("");
@@ -138,9 +167,18 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   const [showRegConfirmPassword, setShowRegConfirmPassword] = useState(false);
 
   // Step 4: Rider Information (Riders only)
+  const [regBikeBrand, setRegBikeBrand] = useState("");
   const [regBikeModel, setRegBikeModel] = useState("");
+  const [regBikeYear, setRegBikeYear] = useState("2026");
+  const [regBikeColor, setRegBikeColor] = useState("");
   const [regBikePlate, setRegBikePlate] = useState("");
   const [regDrivingLicense, setRegDrivingLicense] = useState("");
+  const [regBikeRegDocNo, setRegBikeRegDocNo] = useState("");
+  const [regBikeCc, setRegBikeCc] = useState("");
+  const [regBikeIsActive, setRegBikeIsActive] = useState(true);
+  const [regLicensePhoto, setRegLicensePhoto] = useState<string | null>(null);
+  const [regBikeRegPhoto, setRegBikeRegPhoto] = useState<string | null>(null);
+  const [regBikeWithPlatePhoto, setRegBikeWithPlatePhoto] = useState<string | null>(null);
 
   // Step 5: Profile Information (Optional)
   const [regPhone, setRegPhone] = useState("");
@@ -156,6 +194,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
 
   // Fetch dynamic universities on mount
   useEffect(() => {
@@ -184,16 +223,27 @@ export const AuthCard: React.FC<AuthCardProps> = ({
 
   // Sync route hashes / params
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash.includes("tab=signup") || hash.includes("#/register")) {
-      setActiveTab("signup");
-    }
-    const params = new URLSearchParams(hash.split("?")[1] || "");
-    const emailParam = params.get("email") || sessionStorage.getItem("verify_email");
-    if (emailParam) {
-      setLoginEmail(emailParam);
-      setRegEmail(emailParam);
-    }
+    const handleHashSync = () => {
+      const hash = window.location.hash || "";
+      const search = window.location.search || "";
+      const isPassenger = hash.includes("role=passenger") || search.includes("role=passenger");
+      if (hash.includes("tab=signup") || hash.includes("#/register") || hash.includes("#/signup")) {
+        setActiveTab("signup");
+        setRegistrationRole(isPassenger ? "passenger" : "rider");
+      } else if (hash.includes("#/login")) {
+        setActiveTab("login");
+      }
+      const params = new URLSearchParams(hash.split("?")[1] || "");
+      const emailParam = params.get("email") || sessionStorage.getItem("verify_email");
+      if (emailParam) {
+        setLoginEmail(emailParam);
+        setRegEmail(emailParam);
+      }
+    };
+
+    handleHashSync();
+    window.addEventListener("hashchange", handleHashSync);
+    return () => window.removeEventListener("hashchange", handleHashSync);
   }, []);
 
   // Auto-detect university domain from email
@@ -218,6 +268,12 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     setErrorMessage(null);
     setRoleError(null);
     setSuccessMessage(null);
+    if (tab === "signup") {
+      setRegistrationRole("rider");
+      window.location.hash = "#/register";
+    } else {
+      window.location.hash = "#/login";
+    }
     if (onTabChange) onTabChange(tab);
   };
 
@@ -268,12 +324,27 @@ export const AuthCard: React.FC<AuthCardProps> = ({
   const canJumpToStep = (targetStep: number): boolean => {
     if (targetStep === signupStep) return true;
     if (targetStep === 1) return true;
-    if (!regFullName.trim() || !regEmail.trim().includes("@")) return false;
+    if (!regFullName.trim() || !regEmail.trim().includes("@") || !regGender) return false;
     if (targetStep === 2) return true;
-    if (!selectedUniId || !regDepartment.trim()) return false;
+    if (!selectedUniId || !regDepartment.trim() || !regStudentId.trim() || !regUniIdCardImage || !regNidCardImage) return false;
     if (targetStep === 3) return true;
     if (regPassword.length < 8 || regPassword !== regConfirmPassword) return false;
     if (targetStep === 4) return registrationRole === "rider";
+    if (registrationRole === "rider") {
+      if (
+        !regBikeBrand.trim() ||
+        !regBikeModel.trim() ||
+        !regBikeYear.trim() ||
+        !regBikeColor.trim() ||
+        !regBikePlate.trim() ||
+        !regDrivingLicense.trim() ||
+        !regLicensePhoto ||
+        !regBikeRegPhoto ||
+        !regBikeWithPlatePhoto
+      ) {
+        return false;
+      }
+    }
     return true;
   };
 
@@ -300,6 +371,10 @@ export const AuthCard: React.FC<AuthCardProps> = ({
       setErrorMessage("Please enter a valid official university email (.edu.bd).");
       return;
     }
+    if (!regGender) {
+      setErrorMessage("Please select Male or Female.");
+      return;
+    }
     setSignupStep(2);
   };
 
@@ -314,6 +389,18 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     }
     if (!regDepartment.trim()) {
       setErrorMessage("Please enter your department or study program.");
+      return;
+    }
+    if (!regStudentId.trim()) {
+      setErrorMessage("Please enter your university Student ID.");
+      return;
+    }
+    if (!regUniIdCardImage) {
+      setErrorMessage("Please upload an image of your University ID card.");
+      return;
+    }
+    if (!regNidCardImage) {
+      setErrorMessage("Please upload an image of your NID card.");
       return;
     }
     setSignupStep(3);
@@ -341,10 +428,68 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     }
   };
 
+  const handleRiderDocUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setter: React.Dispatch<React.SetStateAction<string | null>>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      setErrorMessage("Image size must be under 4MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === "string") {
+        setter(reader.result);
+        setErrorMessage(null);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   // Step 4 Validation (Rider Info)
   const handleStep4Next = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+
+    if (!regBikeBrand.trim()) {
+      setErrorMessage("Please enter your motorcycle brand (e.g. Yamaha, Honda).");
+      return;
+    }
+    if (!regBikeModel.trim()) {
+      setErrorMessage("Please enter your motorcycle model name (e.g. FZS V3).");
+      return;
+    }
+    if (!regBikeYear.trim()) {
+      setErrorMessage("Please enter the motorcycle model year.");
+      return;
+    }
+    if (!regBikeColor.trim()) {
+      setErrorMessage("Please enter your motorcycle color.");
+      return;
+    }
+    if (!regBikePlate.trim()) {
+      setErrorMessage("Please enter your vehicle registration number / plate.");
+      return;
+    }
+    if (!regDrivingLicense.trim()) {
+      setErrorMessage("Please enter your BRTA driving license number.");
+      return;
+    }
+    if (!regLicensePhoto) {
+      setErrorMessage("Please upload a photo of your Driver's License.");
+      return;
+    }
+    if (!regBikeRegPhoto) {
+      setErrorMessage("Please upload a photo of your Bike Registration document.");
+      return;
+    }
+    if (!regBikeWithPlatePhoto) {
+      setErrorMessage("Please upload a picture of your bike showing the license plate.");
+      return;
+    }
+
     setSignupStep(5);
   };
 
@@ -382,6 +527,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         email: regEmail.trim().toLowerCase(),
         university_id: selectedUniId,
         student_id: regStudentId.trim() || undefined,
+        gender: regGender || undefined,
         password: regPassword,
         phone: regPhone.trim() || undefined,
         department: regDepartment.trim() || undefined,
@@ -389,8 +535,21 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         emergency_contact_name: regEmergencyName.trim() || undefined,
         emergency_contact_phone: regEmergencyPhone.trim() || undefined,
         profile_photo: profilePhotoBase64 || undefined,
+        student_id_card_url: regUniIdCardImage || undefined,
+        nid_card_url: regNidCardImage || undefined,
         is_rider: registrationRole === "rider",
         driving_license_number: registrationRole === "rider" && regDrivingLicense.trim() ? regDrivingLicense.trim() : undefined,
+        bike_brand: registrationRole === "rider" && regBikeBrand.trim() ? regBikeBrand.trim() : undefined,
+        bike_model: registrationRole === "rider" && regBikeModel.trim() ? regBikeModel.trim() : undefined,
+        bike_year: registrationRole === "rider" && regBikeYear.trim() ? parseInt(regBikeYear.trim(), 10) || undefined : undefined,
+        bike_color: registrationRole === "rider" && regBikeColor.trim() ? regBikeColor.trim() : undefined,
+        bike_plate: registrationRole === "rider" && regBikePlate.trim() ? regBikePlate.trim() : undefined,
+        bike_reg_doc_no: registrationRole === "rider" && regBikeRegDocNo.trim() ? regBikeRegDocNo.trim() : undefined,
+        bike_cc: registrationRole === "rider" && regBikeCc.trim() ? parseInt(regBikeCc.trim(), 10) || undefined : undefined,
+        bike_is_active: registrationRole === "rider" ? regBikeIsActive : undefined,
+        license_front_url: registrationRole === "rider" ? regLicensePhoto || undefined : undefined,
+        bike_registration_photo_url: registrationRole === "rider" ? regBikeRegPhoto || undefined : undefined,
+        bike_with_plate_photo_url: registrationRole === "rider" ? regBikeWithPlatePhoto || undefined : undefined,
       };
 
       sessionStorage.setItem("signup_role_intent", registrationRole);
@@ -416,7 +575,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         setErrorMessage(result.error || "Registration could not be completed. Please check your inputs.");
       } else {
         setSuccessMessage(
-          "Registration successful! Please check your university inbox for your 6-digit verification code."
+          "Registration successful! Please verify your university email. After email verification, your University Admin & Superadmin will review and approve your account."
         );
         sessionStorage.setItem("verify_email", regEmail.trim());
         setTimeout(() => {
@@ -435,6 +594,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
     e.preventDefault();
     setErrorMessage(null);
     setRoleError(null);
+    setUnverifiedEmail(null);
 
     const emailOrUser = loginEmail.trim();
     if (!emailOrUser) {
@@ -454,7 +614,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         password: loginPassword,
         remember_me: rememberMe,
       };
-      if (!isAdminLogin && loginRole) {
+      if (loginRole) {
         loginPayload.role_intent = loginRole;
       }
 
@@ -476,7 +636,20 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         } else if (result.status === 401) {
           msg = "Invalid email/username or password. Please verify your credentials.";
         } else if (result.status === 403) {
-          msg = "Your email address has not been verified yet. Check your inbox for the code.";
+          if (
+            result.error &&
+            (result.error.toLowerCase().includes("registered as") ||
+              result.error.toLowerCase().includes("cannot log in") ||
+              result.error.toLowerCase().includes("rider") ||
+              result.error.toLowerCase().includes("passenger"))
+          ) {
+            msg = result.error;
+          } else {
+            msg = "Your university email has not been verified yet. Check your inbox for the verification link.";
+            if (emailOrUser.includes("@")) {
+              setUnverifiedEmail(emailOrUser);
+            }
+          }
         } else if (result.isNetworkError) {
           msg = "Unable to connect to the Varsity Chaka server. Please try again.";
         }
@@ -486,6 +659,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
 
         // Commit auth session first so user profile is available in storage
         setAuth(result.data.access_token, authUser, rememberMe);
+        sessionStorage.setItem("riderPlayed", "pending");
 
         const isAdministrativeUser =
           authUser.role === "admin" ||
@@ -493,14 +667,9 @@ export const AuthCard: React.FC<AuthCardProps> = ({
           authUser.role === "university_admin" ||
           authUser.role === "enterprise_admin";
 
-        // Unified Student Account: A student has one account that supports both Passenger and Rider modes
+        // Strict Role Separation: A rider account uses rider mode, passenger account uses passenger mode
         if (authUser.role === "student" && !isAdminLogin) {
-          if (!loginRole) {
-            setRoleError("Please select Passenger or Rider before logging in.");
-            setIsLoading(false);
-            return;
-          }
-          const modeToSet = result.data?.active_mode || loginRole;
+          const modeToSet = authUser.is_rider ? "rider" : "passenger";
           localStorage.setItem("varsity_chaka_mode", modeToSet);
           setAppMode(modeToSet);
         } else if (isAdministrativeUser) {
@@ -528,13 +697,19 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         {/* Compact Student Login Role Selection (Placed Below Logo) */}
         {activeTab === "login" && !isAdminLogin && (
           <div className="login-role-selection-section">
-            <div className="login-as-label">Login as</div>
-            <div className="login-role-cards-row" role="radiogroup" aria-label="Select Login Role">
+            <div className="login-as-label">
+              Login as <span style={{ color: "#ef4444", fontWeight: 700 }} title="Mandatory role selection">*</span>
+            </div>
+            <div 
+              className={`login-role-cards-row ${roleError && !loginRole ? "has-role-error" : ""}`} 
+              role="radiogroup" 
+              aria-label="Select Login Role"
+            >
               <button
                 type="button"
                 role="radio"
                 aria-checked={loginRole === "passenger"}
-                className={`compact-role-card ${loginRole === "passenger" ? "selected" : ""}`}
+                className={`compact-role-card ${loginRole === "passenger" ? "selected" : ""} ${roleError && !loginRole ? "error-border" : ""}`}
                 onClick={() => handleRoleSelect("passenger")}
               >
                 <div className="compact-role-icon-wrap">
@@ -555,7 +730,7 @@ export const AuthCard: React.FC<AuthCardProps> = ({
                 type="button"
                 role="radio"
                 aria-checked={loginRole === "rider"}
-                className={`compact-role-card ${loginRole === "rider" ? "selected" : ""}`}
+                className={`compact-role-card ${loginRole === "rider" ? "selected" : ""} ${roleError && !loginRole ? "error-border" : ""}`}
                 onClick={() => handleRoleSelect("rider")}
               >
                 <div className="compact-role-icon-wrap">
@@ -574,8 +749,8 @@ export const AuthCard: React.FC<AuthCardProps> = ({
             </div>
 
             {roleError && (
-              <div className="compact-role-error" role="alert">
-                <AlertCircle size={13} />
+              <div className="compact-role-error" role="alert" style={{ color: "#dc2626", fontWeight: 600, fontSize: "0.82rem", marginTop: "0.45rem", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                <AlertCircle size={14} color="#dc2626" />
                 <span>{roleError}</span>
               </div>
             )}
@@ -586,7 +761,17 @@ export const AuthCard: React.FC<AuthCardProps> = ({
         {errorMessage && (
           <div className="clean-feedback-banner error" role="alert">
             <AlertCircle size={15} />
-            <span>{errorMessage}</span>
+            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+              <span>{errorMessage}</span>
+              {unverifiedEmail && (
+                <a
+                  href={`#/verify-email?email=${encodeURIComponent(unverifiedEmail)}`}
+                  style={{ color: "#0284c7", fontWeight: 700, fontSize: "0.84rem", textDecoration: "underline", marginTop: "2px" }}
+                >
+                  Verify or Resend Link &rarr;
+                </a>
+              )}
+            </div>
           </div>
         )}
 
@@ -805,6 +990,22 @@ export const AuthCard: React.FC<AuthCardProps> = ({
                       />
                     </div>
                   </div>
+
+                  <div className="clean-input-group">
+                    <div className="clean-pill-container">
+                      <User className="clean-leading-icon" size={18} />
+                      <select
+                        className="clean-pill-input clean-select-input"
+                        value={regGender}
+                        onChange={(e) => setRegGender(e.target.value as "male" | "female" | "")}
+                        required
+                      >
+                        <option value="" disabled>Select Gender (Male / Female)</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="wizard-fixed-footer">
@@ -886,9 +1087,10 @@ export const AuthCard: React.FC<AuthCardProps> = ({
                         <input
                           type="text"
                           className="clean-pill-input"
-                          placeholder="Student ID (Optional)"
+                          placeholder="Student ID"
                           value={regStudentId}
                           onChange={(e) => setRegStudentId(e.target.value)}
+                          required
                         />
                       </div>
                     </div>
@@ -905,6 +1107,53 @@ export const AuthCard: React.FC<AuthCardProps> = ({
                         />
                       </div>
                     </div>
+                  </div>
+
+                  {/* University ID Card & NID Card Image Uploads */}
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                    <label
+                      className={`clean-doc-upload-tile ${regUniIdCardImage ? "uploaded" : ""}`}
+                    >
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: "none" }}
+                        onChange={(e) => handleRiderDocUpload(e, setRegUniIdCardImage)}
+                      />
+                      {regUniIdCardImage ? (
+                        <img src={regUniIdCardImage} alt="University ID Card" style={{ width: "44px", height: "32px", objectFit: "cover", borderRadius: "6px" }} />
+                      ) : (
+                        <Upload size={18} color="#0c66e4" />
+                      )}
+                      <span className="clean-doc-upload-title">
+                        University ID Card Image <span style={{ color: "#ef4444" }}>*</span>
+                      </span>
+                      <span className="clean-doc-upload-status">
+                        {regUniIdCardImage ? "Uploaded ✓" : "Upload image"}
+                      </span>
+                    </label>
+
+                    <label
+                      className={`clean-doc-upload-tile ${regNidCardImage ? "uploaded" : ""}`}
+                    >
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: "none" }}
+                        onChange={(e) => handleRiderDocUpload(e, setRegNidCardImage)}
+                      />
+                      {regNidCardImage ? (
+                        <img src={regNidCardImage} alt="NID Card" style={{ width: "44px", height: "32px", objectFit: "cover", borderRadius: "6px" }} />
+                      ) : (
+                        <Upload size={18} color="#0c66e4" />
+                      )}
+                      <span className="clean-doc-upload-title">
+                        NID Card Image <span style={{ color: "#ef4444" }}>*</span>
+                      </span>
+                      <span className="clean-doc-upload-status">
+                        {regNidCardImage ? "Uploaded ✓" : "Upload image"}
+                      </span>
+                    </label>
                   </div>
                 </div>
 
@@ -1057,51 +1306,227 @@ export const AuthCard: React.FC<AuthCardProps> = ({
             {/* ---------------------------------------------------- */}
             {signupStep === 4 && (
               <form className="wizard-step-form" onSubmit={handleStep4Next}>
-                <div className="wizard-step-body">
-                  <div className="clean-input-group">
-                    <div className="clean-pill-container">
-                      <Bike className="clean-leading-icon" size={18} />
-                      <input
-                        type="text"
-                        className="clean-pill-input"
-                        placeholder="Motorcycle Model & Year (e.g. Yamaha FZ-S)"
-                        value={regBikeModel}
-                        onChange={(e) => setRegBikeModel(e.target.value)}
-                      />
+                <div className="wizard-step-body" style={{ gap: "0.85rem" }}>
+                  {/* Row 1: Motorcycle Brand & Model Name */}
+                  <div className="clean-split-row">
+                    <div className="clean-input-group">
+                      <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem", display: "block" }}>
+                        Motorcycle Brand <span style={{ color: "#ef4444" }}>*</span>
+                      </label>
+                      <div className="clean-pill-container">
+                        <Bike className="clean-leading-icon" size={17} />
+                        <input
+                          type="text"
+                          className="clean-pill-input"
+                          placeholder="e.g. Yamaha, Honda, Bajaj"
+                          value={regBikeBrand}
+                          onChange={(e) => setRegBikeBrand(e.target.value)}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="clean-input-group">
+                      <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem", display: "block" }}>
+                        Model Name <span style={{ color: "#ef4444" }}>*</span>
+                      </label>
+                      <div className="clean-pill-container">
+                        <Bike className="clean-leading-icon" size={17} />
+                        <input
+                          type="text"
+                          className="clean-pill-input"
+                          placeholder="e.g. FZS V3, CB Hornet"
+                          value={regBikeModel}
+                          onChange={(e) => setRegBikeModel(e.target.value)}
+                          required
+                        />
+                      </div>
                     </div>
                   </div>
 
-                  <div className="clean-input-group">
-                    <div className="clean-pill-container">
-                      <ShieldCheck className="clean-leading-icon" size={18} />
-                      <input
-                        type="text"
-                        className="clean-pill-input"
-                        placeholder="BRTA Driving License Number (e.g. DK1234567)"
-                        value={regDrivingLicense}
-                        onChange={(e) => setRegDrivingLicense(e.target.value)}
-                      />
+                  {/* Row 2: Model Year & Color */}
+                  <div className="clean-split-row">
+                    <div className="clean-input-group">
+                      <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem", display: "block" }}>
+                        Model Year <span style={{ color: "#ef4444" }}>*</span>
+                      </label>
+                      <div className="clean-pill-container">
+                        <Calendar className="clean-leading-icon" size={17} />
+                        <input
+                          type="number"
+                          min={1990}
+                          max={2035}
+                          className="clean-pill-input"
+                          placeholder="2026"
+                          value={regBikeYear}
+                          onChange={(e) => setRegBikeYear(e.target.value)}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="clean-input-group">
+                      <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem", display: "block" }}>
+                        Color <span style={{ color: "#ef4444" }}>*</span>
+                      </label>
+                      <div className="clean-pill-container">
+                        <Sparkles className="clean-leading-icon" size={17} />
+                        <input
+                          type="text"
+                          className="clean-pill-input"
+                          placeholder="e.g. Matte Black, Red"
+                          value={regBikeColor}
+                          onChange={(e) => setRegBikeColor(e.target.value)}
+                          required
+                        />
+                      </div>
                     </div>
                   </div>
 
-                  <div className="clean-input-group">
-                    <div className="clean-pill-container">
-                      <FileText className="clean-leading-icon" size={18} />
-                      <input
-                        type="text"
-                        className="clean-pill-input"
-                        placeholder="Vehicle Registration Plate (e.g. Dhaka Metro-LA-12)"
-                        value={regBikePlate}
-                        onChange={(e) => setRegBikePlate(e.target.value)}
-                      />
+                  {/* Row 3: Registration Number / Plate & BRTA Driving License Number */}
+                  <div className="clean-split-row">
+                    <div className="clean-input-group">
+                      <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem", display: "block" }}>
+                        Registration Number / Plate <span style={{ color: "#ef4444" }}>*</span>
+                      </label>
+                      <div className="clean-pill-container">
+                        <FileText className="clean-leading-icon" size={17} />
+                        <input
+                          type="text"
+                          className="clean-pill-input"
+                          placeholder="e.g. Dhaka Metro-La 12-3456"
+                          value={regBikePlate}
+                          onChange={(e) => setRegBikePlate(e.target.value)}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="clean-input-group">
+                      <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem", display: "block" }}>
+                        BRTA Driving License No. <span style={{ color: "#ef4444" }}>*</span>
+                      </label>
+                      <div className="clean-pill-container">
+                        <ShieldCheck className="clean-leading-icon" size={17} />
+                        <input
+                          type="text"
+                          className="clean-pill-input"
+                          placeholder="e.g. DK1234567"
+                          value={regDrivingLicense}
+                          onChange={(e) => setRegDrivingLicense(e.target.value)}
+                          required
+                        />
+                      </div>
                     </div>
                   </div>
 
-                  <div className="rider-verification-notice">
-                    <ShieldCheck size={16} className="rider-notice-icon" />
-                    <div className="rider-notice-content">
-                      <strong>Verification Info:</strong> License and bike registration scans can be uploaded in the Rider Portal after email confirmation.
+                  {/* Row 4: BRTA Registration Document No. & Engine Capacity (CC) */}
+                  <div className="clean-split-row">
+                    <div className="clean-input-group">
+                      <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem", display: "block" }}>
+                        BRTA Registration Document No.
+                      </label>
+                      <div className="clean-pill-container">
+                        <FileText className="clean-leading-icon" size={17} />
+                        <input
+                          type="text"
+                          className="clean-pill-input"
+                          placeholder="Optional BRTA Reg. No"
+                          value={regBikeRegDocNo}
+                          onChange={(e) => setRegBikeRegDocNo(e.target.value)}
+                        />
+                      </div>
                     </div>
+
+                    <div className="clean-input-group">
+                      <label style={{ fontSize: "0.78rem", fontWeight: 700, color: "#334155", marginBottom: "0.3rem", display: "block" }}>
+                        Engine Capacity (CC)
+                      </label>
+                      <div className="clean-pill-container">
+                        <Bike className="clean-leading-icon" size={17} />
+                        <input
+                          type="number"
+                          min={50}
+                          max={2500}
+                          className="clean-pill-input"
+                          placeholder="e.g. 150"
+                          value={regBikeCc}
+                          onChange={(e) => setRegBikeCc(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Required Verification Photos (3 Uploads) */}
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "0.65rem" }}>
+                    <label
+                      className={`clean-doc-upload-tile ${regLicensePhoto ? "uploaded" : ""}`}
+                      style={{ minHeight: "92px" }}
+                    >
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: "none" }}
+                        onChange={(e) => handleRiderDocUpload(e, setRegLicensePhoto)}
+                      />
+                      {regLicensePhoto ? (
+                        <img src={regLicensePhoto} alt="Driver license" style={{ width: "44px", height: "34px", objectFit: "cover", borderRadius: "6px" }} />
+                      ) : (
+                        <Upload size={18} color="#0c66e4" />
+                      )}
+                      <span className="clean-doc-upload-title">
+                        Driver&apos;s License Image <span style={{ color: "#ef4444" }}>*</span>
+                      </span>
+                      <span className="clean-doc-upload-status">
+                        {regLicensePhoto ? "Uploaded ✓" : "Upload image"}
+                      </span>
+                    </label>
+
+                    <label
+                      className={`clean-doc-upload-tile ${regBikeRegPhoto ? "uploaded" : ""}`}
+                      style={{ minHeight: "92px" }}
+                    >
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: "none" }}
+                        onChange={(e) => handleRiderDocUpload(e, setRegBikeRegPhoto)}
+                      />
+                      {regBikeRegPhoto ? (
+                        <img src={regBikeRegPhoto} alt="Bike registration" style={{ width: "44px", height: "34px", objectFit: "cover", borderRadius: "6px" }} />
+                      ) : (
+                        <Upload size={18} color="#0c66e4" />
+                      )}
+                      <span className="clean-doc-upload-title">
+                        Bike Registration Image <span style={{ color: "#ef4444" }}>*</span>
+                      </span>
+                      <span className="clean-doc-upload-status">
+                        {regBikeRegPhoto ? "Uploaded ✓" : "Upload image"}
+                      </span>
+                    </label>
+
+                    <label
+                      className={`clean-doc-upload-tile ${regBikeWithPlatePhoto ? "uploaded" : ""}`}
+                      style={{ minHeight: "92px" }}
+                    >
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: "none" }}
+                        onChange={(e) => handleRiderDocUpload(e, setRegBikeWithPlatePhoto)}
+                      />
+                      {regBikeWithPlatePhoto ? (
+                        <img src={regBikeWithPlatePhoto} alt="Bike with plate" style={{ width: "44px", height: "34px", objectFit: "cover", borderRadius: "6px" }} />
+                      ) : (
+                        <Upload size={18} color="#0c66e4" />
+                      )}
+                      <span className="clean-doc-upload-title">
+                        Bike Image w/ Plate <span style={{ color: "#ef4444" }}>*</span>
+                      </span>
+                      <span className="clean-doc-upload-status">
+                        {regBikeWithPlatePhoto ? "Uploaded ✓" : "Upload image"}
+                      </span>
+                    </label>
                   </div>
                 </div>
 
@@ -1276,7 +1701,10 @@ export const AuthCard: React.FC<AuthCardProps> = ({
                         <button type="button" className="tile-edit-link" onClick={() => setSignupStep(1)}>Edit</button>
                       </div>
                       <div className="tile-main-text">{regFullName}</div>
-                      <div className="tile-sub-text">{regEmail}</div>
+                      <div className="tile-sub-text">
+                        {regEmail}
+                        {regGender ? ` • ${regGender === "male" ? "Male" : "Female"}` : ""}
+                      </div>
                     </div>
 
                     <div className="review-compact-tile">
@@ -1286,6 +1714,22 @@ export const AuthCard: React.FC<AuthCardProps> = ({
                       </div>
                       <div className="tile-main-text">{selectedUni?.name || "University"}</div>
                       <div className="tile-sub-text">{regDepartment || "Dept"} {regBatch ? `(${regBatch})` : ""} {regStudentId ? `• ID: ${regStudentId}` : ""}</div>
+                      {(regUniIdCardImage || regNidCardImage) && (
+                        <div style={{ display: "flex", gap: "0.45rem", marginTop: "0.35rem", flexWrap: "wrap" }}>
+                          {regUniIdCardImage && (
+                            <div className="clean-review-chip">
+                              <img src={regUniIdCardImage} alt="Uni ID" style={{ width: "18px", height: "14px", objectFit: "cover", borderRadius: "3px" }} />
+                              <span>Uni ID ✓</span>
+                            </div>
+                          )}
+                          {regNidCardImage && (
+                            <div className="clean-review-chip">
+                              <img src={regNidCardImage} alt="NID" style={{ width: "18px", height: "14px", objectFit: "cover", borderRadius: "3px" }} />
+                              <span>NID ✓</span>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {registrationRole === "rider" && (
@@ -1294,8 +1738,34 @@ export const AuthCard: React.FC<AuthCardProps> = ({
                           <span className="tile-section-tag">Vehicle & License</span>
                           <button type="button" className="tile-edit-link" onClick={() => setSignupStep(4)}>Edit</button>
                         </div>
-                        <div className="tile-main-text">{regBikeModel || "Motorcycle (Pending details)"}</div>
-                        <div className="tile-sub-text">License: {regDrivingLicense || "Pending"} • Plate: {regBikePlate || "Pending"}</div>
+                        <div className="tile-main-text">
+                          {[regBikeBrand, regBikeModel].filter(Boolean).join(" ") || "Motorcycle"} {regBikeYear ? `(${regBikeYear})` : ""}
+                        </div>
+                        <div className="tile-sub-text">
+                          Color: {regBikeColor || "—"} • Plate: {regBikePlate || "—"} • License: {regDrivingLicense || "—"}
+                        </div>
+                        {(regLicensePhoto || regBikeRegPhoto || regBikeWithPlatePhoto) && (
+                          <div style={{ display: "flex", gap: "0.4rem", marginTop: "0.35rem", flexWrap: "wrap" }}>
+                            {regLicensePhoto && (
+                              <div className="clean-review-chip">
+                                <img src={regLicensePhoto} alt="License" style={{ width: "18px", height: "14px", objectFit: "cover", borderRadius: "3px" }} />
+                                <span>License ✓</span>
+                              </div>
+                            )}
+                            {regBikeRegPhoto && (
+                              <div className="clean-review-chip">
+                                <img src={regBikeRegPhoto} alt="Bike Reg" style={{ width: "18px", height: "14px", objectFit: "cover", borderRadius: "3px" }} />
+                                <span>Bike Reg ✓</span>
+                              </div>
+                            )}
+                            {regBikeWithPlatePhoto && (
+                              <div className="clean-review-chip">
+                                <img src={regBikeWithPlatePhoto} alt="Bike & Plate" style={{ width: "18px", height: "14px", objectFit: "cover", borderRadius: "3px" }} />
+                                <span>Bike w/ Plate ✓</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )}
 

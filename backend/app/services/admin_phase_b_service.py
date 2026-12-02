@@ -719,12 +719,14 @@ class AdminPhaseBService:
             },
         }
 
+        platform_fee_retained_bdt = round(float(total_fuel_bdt) * 0.05, 2)
+
         return AdminFinanceOverview(
             total_fuel_contributions_bdt=float(total_fuel_bdt),
             completed_cost_sharing_rides=completed_rides_count,
             active_rides_cost_sharing_bdt=float(active_fuel_bdt),
             average_contribution_per_ride_bdt=float(avg_contribution),
-            platform_fee_retained_bdt=0.0,
+            platform_fee_retained_bdt=platform_fee_retained_bdt,
             total_corridors_active=corridors_count,
             mfs_gateways=mfs_status,
         )

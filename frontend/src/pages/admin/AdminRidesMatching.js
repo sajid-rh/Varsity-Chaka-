@@ -58,7 +58,7 @@ export function renderAdminRidesPage(subpage = "all") {
 
   const headerHtml = renderPageHeader({
     title,
-    subtitle: "Real-time commuter motorcycle ride schedules, campus corridors, and passenger cost-sharing records.",
+    subtitle: "Real-time commuter motorcycle ride schedules, campus corridors, and passenger fare-sharing records.",
     breadcrumbs: [
       { label: "Rides", href: "#/admin/rides" },
       { label: title },
@@ -195,7 +195,7 @@ export function renderAdminMatchingPage(subpage = "overview") {
           </div>
           <div class="admin-detail-item">
             <span class="admin-detail-label">Commercial Profit Factor</span>
-            <span class="admin-detail-val">0% (Pure Fuel Cost Sharing Benchmark)</span>
+            <span class="admin-detail-val">0% (Pure Fuel Fare Sharing Benchmark)</span>
           </div>
         </div>
       </div>

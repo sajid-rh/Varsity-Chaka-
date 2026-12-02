@@ -1,6 +1,7 @@
 import { renderAdminLayout, initAdminLayoutEvents } from "../../components/AdminLayout.js";
 import { fetchWithAuth } from "../../utils/auth.js";
 import { showAdminToast } from "../../utils/adminToast.js";
+import { modernConfirm } from "../../utils/modalDialog.js";
 import {
   renderPageHeader,
   renderFilterBar,
@@ -24,18 +25,18 @@ export function renderAdminPaymentsPage(subpage = "overview") {
 
   const title =
     subpage === "cost-sharing"
-      ? "Fuel Cost-Sharing Contributions"
+      ? "Fuel Fare-Sharing Contributions"
       : subpage === "history"
       ? "Peer Settlement & Trip Ledgers"
       : subpage === "settings"
       ? "Pricing & Fuel Splitting Benchmark"
       : subpage === "gateways"
       ? "Payment Gateway Integration Status"
-      : "Financial & Cost-Sharing Oversight";
+      : "Financial & Fare-Sharing Oversight";
 
   const headerHtml = renderPageHeader({
     title,
-    subtitle: "Fuel cost-sharing oversight, non-commercial peer contributions, and digital gateway status.",
+    subtitle: "Fuel fare-sharing oversight, non-commercial peer contributions, and digital gateway status.",
     breadcrumbs: [
       { label: "Payments", href: "#/admin/payments" },
       { label: title },
@@ -45,7 +46,7 @@ export function renderAdminPaymentsPage(subpage = "overview") {
   const filterBarHtml = renderFilterBar({
     tabs: [
       { id: "overview", label: "Financial Overview", href: "#/admin/payments" },
-      { id: "cost-sharing", label: "Cost-Sharing Ledgers", href: "#/admin/payments/cost-sharing" },
+      { id: "cost-sharing", label: "Fare-Sharing Ledgers", href: "#/admin/payments/cost-sharing" },
       { id: "history", label: "Settlement History", href: "#/admin/payments/history" },
       { id: "gateways", label: "MFS Gateways", href: "#/admin/payments/gateways" },
       { id: "settings", label: "Pricing Parameters", href: "#/admin/payments/settings" },
@@ -58,14 +59,14 @@ export function renderAdminPaymentsPage(subpage = "overview") {
   if (subpage === "settings") {
     bodyContent = `
       <div class="card" style="padding: 2rem; max-width:720px;">
-        <h4 style="font-size: 1.1rem; margin: 0 0 0.5rem 0; color: var(--secondary);">Cost-Sharing &amp; Fuel Pricing Engine</h4>
+        <h4 style="font-size: 1.1rem; margin: 0 0 0.5rem 0; color: var(--secondary);">Fare-Sharing &amp; Fuel Pricing Engine</h4>
         <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 1.5rem 0;">
           Parameters configured strictly under non-commercial peer fuel sharing principles. Commercial taxi profit margins are capped at 0.0%.
         </p>
         <div class="admin-detail-grid">
           <div class="admin-detail-item">
             <span class="admin-detail-label">Commercial Profit Factor</span>
-            <span class="admin-detail-val" style="color:#059669; font-weight:700;">0.00% (Strict Cost-Sharing Only)</span>
+            <span class="admin-detail-val" style="color:#059669; font-weight:700;">0.00% (Strict Fare-Sharing Only)</span>
           </div>
           <div class="admin-detail-item">
             <span class="admin-detail-label">Fuel Octane Benchmark</span>
@@ -107,7 +108,7 @@ export function renderAdminPaymentsPage(subpage = "overview") {
             <h5 style="margin:0; font-size:1rem;">bKash Merchant Payment Gateway</h5>
             <span class="badge badge-pending">KEYS PENDING</span>
           </div>
-          <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 0.75rem 0;">Automated MFS wallet settlements for cashless student cost sharing.</p>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 0.75rem 0;">Automated MFS wallet settlements for cashless student fare sharing.</p>
           <div style="font-size:0.8rem; color:var(--text-muted);">Status: Sandbox credentials ready; awaiting enterprise merchant contract approval.</div>
         </div>
 
@@ -132,7 +133,7 @@ export function renderAdminPaymentsPage(subpage = "overview") {
         <div class="card" style="padding: 1.25rem;">
           <div style="font-size: 0.8rem; color: var(--text-muted);">Completed Settled Rides</div>
           <div id="kpi-completed-rides" style="font-size: 1.8rem; font-weight: 800; color: var(--secondary);">--</div>
-          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">100% peer cost-sharing</div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">100% peer fare-sharing</div>
         </div>
         <div class="card" style="padding: 1.25rem;">
           <div style="font-size: 0.8rem; color: var(--text-muted);">Average Trip Contribution</div>
@@ -147,7 +148,7 @@ export function renderAdminPaymentsPage(subpage = "overview") {
       </div>
 
       <div class="card" style="padding: 1.5rem;">
-        <h4 style="font-size: 1rem; margin: 0 0 1rem 0;">Recent Settled Cost-Sharing Transactions</h4>
+        <h4 style="font-size: 1rem; margin: 0 0 1rem 0;">Recent Settled Fare-Sharing Transactions</h4>
         <div class="admin-table-container">
           <table class="admin-table">
             <thead>
@@ -338,7 +339,7 @@ async function loadFinanceData(subpage = "overview") {
             <td colspan="8" style="padding:0;">
               ${renderEmptyState({
                 title: "No transactions on record",
-                message: "Settled peer cost sharing transactions will appear here.",
+                message: "Settled peer fare sharing transactions will appear here.",
               })}
             </td>
           </tr>
@@ -446,7 +447,7 @@ async function loadPromotions() {
     document.querySelectorAll(".delete-promo-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const code = btn.getAttribute("data-code");
-        if (confirm(`Are you sure you want to delete promo code ${code}?`)) {
+        if (await modernConfirm(`Are you sure you want to delete promo code ${code}?`, "Delete Promotion")) {
           try {
             const dResp = await fetchWithAuth(`/api/v1/admin/promotions/${code}`, { method: "DELETE" });
             if (!dResp.ok) throw new Error("Delete failed.");

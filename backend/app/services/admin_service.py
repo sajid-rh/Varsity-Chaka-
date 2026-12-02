@@ -6,7 +6,7 @@ from datetime import datetime, timezone, timedelta
 from typing import List, Optional, Dict, Any
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import select, func, or_, and_, delete, update
+from sqlalchemy import select, func, or_, and_, delete, update, case
 
 from app.core.security import verify_password, get_password_hash
 from app.core.storage import resolve_storage_path
@@ -1162,6 +1162,9 @@ class AdminService:
                     id=u.id,
                     full_name=u.full_name,
                     email=u.email,
+                    phone=u.phone,
+                    department=u.department,
+                    batch=u.batch,
                     student_id=u.student_id,
                     university_id=u.university_id,
                     university_name=u.university.name if u.university else None,
@@ -1171,6 +1174,11 @@ class AdminService:
                     rider_verification_status=u.rider_verification_status or "unverified",
                     rider_applied_at=u.rider_applied_at,
                     rider_verified_at=u.rider_verified_at,
+                    decision_date=u.rider_verified_at,
+                    rider_verified_by_id=u.rider_verified_by_id,
+                    reviewed_by_name=u.rider_verified_by.full_name if getattr(u, "rider_verified_by", None) else None,
+                    reviewed_by_email=u.rider_verified_by.email if getattr(u, "rider_verified_by", None) else None,
+                    reviewing_university_admin=(f"{u.rider_verified_by.full_name} ({u.rider_verified_by.email})" if getattr(u, "rider_verified_by", None) else None),
                     rider_rejection_reason=u.rider_rejection_reason,
                     driving_license_number=u.driving_license_number,
                     driving_license_expiry=u.driving_license_expiry,
@@ -1181,12 +1189,64 @@ class AdminService:
                 )
             )
 
+        # Global and university-level monitoring aggregates for Superadmin
+        total_p = db.scalar(
+            select(func.count(User.id)).where(
+                User.rider_verification_status == "pending",
+                *( [User.university_id == enforced_uni_id] if enforced_uni_id else [] )
+            )
+        ) or 0
+        total_a = db.scalar(
+            select(func.count(User.id)).where(
+                User.rider_verification_status == "approved",
+                *( [User.university_id == enforced_uni_id] if enforced_uni_id else [] )
+            )
+        ) or 0
+        total_r = db.scalar(
+            select(func.count(User.id)).where(
+                User.rider_verification_status == "rejected",
+                *( [User.university_id == enforced_uni_id] if enforced_uni_id else [] )
+            )
+        ) or 0
+
+        uni_stats_rows = db.execute(
+            select(
+                University.id,
+                University.name,
+                University.slug,
+                func.count(User.id).label("total_requests"),
+                func.sum(case((User.rider_verification_status == "pending", 1), else_=0)).label("pending_count"),
+                func.sum(case((User.rider_verification_status == "approved", 1), else_=0)).label("approved_count"),
+                func.sum(case((User.rider_verification_status == "rejected", 1), else_=0)).label("rejected_count"),
+            )
+            .join(User, User.university_id == University.id)
+            .where(User.rider_verification_status.in_(["pending", "approved", "rejected", "revoked"]))
+            .group_by(University.id, University.name, University.slug)
+        ).all()
+
+        uni_stats = [
+            {
+                "university_id": row[0],
+                "university_name": row[1],
+                "university_slug": row[2],
+                "total_requests": int(row[3] or 0),
+                "pending_count": int(row[4] or 0),
+                "approved_count": int(row[5] or 0),
+                "rejected_count": int(row[6] or 0),
+            }
+            for row in uni_stats_rows
+        ]
+
         return AdminRiderQueueResponse(
             items=items,
             total=total,
             page=page,
             per_page=per_page,
             total_pages=total_pages,
+            total_pending=total_p,
+            total_approved=total_a,
+            total_rejected=total_r,
+            university_stats=uni_stats,
         )
 
     @staticmethod
@@ -1201,6 +1261,12 @@ class AdminService:
         Validates driving license expiry, disk file existence, verifies registered motorcycle,
         records audit log, and notifies applicant.
         """
+        if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Superadmin has monitoring-only authority. Verification decisions are exclusively reserved for the respective University Admin."
+            )
+
         user = db.get(User, user_id)
         if not user:
             raise HTTPException(
@@ -1224,8 +1290,12 @@ class AdminService:
                 detail="Cannot approve rider: Required verification documents (driving license front/back, student ID) are missing."
             )
 
-        # 3. Validate document references exist on disk
+        # 3. Validate document references exist on disk (or inline base64 image uploads)
         for doc_key in [user.license_front_url, user.license_back_url, user.student_id_card_url]:
+            if not doc_key:
+                continue
+            if isinstance(doc_key, str) and doc_key.startswith("data:image/"):
+                continue
             try:
                 p = resolve_storage_path(doc_key)
                 if not p.exists() or not p.is_file():
@@ -1241,26 +1311,27 @@ class AdminService:
                     detail=f"Cannot approve rider: Invalid document reference '{doc_key}'."
                 )
 
-        # 4. Validate driving license expiry
-        if not user.driving_license_expiry:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Cannot approve rider: Driving license expiry date is missing."
-            )
-        try:
-            exp_date_str = user.driving_license_expiry.strip()[:10]
-            expiry_date = datetime.strptime(exp_date_str, "%Y-%m-%d").date()
-            today = datetime.now(timezone.utc).date()
-            if expiry_date < today:
+        # 4. Validate driving license expiry (for riders)
+        if user.is_rider or user.driving_license_number:
+            if not user.driving_license_expiry:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Cannot approve rider: Driving license expired on {expiry_date}."
+                    detail="Cannot approve rider: Driving license expiry date is missing."
                 )
-        except ValueError:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Cannot approve rider: Invalid driving license expiry date format (expected YYYY-MM-DD)."
-            )
+            try:
+                exp_date_str = user.driving_license_expiry.strip()[:10]
+                expiry_date = datetime.strptime(exp_date_str, "%Y-%m-%d").date()
+                today = datetime.now(timezone.utc).date()
+                if expiry_date < today:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Cannot approve rider: Driving license expired on {expiry_date}."
+                    )
+            except ValueError:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Cannot approve rider: Invalid driving license expiry date format (expected YYYY-MM-DD)."
+                )
 
         # 5. Verify motorcycle registration documents if present
         bikes = db.scalars(select(Motorcycle).where(Motorcycle.user_id == user.id)).all()
@@ -1277,7 +1348,8 @@ class AdminService:
 
         # 6. Set user status to approved
         user.rider_verification_status = "approved"
-        user.is_rider = True
+        if user.is_rider or user.driving_license_number or bool(bikes):
+            user.is_rider = True
         user.student_id_verified = True
         user.rider_verified_at = datetime.now(timezone.utc)
         user.rider_rejection_reason = None
@@ -1327,6 +1399,12 @@ class AdminService:
         Rejects a rider application. Mandatory rejection reason is saved.
         Documents are preserved for applicant resubmission.
         """
+        if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Superadmin has monitoring-only authority. Verification decisions are exclusively reserved for the respective University Admin."
+            )
+
         user = db.get(User, user_id)
         if not user:
             raise HTTPException(
@@ -1389,6 +1467,12 @@ class AdminService:
         Revokes rider privileges from a previously verified or active rider.
         Cancels active ride offers while preserving historical rides and requests.
         """
+        if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Superadmin has monitoring-only authority. Verification decisions are exclusively reserved for the respective University Admin."
+            )
+
         user = db.get(User, user_id)
         if not user:
             raise HTTPException(
@@ -1463,6 +1547,12 @@ class AdminService:
         """
         Approves motorcycle verification after verifying registration document.
         """
+        if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Superadmin has monitoring-only authority. Verification decisions are exclusively reserved for the respective University Admin."
+            )
+
         moto = db.get(Motorcycle, moto_id)
         if not moto:
             raise HTTPException(
@@ -1549,6 +1639,12 @@ class AdminService:
         """
         Rejects motorcycle verification with mandatory reason.
         """
+        if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Superadmin has monitoring-only authority. Verification decisions are exclusively reserved for the respective University Admin."
+            )
+
         moto = db.get(Motorcycle, moto_id)
         if not moto:
             raise HTTPException(

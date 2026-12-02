@@ -1,9 +1,9 @@
 :root {
-  /* Brand Palette - Tech Emerald & Mobility Amber */
-  --primary: #0d9488;
-  --primary-hover: #0f766e;
-  --primary-light: #ccfbf1;
-  --primary-glow: rgba(13, 148, 136, 0.25);
+  /* Brand Palette - Sky Azure (#38b6ff) & Mobility Amber */
+  --primary: #38b6ff;
+  --primary-hover: #009bf0;
+  --primary-light: #e0f2fe;
+  --primary-glow: rgba(56, 182, 255, 0.35);
   
   --secondary: #0f172a;
   --secondary-light: #1e293b;
@@ -72,11 +72,11 @@ html[lang="bn"], [data-lang="bn"] {
 /* ==========================================================================
    DARK THEME PALETTE
    ========================================================================== */
-[data-theme="dark"] {
-  --primary: #14b8a6;
-  --primary-hover: #2dd4bf;
-  --primary-light: rgba(20, 184, 166, 0.18);
-  --primary-glow: rgba(45, 212, 191, 0.3);
+[data-theme="dark"], html.dark, body.dark {
+  --primary: #55B4F0;
+  --primary-hover: #339FE5;
+  --primary-light: rgba(85, 180, 240, 0.2);
+  --primary-glow: rgba(85, 180, 240, 0.4);
   
   --secondary: #090d16;
   --secondary-light: #161f30;
@@ -87,16 +87,17 @@ html[lang="bn"], [data-lang="bn"] {
   --accent-light: rgba(251, 191, 36, 0.15);
 
   /* Neutrals & Surfaces - Deep Navy and Slate */
-  --bg-page: #090d16;
-  --bg-card: #111827;
-  --bg-subtle: #0f172a;
-  --border-subtle: #1e293b;
-  --border-hover: #334155;
+  --bg-page: #0b132b;
+  --bg-card: #111a38;
+  --bg-surface: #111a38;
+  --bg-subtle: #162244;
+  --border-subtle: #1f2f5c;
+  --border-hover: #2e437c;
 
   /* High Contrast Typography */
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
-  --text-light: #64748b;
+  --text-light: #94a3b8;
   --text-inverse: #090d16;
 
   /* Status Badges */

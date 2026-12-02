@@ -254,10 +254,17 @@ def test_ride_lifecycle_and_requests(client, db_session):
     assert len(notifs) >= 1
     assert "Accepted" in notifs[0]["title"]
 
-    # 7. Complete ride and submit review
+    # 7. Complete ride and confirm payment before submitting review
     res = client.put(f"/api/v1/rides/{ride_id}/complete", headers=rider_headers)
     assert res.status_code == 200
     assert res.json()["status"] == "completed"
+
+    db = SessionLocal()
+    r_req = db.query(RideRequest).filter(RideRequest.id == req_id).first()
+    if r_req:
+        r_req.payment_status = "paid"
+        db.commit()
+    db.close()
 
     res = client.post(
         "/api/v1/reviews",

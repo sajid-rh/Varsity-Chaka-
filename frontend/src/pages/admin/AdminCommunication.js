@@ -1,6 +1,7 @@
 import { renderAdminLayout, initAdminLayoutEvents } from "../../components/AdminLayout.js";
 import { fetchWithAuth } from "../../utils/auth.js";
 import { showAdminToast } from "../../utils/adminToast.js";
+import { modernConfirm } from "../../utils/modalDialog.js";
 import {
   renderPageHeader,
   renderFilterBar,
@@ -379,7 +380,7 @@ async function loadAnnouncements() {
     document.querySelectorAll(".delete-ann-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-ann-id");
-        if (confirm("Are you sure you want to delete this announcement?")) {
+        if (await modernConfirm("Are you sure you want to delete this announcement?", "Delete Announcement")) {
           try {
             const dResp = await fetchWithAuth(`/api/v1/admin/announcements/${id}`, { method: "DELETE" });
             if (!dResp.ok) throw new Error("Delete failed.");

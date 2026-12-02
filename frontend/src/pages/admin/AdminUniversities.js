@@ -1,7 +1,8 @@
 import { renderAdminLayout, initAdminLayoutEvents } from "../../components/AdminLayout.js";
 import { fetchWithAuth } from "../../utils/auth.js";
 import { showAdminToast } from "../../utils/adminToast.js";
-import { t, getLang } from "../../utils/i18n.js";
+import { t } from "../../utils/i18n.js";
+import { modernPrompt } from "../../utils/modalDialog.js";
 
 /**
  * Enterprise University Management View (Phase 3 Enterprise Architecture)
@@ -633,7 +634,7 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
 
             <!-- 5. Campus Fleet -->
             <td data-label="Campus Fleet">
-              <span class="badge" style="background: rgba(13, 148, 136, 0.1); color: #0d9488; border: 1px solid rgba(13, 148, 136, 0.25); font-weight: 700; font-size: 0.68rem; padding: 0.12rem 0.42rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.22rem;">
+              <span class="badge" style="background: rgba(56, 182, 255, 0.12); color: #38b6ff; border: 1px solid rgba(56, 182, 255, 0.25); font-weight: 700; font-size: 0.68rem; padding: 0.12rem 0.42rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.22rem;">
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="17" r="4"></circle><circle cx="18" cy="17" r="4"></circle><path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path></svg>
                 <span>${u.rider_count || 0} riders</span>
               </span>
@@ -1060,9 +1061,10 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
           "success"
         );
         // Prompt for convenience so the admin can also manually copy if clipboard permission was denied
-        window.prompt(
+        await modernPrompt(
           "Fresh University Admin Activation Link (copied to clipboard, valid 48h):",
-          data.activation_url
+          data.activation_url,
+          "Activation Link"
         );
         await loadUniversities();
       } else {
@@ -1164,7 +1166,7 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
                   ? `
                 <div style="background: rgba(217, 119, 6, 0.08); border: 1px solid rgba(217, 119, 6, 0.28); border-radius: var(--radius-md); padding: 0.8rem 1rem; font-size: 0.78rem; color: #92400e;">
                   <div style="font-weight: 700; margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.35rem;">
-                    <span>⚠️ Archived University Partition</span>
+                    <span>Archived University Partition</span>
                   </div>
                   <div>Archived by Super Admin${uni.archived_at ? ` on ${new Date(uni.archived_at).toLocaleString()}` : ""}.${uni.archival_reason ? ` Reason: <em>${escapeHtml(uni.archival_reason)}</em>` : ""} Historical commuter records and logs are preserved.</div>
                 </div>
@@ -1180,7 +1182,7 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
                 </div>
                 <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem; text-align: center;">
                   <div style="font-size: 0.72rem; color: var(--text-light); font-weight: 600;">Campus Riders</div>
-                  <div style="font-size: 1.25rem; font-weight: 800; color: #0d9488; margin-top: 0.2rem;">${uni.total_riders || 0}</div>
+                  <div style="font-size: 1.25rem; font-weight: 800; color: #38b6ff; margin-top: 0.2rem;">${uni.total_riders || 0}</div>
                 </div>
                 <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem; text-align: center;">
                   <div style="font-size: 0.72rem; color: var(--text-light); font-weight: 600;">Verified Peers</div>
@@ -1506,7 +1508,7 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
                   <!-- Riders -->
                   <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
                     <div style="font-size: 0.68rem; color: var(--text-light); font-weight: 600;">Campus Riders</div>
-                    <div style="font-size: 1.15rem; font-weight: 800; color: #0d9488; margin-top: 0.2rem;">${formatCount(dep.riders_count ?? dep.registered_riders_count)}</div>
+                    <div style="font-size: 1.15rem; font-weight: 800; color: #38b6ff; margin-top: 0.2rem;">${formatCount(dep.riders_count ?? dep.registered_riders_count)}</div>
                   </div>
                   <!-- Active Rides & Bookings -->
                   <div style="background: var(--bg-card); border: 1px solid ${dep.active_rides_count > 0 || dep.active_bookings_count > 0 ? "rgba(239, 68, 68, 0.4)" : "var(--border-subtle)"}; border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
@@ -1792,7 +1794,7 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
               <!-- Danger Warning Banner -->
               <div style="background: rgba(239, 68, 68, 0.08); border: 1.5px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
                 <div style="display: flex; align-items: flex-start; gap: 0.65rem;">
-                  <span style="font-size: 1.2rem; line-height: 1;">⚠️</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                   <div style="font-size: 0.78rem; color: #991b1b; line-height: 1.45;">
                     <strong style="color: #b91c1c;">CRITICAL WARNING:</strong> Permanent deletion is completely <strong>irreversible</strong> and cannot be undone. This operation purges the university tenant, associated user accounts, rider vehicles, and operational records from the database. Financial audit trails are safely unlinked and retained for legal compliance.
                     <div style="margin-top: 0.35rem; color: #7f1d1d; font-weight: 600;">If you only wish to halt university operations or retain recovery capabilities, use <em>Archive University</em> instead.</div>
@@ -1836,7 +1838,7 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
                   <!-- Riders -->
                   <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
                     <div style="font-size: 0.68rem; color: var(--text-light); font-weight: 600;">Campus Riders</div>
-                    <div style="font-size: 1.15rem; font-weight: 800; color: #0d9488; margin-top: 0.2rem;">${formatCount(dep.riders_count ?? dep.registered_riders_count)}</div>
+                    <div style="font-size: 1.15rem; font-weight: 800; color: #38b6ff; margin-top: 0.2rem;">${formatCount(dep.riders_count ?? dep.registered_riders_count)}</div>
                   </div>
                   <!-- Active Rides & Bookings -->
                   <div style="background: var(--bg-card); border: 1.5px solid ${hasActiveRides ? "#dc2626" : "var(--border-subtle)"}; border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
@@ -1857,13 +1859,13 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
               <div style="background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem 1rem; font-size: 0.76rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.35rem;">
                 <div style="font-weight: 700; color: var(--text-main); font-size: 0.8rem; margin-bottom: 0.15rem;">Explicit Controlled Deletion Policy:</div>
                 <div style="display: flex; align-items: center; gap: 0.4rem;">
-                  <span style="color: #10b981;">✓</span> <span><strong>Activity Logs & Audit Trail:</strong> Preserved permanently for regulatory audit (tenant FK unlinked to NULL).</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <span><strong>Activity Logs & Audit Trail:</strong> Preserved permanently for regulatory audit (tenant FK unlinked to NULL).</span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.4rem;">
-                  <span style="color: #ef4444;">✕</span> <span><strong>User & Vehicle Records:</strong> Student accounts, riders, motorcycle profiles, and campus credentials will be removed.</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> <span><strong>User & Vehicle Records:</strong> Student accounts, riders, motorcycle profiles, and campus credentials will be removed.</span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.4rem;">
-                  <span style="color: #ef4444;">✕</span> <span><strong>Campus Operations:</strong> Completed rides (${formatCount(dep.total_rides_count)} trips), requests, and administrator invitations will be purged.</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> <span><strong>Campus Operations:</strong> Completed rides (${formatCount(dep.total_rides_count)} trips), requests, and administrator invitations will be purged.</span>
                 </div>
               </div>
 

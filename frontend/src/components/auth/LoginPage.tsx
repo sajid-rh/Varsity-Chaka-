@@ -13,11 +13,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 }) => {
   return (
     <div className="varsity-clean-viewport">
-      {/* Top-Left Navigation: Back to Public Website */}
+      {/* Top-Left Navigation: Back to Public Site */}
       <a
         href="#/"
         className="back-to-website-btn"
-        aria-label="Back to Website"
+        aria-label="Public Site"
         onClick={(e) => {
           e.preventDefault();
           window.location.hash = "#/";
@@ -38,7 +38,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
-        <span>Back to Website</span>
+        <span>Public Site</span>
       </a>
 
       {/* Decorative Corner Waves (Contained with zero overflow) */}

@@ -17,19 +17,30 @@ export function renderLoginPage(initialTab = "login") {
 
 export async function initLoginEvents(initialTab = "login") {
   const hash = window.location.hash;
-  const isAdminLoginRequest = hash.includes("admin=1") || hash.includes("role=admin") || hash.includes("admin/login");
+  const isAdminLoginRequest =
+    hash.includes("admin=1") ||
+    hash.includes("role=admin") ||
+    hash.includes("admin/login") ||
+    hash.includes("uni-admin") ||
+    hash.includes("role=university_admin") ||
+    hash.includes("role=uni-admin");
 
   // If already authenticated:
   if (isAuthenticated()) {
     const user = getUser();
+    const isRoleSpecificLogin = hash.includes("role=passenger") || hash.includes("role=rider");
+
     if (isAdminLoginRequest) {
       if (isAdmin()) {
-        window.location.hash = "#/admin/dashboard";
+        window.location.hash = getRoleRedirectPath(user);
         return;
       } else {
         // Clear student session if admin login is specifically requested
         clearAuth();
       }
+    } else if (isRoleSpecificLogin) {
+      // Clear session so user can log in or register under requested role
+      clearAuth();
     } else {
       const dest = getRoleRedirectPath(user);
       window.location.hash = dest;
@@ -39,7 +50,7 @@ export async function initLoginEvents(initialTab = "login") {
 
   // Determine active tab
   let activeTab = initialTab;
-  if (hash.includes("tab=signup") || hash.includes("#/register")) {
+  if (hash.includes("tab=signup") || hash.includes("#/register") || hash.includes("#/signup")) {
     activeTab = "signup";
   }
 
