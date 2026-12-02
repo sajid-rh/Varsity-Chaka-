@@ -1,7 +1,7 @@
 import { renderUniAdminLayout, initUniAdminLayoutEvents } from "../../components/UniAdminLayout.js";
 import { UniAdminService } from "../../services/uniAdminService.js";
 import { showAdminToast } from "../../utils/adminToast.js";
-import { getUser } from "../../utils/auth.js";
+import { getUser, fetchWithAuth } from "../../utils/auth.js";
 
 /**
  * University Admin - Payments & Fare Sharing Page
@@ -49,6 +49,82 @@ export function renderUniAdminFinancePage() {
       </div>
     </div>
 
+    <!-- University SaaS Subscription & Billing Card -->
+    <div class="card" style="border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface); padding: 0; margin-bottom: 1.25rem;">
+      <div style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <h3 style="font-size: 0.98rem; font-weight: 800; color: var(--text-primary); margin: 0;">Platform Subscription &amp; Billing</h3>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0.15rem 0 0 0;">Subscribe or renew your campus portal plan and submit payment reference for verification.</p>
+        </div>
+        <button type="button" id="uni-open-pay-modal-btn" class="btn btn-primary btn-sm" style="font-weight: 700; font-size: 0.78rem; padding: 0.42rem 0.9rem; cursor: pointer;">
+          + Pay / Renew Plan
+        </button>
+      </div>
+      <div class="table-responsive">
+        <table class="table admin-table" style="width: 100%; font-size: 0.82rem; margin: 0;">
+          <thead>
+            <tr>
+              <th>Invoice No</th>
+              <th>Plan &amp; Cycle</th>
+              <th>Amount (BDT)</th>
+              <th>Method</th>
+              <th>Reference / Notes</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="uni-billing-tbody">
+            <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.25rem;">Loading subscription invoices...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pay / Subscribe Modal -->
+    <div id="uni-sub-pay-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); z-index: 1500; align-items: center; justify-content: center; padding: 1rem;">
+      <div style="background: var(--bg-surface, #fff); border: 1px solid var(--border-color); border-radius: var(--radius-lg, 12px); width: 100%; max-width: 440px; padding: 1.5rem; box-shadow: 0 20px 40px rgba(0,0,0,0.2);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h4 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text-primary);">Subscribe / Pay Campus Fee</h4>
+          <button type="button" id="uni-close-pay-modal" style="border: none; background: transparent; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+        </div>
+        <form id="uni-sub-pay-form" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div>
+              <label style="display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 0.25rem;">Plan</label>
+              <select id="uni-pay-plan" class="form-control" style="width: 100%;">
+                <option value="Starter">Starter (৳10,000/mo)</option>
+                <option value="Standard" selected>Standard (৳15,000/mo)</option>
+                <option value="Enterprise">Enterprise (৳1,50,000/yr)</option>
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 0.25rem;">Cycle</label>
+              <select id="uni-pay-cycle" class="form-control" style="width: 100%;">
+                <option value="Monthly">Monthly</option>
+                <option value="Yearly">Yearly</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 0.25rem;">Payment Method</label>
+            <select id="uni-pay-method" class="form-control" style="width: 100%;">
+              <option value="bKash Merchant">bKash Merchant</option>
+              <option value="Nagad">Nagad</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 0.25rem;">Transaction ID / Bank Reference</label>
+            <input type="text" id="uni-pay-ref" class="form-control" placeholder="e.g. TRX8A92K10 or Bank Ref #" style="width: 100%;" required />
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.35rem;">
+            <button type="button" id="uni-cancel-pay-modal" class="btn btn-outline btn-sm">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 700;">Submit Payment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- Cost Sharing Transactions Table -->
     <div class="card" style="border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface); padding: 0;">
       <div style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color);">
@@ -82,6 +158,86 @@ export function initUniAdminFinanceEvents() {
 
   const tbody = document.getElementById("uni-fin-table-body");
   const refreshBtn = document.getElementById("uni-fin-refresh-btn");
+
+  async function loadUniBilling() {
+    const billTbody = document.getElementById("uni-billing-tbody");
+    if (!billTbody) return;
+    try {
+      const resp = await fetchWithAuth("/api/v1/uni-admin/billing");
+      if (!resp.ok) throw new Error("Failed to load billing");
+      const data = await resp.json();
+      const invoices = data.invoices || [];
+      if (invoices.length === 0) {
+        billTbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.25rem;">No subscription invoices yet. Click <strong>+ Pay / Renew Plan</strong> to subscribe.</td></tr>`;
+        return;
+      }
+      billTbody.innerHTML = invoices.map((inv) => {
+        const badgeStyle = inv.status === "Paid"
+          ? "background: rgba(16, 185, 129, 0.14); color: #059669;"
+          : "background: rgba(245, 158, 11, 0.14); color: #d97706;";
+        return `
+          <tr>
+            <td style="font-weight: 700;">${inv.invoice_no}</td>
+            <td>${inv.plan_name} (${inv.billing_cycle})</td>
+            <td style="font-weight: 700;">BDT ${Number(inv.amount_bdt || 0).toLocaleString()}</td>
+            <td>${inv.payment_method}</td>
+            <td style="color: var(--text-muted);">${inv.notes || "--"}</td>
+            <td><span class="badge" style="${badgeStyle} font-weight: 700; font-size: 0.72rem;">${inv.status}</span></td>
+          </tr>
+        `;
+      }).join("");
+    } catch (e) {
+      billTbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.25rem;">Unable to load billing records.</td></tr>`;
+    }
+  }
+
+  const payModal = document.getElementById("uni-sub-pay-modal");
+  const openPayBtn = document.getElementById("uni-open-pay-modal-btn");
+  const closePayBtn = document.getElementById("uni-close-pay-modal");
+  const cancelPayBtn = document.getElementById("uni-cancel-pay-modal");
+  const closePayModal = () => { if (payModal) payModal.style.display = "none"; };
+  if (openPayBtn && payModal) openPayBtn.addEventListener("click", () => { payModal.style.display = "flex"; });
+  if (closePayBtn) closePayBtn.addEventListener("click", closePayModal);
+  if (cancelPayBtn) cancelPayBtn.addEventListener("click", closePayModal);
+
+  const payPlan = document.getElementById("uni-pay-plan");
+  const payCycle = document.getElementById("uni-pay-cycle");
+  if (payPlan && payCycle) {
+    payPlan.addEventListener("change", () => {
+      payCycle.value = payPlan.value === "Enterprise" ? "Yearly" : "Monthly";
+    });
+  }
+
+  const payForm = document.getElementById("uni-sub-pay-form");
+  if (payForm) {
+    payForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const resp = await fetchWithAuth("/api/v1/uni-admin/billing/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            plan_name: document.getElementById("uni-pay-plan").value,
+            billing_cycle: document.getElementById("uni-pay-cycle").value,
+            payment_method: document.getElementById("uni-pay-method").value,
+            transaction_ref: document.getElementById("uni-pay-ref").value.trim(),
+          }),
+        });
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => ({}));
+          throw new Error(err.detail || "Failed to submit payment");
+        }
+        showAdminToast("Payment submitted! Super Admin will verify & approve.", "success");
+        payForm.reset();
+        closePayModal();
+        loadUniBilling();
+      } catch (err) {
+        showAdminToast(`Error: ${err.message}`, "error");
+      }
+    });
+  }
+
+  loadUniBilling();
 
   async function loadFinance() {
     if (!tbody) return;

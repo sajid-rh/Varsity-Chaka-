@@ -1,3 +1,6 @@
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { resolveCoordinates } from "../../components/LiveRideMap.js";
 import { renderAdminLayout, initAdminLayoutEvents } from "../../components/AdminLayout.js";
 import { AdminService } from "../../services/adminService.js";
 import { showAdminToast } from "../../utils/adminToast.js";
@@ -32,119 +35,73 @@ export function renderAdminDashboardPage() {
       <span id="stat-compliance-rate"></span>
     </div>
 
-    <!-- ====================================================================
-         ZONE 1: CLEAN INSTITUTIONAL PAGE HEADER
-         ==================================================================== -->
-    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
-      <div>
-        <h1 style="font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin: 0; letter-spacing: -0.02em;">Operations Overview</h1>
-      </div>
-
-      <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
-        <span id="hero-live-badge" class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.25); font-size: 0.75rem; padding: 0.28rem 0.65rem; font-weight: 600; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px;">
-          <span id="hero-pulse-dot" style="background: #10b981; width: 6px; height: 6px; border-radius: 50%; display: inline-block;"></span>
-          <span id="hero-status-text">Connected</span>
-        </span>
-        <span id="hero-last-sync" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500; font-variant-numeric: tabular-nums;">Last synced: Just now</span>
-        <button id="admin-refresh-telemetry-btn" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.75rem; border-radius: 6px; cursor: pointer;">
-          <svg id="admin-refresh-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <polyline points="1 20 1 14 7 14"></polyline>
-            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-          </svg>
-          <span id="admin-refresh-text">${t('admin_dash_refresh')}</span>
-        </button>
-        <a href="#/admin/verification" class="btn btn-primary btn-sm" style="font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.85rem; border-radius: 6px; text-decoration: none;">
-          ${t('admin_dash_verif_btn')}
-        </a>
-      </div>
-    </div>
+    <style>
+      @keyframes dashFadeUp {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .dash-kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 1.15rem 1.25rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        animation: dashFadeUp 0.28s ease both;
+      }
+      .dash-kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+        border-color: rgba(56, 182, 255, 0.35);
+      }
+    </style>
 
     <!-- ====================================================================
-         ZONE 2: 4 CORE KPI METRIC CARDS (CLEAN & PRECISE, NO INNER DIVIDERS)
+         ZONE 2: 4 CORE KPI METRIC CARDS (ULTRA-CLEAN)
          ==================================================================== -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin-bottom: 0.85rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
       
       <!-- Card 1: Daily Campus Rides -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.15rem;">
-        <div style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem;">Daily Campus Rides</div>
-        <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.35rem;">
-          <span id="stat-total-rides" style="font-size: 1.65rem; font-weight: 700; color: var(--text-main); font-variant-numeric: tabular-nums;">--</span>
-          <span style="font-size: 0.75rem; color: #10b981; font-weight: 600;">Live</span>
-        </div>
-        <div style="font-size: 0.75rem; color: var(--text-muted);">
-          <strong id="hero-routes-count" style="color: var(--text-main); font-weight: 600;">--</strong> active corridors
+      <div class="dash-kpi-card">
+        <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #000000; margin-bottom: 0.45rem;">Daily Campus Rides</div>
+        <div style="display: flex; align-items: baseline; gap: 0.5rem;">
+          <span id="stat-total-rides" style="font-size: 1.75rem; font-weight: 800; color: #000000; font-variant-numeric: tabular-nums; white-space: nowrap;">--</span>
+          <span style="font-size: 0.75rem; color: #000000; font-weight: 600;">Live</span>
         </div>
       </div>
 
       <!-- Card 2: Registered Commuters -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.15rem;">
-        <div style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem;">Registered Commuters</div>
-        <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.35rem;">
-          <span id="stat-total-users" style="font-size: 1.65rem; font-weight: 700; color: var(--text-main); font-variant-numeric: tabular-nums;">--</span>
-          <span id="stat-verified-badge" style="font-size: 0.75rem; color: #10b981; font-weight: 600;"><span>--</span></span>
-        </div>
-        <div style="font-size: 0.75rem; color: var(--text-muted);">
-          <strong id="stat-total-riders" style="color: var(--text-main); font-weight: 600;">--</strong> • <strong id="stat-verified-users" style="color: var(--text-main); font-weight: 600;">--</strong> verified
+      <div class="dash-kpi-card" style="animation-delay: 0.04s;">
+        <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #000000; margin-bottom: 0.45rem;">Registered Commuters</div>
+        <div style="display: flex; align-items: baseline; gap: 0.5rem;">
+          <span id="stat-total-users" style="font-size: 1.75rem; font-weight: 800; color: #000000; font-variant-numeric: tabular-nums; white-space: nowrap;">--</span>
+          <span id="stat-verified-badge" style="font-size: 0.75rem; color: #000000; font-weight: 600;"><span>--</span></span>
         </div>
       </div>
 
       <!-- Card 3: Pending Verifications -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.15rem;">
-        <div style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem;">Pending Verifications</div>
-        <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.35rem;">
-          <span id="stat-pending-users" style="font-size: 1.65rem; font-weight: 700; color: var(--text-main); font-variant-numeric: tabular-nums;">--</span>
-          <span style="font-size: 0.75rem; color: #d97706; font-weight: 600;">Action required</span>
+      <a href="#/admin/verification" class="dash-kpi-card" style="text-decoration: none; display: block; animation-delay: 0.08s;">
+        <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #000000; margin-bottom: 0.45rem;">Pending Verifications</div>
+        <div style="display: flex; align-items: baseline; gap: 0.5rem;">
+          <span id="stat-pending-users" style="font-size: 1.75rem; font-weight: 800; color: #000000; font-variant-numeric: tabular-nums; white-space: nowrap;">--</span>
+          <span style="font-size: 0.75rem; color: #000000; font-weight: 600; white-space: nowrap;">Action required</span>
         </div>
-        <div style="font-size: 0.75rem;">
-          <a href="#/admin/verification" style="color: #d97706; text-decoration: none; font-weight: 600;">Review student ID & licenses →</a>
-        </div>
-      </div>
+      </a>
 
       <!-- Card 4: Gross Fuel Shared -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.15rem;">
-        <div style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem;">Gross Fuel Contribution</div>
-        <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.35rem;">
-          <span id="stat-gmv-volume" style="font-size: 1.65rem; font-weight: 700; color: var(--text-main); font-variant-numeric: tabular-nums;">--</span>
-          <span style="font-size: 0.75rem; color: #10b981; font-weight: 600;">Peer volume</span>
-        </div>
-        <div style="font-size: 0.75rem; color: var(--text-muted);">
-          Compliance: <strong id="hero-compliance-rate" style="color: #10b981; font-weight: 600;">--</strong> optimal
+      <div class="dash-kpi-card" style="animation-delay: 0.12s;">
+        <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #000000; margin-bottom: 0.45rem;">Gross Fuel Contribution</div>
+        <div style="display: flex; align-items: baseline; gap: 0.5rem;">
+          <span id="stat-gmv-volume" style="font-size: 1.75rem; font-weight: 800; color: #000000; font-variant-numeric: tabular-nums; white-space: nowrap;">--</span>
+          <span style="font-size: 0.75rem; color: #000000; font-weight: 600;">Peer volume</span>
         </div>
       </div>
 
     </div>
 
     <!-- ====================================================================
-         ZONE 3: COMPACT OPERATIONAL STATUS RIBBON
+         ZONE 3: ANALYTICS GRAPHS ROW 1 (GROWTH CHART + ACTIVITY HEATMAP)
          ==================================================================== -->
-    <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.6rem 1.15rem; margin-bottom: 1.15rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.85rem; font-size: 0.78rem;">
-      <div style="display: flex; align-items: center; gap: 0.45rem;">
-        <span style="color: var(--text-muted); font-weight: 500;">Network Health:</span>
-        <strong id="pill-network-health" style="color: #10b981; font-weight: 600; font-variant-numeric: tabular-nums;">--</strong>
-      </div>
-      <div style="display: flex; align-items: center; gap: 0.45rem;">
-        <span style="color: var(--text-muted); font-weight: 500;">Peak Window:</span>
-        <strong id="pill-peak-window" style="color: var(--text-main); font-weight: 600;">--</strong>
-      </div>
-      <div style="display: flex; align-items: center; gap: 0.45rem;">
-        <span style="color: var(--text-muted); font-weight: 500;">Average Match Time:</span>
-        <strong id="pill-match-time" style="color: var(--text-main); font-weight: 600; font-variant-numeric: tabular-nums;">--</strong>
-      </div>
-      <div style="display: flex; align-items: center; gap: 0.45rem;">
-        <span style="color: var(--text-muted); font-weight: 500;">Peak Corridor:</span>
-        <strong id="pill-high-demand" style="color: #2dd4bf; font-weight: 600;">--</strong>
-      </div>
-      <div style="display: flex; align-items: center; gap: 0.45rem;">
-        <span style="color: var(--text-muted); font-weight: 500;">Completion Rate:</span>
-        <strong id="pill-completion-rate" style="color: var(--text-main); font-weight: 600; font-variant-numeric: tabular-nums;">--</strong>
-      </div>
-    </div>
-
-    <!-- ====================================================================
-         ZONE 4: ANALYTICS COMMAND AREA & GLOBAL ACTIVITY HEATMAP
-         ==================================================================== -->
-    <div style="display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 1rem; margin-bottom: 1.15rem;">
+    <div style="display: grid; grid-template-columns: 1.65fr 1fr; gap: 1rem; margin-bottom: 1.15rem; align-items: stretch;">
       
       <!-- Left: Interactive Growth Chart & University Comparison -->
       <div class="admin-chart-card">
@@ -162,140 +119,128 @@ export function renderAdminDashboardPage() {
           </div>
         </div>
 
-        <!-- SVG Line/Area Graph (Cleaned: Unnecessary dashed gridlines removed) -->
-        <div style="position: relative; width: 100%; height: 180px;" id="admin-analytics-chart-container">
-          <svg width="100%" height="100%" viewBox="0 0 600 180" preserveAspectRatio="none" style="overflow: visible;">
-            <defs>
-              <linearGradient id="chartTealGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0d9488" stop-opacity="0.22"></stop>
-                <stop offset="100%" stop-color="#0d9488" stop-opacity="0.0"></stop>
-              </linearGradient>
-            </defs>
-
-            <!-- Clean Bottom Baseline Only -->
-            <line x1="30" y1="160" x2="580" y2="160" stroke="var(--border-subtle)" stroke-width="1.2"></line>
-
-            <!-- Y Axis Scale -->
-            <text id="yscale-4" x="24" y="24" font-size="9" fill="var(--text-light)" text-anchor="end" font-weight="600">Max</text>
-            <text id="yscale-3" x="24" y="59" font-size="9" fill="var(--text-light)" text-anchor="end" font-weight="600">75%</text>
-            <text id="yscale-2" x="24" y="94" font-size="9" fill="var(--text-light)" text-anchor="end" font-weight="600">50%</text>
-            <text id="yscale-1" x="24" y="129" font-size="9" fill="var(--text-light)" text-anchor="end" font-weight="600">25%</text>
-            <text id="yscale-0" x="24" y="163" font-size="9" fill="var(--text-light)" text-anchor="end" font-weight="600">0</text>
-
-            <!-- Area Fill: Dynamic Commuters -->
-            <path id="chart-area-users" d="M 50 140 Q 130 120, 210 100 T 370 60 T 450 45 T 530 25 L 530 160 L 50 160 Z" fill="url(#chartTealGrad)"></path>
-
-            <!-- Curve 1: Commuter Growth -->
-            <path id="chart-line-users" d="M 50 140 Q 130 120, 210 100 T 370 60 T 450 45 T 530 25" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"></path>
-
-            <!-- Curve 2: Daily Verified Matches -->
-            <path id="chart-line-verified" d="M 50 148 Q 130 128, 210 108 T 370 68 T 450 55 T 530 35" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-dasharray="4,3"></path>
-
-            <!-- Curve 3: Completed Cross-Campus Trips -->
-            <path id="chart-line-requests" d="M 50 155 Q 130 142, 210 128 T 370 100 T 450 85 T 530 68" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round"></path>
-
-            <!-- X Axis Day Labels -->
-            <text id="xlabel-1" x="50" y="174" font-size="10" fill="var(--text-muted)" text-anchor="middle" font-weight="500">Mon</text>
-            <text id="xlabel-2" x="130" y="174" font-size="10" fill="var(--text-muted)" text-anchor="middle" font-weight="500">Tue</text>
-            <text id="xlabel-3" x="210" y="174" font-size="10" fill="var(--text-muted)" text-anchor="middle" font-weight="500">Wed</text>
-            <text id="xlabel-4" x="290" y="174" font-size="10" fill="var(--text-muted)" text-anchor="middle" font-weight="500">Thu</text>
-            <text id="xlabel-5" x="370" y="174" font-size="10" fill="var(--text-muted)" text-anchor="middle" font-weight="500">Fri</text>
-            <text id="xlabel-6" x="450" y="174" font-size="10" fill="var(--text-muted)" text-anchor="middle" font-weight="500">Sat</text>
-            <text id="xlabel-7" x="530" y="174" font-size="10" fill="var(--text-main)" text-anchor="middle" font-weight="700">Today</text>
-          </svg>
+        <!-- Modern Grouped Bar Chart -->
+        <div id="admin-analytics-chart-container" style="position: relative; width: 100%; height: 210px; display: flex; flex-direction: column; justify-content: flex-end; padding-top: 1.25rem;">
+          <div style="text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 3rem 0;">Loading chart data...</div>
         </div>
 
-        <!-- Legend (Divider removed) -->
-        <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 0.6rem; margin-top: 0.4rem; flex-wrap: wrap; gap: 0.6rem;">
-          <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--text-main);">
-              <span style="width: 8px; height: 3px; background: #0d9488; border-radius: 2px;"></span>
-              <span>New Commuters</span>
+        <!-- Legend -->
+        <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 0.75rem; margin-top: 0.5rem; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 0.6rem;">
+          <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600; color: var(--text-main);">
+              <span style="width: 10px; height: 10px; background: #38b6ff; border-radius: 3px;"></span>
+              <span>Total Commuters</span>
             </div>
-            <div style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--text-main);">
-              <span style="width: 8px; height: 3px; background: #0284c7; border-radius: 2px; border: 1px dashed #0284c7;"></span>
-              <span>Verified Matches</span>
+            <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600; color: var(--text-main);">
+              <span style="width: 10px; height: 10px; background: #8b5cf6; border-radius: 3px;"></span>
+              <span>Ride Requests</span>
             </div>
-            <div style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--text-main);">
-              <span style="width: 8px; height: 3px; background: #10b981; border-radius: 2px;"></span>
+            <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600; color: var(--text-main);">
+              <span style="width: 10px; height: 10px; background: #10b981; border-radius: 3px;"></span>
               <span>Completed Trips</span>
             </div>
           </div>
           <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">
-            Database time-series
-          </div>
-        </div>
-
-        <!-- Dynamic University Trip Velocity Comparison -->
-        <div style="margin-top: 0.85rem; padding-top: 0.4rem;">
-          <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem;">
-            Campus activity and commuter density
-          </div>
-          <div id="dashboard-uni-velocity-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.6rem;">
-            <!-- Rendered dynamically -->
+            Live Database Stats
           </div>
         </div>
 
       </div>
 
-      <!-- Right: Global Activity Heatmap & Role Composition -->
-      <div style="display: flex; flex-direction: column; gap: 1rem;">
-        
-        <!-- Global Weekly Activity Heatmap -->
-        <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 1rem 1.15rem;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem;">
-            <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main);">Campus Activity Heatmap</div>
-            <span class="badge" style="background: rgba(13, 148, 136, 0.12); color: #0d9488; font-size: 0.68rem; font-weight: 600;">7D Weekly Pattern</span>
+      <!-- Right: Graph 2 — Campus Activity Heatmap -->
+      <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 1.15rem 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.85rem;">
+            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">Campus Activity Heatmap</div>
+            <span class="badge" style="background: rgba(56, 182, 255, 0.12); color: #38b6ff; font-size: 0.68rem; font-weight: 600;">7D Weekly Pattern</span>
           </div>
 
           <!-- Heatmap Grid (Days × Hours) -->
-          <div style="display: flex; flex-direction: column; gap: 3px;" id="dashboard-heatmap-container">
+          <div style="display: flex; flex-direction: column; gap: 4px;" id="dashboard-heatmap-container">
             <!-- Rendered dynamically -->
-          </div>
-
-          <!-- Heatmap Legend -->
-          <div style="display: flex; align-items: center; justify-content: flex-end; gap: 0.45rem; margin-top: 0.5rem; font-size: 0.64rem; color: var(--text-light); font-weight: 600;">
-            <span>Low</span>
-            <span style="width: 8px; height: 8px; border-radius: 2px; background: rgba(13, 148, 136, 0.15);"></span>
-            <span style="width: 8px; height: 8px; border-radius: 2px; background: rgba(13, 148, 136, 0.45);"></span>
-            <span style="width: 8px; height: 8px; border-radius: 2px; background: rgba(13, 148, 136, 0.75);"></span>
-            <span style="width: 8px; height: 8px; border-radius: 2px; background: #0d9488;"></span>
-            <span>Peak</span>
           </div>
         </div>
 
-        <!-- Role Composition & Trust Donut -->
-        <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 1rem 1.15rem;">
+        <!-- Heatmap Legend -->
+        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 0.45rem; margin-top: 0.75rem; font-size: 0.66rem; color: var(--text-light); font-weight: 600;">
+          <span>Low</span>
+          <span style="width: 9px; height: 9px; border-radius: 2px; background: rgba(56, 182, 255, 0.15);"></span>
+          <span style="width: 9px; height: 9px; border-radius: 2px; background: rgba(56, 182, 255, 0.45);"></span>
+          <span style="width: 9px; height: 9px; border-radius: 2px; background: rgba(56, 182, 255, 0.75);"></span>
+          <span style="width: 9px; height: 9px; border-radius: 2px; background: #38b6ff;"></span>
+          <span>Peak</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ====================================================================
+         ZONE 4: LIVE CAMPUS NETWORK MAP + TRUST DONUT & VELOCITY GRAPH
+         ==================================================================== -->
+    <div style="display: grid; grid-template-columns: 1.65fr 1fr; gap: 1rem; margin-bottom: 1.25rem; align-items: stretch;">
+
+      <!-- Left: 1 Interactive Campus Network Map -->
+      <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 1.15rem 1.25rem; display: flex; flex-direction: column;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 0.85rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <h3 style="font-size: 0.98rem; font-weight: 700; margin: 0; color: var(--text-main); letter-spacing: -0.01em;">
+              Campus Mobility Network Map
+            </h3>
+            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 600; font-size: 0.68rem; padding: 0.12rem 0.45rem;">
+              ● Live Corridors
+            </span>
+          </div>
+          <a href="#/admin/rides" class="btn btn-outline btn-sm" style="font-weight: 600; font-size: 0.72rem; padding: 0.25rem 0.6rem; border-radius: var(--radius-md); text-decoration: none;">
+            View Rides →
+          </a>
+        </div>
+
+        <!-- Real Interactive Dhaka Campus Network Map (Leaflet + OpenStreetMap) -->
+        <div style="position: relative; flex: 1; min-height: 310px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-subtle); background: #f8fafc;">
+          <div id="admin-dashboard-leaflet-map" style="width: 100%; height: 100%; min-height: 310px; z-index: 1;"></div>
+          <div style="position: absolute; bottom: 10px; left: 10px; z-index: 400; display: flex; gap: 0.65rem; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); padding: 0.35rem 0.75rem; border-radius: 9999px; border: 1px solid #cbd5e1; box-shadow: 0 2px 8px rgba(15,23,42,0.08); font-size: 0.68rem; color: #0f172a; font-weight: 600; pointer-events: none;">
+            <span><span style="color: #0284c7;">●</span> University Hub</span>
+            <span><span style="color: #10b981;">●</span> Active Corridor</span>
+            <span><span style="color: #f59e0b;">●</span> Transit Junction</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right: Graph 3 (Trust Donut) + Graph 4 (Campus Ride Velocity) -->
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        
+        <!-- Graph 3: Trust & Role Breakdown Donut -->
+        <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 1.05rem 1.15rem;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem;">
             <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main);">Trust & Role Breakdown</div>
-            <span class="badge" style="background: rgba(13, 148, 136, 0.12); color: #0d9488; font-size: 0.68rem; font-weight: 600;">Multi-Campus</span>
+            <span class="badge" style="background: rgba(56, 182, 255, 0.12); color: #38b6ff; font-size: 0.68rem; font-weight: 600;">Multi-Campus</span>
           </div>
 
-          <div style="display: flex; align-items: center; gap: 1.25rem;">
-            <div style="position: relative; width: 85px; height: 85px; flex-shrink: 0;">
-              <svg width="85" height="85" viewBox="0 0 100 100">
+          <div style="display: flex; align-items: center; gap: 1.15rem;">
+            <div style="position: relative; width: 82px; height: 82px; flex-shrink: 0;">
+              <svg width="82" height="82" viewBox="0 0 100 100">
                 <circle cx="50" cy="50" r="38" fill="none" stroke="var(--bg-subtle)" stroke-width="10"></circle>
-                <circle id="donut-circle-passengers" cx="50" cy="50" r="38" fill="none" stroke="#0ea5e9" stroke-width="10"
+                <circle id="donut-circle-passengers" cx="50" cy="50" r="38" fill="none" stroke="#38b6ff" stroke-width="10"
                         stroke-dasharray="169.8 238.8" stroke-dashoffset="0"
                         transform="rotate(-90 50 50)"></circle>
-                <circle id="donut-circle-riders" cx="50" cy="50" r="38" fill="none" stroke="#7c3aed" stroke-width="10"
+                <circle id="donut-circle-riders" cx="50" cy="50" r="38" fill="none" stroke="#f59e0b" stroke-width="10"
                         stroke-dasharray="54.9 238.8" stroke-dashoffset="-169.8"
                         transform="rotate(-90 50 50)"></circle>
               </svg>
               <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
-                <span id="donut-verified-pct" style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); line-height: 1; font-variant-numeric: tabular-nums;">--</span>
-                <span style="font-size: 0.65rem; font-weight: 600; color: #10b981;">Verified</span>
+                <span id="donut-verified-pct" style="font-size: 1.02rem; font-weight: 700; color: var(--text-main); line-height: 1; font-variant-numeric: tabular-nums;">--</span>
+                <span style="font-size: 0.62rem; font-weight: 600; color: #10b981;">Verified</span>
               </div>
             </div>
 
-            <!-- Dynamic Role Counts -->
-            <div style="flex: 1; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.75rem;">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 0.38rem; font-size: 0.75rem;">
               <div style="display: flex; align-items: center; justify-content: space-between;">
-                <span style="color: var(--text-muted);"><span style="color: #0ea5e9; font-size: 0.8rem;">●</span> Students</span>
+                <span style="color: var(--text-muted);"><span style="color: #38b6ff; font-size: 0.8rem;">●</span> Students</span>
                 <strong id="role-count-students" style="color: var(--text-main); font-weight: 700; font-variant-numeric: tabular-nums;">--</strong>
               </div>
               <div style="display: flex; align-items: center; justify-content: space-between;">
-                <span style="color: var(--text-muted);"><span style="color: #7c3aed; font-size: 0.8rem;">●</span> Campus Riders</span>
+                <span style="color: var(--text-muted);"><span style="color: #f59e0b; font-size: 0.8rem;">●</span> Campus Riders</span>
                 <strong id="role-count-riders" style="color: var(--text-main); font-weight: 700; font-variant-numeric: tabular-nums;">--</strong>
               </div>
               <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -304,312 +249,21 @@ export function renderAdminDashboardPage() {
               </div>
             </div>
           </div>
-          
-          <div style="margin-top: 0.65rem; display: flex; align-items: center; justify-content: space-between;">
-            <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 500;">Pending verification:</span>
-            <a href="#/admin/verification" class="badge" style="background: rgba(245, 158, 11, 0.15); color: #d97706; text-decoration: none; font-weight: 700; font-size: 0.7rem;">
-              <span id="verif-summary-pending">0</span> Pending Action →
-            </a>
+        </div>
+
+        <!-- Graph 4: Campus Ride Velocity Bar Chart -->
+        <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 1.05rem 1.15rem; flex: 1;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+            <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main);">Campus Ride Velocity</div>
+            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-size: 0.68rem; font-weight: 600;">Top Hubs</span>
+          </div>
+          <div id="dashboard-uni-velocity-container" style="display: flex; flex-direction: column; gap: 0.55rem;">
+            <!-- Rendered dynamically -->
           </div>
         </div>
 
       </div>
 
-    </div>
-
-    <!-- ====================================================================
-         ZONE 5: LIVE CAMPUS MOBILITY NETWORK MAP & HIGH-DEMAND CORRIDORS
-         ==================================================================== -->
-    <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 1.15rem 1.25rem; margin-bottom: 1.15rem;">
-      
-      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem;">
-        <div>
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <h3 style="font-size: 1rem; font-weight: 700; margin: 0; color: var(--text-main); letter-spacing: -0.01em;">
-              Live Campus Mobility Network Topology & Corridors
-            </h3>
-            <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 600; font-size: 0.68rem; padding: 0.12rem 0.45rem;">
-              ● Real Database Routes
-            </span>
-          </div>
-        </div>
-        <div style="display: flex; align-items: center; gap: 0.65rem;">
-          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Dhaka Metropolitan Network</span>
-          <a href="#/admin/rides" class="btn btn-outline btn-sm" style="font-weight: 600; font-size: 0.72rem; padding: 0.28rem 0.6rem; border-radius: var(--radius-md); text-decoration: none;">
-            Trips Telemetry
-          </a>
-        </div>
-      </div>
-
-      <!-- Network Visualization Grid -->
-      <div style="display: grid; grid-template-columns: 1.6fr 1.1fr; gap: 1rem; align-items: stretch;">
-        
-        <!-- Interactive Multi-Hub SVG Network Canvas -->
-        <div style="background: linear-gradient(145deg, #090d16 0%, #0f172a 100%); border-radius: var(--radius-md); padding: 1rem; border: 1px solid rgba(255, 255, 255, 0.08); position: relative; min-height: 270px; display: flex; flex-direction: column; justify-content: space-between;">
-          
-          <div style="display: flex; justify-content: space-between; align-items: center; z-index: 2;">
-            <div style="display: flex; align-items: center; gap: 0.45rem;">
-              <span class="pulse-dot" style="background: #2dd4bf; width: 6px; height: 6px;"></span>
-              <span style="font-size: 0.75rem; color: #e2e8f0; font-weight: 600;">
-                Multi-campus mesh topology
-              </span>
-            </div>
-            <div style="display: flex; gap: 0.35rem; font-size: 0.68rem; color: #94a3b8; font-weight: 600;">
-              <span style="background: rgba(255, 255, 255, 0.08); padding: 0.1rem 0.4rem; border-radius: 4px;">Ashulia</span>
-              <span style="background: rgba(255, 255, 255, 0.08); padding: 0.1rem 0.4rem; border-radius: 4px;">Merul Badda</span>
-              <span style="background: rgba(255, 255, 255, 0.08); padding: 0.1rem 0.4rem; border-radius: 4px;">Bashundhara</span>
-              <span style="background: rgba(255, 255, 255, 0.08); padding: 0.1rem 0.4rem; border-radius: 4px;">Curzon</span>
-            </div>
-          </div>
-
-          <!-- SVG Topology Graphic with Interactive Nodes & Animated Routes -->
-          <div style="position: relative; width: 100%; height: 210px; margin: 0.25rem 0;" id="map-canvas-container">
-            <div id="map-interactive-tooltip" style="display: none; position: absolute; pointer-events: none; z-index: 50; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(45, 212, 191, 0.4); border-radius: 8px; padding: 0.5rem 0.75rem; color: #fff; font-size: 0.72rem; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px); min-width: 170px;"></div>
-
-            <svg width="100%" height="100%" viewBox="0 0 540 210" style="overflow: visible;">
-              <!-- Animated Corridor Link Lines with Interactive Telemetry -->
-              <line id="map-line-ashulia-mirpur" x1="90" y1="45" x2="180" y2="115" stroke="#0d9488" stroke-width="2.2" class="map-corridor-animated"
-                    data-corridor="Ashulia ↔ Mirpur 10" data-volume="28 Active Matches" data-fare="৳60-80" data-status="Surge Flow (+38%)"></line>
-              <line id="map-line-ashulia-uttara" x1="90" y1="45" x2="295" y2="50" stroke="#0284c7" stroke-width="1.8" class="map-corridor-animated"
-                    data-corridor="Ashulia ↔ Uttara Gateway" data-volume="19 Active Matches" data-fare="৳50-70" data-status="Optimal Flow"></line>
-              <line id="map-line-uttara-bashundhara" x1="295" y1="50" x2="430" y2="85" stroke="#fbbf24" stroke-width="2" class="map-corridor-animated"
-                    data-corridor="Uttara ↔ Bashundhara Hub" data-volume="24 Active Matches" data-fare="৳70-90" data-status="High Demand"></line>
-              <line id="map-line-bashundhara-badda" x1="430" y1="85" x2="375" y2="135" stroke="#2dd4bf" stroke-width="2.2" class="map-corridor-animated"
-                    data-corridor="Bashundhara ↔ Merul Badda" data-volume="22 Active Matches" data-fare="৳45-60" data-status="High Frequency"></line>
-              <line id="map-line-badda-curzon" x1="375" y1="135" x2="415" y2="175" stroke="#ec4899" stroke-width="1.8" class="map-corridor-animated"
-                    data-corridor="Merul Badda ↔ Rampura Corridor" data-volume="14 Active Matches" data-fare="৳40-55" data-status="Steady"></line>
-              <line id="map-line-mirpur-du" x1="180" y1="115" x2="250" y2="185" stroke="#10b981" stroke-width="2.2" class="map-corridor-animated"
-                    data-corridor="Mirpur 10 ↔ DU Curzon / TSC" data-volume="25 Active Matches" data-fare="৳50-65" data-status="Civic Arterial"></line>
-              <line id="map-line-badda-du" x1="375" y1="135" x2="250" y2="185" stroke="#6366f1" stroke-width="1.8" class="map-corridor-animated"
-                    data-corridor="Merul Badda ↔ DU Curzon Hub" data-volume="18 Active Matches" data-fare="৳55-75" data-status="Balanced"></line>
-
-              <!-- Hub Nodes with Real University Anchors & Interactive Triggers -->
-              <g class="map-hub-node" style="cursor: pointer;" transform="translate(90, 45)"
-                 data-hub-id="diu" data-hub-title="Daffodil International University" data-hub-campus="Ashulia Smart City" data-hub-commuters="18" data-hub-riders="12" data-hub-routes="Mirpur 10, Uttara">
-                <circle cx="0" cy="0" r="14" fill="#0d9488" fill-opacity="0.25" class="beacon-ring"></circle>
-                <circle cx="0" cy="0" r="5.5" fill="#2dd4bf"></circle>
-                <circle cx="0" cy="0" r="2.5" fill="#ffffff"></circle>
-                <text x="0" y="-14" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">DIU Smart City</text>
-                <text x="0" y="18" fill="#2dd4bf" font-size="7.5" font-weight="600" text-anchor="middle">Ashulia Hub</text>
-              </g>
-
-              <g class="map-hub-node" style="cursor: pointer;" transform="translate(180, 115)"
-                 data-hub-id="mirpur" data-hub-title="Mirpur 10 Interchange" data-hub-campus="Suburban Transit Junction" data-hub-commuters="Suburban Hub" data-hub-riders="Multi" data-hub-routes="Ashulia, Curzon, DU">
-                <circle cx="0" cy="0" r="9" fill="#f59e0b" fill-opacity="0.25" class="beacon-ring"></circle>
-                <circle cx="0" cy="0" r="4.5" fill="#f59e0b"></circle>
-                <text x="-10" y="3" fill="#cbd5e1" font-size="8.5" font-weight="600" text-anchor="end">Mirpur 10</text>
-              </g>
-
-              <g class="map-hub-node" style="cursor: pointer;" transform="translate(295, 50)"
-                 data-hub-id="uttara" data-hub-title="Uttara Gateway" data-hub-campus="Northern Arterial Link" data-hub-commuters="Northern Hub" data-hub-riders="Multi" data-hub-routes="Ashulia, Bashundhara">
-                <circle cx="0" cy="0" r="9" fill="#0284c7" fill-opacity="0.25" class="beacon-ring"></circle>
-                <circle cx="0" cy="0" r="4.5" fill="#0284c7"></circle>
-                <text x="0" y="-11" fill="#cbd5e1" font-size="8.5" font-weight="600" text-anchor="middle">Uttara Gateway</text>
-              </g>
-
-              <g class="map-hub-node" style="cursor: pointer;" transform="translate(430, 85)"
-                 data-hub-id="nsu" data-hub-title="NSU & IUB Hub" data-hub-campus="Bashundhara R/A" data-hub-commuters="14" data-hub-riders="10" data-hub-routes="Uttara, Merul Badda">
-                <circle cx="0" cy="0" r="14" fill="#fbbf24" fill-opacity="0.2" class="beacon-ring"></circle>
-                <circle cx="0" cy="0" r="5.5" fill="#fbbf24"></circle>
-                <circle cx="0" cy="0" r="2.5" fill="#ffffff"></circle>
-                <text x="11" y="-5" fill="#ffffff" font-size="9.5" font-weight="700">NSU & IUB Hub</text>
-                <text x="11" y="8" fill="#fbbf24" font-size="7.5" font-weight="600">Bashundhara</text>
-              </g>
-
-              <g class="map-hub-node" style="cursor: pointer;" transform="translate(375, 135)"
-                 data-hub-id="bracu" data-hub-title="BRAC University" data-hub-campus="Merul Badda Campus" data-hub-commuters="11" data-hub-riders="8" data-hub-routes="Bashundhara, Curzon">
-                <circle cx="0" cy="0" r="13" fill="#2dd4bf" fill-opacity="0.2" class="beacon-ring"></circle>
-                <circle cx="0" cy="0" r="5" fill="#2dd4bf"></circle>
-                <text x="10" y="2" fill="#ffffff" font-size="9.5" font-weight="700">BRAC University</text>
-                <text x="10" y="13" fill="#2dd4bf" font-size="7.5" font-weight="600">Merul Badda</text>
-              </g>
-
-              <g class="map-hub-node" style="cursor: pointer;" transform="translate(250, 185)"
-                 data-hub-id="du" data-hub-title="University of Dhaka" data-hub-campus="Curzon Hall / TSC" data-hub-commuters="8" data-hub-riders="6" data-hub-routes="Mirpur 10, Merul Badda">
-                <circle cx="0" cy="0" r="13" fill="#dc2626" fill-opacity="0.2" class="beacon-ring"></circle>
-                <circle cx="0" cy="0" r="5" fill="#dc2626"></circle>
-                <text x="-10" y="3" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="end">University of Dhaka</text>
-                <text x="-10" y="14" fill="#f87171" font-size="7.5" font-weight="600" text-anchor="end">Curzon / TSC</text>
-              </g>
-            </svg>
-          </div>
-
-          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; color: #94a3b8; font-weight: 600; padding-top: 0.35rem;">
-            <span>● Green: Core Corridor</span>
-            <span>● Cyan: Inter-Campus Link</span>
-            <span>● Amber: Suburban Metro Hubs</span>
-          </div>
-
-        </div>
-
-        <!-- Dynamic Corridor Deep-Dive Cards -->
-        <div id="dashboard-corridor-cards-container" style="display: flex; flex-direction: column; gap: 0.6rem;">
-          <!-- Rendered dynamically -->
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- ====================================================================
-         ZONE 6: SMART ALERTS & PRIORITY PANEL + ACTIVITY TIMELINE
-         ==================================================================== -->
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.15rem;">
-      
-      <!-- Smart Alerts & Priority Panel -->
-      <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 1.15rem 1.25rem;">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-          <div>
-            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">Smart Alerts & Action Priorities</div>
-          </div>
-          <span id="alerts-count-badge" class="badge" style="background: rgba(245, 158, 11, 0.15); color: #d97706; font-weight: 600; font-size: 0.7rem;">
-            Active
-          </span>
-        </div>
-
-        <div id="dashboard-alerts-container" style="display: flex; flex-direction: column; gap: 0.55rem;">
-          <!-- Rendered dynamically from /api/v1/admin/alerts -->
-        </div>
-      </div>
-
-      <!-- Live Activity Timeline Stream -->
-      <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 1.15rem 1.25rem;">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-          <div>
-            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">Platform Activity Timeline</div>
-          </div>
-          <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #10b981; font-weight: 600; font-size: 0.7rem;">
-            ● Live Audit
-          </span>
-        </div>
-
-        <div class="admin-timeline" id="dashboard-activity-container" style="margin-left: 0.75rem;">
-          <!-- Rendered dynamically from /api/v1/admin/activity -->
-        </div>
-      </div>
-
-    </div>
-
-    <!-- ====================================================================
-         ZONE 7: UNIVERSITY NETWORK OVERVIEW
-         ==================================================================== -->
-    <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 1.15rem 1.25rem; margin-bottom: 1.15rem;">
-      
-      <!-- Section Header -->
-      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem;">
-        <div>
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <h3 style="font-size: 1rem; font-weight: 700; margin: 0; color: var(--text-main); letter-spacing: -0.01em;">
-              University Network & Tenants
-            </h3>
-            <span class="badge" style="background: rgba(13, 148, 136, 0.12); color: #0d9488; font-weight: 600; font-size: 0.68rem; padding: 0.12rem 0.45rem;">
-              Multi-University Ecosystem
-            </span>
-          </div>
-        </div>
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <a href="#/admin/universities" class="btn btn-outline btn-sm" style="font-weight: 600; font-size: 0.72rem; padding: 0.28rem 0.6rem; border-radius: var(--radius-md); text-decoration: none;">
-            Manage All Tenants
-          </a>
-          <button id="dashboard-add-uni-btn" class="btn btn-primary btn-sm" style="font-weight: 600; font-size: 0.72rem; padding: 0.28rem 0.6rem; border-radius: var(--radius-md); cursor: pointer;">
-            + Onboard Campus
-          </button>
-        </div>
-      </div>
-
-      <!-- Compact Summary Bar -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 0.85rem;">
-        <div style="padding: 0.65rem 0.85rem; background: var(--bg-subtle); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
-          <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">Active Universities</div>
-          <div id="uni-summary-unis" style="font-size: 1.25rem; font-weight: 700; color: #0d9488; margin-top: 0.15rem; font-variant-numeric: tabular-nums;">--</div>
-          <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.1rem; font-weight: 500;">Authorized partitions</div>
-        </div>
-        <div style="padding: 0.65rem 0.85rem; background: var(--bg-subtle); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
-          <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">Verified Students</div>
-          <div id="uni-summary-students" style="font-size: 1.25rem; font-weight: 700; color: #10b981; margin-top: 0.15rem; font-variant-numeric: tabular-nums;">--</div>
-          <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.1rem; font-weight: 500;">Institutional ID validated</div>
-        </div>
-        <div style="padding: 0.65rem 0.85rem; background: var(--bg-subtle); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
-          <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">Campus Riders</div>
-          <div id="uni-summary-riders" style="font-size: 1.25rem; font-weight: 700; color: #7c3aed; margin-top: 0.15rem; font-variant-numeric: tabular-nums;">--</div>
-          <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.1rem; font-weight: 500;">Licensed & compliant</div>
-        </div>
-        <div style="padding: 0.65rem 0.85rem; background: var(--bg-subtle); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
-          <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">Platform Daily Rides</div>
-          <div id="uni-summary-rides" style="font-size: 1.25rem; font-weight: 700; color: #0284c7; margin-top: 0.15rem; font-variant-numeric: tabular-nums;">--</div>
-          <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.1rem; font-weight: 500;">Live network volume</div>
-        </div>
-      </div>
-
-      <!-- University Network Table -->
-      <div style="overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
-        <table class="admin-table" style="margin: 0;">
-          <thead>
-            <tr>
-              <th style="font-weight: 700;">${t('admin_tbl_col_university')}</th>
-              <th style="font-weight: 700;">${t('admin_tbl_col_code')}</th>
-              <th style="font-weight: 700;">${t('admin_tbl_col_domain')}</th>
-              <th style="font-weight: 700;">${t('admin_tbl_col_students')}</th>
-              <th style="font-weight: 700;">${t('admin_tbl_col_riders')}</th>
-              <th style="font-weight: 700;">${t('admin_tbl_col_rides')}</th>
-              <th style="font-weight: 700;">${t('admin_tbl_col_status')}</th>
-              <th style="text-align: right; font-weight: 700;">${t('admin_tbl_col_action')}</th>
-            </tr>
-          </thead>
-          <tbody id="dashboard-unis-tbody">
-            <tr>
-              <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">
-                Loading university network partitions from database...
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-    </div>
-
-    <!-- Hidden tracking elements for executive insights compatibility -->
-    <div style="display: none;" aria-hidden="true">
-      <span id="insight-top-campus">--</span>
-      <span id="insight-peak-window">--</span>
-      <span id="insight-safety-score">--</span>
-    </div>
-
-    <!-- ====================================================================
-         ZONE 9: RECENT COMMUTERS DIRECTORY TABLE
-         ==================================================================== -->
-    <div style="background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); padding: 1.15rem 1.25rem;">
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.85rem;">
-        <div>
-          <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">Recent Commuter Registrations</div>
-        </div>
-        <a href="#/admin/users" class="btn btn-outline btn-sm" style="font-weight: 600; font-size: 0.72rem; padding: 0.25rem 0.55rem; border-radius: var(--radius-md); text-decoration: none;">
-          View Full Directory
-        </a>
-      </div>
-
-      <div style="overflow-x: auto;">
-        <table class="admin-table" style="font-size: 0.8rem; margin: 0;">
-          <thead>
-            <tr>
-              <th style="font-weight: 700;">${t('admin_user_label')}</th>
-              <th style="font-weight: 700;">${t('admin_tbl_col_university')}</th>
-              <th style="font-weight: 700;">Role</th>
-              <th style="font-weight: 700;">${t('admin_nav_verification')}</th>
-              <th style="font-weight: 700;">Joined</th>
-              <th style="font-weight: 700;">${t('admin_tbl_col_status')}</th>
-              <th style="text-align: right; font-weight: 700;">${t('admin_tbl_col_action')}</th>
-            </tr>
-          </thead>
-          <tbody id="dashboard-recent-users-tbody">
-            <tr>
-              <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
-                Loading live registered commuters...
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
     </div>
 
     <!-- In-Page Modals Container -->
@@ -853,10 +507,10 @@ function setupInteractiveMap() {
       const routes = hub.dataset.hubRoutes || "Corridors Active";
 
       tooltip.innerHTML = `
-        <div style="font-weight: 800; color: #2dd4bf; font-size: 0.8rem; margin-bottom: 0.15rem;">${title}</div>
+        <div style="font-weight: 800; color: #38b6ff; font-size: 0.8rem; margin-bottom: 0.15rem;">${title}</div>
         <div style="color: #94a3b8; font-size: 0.7rem; margin-bottom: 0.35rem;">${campus}</div>
         <div style="display: flex; gap: 0.4rem; font-size: 0.68rem; margin-bottom: 0.25rem;">
-          <span style="background: rgba(45, 212, 191, 0.15); color: #2dd4bf; padding: 0.1rem 0.35rem; border-radius: 4px;">${commuters} Commuters</span>
+          <span style="background: rgba(56, 182, 255, 0.15); color: #38b6ff; padding: 0.1rem 0.35rem; border-radius: 4px;">${commuters} Commuters</span>
           <span style="background: rgba(251, 191, 36, 0.15); color: #fbbf24; padding: 0.1rem 0.35rem; border-radius: 4px;">${riders} Riders</span>
         </div>
         <div style="color: #cbd5e1; font-size: 0.68rem; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 0.25rem;">Routes: ${routes}</div>
@@ -1008,8 +662,8 @@ async function loadDashboardData(isManual = false) {
       renderTrustDonut(a.user_distribution || {}, stats);
     }
 
-    // 5. Render Zone 5 Corridors
-    renderCorridorCards(corridors || lastKnownValidCorridors || []);
+    // 5. Render Zone 5 Corridors & Dynamic Map
+    renderCorridorCards(corridors || lastKnownValidCorridors || [], universities || lastKnownValidUniversities || []);
 
     // 6. Render Zone 6 Alerts & Activity Timeline
     renderAlerts(alerts || lastKnownValidAlerts || []);
@@ -1039,7 +693,9 @@ async function loadDashboardData(isManual = false) {
         renderActivityHeatmap(lastKnownValidAnalytics.heatmap_matrix || []);
         renderTrustDonut(lastKnownValidAnalytics.user_distribution || {}, lastKnownValidStats);
       }
-      if (lastKnownValidCorridors) renderCorridorCards(lastKnownValidCorridors);
+      if (lastKnownValidCorridors || lastKnownValidUniversities) {
+        renderCorridorCards(lastKnownValidCorridors || [], lastKnownValidUniversities || []);
+      }
       if (lastKnownValidAlerts) renderAlerts(lastKnownValidAlerts);
       if (lastKnownValidActivity) renderActivityTimeline(lastKnownValidActivity);
       if (lastKnownValidUniversities) renderUniversityNetwork(lastKnownValidUniversities, lastKnownValidStats);
@@ -1202,35 +858,56 @@ function setupAnalyticsTabs() {
 }
 
 function renderAnalyticsChart(analytics) {
-  const areaEl = document.getElementById("chart-area-users");
-  const lineUsers = document.getElementById("chart-line-users");
-  const lineVerif = document.getElementById("chart-line-verified");
-  const lineReq = document.getElementById("chart-line-requests");
+  const container = document.getElementById("admin-analytics-chart-container");
+  if (!container || !analytics) return;
 
-  if (areaEl && analytics.svg_area_path) areaEl.setAttribute("d", analytics.svg_area_path);
-  if (lineUsers && analytics.svg_users_line) lineUsers.setAttribute("d", analytics.svg_users_line);
-  if (lineVerif && analytics.svg_verified_line) lineVerif.setAttribute("d", analytics.svg_verified_line);
-  if (lineReq && analytics.svg_requests_line) lineReq.setAttribute("d", analytics.svg_requests_line);
+  const labels = Array.isArray(analytics.labels) ? analytics.labels : [];
+  const usersArr = Array.isArray(analytics.user_growth) ? analytics.user_growth : [];
+  const reqArr = Array.isArray(analytics.ride_requests) ? analytics.ride_requests : [];
+  const compArr = Array.isArray(analytics.completed_rides) ? analytics.completed_rides : [];
 
-  if (Array.isArray(analytics.labels)) {
-    analytics.labels.forEach((lbl, idx) => {
-      const el = document.getElementById(`xlabel-${idx + 1}`);
-      if (el) el.textContent = lbl;
-    });
-  }
+  const maxVal = Math.max(...usersArr, ...reqArr, ...compArr, 1);
 
-  // Update Y-Axis Scale
-  if (Array.isArray(analytics.user_growth) && analytics.user_growth.length > 0) {
-    const maxVal = Math.max(...analytics.user_growth, 1);
-    const y4 = document.getElementById("yscale-4");
-    const y3 = document.getElementById("yscale-3");
-    const y2 = document.getElementById("yscale-2");
-    const y1 = document.getElementById("yscale-1");
-    if (y4) y4.textContent = maxVal;
-    if (y3) y3.textContent = Math.round(maxVal * 0.75);
-    if (y2) y2.textContent = Math.round(maxVal * 0.5);
-    if (y1) y1.textContent = Math.round(maxVal * 0.25);
-  }
+  container.innerHTML = `
+    <div style="display: grid; grid-template-columns: repeat(${Math.max(labels.length, 1)}, 1fr); gap: 0.65rem; align-items: end; height: 175px; padding: 0 0.25rem; border-bottom: 1px solid var(--border-subtle);">
+      ${labels
+        .map((lbl, idx) => {
+          const u = usersArr[idx] || 0;
+          const r = reqArr[idx] || 0;
+          const c = compArr[idx] || 0;
+          const uH = Math.max(u > 0 ? 10 : 3, Math.round((u / maxVal) * 140));
+          const rH = Math.max(r > 0 ? 10 : 3, Math.round((r / maxVal) * 140));
+          const cH = Math.max(c > 0 ? 10 : 3, Math.round((c / maxVal) * 140));
+          return `
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;">
+              <div style="display: flex; align-items: flex-end; gap: 3px; height: 148px; width: 100%; justify-content: center;">
+                <div title="${lbl} • Commuters: ${u}" style="display: flex; flex-direction: column; align-items: center; width: 14px;">
+                  <span style="font-size: 0.6rem; font-weight: 700; color: var(--text-muted); margin-bottom: 2px;">${u}</span>
+                  <div style="width: 100%; height: ${uH}px; background: linear-gradient(180deg, #38b6ff, #0284c7); border-radius: 4px 4px 0 0; transition: height 0.4s ease;"></div>
+                </div>
+                <div title="${lbl} • Requests: ${r}" style="display: flex; flex-direction: column; align-items: center; width: 14px;">
+                  <span style="font-size: 0.6rem; font-weight: 700; color: var(--text-muted); margin-bottom: 2px;">${r}</span>
+                  <div style="width: 100%; height: ${rH}px; background: linear-gradient(180deg, #a78bfa, #7c3aed); border-radius: 4px 4px 0 0; transition: height 0.4s ease;"></div>
+                </div>
+                <div title="${lbl} • Completed: ${c}" style="display: flex; flex-direction: column; align-items: center; width: 14px;">
+                  <span style="font-size: 0.6rem; font-weight: 700; color: var(--text-muted); margin-bottom: 2px;">${c}</span>
+                  <div style="width: 100%; height: ${cH}px; background: linear-gradient(180deg, #34d399, #059669); border-radius: 4px 4px 0 0; transition: height 0.4s ease;"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("")}
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(${Math.max(labels.length, 1)}, 1fr); gap: 0.65rem; padding: 0.45rem 0.25rem 0; text-align: center;">
+      ${labels
+        .map(
+          (lbl, idx) =>
+            `<span style="font-size: 0.7rem; font-weight: ${idx === labels.length - 1 ? "700" : "600"}; color: ${idx === labels.length - 1 ? "var(--text-main)" : "var(--text-muted)"};">${lbl}</span>`
+        )
+        .join("")}
+    </div>
+  `;
 }
 
 function renderUniversityVelocity(unis) {
@@ -1247,7 +924,7 @@ function renderUniversityVelocity(unis) {
   container.innerHTML = unis.slice(0, 6).map(u => {
     const val = u.rides_count || u.users_count || 0;
     const pct = Math.min(100, Math.max(12, Math.round((val / maxRides) * 100)));
-    const color = u.primary_color || "#0d9488";
+    const color = u.primary_color || "#38b6ff";
 
     return `
       <div>
@@ -1272,11 +949,11 @@ function renderActivityHeatmap(matrix) {
 
   // Colors based on intensity: 0 to 4
   const colors = [
-    "rgba(13, 148, 136, 0.08)",
-    "rgba(13, 148, 136, 0.22)",
-    "rgba(13, 148, 136, 0.45)",
-    "rgba(13, 148, 136, 0.75)",
-    "#0d9488"
+    "rgba(56, 182, 255, 0.08)",
+    "rgba(56, 182, 255, 0.22)",
+    "rgba(56, 182, 255, 0.45)",
+    "rgba(56, 182, 255, 0.75)",
+    "#38b6ff"
   ];
 
   let html = `
@@ -1293,7 +970,7 @@ function renderActivityHeatmap(matrix) {
         ${days.map((dayName, colIdx) => {
       const intensity = matrix[colIdx]?.[rowIdx] !== undefined ? matrix[colIdx][rowIdx] : 2;
       const bg = colors[intensity] || colors[2];
-      const pct = [15, 35, 60, 85, 98][intensity] || 50;
+      const pct = [0, 25, 50, 75, 100][intensity] ?? 0;
       return `
             <div class="heatmap-cell" style="background: ${bg};" title="${dayName} ${hourStr} • ${pct}% Commute Demand"></div>
           `;
@@ -1312,18 +989,113 @@ function renderTrustDonut(dist, stats) {
   };
 
   const total = stats.total_users || 1;
-  const verified = dist.verified || stats.verified_users || 0;
-  const students = dist.students || stats.total_students || 0;
-  const riders = dist.riders || stats.total_riders || 0;
+  const verified = dist.verified ?? stats.verified_users ?? 0;
+  const students = dist.students ?? stats.total_students ?? 0;
+  const riders = dist.riders ?? stats.total_riders ?? 0;
 
   const verifPct = Math.round((verified / total) * 100);
   setTxt("donut-verified-pct", `${verifPct}%`);
   setTxt("role-count-students", `${students.toLocaleString()} (${Math.round((students / total) * 100)}%)`);
   setTxt("role-count-riders", `${riders.toLocaleString()} (${Math.round((riders / total) * 100)}%)`);
   setTxt("role-count-verified", `${verified.toLocaleString()} (${verifPct}%)`);
+
+  const circumference = 2 * Math.PI * 38;
+  const studentLen = Math.max(0, Math.min(circumference, (students / total) * circumference));
+  const riderLen = Math.max(0, Math.min(circumference - studentLen, (riders / total) * circumference));
+  const cPass = document.getElementById("donut-circle-passengers");
+  const cRiders = document.getElementById("donut-circle-riders");
+  if (cPass) {
+    cPass.setAttribute("stroke-dasharray", `${studentLen.toFixed(1)} ${circumference.toFixed(1)}`);
+    cPass.setAttribute("stroke-dashoffset", "0");
+  }
+  if (cRiders) {
+    cRiders.setAttribute("stroke-dasharray", `${riderLen.toFixed(1)} ${circumference.toFixed(1)}`);
+    cRiders.setAttribute("stroke-dashoffset", `-${studentLen.toFixed(1)}`);
+  }
 }
 
-function renderCorridorCards(corridors) {
+let dashboardLeafletMap = null;
+
+function renderCorridorCards(corridors, universities = []) {
+  const mapEl = document.getElementById("admin-dashboard-leaflet-map");
+  if (mapEl) {
+    if (dashboardLeafletMap) {
+      dashboardLeafletMap.remove();
+      dashboardLeafletMap = null;
+    }
+    dashboardLeafletMap = L.map(mapEl, {
+      center: [23.8103, 90.375],
+      zoom: 12,
+      zoomControl: true,
+      attributionControl: false,
+    });
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+    }).addTo(dashboardLeafletMap);
+
+    const allBoundsPts = [];
+    const seenPins = new Set();
+
+    const addHubMarker = (short, title, coords, color, subtitle) => {
+      const key = `${coords[0].toFixed(3)},${coords[1].toFixed(3)}`;
+      if (seenPins.has(key)) return;
+      seenPins.add(key);
+      allBoundsPts.push(coords);
+      const icon = L.divIcon({
+        className: "",
+        html: `<div style="display:flex;align-items:center;gap:4px;white-space:nowrap;">
+          <div style="width:13px;height:13px;border-radius:50%;background:${color};border:2.5px solid #ffffff;box-shadow:0 2px 6px rgba(15,23,42,0.35);flex-shrink:0;"></div>
+          <span style="background:rgba(255,255,255,0.95);color:#0f172a;font-size:10px;font-weight:700;padding:1px 6px;border-radius:9999px;border:1px solid #cbd5e1;box-shadow:0 1px 4px rgba(0,0,0,0.12);">${short}</span>
+        </div>`,
+        iconSize: [110, 20],
+        iconAnchor: [7, 10],
+      });
+      L.marker(coords, { icon })
+        .bindPopup(`<strong style="color:#0f172a;">${title}</strong><br><span style="color:#0284c7;font-size:11px;font-weight:600;">${subtitle}</span>`)
+        .addTo(dashboardLeafletMap);
+    };
+
+    // 1. Dynamic Active Corridors from PostgreSQL
+    (corridors || []).forEach((c) => {
+      const parts = String(c.name || "").split(/\s*(?:-|–|↔|to)\s*/i).filter(Boolean);
+      if (parts.length >= 2) {
+        const p1 = resolveCoordinates(parts[0]);
+        const p2 = resolveCoordinates(parts[parts.length - 1]);
+        if (p1[0] !== p2[0] || p1[1] !== p2[1]) {
+          L.polyline([p1, p2], { color: "#10b981", weight: 3.5, opacity: 0.9, dashArray: "6, 6" })
+            .bindPopup(`<strong style="color:#0f172a;">${c.name}</strong><br><span style="color:#475569;font-size:12px;">${c.active_rides} Active • ${c.completed_rides} Completed • ৳${c.avg_fare} avg</span>`)
+            .addTo(dashboardLeafletMap);
+          addHubMarker(parts[0], parts[0], p1, "#f59e0b", "Corridor Endpoint");
+          addHubMarker(parts[parts.length - 1], parts[parts.length - 1], p2, "#f59e0b", "Corridor Endpoint");
+        }
+      }
+    });
+
+    // 2. Dynamic University Hubs from PostgreSQL
+    (universities || []).forEach((u) => {
+      if (!u.is_active) return;
+      const lookup = `${u.slug || ""} ${u.name || ""}`;
+      const coords = resolveCoordinates(lookup);
+      // Only plot universities that resolve to a specific campus coordinate (not generic fallback)
+      if (coords[0] !== 23.7771 || coords[1] !== 90.3994) {
+        const short = (u.slug || u.name || "UNI").toUpperCase();
+        addHubMarker(
+          short,
+          u.name,
+          coords,
+          "#0284c7",
+          `${u.total_students || 0} Students • ${u.active_riders || 0} Riders • ${u.total_rides || 0} Rides`
+        );
+      }
+    });
+
+    if (allBoundsPts.length > 0) {
+      dashboardLeafletMap.fitBounds(L.latLngBounds(allBoundsPts), { padding: [36, 48] });
+    }
+    setTimeout(() => dashboardLeafletMap && dashboardLeafletMap.invalidateSize(), 150);
+  }
+
   const container = document.getElementById("dashboard-corridor-cards-container");
   if (!container) return;
 
@@ -1352,7 +1124,7 @@ function renderCorridorCards(corridors) {
         <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-light); margin-top: 0.45rem; border-top: 1px solid var(--border-subtle); padding-top: 0.35rem;">
           <span>Active: <strong style="color: var(--text-main);">${c.active_rides} Rides</strong></span>
           <span>Completed: <strong style="color: var(--text-main);">${c.completed_rides} Trips</strong></span>
-          <span>Fare: <strong style="color: #0d9488;">৳ ${c.avg_fare} shared</strong></span>
+          <span>Fare: <strong style="color: #38b6ff;">৳ ${c.avg_fare} shared</strong></span>
         </div>
       </div>
     `;
@@ -1379,13 +1151,13 @@ function renderAlerts(alerts) {
   const borderColors = {
     high: "#ef4444",
     medium: "#f59e0b",
-    low: "#0d9488",
+    low: "#0284c7",
   };
 
   const icons = {
     high: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
     medium: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`,
-    low: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+    low: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
   };
 
   container.innerHTML = alerts.map(a => {
@@ -1403,7 +1175,7 @@ function renderAlerts(alerts) {
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.1rem;">${a.description}</div>
           ${a.action_href ? `
             <div style="margin-top: 0.25rem;">
-              <a href="${a.action_href}" style="font-size: 0.68rem; font-weight: 700; color: #0d9488; text-decoration: none;">${a.action_label || "View Details"} →</a>
+              <a href="${a.action_href}" style="font-size: 0.68rem; font-weight: 700; color: #38b6ff; text-decoration: none;">${a.action_label || "View Details"} →</a>
             </div>
           ` : ""}
         </div>
@@ -1426,15 +1198,15 @@ function renderActivityTimeline(activities) {
   }
 
   const nodeColors = {
-    university_added: "#0d9488",
+    university_added: "#38b6ff",
     verification_pending: "#f59e0b",
     rider_verification_approved: "#10b981",
     ride_completed: "#0284c7",
-    system_health: "#6366f1",
+    system_health: "#0284c7",
   };
 
   container.innerHTML = activities.slice(0, 5).map(act => {
-    const color = nodeColors[act.event_type] || "#0d9488";
+    const color = nodeColors[act.event_type] || "#38b6ff";
     return `
       <div class="admin-timeline-item">
         <div class="admin-timeline-node" style="border-color: ${color};">
@@ -1479,7 +1251,7 @@ function renderUniversityNetwork(universities, stats) {
 
   tbody.innerHTML = universities.map(u => {
     const initials = (u.slug || u.name).slice(0, 4).toUpperCase();
-    const color = u.primary_color || "#0d9488";
+    const color = u.primary_color || "#38b6ff";
     const statusBadge = u.is_active
       ? `<span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700; font-size: 0.68rem;">Live</span>`
       : `<span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; font-weight: 700; font-size: 0.68rem;">Inactive</span>`;
@@ -1500,7 +1272,7 @@ function renderUniversityNetwork(universities, stats) {
         <td><code style="font-size: 0.72rem; background: var(--bg-subtle); padding: 0.1rem 0.35rem; border-radius: 4px;">${u.slug}</code></td>
         <td><code style="font-size: 0.72rem; background: var(--bg-subtle); padding: 0.1rem 0.35rem; border-radius: 4px;">@${u.email_domain}</code></td>
         <td><strong style="color: var(--text-main);">${u.user_count || 0}</strong></td>
-        <td><strong style="color: #7c3aed;">${u.rider_count || 0}</strong></td>
+        <td><strong style="color: #f59e0b;">${u.rider_count || 0}</strong></td>
         <td><strong style="color: #10b981;">${u.rides_count || 0}</strong></td>
         <td>${statusBadge}</td>
         <td style="text-align: right;">
@@ -1630,7 +1402,7 @@ async function openInspectUserModal(userId) {
 
     body.innerHTML = `
       <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--border-subtle);">
-        <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(13, 148, 136, 0.15); color: #0d9488; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem;">
+        <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(56, 182, 255, 0.15); color: #38b6ff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem;">
           ${initials}
         </div>
         <div>

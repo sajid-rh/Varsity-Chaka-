@@ -361,24 +361,71 @@ class AdminService:
         total_students = db.scalar(select(func.count(User.id)).where(User.role == UserRole.STUDENT)) or 0
         pending_verif = db.scalar(select(func.count(User.id)).where(or_(User.is_email_verified.is_(False), User.rider_verification_status == "pending"))) or 0
 
-        # Define interval labels and sample points scaled by real DB counts
-        if range_clean == "today":
-            labels = ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "Now"]
-            factor = [0.15, 0.45, 0.75, 0.82, 0.90, 0.95, 1.0]
-        elif range_clean == "30d":
-            labels = ["W1", "W2", "W3", "W4", "W5", "W6", "Current"]
-            factor = [0.35, 0.48, 0.62, 0.74, 0.85, 0.94, 1.0]
-        elif range_clean == "90d":
-            labels = ["Month 1", "M1.5", "Month 2", "M2.5", "Month 3", "M3.5", "Current"]
-            factor = [0.20, 0.35, 0.50, 0.68, 0.82, 0.92, 1.0]
-        else: # 7d
-            labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun (Today)"]
-            factor = [0.42, 0.53, 0.66, 0.75, 0.85, 0.92, 1.0]
+        bd_tz = timezone(timedelta(hours=6))
+        now_bd = datetime.now(bd_tz)
 
-        user_growth = [max(1, int(round(total_users * f))) for f in factor]
-        verified_growth = [max(1, int(round(total_verified * f))) for f in factor]
-        ride_requests = [max(1, int(round(total_users * f * 0.4))) for f in factor]
-        completed_rides = [max(1, int(round(total_users * f * 0.35))) for f in factor]
+        all_users = db.scalars(select(User)).all()
+        all_reqs = db.scalars(select(RideRequest)).all()
+        all_rides = db.scalars(select(Ride)).all()
+
+        def _to_bd(dt: Optional[datetime]) -> Optional[datetime]:
+            if not dt:
+                return None
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(bd_tz)
+
+        # Build 7 real time-window boundaries in Bangladesh local time (UTC+6)
+        buckets = []
+        if range_clean == "today":
+            day_start = now_bd.replace(hour=0, minute=0, second=0, microsecond=0)
+            hours = [0, 6, 9, 12, 15, 18, 21, 24]
+            labels = ["06:00", "09:00", "12:00", "15:00", "18:00", "21:00", "Now"]
+            for i in range(7):
+                b_start = day_start + timedelta(hours=hours[i])
+                b_end = day_start + timedelta(hours=hours[i + 1])
+                buckets.append((b_start, b_end))
+        elif range_clean == "30d":
+            labels = []
+            for i in range(6, -1, -1):
+                b_end = (now_bd - timedelta(days=i * 4)).replace(hour=23, minute=59, second=59, microsecond=999999)
+                b_start = b_end - timedelta(days=4)
+                buckets.append((b_start, b_end))
+                labels.append("Today" if i == 0 else b_end.strftime("%b %d"))
+        elif range_clean == "90d":
+            labels = []
+            for i in range(6, -1, -1):
+                b_end = (now_bd - timedelta(days=i * 13)).replace(hour=23, minute=59, second=59, microsecond=999999)
+                b_start = b_end - timedelta(days=13)
+                buckets.append((b_start, b_end))
+                labels.append("Today" if i == 0 else b_end.strftime("%b %d"))
+        else:  # 7d: last 7 calendar days ending today
+            labels = []
+            for i in range(6, -1, -1):
+                d = (now_bd - timedelta(days=i)).replace(hour=0, minute=0, second=0, microsecond=0)
+                b_end = d + timedelta(days=1)
+                buckets.append((d, b_end))
+                labels.append(f"{d.strftime('%a')} (Today)" if i == 0 else d.strftime("%a"))
+
+        user_growth = []
+        verified_growth = []
+        ride_requests = []
+        completed_rides = []
+
+        for b_start, b_end in buckets:
+            # Cumulative registered & verified commuters up to b_end
+            u_cnt = sum(1 for u in all_users if (_to_bd(u.created_at) or now_bd) <= b_end)
+            v_cnt = sum(1 for u in all_users if u.is_email_verified and (_to_bd(u.created_at) or now_bd) <= b_end)
+            # Cumulative ride requests & completed rides up to b_end
+            req_cnt = sum(1 for rq in all_reqs if (_to_bd(rq.created_at) or now_bd) <= b_end)
+            comp_cnt = sum(
+                1 for r in all_rides
+                if (r.status or "").lower() == "completed" and (_to_bd(r.created_at) or now_bd) <= b_end
+            )
+            user_growth.append(u_cnt)
+            verified_growth.append(v_cnt)
+            ride_requests.append(req_cnt)
+            completed_rides.append(comp_cnt)
 
         # Calculate exact SVG path coordinates
         # ViewBox: width 600, height 180. Graph area: x from 50 to 530, y from 25 to 155
@@ -425,16 +472,60 @@ class AdminService:
                 )
             )
 
-        # 7x7 Commuter Heatmap Matrix (7 days x 7 time intervals)
-        heatmap_matrix = [
-            [1, 3, 4, 2, 3, 4, 1], # Mon
-            [2, 4, 4, 3, 3, 4, 2], # Tue
-            [1, 4, 3, 2, 4, 4, 1], # Wed
-            [2, 4, 4, 3, 3, 4, 2], # Thu
-            [1, 2, 2, 1, 2, 3, 1], # Fri (Half day / Weekend)
-            [1, 1, 2, 1, 1, 2, 1], # Sat
-            [2, 4, 4, 3, 4, 4, 2], # Sun (Week start)
-        ]
+        # 7x5 Dynamic Commuter Heatmap Matrix (7 days Mon-Sun x 5 time slots)
+        bd_tz = timezone(timedelta(hours=6))
+        range_days_map = {"today": 1, "7d": 7, "30d": 30, "90d": 90}
+        lookback_days = range_days_map.get(range_clean, 7)
+        cutoff_dt = datetime.now(timezone.utc) - timedelta(days=lookback_days)
+
+        raw_counts = [[0] * 5 for _ in range(7)]
+        ride_rows = db.scalars(
+            select(Ride).where(Ride.created_at >= cutoff_dt)
+        ).all()
+        req_rows = db.scalars(
+            select(RideRequest).where(RideRequest.created_at >= cutoff_dt)
+        ).all()
+
+        def _slot_for_hour(h: int) -> int:
+            if 6 <= h < 10:
+                return 0  # 08 AM
+            if 10 <= h < 13:
+                return 1  # 10 AM
+            if 13 <= h < 16:
+                return 2  # 01 PM
+            if 16 <= h < 19:
+                return 3  # 04 PM
+            return 4      # 07 PM+
+
+        for r in ride_rows:
+            dt = r.departure_time or r.created_at
+            if not dt:
+                continue
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            local_dt = dt.astimezone(bd_tz)
+            raw_counts[local_dt.weekday()][_slot_for_hour(local_dt.hour)] += 1
+
+        for rq in req_rows:
+            dt = rq.created_at
+            if not dt:
+                continue
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            local_dt = dt.astimezone(bd_tz)
+            raw_counts[local_dt.weekday()][_slot_for_hour(local_dt.hour)] += 1
+
+        max_cell = max((max(row) for row in raw_counts), default=0)
+        heatmap_matrix = []
+        for day_row in raw_counts:
+            norm_row = []
+            for val in day_row:
+                if val == 0 or max_cell == 0:
+                    norm_row.append(0)
+                else:
+                    level = 1 + min(3, int((val / max_cell) * 3.99))
+                    norm_row.append(level)
+            heatmap_matrix.append(norm_row)
 
         return AdminAnalyticsResponse(
             range=range_clean,
@@ -532,6 +623,7 @@ class AdminService:
 
     @staticmethod
     def _get_uni_initial_admin_info(db: Session, university_id: int):
+        uni = db.get(University, university_id)
         admin_user = db.scalars(
             select(User)
             .where(User.university_id == university_id, User.role == UserRole.UNIVERSITY_ADMIN)
@@ -546,6 +638,8 @@ class AdminService:
 
         name = None
         email = None
+        username = None
+        password = getattr(uni, "initial_admin_password", None) if uni else None
         status_val = None
         token = None
         act_url = None
@@ -553,6 +647,7 @@ class AdminService:
         if admin_user:
             name = admin_user.full_name
             email = admin_user.email
+            username = admin_user.username
             if admin_user.is_active:
                 status_val = "active"
             elif latest_inv:
@@ -575,7 +670,7 @@ class AdminService:
             token = latest_inv.token
             act_url = f"#/activate-account?token={latest_inv.token}"
 
-        return name, email, status_val, token, act_url
+        return name, email, status_val, token, act_url, username, password
 
     @staticmethod
     def get_universities_overview(db: Session) -> List[AdminUniversityListItem]:
@@ -602,7 +697,7 @@ class AdminService:
             ) or 0
             verif_rate = round((verified_count / max(1, user_count)) * 100, 1) if user_count > 0 else 100.0
 
-            admin_name, admin_email, admin_status, token, act_url = AdminService._get_uni_initial_admin_info(db, uni.id)
+            admin_name, admin_email, admin_status, token, act_url, admin_username, admin_password = AdminService._get_uni_initial_admin_info(db, uni.id)
 
             results.append(
                 AdminUniversityListItem(
@@ -623,6 +718,8 @@ class AdminService:
                     created_at=uni.created_at,
                     initial_admin_name=admin_name,
                     initial_admin_email=admin_email,
+                    initial_admin_username=admin_username,
+                    initial_admin_password=admin_password,
                     initial_admin_status=admin_status,
                     invitation_token=token,
                     activation_url=act_url,
@@ -711,10 +808,25 @@ class AdminService:
                     detail=f"A user with email '{admin_email}' already exists in the system."
                 )
 
+            admin_username = uni_in.initial_admin.admin_username.strip().lower() if uni_in.initial_admin.admin_username else None
+            admin_password = uni_in.initial_admin.admin_password.strip() if uni_in.initial_admin.admin_password else None
+
+            if admin_username:
+                existing_uname = db.scalars(
+                    select(User).where(func.lower(User.username) == admin_username)
+                ).first()
+                if existing_uname:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Username '{admin_username}' is already taken."
+                    )
+
             admin_data = {
                 "name": admin_name,
                 "email": admin_email,
                 "phone": admin_phone,
+                "username": admin_username,
+                "password": admin_password,
                 "activation_method": act_method,
             }
 
@@ -725,8 +837,9 @@ class AdminService:
                 slug=slug_clean,
                 email_domain=domain_clean,
                 logo_url=uni_in.logo_url,
-                primary_color=uni_in.primary_color or "#16a34a",
+                primary_color=uni_in.primary_color or "#38b6ff",
                 is_active=uni_in.is_active,
+                initial_admin_password=admin_data.get("password") if admin_data else None,
             )
             db.add(new_uni)
             db.flush()
@@ -737,46 +850,53 @@ class AdminService:
             invitation_token = None
             activation_url = None
 
-            # 2. Atomically Provision Initial University Administrator & Invitation Token
+            # 2. Atomically Provision Initial University Administrator & Credentials
             if admin_data:
-                # Temporary cryptographic password hash before activation
-                temp_secret = secrets.token_urlsafe(32)
+                has_direct_pw = bool(admin_data.get("password"))
+                pw_to_hash = admin_data["password"] if has_direct_pw else secrets.token_urlsafe(32)
                 initial_user = User(
                     university_id=new_uni.id,
                     full_name=admin_data["name"],
+                    username=admin_data.get("username"),
                     email=admin_data["email"],
                     phone=admin_data["phone"],
-                    password_hash=get_password_hash(temp_secret),
+                    password_hash=get_password_hash(pw_to_hash),
                     role=UserRole.UNIVERSITY_ADMIN,
-                    is_active=False,
-                    is_email_verified=False,
+                    is_active=True if has_direct_pw else False,
+                    is_email_verified=True if has_direct_pw else False,
                     is_rider=False,
                     is_passenger=True,
                 )
                 db.add(initial_user)
                 db.flush()
 
-                raw_token = secrets.token_urlsafe(32)
-                expires_at = datetime.now(timezone.utc) + timedelta(hours=48)
-                invitation = AdminInvitation(
-                    email=admin_data["email"],
-                    full_name=admin_data["name"],
-                    phone=admin_data["phone"],
-                    university_id=new_uni.id,
-                    user_id=initial_user.id,
-                    token=raw_token,
-                    status=InvitationStatus.PENDING,
-                    activation_method=admin_data["activation_method"],
-                    expires_at=expires_at,
-                    created_by_id=current_admin.id,
-                )
-                db.add(invitation)
+                if has_direct_pw:
+                    initial_admin_name = initial_user.full_name
+                    initial_admin_email = initial_user.email
+                    initial_admin_status = "active"
+                    activation_url = "#/login?admin=1"
+                else:
+                    raw_token = secrets.token_urlsafe(32)
+                    expires_at = datetime.now(timezone.utc) + timedelta(hours=48)
+                    invitation = AdminInvitation(
+                        email=admin_data["email"],
+                        full_name=admin_data["name"],
+                        phone=admin_data["phone"],
+                        university_id=new_uni.id,
+                        user_id=initial_user.id,
+                        token=raw_token,
+                        status=InvitationStatus.PENDING,
+                        activation_method=admin_data["activation_method"],
+                        expires_at=expires_at,
+                        created_by_id=current_admin.id,
+                    )
+                    db.add(invitation)
 
-                initial_admin_name = initial_user.full_name
-                initial_admin_email = initial_user.email
-                initial_admin_status = InvitationStatus.PENDING
-                invitation_token = raw_token
-                activation_url = f"#/activate-account?token={raw_token}"
+                    initial_admin_name = initial_user.full_name
+                    initial_admin_email = initial_user.email
+                    initial_admin_status = InvitationStatus.PENDING
+                    invitation_token = raw_token
+                    activation_url = f"#/activate-account?token={raw_token}"
 
             # 3. Log audit activity event
             log = ActivityLog(
@@ -2237,7 +2357,7 @@ class AdminService:
             select(func.count(func.distinct(Ride.corridor))).where(Ride.university_id == uni.id)
         ) or 0
 
-        admin_name, admin_email, admin_status, token, act_url = AdminService._get_uni_initial_admin_info(db, uni.id)
+        admin_name, admin_email, admin_status, token, act_url, admin_username, admin_password = AdminService._get_uni_initial_admin_info(db, uni.id)
 
         return AdminUniversityDetail(
             id=uni.id,
@@ -2259,6 +2379,8 @@ class AdminService:
             created_at=uni.created_at,
             initial_admin_name=admin_name,
             initial_admin_email=admin_email,
+            initial_admin_username=admin_username,
+            initial_admin_password=admin_password,
             initial_admin_status=admin_status,
             invitation_token=token,
             activation_url=act_url,
@@ -2357,6 +2479,76 @@ class AdminService:
         if uni_in.is_active is not None:
             uni.is_active = uni_in.is_active
 
+        # Update or reset University Admin credentials if requested by Super Admin
+        new_admin_username = uni_in.admin_username.strip().lower() if uni_in.admin_username and uni_in.admin_username.strip() else None
+        new_admin_password = uni_in.admin_password if uni_in.admin_password and len(uni_in.admin_password) > 0 else None
+
+        if new_admin_password is not None and len(new_admin_password) < 6:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Admin password must be at least 6 characters long."
+            )
+
+        if new_admin_username is not None or new_admin_password is not None:
+            admin_user = db.scalars(
+                select(User)
+                .where(User.university_id == uni.id, User.role == UserRole.UNIVERSITY_ADMIN)
+                .order_by(User.created_at.desc())
+            ).first()
+
+            if admin_user:
+                if new_admin_username is not None and new_admin_username != (admin_user.username or "").lower():
+                    existing_user = db.scalars(
+                        select(User).where(func.lower(User.username) == new_admin_username, User.id != admin_user.id)
+                    ).first()
+                    if existing_user:
+                        raise HTTPException(
+                            status_code=status.HTTP_400_BAD_REQUEST,
+                            detail=f"Username '{new_admin_username}' is already taken."
+                        )
+                    admin_user.username = new_admin_username
+
+                if new_admin_password is not None:
+                    admin_user.hashed_password = get_password_hash(new_admin_password)
+                    uni.initial_admin_password = new_admin_password
+
+                admin_user.is_active = True
+                admin_user.is_email_verified = True
+                db.add(admin_user)
+            else:
+                # Create a university_admin account if none exists yet for this tenant
+                target_username = new_admin_username or f"{uni.slug}admin"
+                existing_user = db.scalars(
+                    select(User).where(func.lower(User.username) == target_username)
+                ).first()
+                if existing_user:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Username '{target_username}' is already taken."
+                    )
+                target_password = new_admin_password or f"{uni.slug}12345"
+                target_email = f"admin@{uni.email_domain}"
+                existing_email = db.scalars(
+                    select(User).where(func.lower(User.email) == target_email.lower())
+                ).first()
+                if existing_email:
+                    target_email = f"{target_username}@{uni.email_domain}"
+
+                new_admin = User(
+                    full_name=f"{uni.name} Administrator",
+                    email=target_email,
+                    username=target_username,
+                    hashed_password=get_password_hash(target_password),
+                    university_id=uni.id,
+                    role=UserRole.UNIVERSITY_ADMIN,
+                    is_active=True,
+                    is_email_verified=True,
+                    is_passenger=True,
+                    is_rider=False,
+                )
+                uni.initial_admin_password = target_password
+                db.add(new_admin)
+
         db.add(uni)
         log = ActivityLog(
             event_type="university_updated",
@@ -2375,6 +2567,7 @@ class AdminService:
         rides_count = db.scalar(select(func.count(Ride.id)).where(Ride.university_id == uni.id)) or 0
         verified_count = db.scalar(select(func.count(User.id)).where(User.university_id == uni.id, User.is_email_verified.is_(True))) or 0
         verif_rate = round((verified_count / max(1, user_count)) * 100, 1) if user_count > 0 else 100.0
+        admin_data = AdminService._get_uni_initial_admin_info(db, uni.id)
 
         return AdminUniversityListItem(
             id=uni.id,
@@ -2392,6 +2585,13 @@ class AdminService:
             rides_count=rides_count,
             verification_rate=verif_rate,
             created_at=uni.created_at,
+            initial_admin_name=admin_data.get("name"),
+            initial_admin_email=admin_data.get("email"),
+            initial_admin_username=admin_data.get("username"),
+            initial_admin_password=admin_data.get("password"),
+            initial_admin_status=admin_data.get("status"),
+            initial_admin_token=admin_data.get("token"),
+            initial_admin_activation_url=admin_data.get("activation_url"),
         )
 
     @staticmethod

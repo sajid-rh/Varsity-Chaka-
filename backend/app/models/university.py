@@ -24,6 +24,7 @@ class University(Base):
     logo_url: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     primary_color: Mapped[Optional[str]] = mapped_column(String(20), nullable=True, default="#16a34a")
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    initial_admin_password: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     
     # Soft Delete / Archival fields
     is_archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

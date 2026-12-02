@@ -18,10 +18,12 @@ from app.models.support_ticket import SupportTicket
 from app.models.saved_route import SavedRoute
 from app.models.payment import PaymentTransaction
 from app.models.direct_message import DirectMessage
+from app.models.university_billing import UniversityBilling
 
 __all__ = [
     "Base",
     "University",
+    "UniversityBilling",
     "User",
     "UserRole",
     "Motorcycle",

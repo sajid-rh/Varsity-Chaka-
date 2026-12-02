@@ -1,10 +1,16 @@
 from typing import List, Optional, Dict, Any
-from fastapi import APIRouter, Depends, Query, status, HTTPException
+from datetime import datetime, timezone
+import uuid
+from fastapi import APIRouter, Depends, Query, status, HTTPException, Body
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 
 from app.api.deps import get_current_admin
+from app.core.security import get_password_hash
 from app.db.session import get_db
-from app.models.user import User
+from app.models.user import User, UserRole
+from app.models.university import University
+from app.models.university_billing import UniversityBilling
 from app.schemas.uni_admin import (
     UniDashboardResponse,
     UniUserCreate,
@@ -292,3 +298,167 @@ def update_uni_settings(
     db: Session = Depends(get_db),
 ):
     return UniAdminService.update_settings(db, current_admin=current_admin, update_in=settings_in)
+
+
+@router.get(
+    "/billing",
+    summary="List Current University SaaS Subscription Invoices",
+)
+def list_uni_billing(
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    uni_id = current_admin.university_id
+    if not uni_id:
+        return {"invoices": [], "total_paid_bdt": 0.0, "total_pending_bdt": 0.0}
+
+    rows = db.scalars(
+        select(UniversityBilling)
+        .where(UniversityBilling.university_id == uni_id)
+        .order_by(UniversityBilling.created_at.desc())
+    ).all()
+
+    return {
+        "total_paid_bdt": sum(r.amount_bdt for r in rows if r.status == "Paid"),
+        "total_pending_bdt": sum(r.amount_bdt for r in rows if r.status in ("Pending", "Overdue")),
+        "invoices": [
+            {
+                "id": r.id,
+                "invoice_no": r.invoice_no,
+                "plan_name": r.plan_name,
+                "billing_cycle": r.billing_cycle,
+                "amount_bdt": r.amount_bdt,
+                "status": r.status,
+                "payment_method": r.payment_method or "Bank Transfer",
+                "notes": r.notes or "",
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in rows
+        ],
+    }
+
+
+@router.post(
+    "/billing/subscribe",
+    status_code=status.HTTP_201_CREATED,
+    summary="Submit University SaaS Subscription Payment",
+)
+def submit_uni_subscription_payment(
+    payload: Dict[str, Any] = Body(...),
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    uni_id = current_admin.university_id
+    if not uni_id:
+        raise HTTPException(status_code=400, detail="No university assigned to this administrator.")
+    uni = db.get(University, uni_id)
+    if not uni:
+        raise HTTPException(status_code=404, detail="University not found.")
+
+    plan_name = str(payload.get("plan_name") or "Standard").strip()
+    billing_cycle = str(payload.get("billing_cycle") or "Monthly").strip()
+    plan_prices = {
+        ("Starter", "Monthly"): 10000.0,
+        ("Starter", "Yearly"): 100000.0,
+        ("Standard", "Monthly"): 15000.0,
+        ("Standard", "Yearly"): 150000.0,
+        ("Enterprise", "Monthly"): 25000.0,
+        ("Enterprise", "Yearly"): 150000.0,
+    }
+    amount_bdt = float(plan_prices.get((plan_name, billing_cycle), payload.get("amount_bdt") or 15000.0))
+    payment_method = str(payload.get("payment_method") or "bKash Merchant").strip()
+    trx_ref = str(payload.get("transaction_ref") or "").strip()
+    notes = f"TrxID/Ref: {trx_ref}" if trx_ref else "Submitted by University Admin"
+
+    now_utc = datetime.now(timezone.utc)
+    slug_code = (uni.slug or "UNI").upper()[:6]
+    inv_no = f"INV-{slug_code}-{now_utc.strftime('%y%m')}-{uuid.uuid4().hex[:4].upper()}"
+
+    record = UniversityBilling(
+        university_id=uni.id,
+        invoice_no=inv_no,
+        plan_name=plan_name,
+        billing_cycle=billing_cycle,
+        amount_bdt=amount_bdt,
+        status="Pending",
+        payment_method=payment_method,
+        notes=notes,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+    return {"id": record.id, "invoice_no": record.invoice_no, "status": record.status, "amount_bdt": record.amount_bdt}
+
+
+@router.patch(
+    "/users/{user_id}",
+    summary="Edit University User Details",
+)
+def update_uni_user(
+    user_id: int,
+    payload: Dict[str, Any] = Body(...),
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    target = db.get(User, user_id)
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found")
+    if current_admin.role != UserRole.SUPER_ADMIN and target.university_id != current_admin.university_id:
+        raise HTTPException(status_code=403, detail="Cannot edit users outside your university")
+
+    if "full_name" in payload and payload["full_name"] is not None:
+        target.full_name = str(payload["full_name"]).strip()
+    if "username" in payload and payload["username"]:
+        new_uname = str(payload["username"]).strip()
+        if new_uname != target.username:
+            existing_u = db.scalar(select(User).where(User.username == new_uname, User.id != target.id))
+            if existing_u:
+                raise HTTPException(status_code=400, detail="Username is already taken")
+            target.username = new_uname
+    if "email" in payload and payload["email"] is not None:
+        target.email = str(payload["email"]).strip()
+    if "student_id" in payload and payload["student_id"] is not None:
+        target.student_id = str(payload["student_id"]).strip()
+    if "phone_number" in payload and payload["phone_number"] is not None:
+        target.phone = str(payload["phone_number"]).strip()
+    if payload.get("new_password"):
+        pw = str(payload["new_password"])
+        if len(pw) < 6:
+            raise HTTPException(status_code=400, detail="New password must be at least 6 characters")
+        target.password_hash = get_password_hash(pw)
+
+    db.commit()
+    db.refresh(target)
+    return {
+        "id": target.id,
+        "full_name": target.full_name,
+        "username": target.username,
+        "email": target.email,
+        "student_id": target.student_id,
+        "phone": target.phone,
+        "phone_number": target.phone,
+        "is_active": target.is_active,
+    }
+
+
+@router.delete(
+    "/users/{user_id}",
+    summary="Remove University User",
+)
+def delete_uni_user(
+    user_id: int,
+    current_admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    target = db.get(User, user_id)
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found")
+    if target.id == current_admin.id:
+        raise HTTPException(status_code=400, detail="Cannot delete your own account")
+    if current_admin.role != UserRole.SUPER_ADMIN:
+        if target.university_id != current_admin.university_id or target.role == UserRole.SUPER_ADMIN:
+            raise HTTPException(status_code=403, detail="Cannot remove this user")
+
+    db.delete(target)
+    db.commit()
+    return {"deleted": True, "id": user_id}

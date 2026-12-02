@@ -239,7 +239,9 @@ class AdminInitialAdminCreate(BaseModel):
     admin_full_name: str = Field(..., min_length=2, max_length=100, description="Full name of initial university administrator")
     admin_email: EmailStr = Field(..., description="Institutional email address matching university domain")
     admin_phone: Optional[str] = Field(None, max_length=20, description="Optional administrator phone number")
-    activation_method: str = Field(default="email_invite", description="'email_invite' or 'dev_link'")
+    admin_username: Optional[str] = Field(None, max_length=50, description="Administrator username for login")
+    admin_password: Optional[str] = Field(None, min_length=4, max_length=100, description="Administrator direct login password")
+    activation_method: str = Field(default="email_invite", description="'email_invite', 'dev_link', or 'direct_credentials'")
 
 
 class AdminUniversityListItem(BaseModel):
@@ -260,6 +262,8 @@ class AdminUniversityListItem(BaseModel):
     created_at: datetime
     initial_admin_name: Optional[str] = None
     initial_admin_email: Optional[str] = None
+    initial_admin_username: Optional[str] = None
+    initial_admin_password: Optional[str] = None
     initial_admin_status: Optional[str] = None
     invitation_token: Optional[str] = None
     activation_url: Optional[str] = None
@@ -287,6 +291,8 @@ class AdminUniversityDetail(BaseModel):
     created_at: datetime
     initial_admin_name: Optional[str] = None
     initial_admin_email: Optional[str] = None
+    initial_admin_username: Optional[str] = None
+    initial_admin_password: Optional[str] = None
     initial_admin_status: Optional[str] = None
     invitation_token: Optional[str] = None
     activation_url: Optional[str] = None
@@ -392,6 +398,8 @@ class AdminUniversityUpdate(BaseModel):
     logo_url: Optional[str] = None
     primary_color: Optional[str] = None
     is_active: Optional[bool] = None
+    admin_username: Optional[str] = None
+    admin_password: Optional[str] = None
 
 
 class AdminVerificationSummary(BaseModel):

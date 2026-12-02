@@ -1626,6 +1626,8 @@ export const translations = {
 
     // Navigation Sections
     admin_sec_core_mobility: "Core Mobility",
+    admin_sec_trust_governance: "Trust & Governance",
+    admin_unis_btn_add: "Add University",
     admin_sec_trust_safety: "Trust & Safety",
     admin_sec_commerce_growth: "Commerce & Growth",
     admin_sec_system_governance: "System & Governance",
@@ -1685,7 +1687,7 @@ export const translations = {
     admin_nav_matching_history: "Match History",
     admin_nav_matching_rules: "Matching Rules",
 
-    admin_nav_safety: "Safety Center",
+    admin_nav_safety: "Support Center",
     admin_nav_safety_overview: "Safety Overview",
     admin_nav_safety_reports: "Safety Reports",
     admin_nav_safety_users: "Reported Users",

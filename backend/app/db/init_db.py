@@ -1,9 +1,10 @@
 import logging
 from sqlalchemy.orm import Session
-from sqlalchemy import select, or_
+from sqlalchemy import select, or_, inspect, text
 from app.db.base import Base
 from app.db.session import engine, SessionLocal
 from app.models.university import University
+from app.models.university_billing import UniversityBilling
 from app.models.user import User, UserRole
 from app.models.motorcycle import Motorcycle
 from app.models.ride import Ride
@@ -98,6 +99,18 @@ def init_db(db: Session = None) -> None:
     # Authoritative schema migration using Alembic
     run_migrations()
     Base.metadata.create_all(bind=engine)
+
+    # Ensure newly added nullable columns exist on pre-existing SQLite/DB tables
+    try:
+        inspector = inspect(engine)
+        if inspector.has_table("universities"):
+            uni_cols = {col["name"] for col in inspector.get_columns("universities")}
+            if "initial_admin_password" not in uni_cols:
+                with engine.begin() as conn:
+                    conn.execute(text("ALTER TABLE universities ADD COLUMN initial_admin_password VARCHAR(100)"))
+                logger.info("Added missing column universities.initial_admin_password.")
+    except Exception as exc:
+        logger.warning("Schema column verification notice: %s", exc)
 
     close_session = False
     if db is None:
