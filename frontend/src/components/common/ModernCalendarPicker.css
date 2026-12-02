@@ -1,0 +1,447 @@
+/* ==========================================================================
+   Modern Calendar & Time Picker Component Styles
+   Theme-aware: Adapts to Passenger (Sky Blue) and Rider (Orange) palettes
+   ========================================================================== */
+
+.modern-picker-container {
+  position: relative;
+  width: 100%;
+  font-family: inherit;
+}
+
+/* Modern Trigger Input Button */
+.modern-picker-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.72rem 0.95rem;
+  background: var(--bg-card, #ffffff);
+  border: 1.5px solid var(--border-subtle, #e2e8f0);
+  border-radius: 12px;
+  color: var(--text-main, #0f172a);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  user-select: none;
+  text-align: left;
+}
+
+.modern-picker-trigger:hover {
+  border-color: var(--picker-accent, #0284c7);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.modern-picker-trigger.active {
+  border-color: var(--picker-accent, #0284c7);
+  box-shadow: 0 0 0 3px var(--picker-accent-subtle, rgba(2, 132, 199, 0.15));
+}
+
+.modern-picker-trigger-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.modern-picker-icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--picker-accent-subtle, rgba(2, 132, 199, 0.1));
+  color: var(--picker-accent, #0284c7);
+  flex-shrink: 0;
+}
+
+.modern-picker-text-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.modern-picker-label {
+  font-size: 0.72rem;
+  color: var(--text-muted, #64748b);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 2px;
+}
+
+.modern-picker-value {
+  font-size: 0.88rem;
+  color: var(--text-main, #0f172a);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.modern-picker-chevron {
+  color: var(--text-muted, #94a3b8);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+  margin-left: 0.5rem;
+}
+
+.modern-picker-trigger.active .modern-picker-chevron {
+  transform: rotate(180deg);
+  color: var(--picker-accent, #0284c7);
+}
+
+/* Floating Popover */
+.modern-calendar-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 1050;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: 18px;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.15), 0 0 1px 1px rgba(0, 0, 0, 0.05);
+  padding: 16px;
+  animation: modernPopoverScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  display: none;
+  user-select: none;
+}
+
+.modern-calendar-popover.open {
+  display: block;
+}
+
+@keyframes modernPopoverScaleIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Calendar Header */
+.modern-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.modern-cal-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main, #0f172a);
+}
+
+.modern-cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.modern-cal-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  background: var(--bg-card, #ffffff);
+  color: var(--text-main, #475569);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.modern-cal-nav-btn:hover {
+  background: var(--bg-subtle, #f1f5f9);
+  color: var(--picker-accent, #0284c7);
+  border-color: var(--picker-accent, #0284c7);
+}
+
+/* Weekday Row */
+.modern-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.modern-cal-weekday {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted, #94a3b8);
+  padding: 4px 0;
+  text-transform: uppercase;
+}
+
+/* Days Grid */
+.modern-cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.modern-cal-day {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-main, #1e293b);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: all 0.16s ease;
+  position: relative;
+}
+
+.modern-cal-day:hover:not(.disabled):not(.selected) {
+  background: var(--picker-accent-subtle, rgba(2, 132, 199, 0.12));
+  color: var(--picker-accent, #0284c7);
+}
+
+.modern-cal-day.today::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--picker-accent, #0284c7);
+}
+
+.modern-cal-day.selected {
+  background: var(--picker-accent, #0284c7) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  box-shadow: 0 4px 12px var(--picker-accent-subtle, rgba(2, 132, 199, 0.35));
+}
+
+.modern-cal-day.selected::after {
+  background: #ffffff;
+}
+
+.modern-cal-day.disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+  color: var(--text-muted, #94a3b8);
+}
+
+.modern-cal-day.overflow {
+  opacity: 0.35;
+}
+
+/* Time Picker Popover & Controls */
+.modern-time-section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle, #f1f5f9);
+}
+
+.modern-time-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.modern-time-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main, #0f172a);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.modern-time-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.modern-time-preset-chip {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  background: var(--bg-subtle, #f8fafc);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-main, #334155);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.modern-time-preset-chip:hover {
+  background: var(--picker-accent-subtle, rgba(2, 132, 199, 0.1));
+  border-color: var(--picker-accent, #0284c7);
+  color: var(--picker-accent, #0284c7);
+}
+
+.modern-time-preset-chip.active {
+  background: var(--picker-accent, #0284c7);
+  border-color: var(--picker-accent, #0284c7);
+  color: #ffffff;
+}
+
+.modern-time-custom-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.modern-time-spin-input {
+  width: 58px;
+  padding: 6px 4px;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-subtle, #e2e8f0);
+  background: var(--bg-card, #ffffff);
+  color: var(--text-main, #0f172a);
+}
+
+.modern-time-spin-input:focus {
+  outline: none;
+  border-color: var(--picker-accent, #0284c7);
+}
+
+.modern-time-colon {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-muted, #94a3b8);
+}
+
+.modern-ampm-switch {
+  display: flex;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-subtle, #e2e8f0);
+  overflow: hidden;
+}
+
+.modern-ampm-btn {
+  padding: 6px 9px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: none;
+  background: var(--bg-subtle, #f8fafc);
+  color: var(--text-muted, #64748b);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.modern-ampm-btn.active {
+  background: var(--picker-accent, #0284c7);
+  color: #ffffff;
+}
+
+/* Footer Done / Clear buttons */
+.modern-cal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle, #f1f5f9);
+}
+
+.modern-cal-footer-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.modern-cal-footer-btn.clear {
+  background: transparent;
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  color: var(--text-muted, #64748b);
+}
+
+.modern-cal-footer-btn.clear:hover {
+  background: var(--bg-subtle, #f1f5f9);
+  color: var(--text-main, #0f172a);
+}
+
+.modern-cal-footer-btn.apply {
+  background: var(--picker-accent, #0284c7);
+  border: 1px solid var(--picker-accent, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 2px 8px var(--picker-accent-subtle, rgba(2, 132, 199, 0.25));
+}
+
+.modern-cal-footer-btn.apply:hover {
+  filter: brightness(1.08);
+}
+
+/* Theme Palettes */
+/* Passenger Palette (Sky Blue) */
+.modern-picker-container.theme-passenger {
+  --picker-accent: #0284c7;
+  --picker-accent-subtle: rgba(2, 132, 199, 0.15);
+}
+
+/* Rider Palette (Vibrant Orange) */
+.modern-picker-container.theme-rider {
+  --picker-accent: #ea580c;
+  --picker-accent-subtle: rgba(234, 88, 12, 0.15);
+}
+
+/* Dark mode adjustments */
+[data-theme="dark"] .modern-calendar-popover,
+html.dark .modern-calendar-popover {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .modern-time-preset-chip,
+html.dark .modern-time-preset-chip {
+  background: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .modern-cal-nav-btn,
+html.dark .modern-cal-nav-btn {
+  background: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .modern-time-spin-input,
+html.dark .modern-time-spin-input {
+  background: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .modern-ampm-switch,
+html.dark .modern-ampm-switch {
+  border-color: #334155;
+}
+
+[data-theme="dark"] .modern-ampm-btn,
+html.dark .modern-ampm-btn {
+  background: #0f172a;
+  color: #94a3b8;
+}

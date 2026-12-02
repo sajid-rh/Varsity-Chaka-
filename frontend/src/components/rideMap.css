@@ -1,0 +1,730 @@
+/* ==========================================================================
+   Campus Ride-Hailing Mapbox Styles (rideMap.css)
+   ========================================================================== */
+
+.ride-map-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  position: relative;
+}
+
+/* Card Header */
+.ride-map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.ride-map-title-wrap h3 {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ride-map-pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+  animation: mapPulse 2s infinite;
+}
+
+@keyframes mapPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.ride-map-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 3px 0 0 0;
+}
+
+/* Unified pickup/dropoff card */
+.ride-map-unified-card {
+  display: flex;
+  align-items: stretch;
+  background: var(--bg-card, #ffffff);
+  border: none;
+  border-radius: 12px;
+  box-shadow: none;
+  overflow: visible;
+  margin-bottom: 0;
+}
+
+/* Left connector column */
+.ride-map-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0 16px 14px;
+  flex-shrink: 0;
+  width: 26px;
+}
+
+.ride-map-connector-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid;
+  flex-shrink: 0;
+  background: #fff;
+}
+
+.ride-map-connector-dot--pickup {
+  border-color: #10b981;
+  background: #fff;
+}
+
+.ride-map-connector-dot--dropoff {
+  border-color: #ef4444;
+  background: #ef4444;
+}
+
+.ride-map-connector-line {
+  flex: 1;
+  width: 2px;
+  background: linear-gradient(to bottom, #10b981, #ef4444);
+  margin: 4px 0;
+  border-radius: 2px;
+}
+
+/* Right rows column */
+.ride-map-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ride-map-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 10px 10px;
+  min-height: 58px;
+}
+
+.ride-map-row-divider {
+  position: relative;
+  height: 0;
+  background: transparent;
+  margin: 0 12px 0 10px;
+}
+
+.ride-map-swap-btn {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle, #cbd5e1);
+  background: var(--bg-card, #ffffff);
+  color: var(--text-muted, #64748b);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  padding: 0;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, transform 0.2s ease;
+}
+
+.ride-map-swap-btn:hover {
+  color: var(--text-main, #0f172a);
+  background: var(--bg-subtle, #f8fafc);
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.ride-map-row-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ride-map-row-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ride-map-row-label--pickup {
+  color: #10b981;
+}
+
+.ride-map-row-label--dropoff {
+  color: #ef4444;
+}
+
+.ride-map-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Keep old controls-grid for backward compat (hidden via new structure) */
+.ride-map-controls-grid {
+  display: none;
+}
+
+.ride-map-input-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ride-map-input-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ride-map-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ride-map-input-icon {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ride-map-input {
+  width: 100%;
+  min-height: 40px;
+  height: auto;
+  padding: 9px 13px;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-subtle, #cbd5e1);
+  border-radius: 10px;
+  box-sizing: border-box;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main, #0f172a);
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ride-map-input::placeholder {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted, #94a3b8);
+}
+
+.ride-map-input:focus {
+  border-color: #38b6ff;
+  box-shadow: 0 0 0 2px rgba(56, 182, 255, 0.18);
+  background: var(--bg-card, #ffffff);
+}
+
+/* Action buttons (X and locate) */
+.ride-map-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #94a3b8);
+  cursor: pointer;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  transition: color 0.15s ease, background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.ride-map-action-btn:hover {
+  color: var(--text-main, #0f172a);
+  background: var(--bg-subtle, #f1f5f9);
+}
+
+.ride-map-locate-btn {
+  border: 1.5px solid var(--border-subtle, #e2e8f0) !important;
+  border-radius: 8px !important;
+  background: var(--bg-card, #fff) !important;
+  color: var(--text-muted, #64748b);
+  width: 32px;
+  height: 32px;
+}
+
+.ride-map-locate-btn:hover {
+  border-color: #38b6ff !important;
+  color: #38b6ff;
+  background: rgba(56, 182, 255, 0.06) !important;
+}
+
+.ride-map-clear-btn {
+  position: static;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.ride-map-clear-btn:hover {
+  color: var(--text-main);
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* Suggestions Dropdown */
+.ride-map-suggestions-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
+  max-height: 240px;
+  overflow-y: auto;
+  z-index: 1050;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.ride-map-suggestion-item {
+  padding: 8px 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: background-color 0.15s ease;
+}
+
+.ride-map-suggestion-item:hover {
+  background: var(--bg-subtle);
+}
+
+.ride-map-suggestion-item-main {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.ride-map-suggestion-item-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.ride-map-badge-campus {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-left: 6px;
+}
+
+/* Saved Campus Quick Picks */
+.ride-map-quick-picks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.ride-map-quick-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.ride-map-quick-chip {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.18s ease;
+}
+
+.ride-map-quick-chip:hover {
+  background: rgba(56, 182, 255, 0.1);
+  border-color: #38b6ff;
+  color: #0284c7;
+}
+
+/* Live Route Banner & Metrics */
+.ride-map-route-metrics {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 4px 2px;
+}
+
+.ride-map-route-metrics.visible {
+  display: flex;
+}
+
+.ride-map-metric-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ride-map-metric-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.ride-map-metric-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Driver Simulation Controls */
+.ride-map-sim-btn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #38b6ff;
+  color: #ffffff;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(56, 182, 255, 0.3);
+}
+
+.ride-map-sim-btn:hover {
+  background: #0284c7;
+  transform: translateY(-1px);
+}
+
+.ride-map-sim-btn.secondary {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  box-shadow: none;
+}
+
+.ride-map-sim-btn.secondary:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-hover);
+}
+
+/* Map Canvas Container */
+.ride-map-viewport-container {
+  width: 100%;
+  height: 330px;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 640px) {
+  .ride-map-viewport-container {
+    height: 260px;
+  }
+}
+
+.ride-map-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* Missing Token / Error State Banner */
+.ride-map-fallback-banner {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  z-index: 50;
+  gap: 12px;
+}
+
+.ride-map-fallback-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ride-map-fallback-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.ride-map-fallback-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  max-width: 460px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.ride-map-fallback-code {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 12px;
+  color: var(--primary);
+  user-select: all;
+}
+
+/* Custom Marker Elements */
+.mapbox-custom-marker {
+  cursor: pointer;
+}
+
+.ride-marker-pickup {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.ride-marker-dropoff {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.3));
+  cursor: pointer;
+}
+
+.ride-marker-driver {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #0284c7;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  transition: transform 0.25s linear;
+}
+
+.ride-marker-driver-pulse {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #38b6ff;
+  animation: driverPulse 1.8s infinite;
+  pointer-events: none;
+}
+
+@keyframes driverPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* Toast error/notice notification */
+.ride-map-notice {
+  font-size: 12.5px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.ride-map-notice.visible {
+  display: flex;
+}
+
+.ride-map-notice.error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #dc2626;
+}
+
+.ride-map-notice.info {
+  background: rgba(56, 182, 255, 0.1);
+  border: 1px solid rgba(56, 182, 255, 0.25);
+  color: #0284c7;
+}
+
+/* ==========================================================================
+   Rider Mode Orange Theme Integration for Interactive Ride Map
+   ========================================================================== */
+.mode-rider .ride-map-route-metrics,
+.user-layout-shell.mode-rider .ride-map-route-metrics,
+.ride-map-card.mode-rider .ride-map-route-metrics {
+  background: transparent !important;
+  border: none !important;
+}
+
+.mode-rider .ride-map-metric-icon-distance,
+.user-layout-shell.mode-rider .ride-map-metric-icon-distance,
+.ride-map-card.mode-rider .ride-map-metric-icon-distance {
+  background: rgba(249, 115, 22, 0.16) !important;
+  color: #f97316 !important;
+}
+
+.mode-rider .ride-map-sim-btn:not(.secondary),
+.user-layout-shell.mode-rider .ride-map-sim-btn:not(.secondary),
+.ride-map-card.mode-rider .ride-map-sim-btn:not(.secondary) {
+  background: #f97316 !important;
+  box-shadow: 0 2px 10px rgba(249, 115, 22, 0.35) !important;
+}
+
+.mode-rider .ride-map-sim-btn:not(.secondary):hover,
+.user-layout-shell.mode-rider .ride-map-sim-btn:not(.secondary):hover,
+.ride-map-card.mode-rider .ride-map-sim-btn:not(.secondary):hover {
+  background: #ea580c !important;
+}
+
+.mode-rider .ride-marker-driver,
+.user-layout-shell.mode-rider .ride-marker-driver,
+.ride-map-card.mode-rider .ride-marker-driver {
+  background: #f97316 !important;
+  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.5) !important;
+}
+
+.mode-rider .ride-marker-driver-pulse,
+.user-layout-shell.mode-rider .ride-marker-driver-pulse,
+.ride-map-card.mode-rider .ride-marker-driver-pulse {
+  border-color: #f97316 !important;
+}
+
+.mode-rider .ride-map-input:focus,
+.user-layout-shell.mode-rider .ride-map-input:focus,
+.ride-map-card.mode-rider .ride-map-input:focus {
+  border-color: #f97316 !important;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18) !important;
+}
+
+/* Dark mode: unified card */
+[data-theme="dark"] .ride-map-unified-card,
+.dark .ride-map-unified-card {
+  background: var(--bg-card, #1e2330);
+}
+
+[data-theme="dark"] .ride-map-row-divider,
+.dark .ride-map-row-divider {
+  background: var(--border-subtle, #2d3748);
+}
+
+[data-theme="dark"] .ride-map-locate-btn,
+.dark .ride-map-locate-btn {
+  background: var(--bg-card, #1e2330) !important;
+  border-color: var(--border-subtle, #2d3748) !important;
+}
+
+.mode-rider .ride-map-quick-chip:hover,
+.user-layout-shell.mode-rider .ride-map-quick-chip:hover,
+.ride-map-card.mode-rider .ride-map-quick-chip:hover {
+  background: rgba(249, 115, 22, 0.12) !important;
+  border-color: #f97316 !important;
+  color: #ea580c !important;
+}
+
+.mode-rider .ride-map-notice.info,
+.user-layout-shell.mode-rider .ride-map-notice.info,
+.ride-map-card.mode-rider .ride-map-notice.info {
+  background: rgba(249, 115, 22, 0.1) !important;
+  border: 1px solid rgba(249, 115, 22, 0.25) !important;
+  color: #ea580c !important;
+}

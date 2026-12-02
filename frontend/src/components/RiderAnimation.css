@@ -1,0 +1,77 @@
+/* ==========================================================================
+   RiderAnimation Component Styles
+   ========================================================================== */
+
+/* Container query setup for welcome card */
+.dash-welcome-card {
+  position: relative !important;
+  overflow: hidden !important;
+  container-type: inline-size !important;
+}
+
+.dash-welcome-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes riderSlideIn {
+  0% {
+    transform: translateX(var(--rider-start-x, calc(100cqw - 380px)));
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--rider-stop-x, 480px));
+    opacity: 1;
+  }
+}
+
+@keyframes riderSlideInPassenger {
+  0% {
+    transform: translateX(var(--rider-start-x, 24px));
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--rider-stop-x, calc(100cqw - 380px)));
+    opacity: 1;
+  }
+}
+
+.dash-rider-lottie-wrap {
+  position: absolute !important;
+  bottom: -6px !important;
+  left: 0 !important;
+  width: 170px !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+  animation: riderSlideIn 3.8s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
+}
+
+.dash-rider-lottie-wrap.is-passenger-mode {
+  animation: riderSlideInPassenger 3.8s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
+}
+
+.dash-rider-lottie-wrap dotlottie-wc,
+.dash-rider-lottie-wrap .dash-rider-lottie-player {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  transform: scaleX(-1);
+}
+
+.dash-rider-lottie-wrap.is-passenger-mode dotlottie-wc,
+.dash-rider-lottie-wrap.is-passenger-mode .dash-rider-lottie-player {
+  transform: none;
+}
+
+@media (max-width: 640px) {
+  .dash-rider-lottie-wrap {
+    width: 130px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-rider-lottie-wrap {
+    display: none !important;
+  }
+}

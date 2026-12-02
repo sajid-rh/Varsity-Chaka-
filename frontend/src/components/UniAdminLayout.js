@@ -1,8 +1,8 @@
 import { getUser, clearAuth, fetchWithAuth } from "../utils/auth.js";
 import { getTheme, toggleTheme } from "../utils/theme.js";
 import { showAdminToast } from "../utils/adminToast.js";
-import { t, getLang, setLang } from "../utils/i18n.js";
-import { getBrandLogoUrl, getBrandName } from "../utils/branding.js";
+import { t } from "../utils/i18n.js";
+import { getBrandLogoUrl, getBrandName, getBrandMarkUrl } from "../utils/branding.js";
 
 /**
  * University Admin Layout Shell Component
@@ -11,7 +11,6 @@ import { getBrandLogoUrl, getBrandName } from "../utils/branding.js";
  */
 export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "University Command Center") {
   const user = getUser() || {};
-  const currentLang = getLang();
   const adminName = user.full_name || user.username || "University Administrator";
   const uniName = user.university_name || (user.university && user.university.name) || "Daffodil International University";
   const uniSlug = user.university_slug || (user.university && user.university.slug) || "DIU";
@@ -203,13 +202,13 @@ export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "Univer
       groups: [
         {
           id: "uni-payments",
-          label: "Payments & Cost Sharing",
+          label: "Payments & Fare Sharing",
           href: "#/uni-admin/payments",
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`,
           items: [
             { id: "pay-overview", label: "Financial Overview", href: "#/uni-admin/payments" },
             { id: "pay-tx", label: "Ride Transactions", href: "#/uni-admin/payments/transactions" },
-            { id: "pay-cost", label: "Cost Sharing Records", href: "#/uni-admin/payments/cost-sharing" },
+            { id: "pay-cost", label: "Fare Sharing Records", href: "#/uni-admin/payments/cost-sharing" },
             { id: "pay-history", label: "Payment History", href: "#/uni-admin/payments/history" },
             { id: "pay-pending", label: "Pending Payments", href: "#/uni-admin/payments/pending" },
             { id: "pay-completed", label: "Completed Payments", href: "#/uni-admin/payments/completed" },
@@ -302,14 +301,14 @@ export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "Univer
       <aside class="admin-sidebar" id="admin-sidebar">
         <div class="admin-sidebar-header">
           <div class="admin-sidebar-brand-wrap" style="display: flex; align-items: center; gap: 0.75rem;">
-            <div class="brand-icon" style="width: 36px; height: 36px; flex-shrink: 0; background: #ffffff; border: 1.5px solid var(--border-color); padding: 3px; border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06);" title="${getBrandName()}">
+            <div class="brand-icon" style="width: 38px; height: 38px; flex-shrink: 0; background: var(--bg-card); border: 1.5px solid var(--border-color); padding: 4px; border-radius: 9px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06);" title="${getBrandName()}">
               <img
-                src="${getBrandLogoUrl()}"
+                src="${getBrandMarkUrl()}"
                 alt="${getBrandName()}"
                 class="brand-dynamic-logo-img uni-admin-brand-logo-img"
                 data-brand-logo-img="true"
                 style="max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain;"
-                onerror="this.src='/images/varsity-chaka-logo.svg'"
+                onerror="this.src='/images/varsity-chaka-mark.svg'"
               />
             </div>
             <div class="admin-sidebar-brand-text" style="min-width: 0;">
@@ -431,7 +430,7 @@ export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "Univer
             </button>
             <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0;">
               <h2 class="admin-topbar-title" style="font-size: 1.12rem; font-weight: 800; margin: 0; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em;">${pageTitle}</h2>
-              <span class="badge" style="background: rgba(13, 148, 136, 0.12); color: #0d9488; font-size: 0.72rem; padding: 0.18rem 0.55rem; font-weight: 700; border: 1px solid rgba(13, 148, 136, 0.25); white-space: nowrap;">
+              <span class="badge" style="background: rgba(56, 182, 255, 0.12); color: #38b6ff; font-size: 0.72rem; padding: 0.18rem 0.55rem; font-weight: 700; border: 1px solid rgba(56, 182, 255, 0.25); white-space: nowrap;">
                 ${uniSlug.toUpperCase()} Tenant
               </span>
             </div>
@@ -444,14 +443,6 @@ export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "Univer
               <span style="font-size: 0.78rem; font-weight: 500; flex: 1; text-align: left;" class="search-label-desktop">Search ${uniSlug.toUpperCase()} campus...</span>
               <kbd style="font-size: 0.68rem; font-weight: 700; background: var(--bg-subtle); padding: 0.12rem 0.38rem; border-radius: 4px; border: 1px solid var(--border-subtle); color: var(--text-light); font-family: inherit;">⌘K</kbd>
             </button>
-
-            <!-- Language Switcher -->
-            <div class="admin-header-dropdown-wrap" id="uni-lang-wrap" style="position: relative;">
-              <button id="uni-lang-btn" class="btn btn-sm btn-outline admin-lang-btn" style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.78rem; font-weight: 700; padding: 0.42rem 0.75rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); cursor: pointer;" aria-haspopup="true" aria-expanded="false" title="Language">
-                <span>🌐</span>
-                <span id="uni-lang-current-label">${currentLang === 'bn' ? 'বাংলা' : 'English'}</span>
-              </button>
-            </div>
 
             <!-- Light / Dark Mode Toggle -->
             <button id="uni-theme-toggle-btn" class="admin-topbar-icon-btn" title="Toggle Theme" aria-label="Toggle theme" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border-subtle); background: var(--bg-card); border-radius: var(--radius-md); color: var(--text-main); cursor: pointer;">
@@ -467,20 +458,20 @@ export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "Univer
             <div class="admin-header-dropdown-wrap" style="position: relative;">
               <a href="#/uni-admin/communication/notifications" class="admin-topbar-icon-btn" title="Campus Alerts" aria-label="Notifications" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border-subtle); background: var(--bg-card); border-radius: var(--radius-md); color: var(--text-main); text-decoration: none; position: relative;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                <span id="uni-notif-badge" style="position: absolute; top: -3px; right: -3px; background: #0d9488; color: #fff; font-size: 0.65rem; font-weight: 800; border-radius: 9999px; min-width: 17px; height: 17px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; border: 2px solid var(--bg-card);">Live</span>
+                <span id="uni-notif-badge" style="position: absolute; top: -3px; right: -3px; background: #38b6ff; color: #fff; font-size: 0.65rem; font-weight: 800; border-radius: 9999px; min-width: 17px; height: 17px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; border: 2px solid var(--bg-card);">Live</span>
               </a>
             </div>
 
             <!-- Uni Admin Avatar & Dropdown -->
             <div class="admin-header-dropdown-wrap" id="uni-profile-wrap" style="position: relative;">
-              <button id="uni-profile-btn" class="admin-topbar-avatar-btn" aria-haspopup="true" aria-expanded="false" title="Account Menu" style="width: 36px; height: 36px; border-radius: 50%; padding: 0; border: 2px solid var(--border-subtle); background: linear-gradient(135deg, #0d9488, #059669); color: #fff; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); flex-shrink: 0;">
+              <button id="uni-profile-btn" class="admin-topbar-avatar-btn" aria-haspopup="true" aria-expanded="false" title="Account Menu" style="width: 36px; height: 36px; border-radius: 50%; padding: 0; border: 2px solid var(--border-subtle); background: linear-gradient(135deg, #0284c7, #38b6ff); color: #fff; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); flex-shrink: 0;">
                 ${adminInitials}
               </button>
               <div class="admin-dropdown-menu" id="uni-profile-menu" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); width: 250px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 0.5rem; z-index: 500;">
                 <div style="padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border-subtle); margin-bottom: 0.35rem;">
                   <div style="font-weight: 800; color: var(--text-main); font-size: 0.9rem;">${adminName}</div>
                   <div style="font-size: 0.75rem; color: var(--text-muted);">${user.email || 'uniadmin@institution.edu.bd'}</div>
-                  <span class="badge" style="background: rgba(13, 148, 136, 0.15); color: #0d9488; font-size: 0.68rem; margin-top: 0.35rem; display: inline-block;">
+                  <span class="badge" style="background: rgba(56, 182, 255, 0.15); color: #38b6ff; font-size: 0.68rem; margin-top: 0.35rem; display: inline-block;">
                     ${uniSlug.toUpperCase()} Campus Administrator
                   </span>
                 </div>

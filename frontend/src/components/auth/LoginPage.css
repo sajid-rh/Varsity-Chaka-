@@ -126,7 +126,7 @@
 
 .auth-card-wrapper {
   width: 100%;
-  max-width: 460px;
+  max-width: 660px;
   display: flex;
   justify-content: center;
 }
@@ -136,15 +136,16 @@
    ============================================================ */
 .clean-login-card {
   width: 100%;
-  max-width: 460px;
-  height: 520px;
+  max-width: 660px;
+  min-height: 520px;
+  height: auto;
   background: #ffffff;
-  border-radius: 28px;
+  border-radius: 0;
   border: 1.5px solid #edf2f7;
   box-shadow:
-    0 16px 40px rgba(15, 23, 42, 0.06),
-    0 4px 12px rgba(15, 23, 42, 0.02);
-  padding: 1.35rem 2rem 1.25rem 2rem;
+    0 20px 48px -12px rgba(15, 23, 42, 0.08),
+    0 4px 16px rgba(15, 23, 42, 0.02);
+  padding: 2rem 2.25rem 1.85rem 2.25rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -154,42 +155,42 @@
 
 /* Central Dynamic Logo Box (Centered horizontally at top) */
 .central-logo-box {
-  --auth-logo-height: 125px;
-  --auth-logo-max-width: 160px;
+  --auth-logo-height: 110px;
+  --auth-logo-max-width: 155px;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin-bottom: 0.35rem;
-  min-height: 125px;
-  max-height: 135px;
+  margin-bottom: 1.25rem;
+  min-height: 100px;
+  max-height: 120px;
   width: 100%;
   flex-shrink: 0;
 }
 
 /* Dynamic Logo img sizing (Prominent, uncropped, aspect-ratio preserved, exact 2x visible size) */
 .brand-dynamic-logo-img {
-  max-width: 220px;
-  max-height: 125px;
+  max-width: 200px;
+  max-height: 110px;
   width: auto;
-  height: 100%;
+  height: auto;
   object-fit: contain;
 }
 
 /* Admin / Clean Reference View Logo Sizing (Exact match with reference image) */
 .central-logo-box.admin-logo-box {
-  --auth-logo-height: 125px;
-  min-height: 125px;
-  max-height: 135px;
+  --auth-logo-height: 115px;
+  min-height: 110px;
+  max-height: 125px;
   margin-top: 0.25rem;
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.25rem;
 }
 
 .central-logo-box.admin-logo-box .brand-dynamic-logo-img {
-  max-width: 220px;
-  max-height: 125px;
-  height: 100%;
+  max-width: 200px;
+  max-height: 115px;
+  height: auto;
 }
 
 /* ============================================================
@@ -200,37 +201,37 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 0.65rem;
+  margin-bottom: 1.25rem;
   flex-shrink: 0;
 }
 
 .login-as-label {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: #64748b;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.55rem;
   line-height: 1;
 }
 
 .login-role-cards-row {
   width: 100%;
   display: flex;
-  gap: 0.65rem;
+  gap: 0.85rem;
 }
 
 .compact-role-card {
   flex: 1 1 0;
   min-width: 0;
-  height: 48px;
+  height: 52px;
   background: #ffffff;
   border: 1.5px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 0.35rem 0.65rem;
+  border-radius: 14px;
+  padding: 0.45rem 0.75rem;
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.65rem;
   cursor: pointer;
   transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
   box-sizing: border-box;
@@ -245,9 +246,9 @@
 }
 
 .compact-role-card.selected {
-  background: #eff6ff;
-  border-color: #0c66e4;
-  box-shadow: 0 1px 4px rgba(12, 102, 228, 0.12);
+  background: rgba(56, 182, 255, 0.08);
+  border-color: #38b6ff;
+  box-shadow: 0 1px 6px rgba(56, 182, 255, 0.18);
 }
 
 .compact-role-icon-wrap {
@@ -264,8 +265,8 @@
 }
 
 .compact-role-card.selected .compact-role-icon-wrap {
-  background: #dbeafe;
-  color: #0c66e4;
+  background: rgba(56, 182, 255, 0.18);
+  color: #0284c7;
 }
 
 .compact-role-icon {
@@ -291,7 +292,7 @@
 }
 
 .compact-role-card.selected .compact-role-title {
-  color: #0c66e4;
+  color: #0284c7;
 }
 
 .compact-role-sub {
@@ -306,7 +307,7 @@
 }
 
 .compact-role-card.selected .compact-role-sub {
-  color: #2563eb;
+  color: #0369a1;
 }
 
 .compact-role-indicator {
@@ -330,8 +331,8 @@
 }
 
 .compact-indicator-dot.checked {
-  background: #0c66e4;
-  border-color: #0c66e4;
+  background: #38b6ff;
+  border-color: #38b6ff;
   color: #ffffff;
 }
 
@@ -381,13 +382,15 @@
 .clean-auth-form {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.95rem;
 }
 
 .clean-login-form {
   flex: 1 1 auto;
   min-height: 0;
-  justify-content: space-between;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
 }
 
 .clean-input-group {
@@ -439,11 +442,12 @@
 .clean-pill-input::placeholder {
   color: #64748b;
   font-weight: 450;
+  font-size: 12px;
 }
 
 .clean-pill-input:focus {
-  border-color: #0c66e4;
-  box-shadow: 0 0 0 3.5px rgba(12, 102, 228, 0.15);
+  border-color: #38b6ff;
+  box-shadow: 0 0 0 3.5px rgba(56, 182, 255, 0.2);
 }
 
 .clean-select-input {
@@ -470,7 +474,7 @@
 }
 
 .clean-trailing-action:hover {
-  color: #0c66e4;
+  color: #0284c7;
 }
 
 /* Utility Row: Remember Me & Forgot Password */
@@ -478,9 +482,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: -0.1rem;
-  margin-bottom: 0.2rem;
-  padding: 0 0.25rem;
+  margin-top: 0.15rem;
+  margin-bottom: 0.4rem;
+  padding: 0 0.35rem;
 }
 
 .clean-checkbox-label {
@@ -511,8 +515,8 @@
 }
 
 .clean-checkbox-native:checked + .clean-checkbox-box {
-  background: #0c66e4;
-  border-color: #0c66e4;
+  background: #0084ff;
+  border-color: #0084ff;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: center center;
@@ -525,7 +529,7 @@
 }
 
 .clean-forgot-link {
-  color: #0c66e4;
+  color: #0084ff;
   font-size: 0.92rem;
   font-weight: 600;
   text-decoration: none;
@@ -533,7 +537,7 @@
 }
 
 .clean-forgot-link:hover {
-  color: #0952c4;
+  color: #0066cc;
   text-decoration: underline;
 }
 
@@ -542,7 +546,7 @@
   width: 100%;
   height: 48px;
   border-radius: 9999px;
-  background: #0c66e4;
+  background: #0077ff;
   color: #ffffff;
   font-size: 1rem;
   font-weight: 650;
@@ -552,14 +556,14 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 4px 14px rgba(12, 102, 228, 0.22);
+  box-shadow: 0 4px 14px rgba(0, 119, 255, 0.28);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   outline: none;
 }
 
 .clean-primary-login-btn:hover:not(:disabled) {
-  background: #0952c4;
-  box-shadow: 0 6px 20px rgba(12, 102, 228, 0.32);
+  background: #0066dd;
+  box-shadow: 0 6px 20px rgba(0, 119, 255, 0.38);
   transform: translateY(-1px);
 }
 
@@ -578,7 +582,7 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  margin: 0.25rem 0;
+  margin: 0.65rem 0;
   width: 100%;
 }
 
@@ -600,8 +604,8 @@
   height: 48px;
   border-radius: 9999px;
   background: #ffffff;
-  border: 1.6px solid #0c66e4;
-  color: #0c66e4;
+  border: 1.6px solid #0077ff;
+  color: #0077ff;
   font-size: 0.98rem;
   font-weight: 650;
   cursor: pointer;
@@ -614,9 +618,9 @@
 }
 
 .clean-outline-account-btn:hover {
-  background: rgba(12, 102, 228, 0.05);
-  border-color: #0952c4;
-  color: #0952c4;
+  background: rgba(0, 119, 255, 0.06);
+  border-color: #0066dd;
+  color: #0066dd;
 }
 
 /* ============================================================
@@ -963,11 +967,12 @@
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 0.45rem 0.65rem;
+  padding: 0.55rem 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.2rem;
   min-height: 52px;
+  min-width: 0;
 }
 
 .review-tile-top {
@@ -1001,20 +1006,18 @@
 }
 
 .tile-main-text {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: #1e293b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  word-break: break-word;
 }
 
 .tile-sub-text {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   color: #64748b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.35;
+  word-break: break-word;
 }
 
 /* Agreements Compact Box */
@@ -1262,16 +1265,17 @@
 
 @media (max-height: 700px) {
   .clean-login-card {
-    height: 505px;
-    padding: 1.25rem 1.75rem 1rem 1.75rem;
+    height: auto;
+    min-height: 505px;
+    padding: 1.5rem 1.75rem 1.35rem 1.75rem;
   }
   .central-logo-box {
-    min-height: 70px;
-    max-height: 80px;
-    margin-bottom: 0.45rem;
+    min-height: 85px;
+    max-height: 100px;
+    margin-bottom: 0.85rem;
   }
   .brand-dynamic-logo-img {
-    max-height: 72px;
+    max-height: 90px;
   }
 }
 
@@ -1287,44 +1291,45 @@
   }
 
   .clean-login-card {
-    height: 510px;
-    padding: 1.25rem 1.15rem 1rem 1.15rem;
-    border-radius: 22px;
+    height: auto;
+    min-height: fit-content;
+    padding: 1.5rem 1.35rem 1.35rem 1.35rem;
+    border-radius: 24px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
   }
 
   .central-logo-box {
     --auth-logo-height: 96px;
-    --auth-logo-max-width: 125px;
+    --auth-logo-max-width: 135px;
     position: relative;
-    min-height: 96px;
-    max-height: 104px;
-    margin-bottom: 0.25rem;
+    min-height: 90px;
+    max-height: 100px;
+    margin-bottom: 0.85rem;
   }
 
   .brand-dynamic-logo-img {
-    max-height: 96px;
-    height: 100%;
-    max-width: 190px;
+    max-height: 95px;
+    height: auto;
+    max-width: 170px;
   }
 
   .login-role-selection-section {
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.85rem;
   }
 
   .login-as-label {
-    font-size: 0.68rem;
-    margin-bottom: 0.25rem;
+    font-size: 0.72rem;
+    margin-bottom: 0.45rem;
   }
 
   .login-role-cards-row {
-    gap: 0.45rem;
+    gap: 0.65rem;
   }
 
   .compact-role-card {
-    height: 44px;
-    padding: 0.25rem 0.45rem;
-    gap: 0.4rem;
+    height: 48px;
+    padding: 0.35rem 0.55rem;
+    gap: 0.5rem;
   }
 
   .compact-role-icon-wrap {
@@ -1404,4 +1409,540 @@
     grid-template-columns: 1fr 1fr;
     gap: 0.35rem;
   }
+}
+
+/* ============================================================
+   UPLOAD TILES & REVIEW CHIPS (Light Defaults + Dark Support)
+   ============================================================ */
+.clean-doc-upload-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  padding: 0.75rem 0.55rem;
+  border-radius: 12px;
+  border: 1.5px dashed #cbd5e1;
+  background: #f8fafc;
+  cursor: pointer;
+  text-align: center;
+  min-height: 88px;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.clean-doc-upload-tile:hover {
+  border-color: #93c5fd;
+  background: #f1f5f9;
+}
+
+.clean-doc-upload-tile.uploaded {
+  border: 1.5px solid #10b981;
+  background: #f0fdf4;
+}
+
+.clean-doc-upload-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.clean-doc-upload-status {
+  font-size: 0.68rem;
+  color: #64748b;
+}
+
+.clean-doc-upload-tile.uploaded .clean-doc-upload-status {
+  color: #15803d;
+}
+
+.clean-review-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  color: #334155;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+/* ============================================================
+   TRUE-DARK MODE OVERRIDES FOR LOGIN & CREATE ACCOUNT PAGES
+   ============================================================ */
+[data-theme="dark"] .varsity-clean-viewport,
+html.dark .varsity-clean-viewport,
+body.dark .varsity-clean-viewport {
+  --bg-page: #0f1116;
+  --bg-card: #151820;
+  --bg-surface: #151820;
+  --bg-subtle: #1c202a;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --text-main: #f8fafc;
+  --text-muted: #9ca3af;
+  background-color: #0f1116 !important;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .varsity-clean-viewport .corner-waves,
+html.dark .varsity-clean-viewport .corner-waves,
+body.dark .varsity-clean-viewport .corner-waves {
+  opacity: 0.14;
+}
+
+[data-theme="dark"] .back-to-website-btn,
+html.dark .back-to-website-btn,
+body.dark .back-to-website-btn {
+  background: rgba(21, 24, 32, 0.92);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .back-to-website-btn:hover,
+html.dark .back-to-website-btn:hover,
+body.dark .back-to-website-btn:hover {
+  background: #1c202a;
+  color: #38b6ff;
+  border-color: #38b6ff;
+}
+
+[data-theme="dark"] .clean-login-card,
+html.dark .clean-login-card,
+body.dark .clean-login-card {
+  background: #151820 !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.68);
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .login-as-label,
+html.dark .login-as-label,
+body.dark .login-as-label {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .compact-role-card,
+html.dark .compact-role-card,
+body.dark .compact-role-card {
+  background: #1c202a;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .compact-role-card:hover,
+html.dark .compact-role-card:hover,
+body.dark .compact-role-card:hover {
+  background: #222733;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme="dark"] .compact-role-card.selected,
+html.dark .compact-role-card.selected,
+body.dark .compact-role-card.selected {
+  background: rgba(56, 182, 255, 0.12);
+  border-color: #38b6ff;
+}
+
+[data-theme="dark"] .compact-role-icon-wrap,
+html.dark .compact-role-icon-wrap,
+body.dark .compact-role-icon-wrap {
+  background: #252a36;
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .compact-role-card.selected .compact-role-icon-wrap,
+html.dark .compact-role-card.selected .compact-role-icon-wrap,
+body.dark .compact-role-card.selected .compact-role-icon-wrap {
+  background: rgba(56, 182, 255, 0.2);
+  color: #38b6ff;
+}
+
+[data-theme="dark"] .compact-role-title,
+html.dark .compact-role-title,
+body.dark .compact-role-title {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .compact-role-sub,
+html.dark .compact-role-sub,
+body.dark .compact-role-sub {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .compact-role-card.selected .compact-role-title,
+html.dark .compact-role-card.selected .compact-role-title,
+body.dark .compact-role-card.selected .compact-role-title {
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .compact-role-card.selected .compact-role-sub,
+html.dark .compact-role-card.selected .compact-role-sub,
+body.dark .compact-role-card.selected .compact-role-sub {
+  color: #bae6fd;
+}
+
+[data-theme="dark"] .compact-indicator-dot,
+html.dark .compact-indicator-dot,
+body.dark .compact-indicator-dot {
+  background: #151820;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+[data-theme="dark"] .clean-leading-icon,
+html.dark .clean-leading-icon,
+body.dark .clean-leading-icon {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .clean-pill-input,
+html.dark .clean-pill-input,
+body.dark .clean-pill-input {
+  background-color: #1c202a !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .clean-pill-input::placeholder,
+html.dark .clean-pill-input::placeholder,
+body.dark .clean-pill-input::placeholder {
+  color: #9ca3af !important;
+}
+
+[data-theme="dark"] .clean-pill-input:focus,
+html.dark .clean-pill-input:focus,
+body.dark .clean-pill-input:focus {
+  border-color: #38b6ff !important;
+  box-shadow: 0 0 0 3px rgba(56, 182, 255, 0.2) !important;
+}
+
+[data-theme="dark"] .clean-select-input,
+html.dark .clean-select-input,
+body.dark .clean-select-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+
+[data-theme="dark"] .clean-trailing-action,
+html.dark .clean-trailing-action,
+body.dark .clean-trailing-action {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .clean-trailing-action:hover,
+html.dark .clean-trailing-action:hover,
+body.dark .clean-trailing-action:hover {
+  color: #38b6ff;
+}
+
+[data-theme="dark"] .clean-checkbox-box,
+html.dark .clean-checkbox-box,
+body.dark .clean-checkbox-box {
+  background: #1c202a;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+[data-theme="dark"] .clean-checkbox-text,
+html.dark .clean-checkbox-text,
+body.dark .clean-checkbox-text {
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .clean-forgot-link,
+html.dark .clean-forgot-link,
+body.dark .clean-forgot-link {
+  color: #38b6ff;
+}
+
+[data-theme="dark"] .clean-divider-line,
+html.dark .clean-divider-line,
+body.dark .clean-divider-line {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .clean-divider-text,
+html.dark .clean-divider-text,
+body.dark .clean-divider-text {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .clean-outline-account-btn,
+html.dark .clean-outline-account-btn,
+body.dark .clean-outline-account-btn {
+  background: transparent;
+  border-color: rgba(56, 182, 255, 0.55);
+  color: #38b6ff;
+}
+
+[data-theme="dark"] .clean-outline-account-btn:hover,
+html.dark .clean-outline-account-btn:hover,
+body.dark .clean-outline-account-btn:hover {
+  background: rgba(56, 182, 255, 0.12);
+  border-color: #38b6ff;
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .admin-portal-header-tag,
+html.dark .admin-portal-header-tag,
+body.dark .admin-portal-header-tag {
+  background: rgba(56, 182, 255, 0.12);
+  border-color: rgba(56, 182, 255, 0.28);
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .admin-portal-switch-btn,
+html.dark .admin-portal-switch-btn,
+body.dark .admin-portal-switch-btn {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .admin-portal-switch-btn:hover,
+html.dark .admin-portal-switch-btn:hover,
+body.dark .admin-portal-switch-btn:hover {
+  color: #7dd3fc;
+  background: #1c202a;
+}
+
+[data-theme="dark"] .wizard-step-pills-row,
+html.dark .wizard-step-pills-row,
+body.dark .wizard-step-pills-row {
+  background: #1c202a;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .step-track-item,
+html.dark .step-track-item,
+body.dark .step-track-item {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .step-track-item.completed,
+html.dark .step-track-item.completed,
+body.dark .step-track-item.completed {
+  background: rgba(56, 182, 255, 0.16);
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .wizard-fixed-footer,
+html.dark .wizard-fixed-footer,
+body.dark .wizard-fixed-footer {
+  background: #151820;
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .role-selector-title,
+html.dark .role-selector-title,
+body.dark .role-selector-title {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .role-option-card,
+html.dark .role-option-card,
+body.dark .role-option-card {
+  background: #1c202a;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .role-option-card:hover,
+html.dark .role-option-card:hover,
+body.dark .role-option-card:hover {
+  background: #222733;
+  border-color: rgba(56, 182, 255, 0.45);
+}
+
+[data-theme="dark"] .role-option-card.selected,
+html.dark .role-option-card.selected,
+body.dark .role-option-card.selected {
+  background: rgba(56, 182, 255, 0.12);
+  border-color: #38b6ff;
+}
+
+[data-theme="dark"] .role-card-title,
+html.dark .role-card-title,
+body.dark .role-card-title {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .role-card-desc,
+[data-theme="dark"] .role-card-icon,
+html.dark .role-card-desc,
+html.dark .role-card-icon,
+body.dark .role-card-desc,
+body.dark .role-card-icon {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .role-option-card.selected .role-card-icon,
+html.dark .role-option-card.selected .role-card-icon,
+body.dark .role-option-card.selected .role-card-icon {
+  color: #38b6ff;
+}
+
+[data-theme="dark"] .rider-role-notice,
+[data-theme="dark"] .rider-verification-notice,
+html.dark .rider-role-notice,
+html.dark .rider-verification-notice,
+body.dark .rider-role-notice,
+body.dark .rider-verification-notice {
+  background: rgba(56, 182, 255, 0.1);
+  border-color: rgba(56, 182, 255, 0.25);
+  color: #bae6fd;
+}
+
+[data-theme="dark"] .rider-notice-text,
+html.dark .rider-notice-text,
+body.dark .rider-notice-text {
+  color: #bae6fd;
+}
+
+[data-theme="dark"] .security-tip-box,
+[data-theme="dark"] .agreements-compact-box,
+[data-theme="dark"] .photo-upload-compact-row,
+[data-theme="dark"] .review-compact-tile,
+html.dark .security-tip-box,
+html.dark .agreements-compact-box,
+html.dark .photo-upload-compact-row,
+html.dark .review-compact-tile,
+body.dark .security-tip-box,
+body.dark .agreements-compact-box,
+body.dark .photo-upload-compact-row,
+body.dark .review-compact-tile {
+  background: #1c202a;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .tile-main-text,
+html.dark .tile-main-text,
+body.dark .tile-main-text {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .tile-sub-text,
+[data-theme="dark"] .tile-section-tag,
+[data-theme="dark"] .agreement-text,
+[data-theme="dark"] .clean-switch-prompt,
+html.dark .tile-sub-text,
+html.dark .tile-section-tag,
+html.dark .agreement-text,
+html.dark .clean-switch-prompt,
+body.dark .tile-sub-text,
+body.dark .tile-section-tag,
+body.dark .agreement-text,
+body.dark .clean-switch-prompt {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .tile-edit-link,
+[data-theme="dark"] .clean-link-btn,
+[data-theme="dark"] .photo-empty-pill,
+[data-theme="dark"] .tile-role-badge,
+html.dark .tile-edit-link,
+html.dark .clean-link-btn,
+html.dark .photo-empty-pill,
+html.dark .tile-role-badge,
+body.dark .tile-edit-link,
+body.dark .clean-link-btn,
+body.dark .photo-empty-pill,
+body.dark .tile-role-badge {
+  color: #38b6ff !important;
+}
+
+[data-theme="dark"] .pwd-strength-bar,
+html.dark .pwd-strength-bar,
+body.dark .pwd-strength-bar {
+  background: #272b36;
+}
+
+[data-theme="dark"] .wizard-back-btn,
+html.dark .wizard-back-btn,
+body.dark .wizard-back-btn {
+  background: #1c202a;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .wizard-back-btn:hover:not(:disabled),
+html.dark .wizard-back-btn:hover:not(:disabled),
+body.dark .wizard-back-btn:hover:not(:disabled) {
+  background: #252a36;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .clean-doc-upload-tile,
+html.dark .clean-doc-upload-tile,
+body.dark .clean-doc-upload-tile {
+  background: #1c202a;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="dark"] .clean-doc-upload-tile:hover,
+html.dark .clean-doc-upload-tile:hover,
+body.dark .clean-doc-upload-tile:hover {
+  background: #222733;
+  border-color: rgba(56, 182, 255, 0.5);
+}
+
+[data-theme="dark"] .clean-doc-upload-tile.uploaded,
+html.dark .clean-doc-upload-tile.uploaded,
+body.dark .clean-doc-upload-tile.uploaded {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: #10b981;
+}
+
+[data-theme="dark"] .clean-doc-upload-title,
+html.dark .clean-doc-upload-title,
+body.dark .clean-doc-upload-title {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .clean-doc-upload-status,
+html.dark .clean-doc-upload-status,
+body.dark .clean-doc-upload-status {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .clean-doc-upload-tile.uploaded .clean-doc-upload-status,
+html.dark .clean-doc-upload-tile.uploaded .clean-doc-upload-status,
+body.dark .clean-doc-upload-tile.uploaded .clean-doc-upload-status {
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .clean-review-chip,
+html.dark .clean-review-chip,
+body.dark .clean-review-chip {
+  background: #151820;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .clean-feedback-banner.error,
+html.dark .clean-feedback-banner.error,
+body.dark .clean-feedback-banner.error {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .clean-feedback-banner.success,
+html.dark .clean-feedback-banner.success,
+body.dark .clean-feedback-banner.success {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .uni-match-badge.match-ok,
+html.dark .uni-match-badge.match-ok,
+body.dark .uni-match-badge.match-ok {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .uni-match-badge.match-warn,
+html.dark .uni-match-badge.match-warn,
+body.dark .uni-match-badge.match-warn {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #fcd34d;
 }

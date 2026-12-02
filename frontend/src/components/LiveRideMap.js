@@ -1,5 +1,5 @@
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 import { fetchWithAuth } from "../utils/auth.js";
 
 // Canonical Dhaka campus & landmark coordinates
@@ -69,7 +69,9 @@ export class LiveRideMap {
     this.rideStatus = rideStatus || "active";
     this.map = null;
     this.riderMarker = null;
-    this.routeLine = null;
+    this.riderPopup = null;
+    this.originMarker = null;
+    this.destMarker = null;
     this.pollInterval = null;
     this.watchId = null;
 
@@ -80,111 +82,173 @@ export class LiveRideMap {
     const el = document.getElementById(this.containerId);
     if (!el) return;
 
-    // Clear previous Leaflet instance if attached
-    if (el._leaflet_id) {
-      el._leaflet_id = null;
-      el.innerHTML = "";
+    if (this.map) {
+      try {
+        this.map.remove();
+      } catch (e) {}
+      this.map = null;
+    }
+    el.innerHTML = "";
+
+    const token = import.meta.env.VITE_MAPBOX_TOKEN;
+    if (!token || token.trim() === "" || token.includes("your_token_here")) {
+      el.innerHTML = `
+        <div style="height: 100%; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-subtle, #f8fafc); color: var(--text-muted); font-size: 13px; padding: 1.5rem; text-align: center; border-radius: 12px; border: 1px solid var(--border-subtle);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="margin-bottom: 8px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <p style="margin: 0 0 6px; font-weight: 700; color: var(--text-main);">Mapbox Access Token Required</p>
+          <p style="margin: 0; font-size: 12px;">Please configure VITE_MAPBOX_TOKEN in your frontend/.env.local file.</p>
+        </div>
+      `;
+      return;
     }
 
-    const startCoords = resolveCoordinates(this.origin);
-    const endCoords = resolveCoordinates(this.destination);
+    mapboxgl.accessToken = token.trim();
 
-    // Center map midway
-    const midLat = (startCoords[0] + endCoords[0]) / 2;
-    const midLng = (startCoords[1] + endCoords[1]) / 2;
+    const startCoords = resolveCoordinates(this.origin); // [lat, lng]
+    const endCoords = resolveCoordinates(this.destination); // [lat, lng]
 
-    this.map = L.map(this.containerId, {
-      zoomControl: true,
-      attributionControl: false,
-    }).setView([midLat, midLng], 12);
+    const startLngLat = [startCoords[1], startCoords[0]];
+    const endLngLat = [endCoords[1], endCoords[0]];
 
-    // OpenStreetMap standard tile layer
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-    }).addTo(this.map);
+    const midLng = (startLngLat[0] + endLngLat[0]) / 2;
+    const midLat = (startLngLat[1] + endLngLat[1]) / 2;
 
-    // Origin Icon (Emerald 📍)
-    const originIcon = L.divIcon({
-      className: "custom-map-pin origin-pin",
-      html: `
-        <div style="background: #10b981; color: white; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4); border: 2px solid #ffffff;">
-          📍
+    try {
+      this.map = new mapboxgl.Map({
+        container: this.containerId,
+        style: "mapbox://styles/mapbox/streets-v12",
+        center: [midLng, midLat],
+        zoom: 12,
+        attributionControl: true,
+      });
+
+      this.map.addControl(new mapboxgl.NavigationControl({ showCompass: true }), "top-right");
+
+      // Origin Icon (Emerald Pin)
+      const originEl = document.createElement("div");
+      originEl.className = "custom-map-pin origin-pin";
+      originEl.innerHTML = `
+        <div style="background: #10b981; color: white; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4); border: 2px solid #ffffff; cursor: pointer;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
         </div>
-      `,
-      iconSize: [34, 34],
-      iconAnchor: [17, 34],
-    });
+      `;
+      this.originMarker = new mapboxgl.Marker({ element: originEl, anchor: "bottom" })
+        .setLngLat(startLngLat)
+        .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(`<b>Pickup Origin</b><br>${this.origin}`))
+        .addTo(this.map);
 
-    // Destination Icon (Crimson 🏛️)
-    const destIcon = L.divIcon({
-      className: "custom-map-pin dest-pin",
-      html: `
-        <div style="background: #ef4444; color: white; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4); border: 2px solid #ffffff;">
-          🏛️
+      // Destination Icon (Crimson Pin)
+      const destEl = document.createElement("div");
+      destEl.className = "custom-map-pin dest-pin";
+      destEl.innerHTML = `
+        <div style="background: #ef4444; color: white; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4); border: 2px solid #ffffff; cursor: pointer;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10h16M2 10l10-7 10 7M6 10v10M10 10v10M14 10v10M18 10v10M2 20h20"/></svg>
         </div>
-      `,
-      iconSize: [34, 34],
-      iconAnchor: [17, 34],
-    });
+      `;
+      this.destMarker = new mapboxgl.Marker({ element: destEl, anchor: "bottom" })
+        .setLngLat(endLngLat)
+        .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(`<b>Destination</b><br>${this.destination}`))
+        .addTo(this.map);
 
-    // Add markers
-    const originMarker = L.marker(startCoords, { icon: originIcon }).addTo(this.map);
-    originMarker.bindPopup(`<b>Pickup Origin</b><br>${this.origin}`);
-
-    const destMarker = L.marker(endCoords, { icon: destIcon }).addTo(this.map);
-    destMarker.bindPopup(`<b>Destination</b><br>${this.destination}`);
-
-    // Draw route polyline
-    this.routeLine = L.polyline([startCoords, endCoords], {
-      color: "#0d9488",
-      weight: 4,
-      opacity: 0.8,
-      dashArray: "8, 8",
-    }).addTo(this.map);
-
-    // Fit bounds so both points are comfortably visible
-    const bounds = L.latLngBounds([startCoords, endCoords]);
-    this.map.fitBounds(bounds, { padding: [50, 50] });
-
-    // Rider Marker (Motorcycle 🏍️)
-    const riderIcon = L.divIcon({
-      className: "custom-rider-pin",
-      html: `
-        <div style="position: relative; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
-          <div style="position: absolute; width: 36px; height: 36px; border-radius: 50%; background: rgba(59, 130, 246, 0.25); animation: pulse-ring 1.8s infinite;"></div>
+      // Rider Marker (Motorcycle Icon)
+      const riderEl = document.createElement("div");
+      riderEl.className = "custom-rider-pin";
+      riderEl.innerHTML = `
+        <div style="position: relative; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+          <div style="position: absolute; width: 36px; height: 36px; border-radius: 50%; background: rgba(59, 130, 246, 0.25);"></div>
           <div style="background: #2563eb; color: white; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 2px solid #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4); z-index: 2;">
-            🏍️
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>
           </div>
         </div>
-      `,
-      iconSize: [40, 40],
-      iconAnchor: [20, 20],
+      `;
+      this.riderPopup = new mapboxgl.Popup({ offset: 25 }).setHTML(`<b>Rider Telemetry</b><br>Initial pickup node`);
+      this.riderMarker = new mapboxgl.Marker({ element: riderEl, anchor: "center" })
+        .setLngLat(startLngLat)
+        .setPopup(this.riderPopup)
+        .addTo(this.map);
+
+      this.map.on("load", async () => {
+        if (!this.map) return;
+        this.map.resize();
+
+        // Fit bounds comfortably
+        const bounds = new mapboxgl.LngLatBounds();
+        bounds.extend(startLngLat);
+        bounds.extend(endLngLat);
+        this.map.fitBounds(bounds, { padding: 50, maxZoom: 14 });
+
+        // Fetch driving directions from Mapbox Directions API
+        let routeCoords = [startLngLat, endLngLat];
+        try {
+          const dirUrl = `https://api.mapbox.com/directions/v5/mapbox/driving/${startLngLat[0]},${startLngLat[1]};${endLngLat[0]},${endLngLat[1]}?geometries=geojson&overview=full&access_token=${token.trim()}`;
+          const dirRes = await fetch(dirUrl);
+          if (dirRes.ok) {
+            const dirData = await dirRes.json();
+            if (dirData.routes && dirData.routes.length > 0) {
+              routeCoords = dirData.routes[0].geometry.coordinates;
+            }
+          }
+        } catch (e) {
+          // fallback to direct line
+        }
+
+        if (this.map && this.map.isStyleLoaded()) {
+          this.addRouteLayer(routeCoords);
+        } else if (this.map) {
+          this.map.once("style.load", () => this.addRouteLayer(routeCoords));
+        }
+      });
+    } catch (err) {
+      console.warn("[LiveRideMap] Failed to initialize Mapbox instance:", err);
+    }
+  }
+
+  addRouteLayer(coordinates) {
+    if (!this.map || this.map.getSource("corridor-route")) return;
+    this.map.addSource("corridor-route", {
+      type: "geojson",
+      data: {
+        type: "Feature",
+        properties: {},
+        geometry: {
+          type: "LineString",
+          coordinates,
+        },
+      },
     });
 
-    this.riderMarker = L.marker(startCoords, { icon: riderIcon }).addTo(this.map);
-    this.riderMarker.bindPopup(`<b>Rider Telemetry</b><br>Initial pickup node`);
-
-    // Invalidate map size after DOM settles
-    setTimeout(() => {
-      if (this.map) this.map.invalidateSize();
-    }, 250);
+    this.map.addLayer({
+      id: "corridor-route-layer",
+      type: "line",
+      source: "corridor-route",
+      layout: {
+        "line-join": "round",
+        "line-cap": "round",
+      },
+      paint: {
+        "line-color": "#55B4F0",
+        "line-width": 4.5,
+        "line-opacity": 0.85,
+      },
+    });
   }
 
   updateRiderPosition(lat, lng, speed = 0, heading = 0, timestamp = null) {
     if (!this.map || !this.riderMarker) return;
-    const newLatLng = [lat, lng];
-    this.riderMarker.setLatLng(newLatLng);
+    this.riderMarker.setLngLat([lng, lat]);
 
     const timeStr = timestamp ? new Date(timestamp).toLocaleTimeString() : "Live";
     const speedStr = speed ? `${Math.round(speed)} km/h` : "Stationary / In-Transit";
 
-    this.riderMarker.getPopup().setContent(`
-      <div style="font-family: inherit; font-size: 0.85rem;">
-        <strong style="color: #2563eb;">🏍️ Rider Position</strong><br>
-        Speed: <b>${speedStr}</b><br>
-        Updated: <span>${timeStr}</span>
-      </div>
-    `);
+    if (this.riderPopup) {
+      this.riderPopup.setHTML(`
+        <div style="font-family: inherit; font-size: 0.85rem;">
+          <strong style="color: #2563eb;">Rider Position</strong><br>
+          Speed: <b>${speedStr}</b><br>
+          Updated: <span>${timeStr}</span>
+        </div>
+      `);
+    }
   }
 
   // Passenger Live Telemetry Poller
@@ -272,7 +336,9 @@ export class LiveRideMap {
     this.stopTracking();
     this.stopBroadcasting();
     if (this.map) {
-      this.map.remove();
+      try {
+        this.map.remove();
+      } catch (e) {}
       this.map = null;
     }
   }
