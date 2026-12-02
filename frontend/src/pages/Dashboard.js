@@ -14,6 +14,9 @@
 
 import { getUser, fetchWithAuth, isAuthenticated, getAppMode, setAppMode } from "../utils/auth.js";
 import { t } from "../utils/i18n.js";
+import { setupAvatarUpload } from "../utils/avatarUpload.js";
+import { renderRiderAnimation, initRiderAnimation, destroyRiderAnimation } from "../components/RiderAnimation.js";
+import { renderRideMapComponent, initRideMap, destroyRideMap } from "../components/rideMap.js";
 
 export function renderDashboardPage() {
   if (!isAuthenticated()) {
@@ -41,168 +44,208 @@ export function renderDashboardPage() {
   const campus = user.campus || 'Smart City, Ashulia';
   const department = user.department ? `${user.department} • ` : '';
 
-  // Calculate profile completion strictly from actual database user model fields
-  let completionPoints = 25; // baseline for registered account
-  if (user.phone && user.phone.trim().length >= 10) completionPoints += 15;
-  if (user.student_id && user.student_id.trim().length >= 3) completionPoints += 15;
-  if (user.department && user.department.trim().length >= 2) completionPoints += 15;
-  if (user.profile_photo && user.profile_photo.trim().length > 0) completionPoints += 15;
-  if (user.is_verified || user.is_email_verified) completionPoints += 15;
-  completionPoints = Math.min(100, Math.max(25, completionPoints));
+  const userPhoto = user.profile_photo;
+  const userInitial = (user.full_name || user.username || 'U').charAt(0).toUpperCase();
 
-  // Active mode check from shared application state
+  // Clean first name for display (e.g. SAKIB or SAIDUR)
+  let displayFirstName = 'Commuter';
+  if (user.full_name && user.full_name.trim().length > 0) {
+    const parts = user.full_name.trim().split(/\s+/);
+    if (parts.length > 1 && parts[0].toLowerCase() === 'md') {
+      displayFirstName = parts[1].toUpperCase();
+    } else {
+      displayFirstName = parts[0].toUpperCase();
+    }
+  } else if (user.username) {
+    displayFirstName = user.username.toUpperCase();
+  }
+
+  const userDepartment = user.department ? user.department.replace(/\s*•\s*$/, '').trim() : 'CSE';
+  const userUniversity = user.university_name || 'Daffodil International University';
+  const userCampus = user.campus || 'Smart City, Ashulia';
+
+  // Active mode check: Rider accounts are strictly in rider mode
+  const isAdminUser = ['admin', 'superadmin', 'super_admin'].includes(role);
   const currentMode = getAppMode();
-  const isRiderActive = currentMode === 'rider';
+  const isRiderActive = Boolean(user.is_rider || (isAdminUser && currentMode === 'rider'));
 
   return `
-    <div class="dashboard-page" style="padding: 1.75rem 0 3.5rem;">
-      <div class="container" style="max-width: 1140px; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1.75rem;">
+    <style>
+      #dash-next-trip-container:empty { display: none; }
+      @media (max-width: 860px) {
+        .dash-passenger-grid { grid-template-columns: 1fr !important; }
+      }
+    </style>
+    <div class="dashboard-page" style="padding: 1rem 0 3rem;">
+      <div class="container" style="max-width: 1140px; margin: 0 auto; padding: 0 1rem; display: flex; flex-direction: column; gap: 1rem;">
         
         <!-- ========================================================
-             SECTION A: WELCOME / PROFILE OVERVIEW WITH DUAL MODE SWITCHER
+             SECTION A: WELCOME / PROFILE OVERVIEW (MINIMALIST DESIGN)
              ======================================================== -->
-        <div class="dash-hero card" style="position: relative; overflow: hidden; border-radius: 1.25rem; padding: 1.75rem 2rem; background: ${isRiderActive ? 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #92400e 100%)' : 'linear-gradient(135deg, #064e3b 0%, #065f46 60%, #0f766e 100%)'}; color: #fff; box-shadow: 0 10px 25px -5px ${isRiderActive ? 'rgba(180, 83, 9, 0.35)' : 'rgba(6, 78, 59, 0.3)'}; border: none; transition: background 0.3s ease;">
-          <div class="dash-hero-glow" style="position: absolute; top: -50%; right: -20%; width: 350px; height: 350px; border-radius: 50%; background: radial-gradient(circle, ${isRiderActive ? 'rgba(245, 158, 11, 0.22)' : 'rgba(52, 211, 153, 0.18)'} 0%, transparent 70%); pointer-events: none;"></div>
-
-          <!-- Hero Top Toolbar: Mode Switcher & Operational Status -->
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem; position: relative; z-index: 2;">
-            
-            <!-- Dual Mode Switcher Pill in Hero -->
-            <div class="dash-hero-mode-toggle" role="group" aria-label="${t('dash_mode_switcher_label')}">
-              <button type="button" id="btn-mode-passenger" class="hero-mode-pill-btn ${!isRiderActive ? 'active passenger' : ''}" title="${t('dash_mode_passenger_active_tip')}">
-                <span>👤</span>
-                <span>${t('dash_mode_passenger')}</span>
-              </button>
-              <button type="button" id="btn-mode-rider" class="hero-mode-pill-btn ${isRiderActive ? 'active rider' : ''}" title="${isApprovedRider ? t('dash_mode_rider_active_tip') : t('dash_mode_unverified_title')}">
-                <span>🏍️</span>
-                <span>${t('dash_mode_rider')}</span>
-                ${!isApprovedRider ? `<span class="hero-mode-lock-icon">🔒</span>` : ''}
-              </button>
+        <div class="dash-welcome-card" style="
+          background: var(--bg-card);
+          border-radius: 20px;
+          border: 1px solid var(--border-subtle);
+          box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.04), 0 4px 12px -2px rgba(0, 0, 0, 0.02);
+          padding: 24px 34px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 20px;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+          position: relative;
+          overflow: hidden;
+          container-type: inline-size;
+        ">
+          ${renderRiderAnimation(isRiderActive)}
+          <!-- Left: Circular Avatar with Gallery Upload + User Info -->
+          <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 18px; min-width: 280px;">
+            <!-- Avatar Container with Gallery Upload -->
+            <div
+              id="dash-avatar-trigger"
+              class="dash-avatar-wrapper"
+              title="Click to upload profile picture from gallery"
+              style="
+                position: relative;
+                z-index: 3;
+                width: 68px;
+                height: 68px;
+                border-radius: 50%;
+                padding: 3px;
+                border: 2px solid ${isRiderActive ? 'rgba(249, 115, 22, 0.25)' : 'rgba(85, 180, 240, 0.25)'};
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                flex-shrink: 0;
+                transition: transform 0.18s ease, border-color 0.18s ease;
+              "
+            >
+              <div
+                id="dash-avatar-inner"
+                class="global-user-avatar-img"
+                style="
+                  width: 58px;
+                  height: 58px;
+                  border-radius: 50%;
+                  background: ${isRiderActive ? '#f97316' : '#55B4F0'};
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-size: 26px;
+                  font-weight: 700;
+                  color: #ffffff;
+                  overflow: hidden;
+                "
+              >
+                ${userPhoto
+      ? `<img src="${userPhoto}" alt="${fullName}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`
+      : userInitial
+    }
+              </div>
+              <!-- Subtle Camera Badge -->
+              <div style="
+                position: absolute;
+                bottom: -1px;
+                right: -1px;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                background: #172033;
+                color: #ffffff;
+                border: 2px solid var(--bg-card);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+              ">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </div>
+              <input type="file" id="dash-avatar-file-input" accept="image/*" style="display: none;" />
             </div>
 
-            <!-- Current Mode Badge -->
-            <div style="font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.85rem; border-radius: 9999px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.2);">
-              <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: ${isRiderActive ? '#fbbf24' : '#34d399'};"></span>
-              <span style="color: ${isRiderActive ? '#fef3c7' : '#d1fae5'};">${isRiderActive ? (t('dash_mode_rider') + ' Mode Active • Fleet Ready') : (t('dash_mode_passenger') + ' Mode Active • Commuter Ready')}</span>
-            </div>
-          </div>
-
-          <div style="position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem;">
-            
-            <!-- Left: Avatar, Name & Institutional Vetting -->
-            <div style="display: flex; align-items: center; gap: 1.15rem; min-width: 280px;">
-              <div style="position: relative; flex-shrink: 0;">
-                <div style="width: 4.25rem; height: 4.25rem; border-radius: 1rem; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(8px); padding: 3px; border: 1.5px solid rgba(255, 255, 255, 0.25);">
-                  <div style="width: 100%; height: 100%; border-radius: 0.8rem; background: ${isRiderActive ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'linear-gradient(135deg, #10b981, #14b8a6)'}; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 800; color: #fff; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3);">
-                    ${fullName.charAt(0).toUpperCase()}
-                  </div>
-                </div>
-                <span style="position: absolute; bottom: -3px; right: -3px; width: 1.35rem; height: 1.35rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.7rem; background: ${isApprovedRider ? '#34d399' : (isRiderPending ? '#fbbf24' : (user.is_verified ? '#34d399' : '#fbbf24'))}; color: #064e3b; border: 2px solid #064e3b;" title="${isApprovedRider ? t('dash_verified_rider') : (isRiderPending ? t('dash_rider_pending_badge') : (user.is_verified ? t('dash_verified_student') : t('dash_verification_pending')))}">
-                  ${isApprovedRider ? '✓' : (isRiderPending ? '⏳' : (user.is_verified ? '✓' : '!'))}
+            <!-- Welcome Text & Academic Details -->
+            <div>
+              <h1 style="font-size: 22px; font-weight: 700; color: var(--text-main); margin: 0 0 6px 0; line-height: 1.25;">
+                Welcome back, <span style="color: ${isRiderActive ? '#f97316' : '#55B4F0'};">${displayFirstName.toUpperCase()}</span>
+              </h1>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 500; color: var(--text-muted);">
+                <span style="display: inline-flex; align-items: center; gap: 5px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${isRiderActive ? '#f97316' : '#55B4F0'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                  ${userDepartment}
+                </span>
+                <span style="color: var(--border-subtle);">|</span>
+                <span>${userUniversity}</span>
+                <span style="color: var(--border-subtle);">|</span>
+                <span style="display: inline-flex; align-items: center; gap: 4px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${isRiderActive ? '#f97316' : '#55B4F0'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  ${userCampus}
                 </span>
               </div>
-
-              <div style="display: flex; flex-direction: column; gap: 0.25rem;">
-                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                  <span style="padding: 0.15rem 0.55rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; background: rgba(255, 255, 255, 0.2); letter-spacing: 0.04em;">
-                    ${isRiderActive ? t('dash_mode_rider').toUpperCase() : (t(`dash_role_${role}`) || role.toUpperCase())}
-                  </span>
-                  ${isApprovedRider
-                    ? `<span style="display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.15rem 0.55rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; background: rgba(52, 211, 153, 0.25); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.3);">
-                        ✓ ${t('dash_verified_rider')}
-                      </span>`
-                    : isRiderPending
-                    ? `<span style="display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.15rem 0.55rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; background: rgba(251, 191, 36, 0.25); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.3);">
-                        ⏳ ${t('dash_rider_pending_badge')}
-                      </span>`
-                    : isRiderRejected
-                    ? `<span style="display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.15rem 0.55rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3);">
-                        ❌ ${t('dash_rider_rejected_badge')}
-                      </span>`
-                    : `<span style="display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.15rem 0.55rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; background: rgba(52, 211, 153, 0.25); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.3);">
-                        ✓ ${t('dash_verified_student')}
-                      </span>`
-                  }
-                </div>
-                <h1 style="font-size: 1.65rem; font-weight: 800; color: #fff; margin: 0; line-height: 1.25;">
-                  ${t('dash_greeting')}, <span style="color: ${isRiderActive ? '#fbbf24' : '#6ee7b7'};">${fullName}</span>
-                </h1>
-                <p style="font-size: 0.85rem; color: #e2e8f0; margin: 0; display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
-                  <span>🏛️ ${department}${university}</span>
-                  <span style="opacity: 0.4;">•</span>
-                  <span style="color: ${isRiderActive ? '#fde68a' : '#a7f3d0'};">📍 ${campus}</span>
-                </p>
-              </div>
             </div>
-
-            <!-- Right: Primary Mode-Adaptive CTAs -->
-            <div id="dash-hero-actions-container" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-              ${isRiderActive 
-                ? `
-                  <a href="#/offer-ride" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: linear-gradient(135deg, #f59e0b, #d97706); border: 1px solid #fbbf24; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4); text-decoration: none; color: #fff;">
-                    ➕ <span>${t('dash_btn_offer_ride')}</span>
-                  </a>
-                  <a href="#/my-motorcycles" class="btn" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; backdrop-filter: blur(4px);">
-                    🏍️ <span>${t('dash_action_fleet_title')}</span>
-                  </a>
-                `
-                : `
-                  <a href="#/find-ride" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: #10b981; border: 1px solid #34d399; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); text-decoration: none; color: #fff;">
-                    🔍 <span>${t('dash_btn_find_ride')}</span>
-                  </a>
-                  <a href="${isApprovedRider ? '#/offer-ride' : '#/become-a-rider'}" class="btn" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.35rem; border-radius: 0.65rem; font-weight: 700; font-size: 0.9rem; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; backdrop-filter: blur(4px);">
-                    ${isApprovedRider ? '➕ <span>' + t('dash_btn_offer_ride') + '</span>' : '🏍️ <span>' + (isRiderPending ? t('dash_action_check_status') : t('dash_btn_become_rider')) + '</span>'}
-                  </a>
-                `
-              }
-            </div>
-
           </div>
 
-          <!-- Profile Completion Meter -->
-          <div style="position: relative; z-index: 2; margin-top: 1.35rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.15); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; font-size: 0.82rem; color: #cbd5e1;">
-            <div style="display: flex; align-items: center; gap: 0.65rem;">
-              <span style="font-weight: 600; color: #fff;">${t('dash_profile_completion')}:</span>
-              <div style="width: 120px; background: rgba(255,255,255,0.2); border-radius: 9999px; height: 7px; overflow: hidden;">
-                <div style="background: linear-gradient(90deg, #34d399, #2dd4bf); height: 100%; border-radius: 9999px; width: ${completionPoints}%;"></div>
-              </div>
-              <span style="font-weight: 800; color: ${isRiderActive ? '#fbbf24' : '#6ee7b7'};">${completionPoints}%</span>
-            </div>
+          <!-- Divider & Action Button (Only the elements shown in reference image) -->
+          <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+            <div class="dash-welcome-v-divider" style="width: 1px; height: 48px; background: var(--border-subtle); margin-right: 4px;"></div>
             
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <a href="#/profile" style="color: ${isRiderActive ? '#fbbf24' : '#6ee7b7'}; text-decoration: underline; font-weight: 600;">
-                ${completionPoints < 100 ? t('dash_complete_profile') : t('dash_edit_profile')} →
-              </a>
-              <span style="opacity: 0.35;">•</span>
-              <span>${t('dash_safety_verified_label')}</span>
-            </div>
+            <!-- Primary Action Button: Offer a Ride for Rider, Find a Ride for Passenger -->
+            <a
+              href="${isRiderActive ? '#/offer-ride' : '#/find-ride'}"
+              class="dash-welcome-btn-primary"
+              style="
+                height: 46px;
+                padding: 0 24px;
+                background: ${isRiderActive ? '#f97316' : '#55B4F0'};
+                color: #ffffff;
+                font-size: 14px;
+                font-weight: 600;
+                border-radius: 12px;
+                text-decoration: none;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                box-shadow: ${isRiderActive ? '0 4px 14px rgba(249, 115, 22, 0.35)' : '0 4px 14px rgba(85, 180, 240, 0.35)'};
+                transition: all 0.2s ease;
+                white-space: nowrap;
+              "
+            >
+              ${isRiderActive
+      ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><span>Offer a Ride</span>`
+      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span>Find a Ride</span>`
+    }
+            </a>
           </div>
         </div>
 
         <!-- ========================================================
-             SECTION B: QUICK ACTIONS (MODE-ADAPTIVE 4 ACTIONS)
+             SECTION B: QUICK ACTIONS (COMPACT SAAS HUB)
              ======================================================== -->
         <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
-            <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.45rem;">
-              <span style="width: 0.55rem; height: 0.55rem; border-radius: 50%; background: ${isRiderActive ? '#f59e0b' : '#10b981'};"></span>
-              ${t('dash_quick_action_hub')}
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
+            <h2 style="font-size: 0.98rem; font-weight: 700; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.45rem;">
+              ${isRiderActive ? t('dash_quick_action_hub') : 'Quick Actions'}
             </h2>
-            <span style="font-size: 0.78rem; color: var(--text-light); font-weight: 600;">${isRiderActive ? 'Rider Dispatch Controls' : t('dash_one_touch_dispatch')}</span>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+          <div class="${isRiderActive ? 'dash-rider-actions-grid' : ''}" style="${isRiderActive ? '' : 'display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;'}">
             
             ${isRiderActive && !isApprovedRider ? `
               <div style="grid-column: 1 / -1; background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 0.85rem; padding: 0.85rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
-                  <span style="font-size: 1.4rem;">🛡️</span>
+                  <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: rgba(245, 158, 11, 0.15); color: #d97706;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                  </span>
                   <div>
                     <div style="font-weight: 700; color: #92400e; font-size: 0.92rem;">
                       ${user.rider_verification_status === 'pending' ? 'Rider Verification Under Review' : 'Rider Verification Required'}
                     </div>
                     <div style="font-size: 0.78rem; color: #b45309;">
-                      ${user.rider_verification_status === 'pending' ? 'Your BRTA driving license and vehicle documents are currently being verified by campus administrators.' : 'To offer rides to campus commuters, please submit your BRTA driving license and motorcycle details.'}
+                      ${user.rider_verification_status === 'pending' ? 'Your BRTA driving license and vehicle documents are currently being verified by campus administrators.' : 'To offer rides to campus commuters, please submit your BRTA driving license and vehicle details.'}
                     </div>
                   </div>
                 </div>
@@ -213,181 +256,37 @@ export function renderDashboardPage() {
             ` : ''}
 
             ${isRiderActive
-              ? `
-                <!-- 1. Offer a Ride (Primary in Rider Mode) -->
-                <a href="#/offer-ride" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s; border: 1.5px solid #f59e0b;">
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(245,158,11,0.12); color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
-                      ➕
-                    </div>
-                    <span class="badge" style="background: rgba(245,158,11,0.12); color: #f59e0b; font-weight: 700; font-size: 0.68rem;">${t('dash_action_rider_badge')}</span>
-                  </div>
-                  <div style="margin-top: 0.85rem;">
-                    <h4 style="font-size: 0.98rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_btn_offer_ride')}</h4>
-                    <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.25rem 0 0; line-height: 1.35;">${t('dash_action_offer_desc')}</p>
-                  </div>
-                  <div style="margin-top: 1rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #f59e0b;">
-                    <span>${t('dash_action_post_schedule')}</span>
-                    <span>→</span>
-                  </div>
+      ? `
+                <!-- 1. Ride Requests -->
+                <a href="#/passenger-requests" class="dash-action-card card" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem 1.25rem; text-decoration: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 0.5rem; min-height: 54px; height: 100%; box-sizing: border-box; box-shadow: var(--shadow-sm); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;">
+                  <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin: 0; line-height: 1.25; font-family: Inter, sans-serif;">Ride Requests</h4>
+                  <span id="dash-rider-req-badge" style="display: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 9999px; background: #ef4444; color: #ffffff; font-size: 11px; font-weight: 800; line-height: 22px; text-align: center; flex-shrink: 0;"></span>
                 </a>
 
-                <!-- 2. My Motorcycles Fleet -->
-                <a href="#/my-motorcycles" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s;">
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(20,184,166,0.12); color: #14b8a6; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
-                      🏍️
-                    </div>
-                    <span class="badge" style="background: rgba(20,184,166,0.12); color: #14b8a6; font-weight: 700; font-size: 0.68rem;">${t('dash_action_fleet_badge')}</span>
-                  </div>
-                  <div style="margin-top: 0.85rem;">
-                    <h4 style="font-size: 0.98rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_action_fleet_title')}</h4>
-                    <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.25rem 0 0; line-height: 1.35;">${t('dash_action_fleet_desc')}</p>
-                  </div>
-                  <div style="margin-top: 1rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #14b8a6;">
-                    <span>${t('dash_action_manage_fleet')}</span>
-                    <span>→</span>
-                  </div>
+                <!-- 2. My Offered Rides -->
+                <a href="#/my-offered-rides" class="dash-action-card card" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem 1.25rem; text-decoration: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 0.5rem; min-height: 54px; height: 100%; box-sizing: border-box; box-shadow: var(--shadow-sm); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;">
+                  <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin: 0; line-height: 1.25; font-family: Inter, sans-serif;">My Offered Rides</h4>
                 </a>
 
-                <!-- 3. My Trips -->
-                <a href="#/my-rides" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s;">
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(99,102,241,0.12); color: #6366f1; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
-                      🛣️
-                    </div>
-                    <span class="badge" style="background: rgba(99,102,241,0.12); color: #6366f1; font-weight: 700; font-size: 0.68rem;">${t('dash_action_history_badge')}</span>
-                  </div>
-                  <div style="margin-top: 0.85rem;">
-                    <h4 style="font-size: 0.98rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_action_my_rides_title')}</h4>
-                    <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.25rem 0 0; line-height: 1.35;">${t('dash_action_my_rides_desc')}</p>
-                  </div>
-                  <div style="margin-top: 1rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #6366f1;">
-                    <span>${t('dash_action_view_trips')}</span>
-                    <span>→</span>
-                  </div>
-                </a>
-
-                <!-- 4. Notifications & Alerts -->
-                <a href="#/notifications" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s;">
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(168,85,247,0.12); color: #a855f7; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
-                      🔔
-                    </div>
-                    <span class="badge" style="background: rgba(168,85,247,0.12); color: #a855f7; font-weight: 700; font-size: 0.68rem;">${t('nav_notifications')}</span>
-                  </div>
-                  <div style="margin-top: 0.85rem;">
-                    <h4 style="font-size: 0.98rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_action_notifications_title')}</h4>
-                    <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.25rem 0 0; line-height: 1.35;">${t('dash_action_notifications_desc')}</p>
-                  </div>
-                  <div style="margin-top: 1rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #a855f7;">
-                    <span>${t('dash_action_view_notifs')}</span>
-                    <span>→</span>
-                  </div>
+                <!-- 3. Commute History -->
+                <a href="#/trip-history" class="dash-action-card card" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem 1.25rem; text-decoration: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 0.5rem; min-height: 54px; height: 100%; box-sizing: border-box; box-shadow: var(--shadow-sm); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;">
+                  <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin: 0; line-height: 1.25; font-family: Inter, sans-serif;">Commute History</h4>
                 </a>
               `
-              : `
-                <!-- 1. Find a Ride (Primary in Passenger Mode) -->
-                <a href="#/find-ride" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s; border: 1.5px solid #10b981;">
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(16,185,129,0.12); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
-                      🔍
-                    </div>
-                    <span class="badge" style="background: rgba(16,185,129,0.12); color: #10b981; font-weight: 700; font-size: 0.68rem;">${t('dash_action_passenger_badge')}</span>
-                  </div>
-                  <div style="margin-top: 0.85rem;">
-                    <h4 style="font-size: 0.98rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_btn_find_ride')}</h4>
-                    <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.25rem 0 0; line-height: 1.35;">${t('dash_action_find_desc')}</p>
-                  </div>
-                  <div style="margin-top: 1rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #10b981;">
-                    <span>${t('dash_action_search_corridors')}</span>
-                    <span>→</span>
-                  </div>
+      : `
+                <!-- 1. My Bookings (Primary in Passenger Mode) -->
+                <a href="#/my-bookings" class="dash-action-card card" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem 1.25rem; text-decoration: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 0.5rem; min-height: 54px; height: 100%; box-sizing: border-box; box-shadow: var(--shadow-sm); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;">
+                  <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin: 0; line-height: 1.25; font-family: Inter, sans-serif;">My Bookings</h4>
+                  <span id="dash-passenger-acc-badge" style="display: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 9999px; background: #ef4444; color: #ffffff; font-size: 11px; font-weight: 800; line-height: 22px; text-align: center; flex-shrink: 0;"></span>
                 </a>
 
-                <!-- 2. My Campus Rides -->
-                <a href="#/my-rides" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s;">
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(99,102,241,0.12); color: #6366f1; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
-                      🛣️
-                    </div>
-                    <span class="badge" style="background: rgba(99,102,241,0.12); color: #6366f1; font-weight: 700; font-size: 0.68rem;">${t('dash_action_history_badge')}</span>
-                  </div>
-                  <div style="margin-top: 0.85rem;">
-                    <h4 style="font-size: 0.98rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_action_my_campus_rides_title')}</h4>
-                    <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.25rem 0 0; line-height: 1.35;">${t('dash_action_my_campus_rides_desc')}</p>
-                  </div>
-                  <div style="margin-top: 1rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #6366f1;">
-                    <span>${t('dash_action_view_trips')}</span>
-                    <span>→</span>
-                  </div>
+                <!-- 2. My Ride Requests -->
+                <a href="#/my-rides" class="dash-action-card card" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem 1.25rem; text-decoration: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 0.5rem; min-height: 54px; height: 100%; box-sizing: border-box; box-shadow: var(--shadow-sm); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;">
+                  <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin: 0; line-height: 1.25; font-family: Inter, sans-serif;">My Ride Requests</h4>
                 </a>
 
-                <!-- 3. Become a Verified Rider (for unverified) OR Offer a Ride (for approved riders) -->
-                ${isApprovedRider 
-                  ? `
-                    <a href="#/offer-ride" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s;">
-                      <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(245,158,11,0.12); color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
-                          ➕
-                        </div>
-                        <span class="badge" style="background: rgba(245,158,11,0.12); color: #f59e0b; font-weight: 700; font-size: 0.68rem;">${t('dash_action_rider_badge')}</span>
-                      </div>
-                      <div style="margin-top: 0.85rem;">
-                        <h4 style="font-size: 0.98rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_btn_offer_ride')}</h4>
-                        <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.25rem 0 0; line-height: 1.35;">${t('dash_action_offer_desc')}</p>
-                      </div>
-                      <div style="margin-top: 1rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #f59e0b;">
-                        <span>${t('dash_action_post_schedule')}</span>
-                        <span>→</span>
-                      </div>
-                    </a>
-                  `
-                  : `
-                    <a href="#/become-a-rider" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s; border: 1.5px solid rgba(20,184,166,0.35);">
-                      <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(20,184,166,0.12); color: #14b8a6; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
-                          🛡️
-                        </div>
-                        <span class="badge" style="background: rgba(20,184,166,0.12); color: #14b8a6; font-weight: 700; font-size: 0.68rem;">
-                          ${isRiderPending ? t('dash_verification_pending') : t('dash_action_earn_badge')}
-                        </span>
-                      </div>
-                      <div style="margin-top: 0.85rem;">
-                        <h4 style="font-size: 0.98rem; font-weight: 800; color: var(--text-main); margin: 0;">
-                          ${isRiderPending ? t('dash_action_pending_verification_title') : t('dash_action_become_verified_rider_title')}
-                        </h4>
-                        <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.25rem 0 0; line-height: 1.35;">
-                          ${isRiderPending ? t('dash_action_pending_verification_desc') : t('dash_action_become_verified_rider_desc')}
-                        </p>
-                      </div>
-                      <div style="margin-top: 1rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #14b8a6;">
-                        <span>${isRiderPending ? t('dash_action_check_status') : t('dash_action_start_verification')}</span>
-                        <span>→</span>
-                      </div>
-                    </a>
-                  `
-                }
-
-                <!-- 4. Notifications & Alerts -->
-                <a href="#/notifications" class="dash-action-card card" style="padding: 1.25rem 1.35rem; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; border-radius: 1rem; transition: transform 0.2s, box-shadow 0.2s;">
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(168,85,247,0.12); color: #a855f7; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
-                      🔔
-                    </div>
-                    <span class="badge" style="background: rgba(168,85,247,0.12); color: #a855f7; font-weight: 700; font-size: 0.68rem;">${t('nav_notifications')}</span>
-                  </div>
-                  <div style="margin-top: 0.85rem;">
-                    <h4 style="font-size: 0.98rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_action_notifications_title')}</h4>
-                    <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.25rem 0 0; line-height: 1.35;">${t('dash_action_notifications_desc')}</p>
-                  </div>
-                  <div style="margin-top: 1rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #a855f7;">
-                    <span>${t('dash_action_view_notifs')}</span>
-                    <span>→</span>
-                  </div>
-                </a>
               `
-            }
+    }
 
           </div>
         </div>
@@ -398,220 +297,62 @@ export function renderDashboardPage() {
         <div id="dash-next-trip-container"></div>
 
         <!-- ========================================================
-             SECTION C & D: SPLIT WORKSPACE
-             (Left: Ride Activity & Feed | Right: Popular Corridors)
+             SECTION: CAMPUS RIDE-HAILING MAP (Mapbox Live Navigator)
              ======================================================== -->
-        <div class="dash-two-col-layout">
+        <div id="dash-ride-map-wrapper">
+          ${renderRideMapComponent()}
+        </div>
+
+        <!-- ========================================================
+             SECTION C & D: BALANCED TWO-COLUMN WORKSPACE
+             (Live Campus Ride Dispatch & Recent Account Activity)
+             ======================================================== -->
+        <div class="dash-passenger-grid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: stretch; width: 100%;">
           
-          <!-- LEFT: RIDE ACTIVITY & LIVE DISPATCH FEED -->
-          <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-            
-            <!-- Live Scheduled Campus Rides Feed -->
-            <div class="card" style="padding: 1.5rem; border-radius: 1rem;">
-              <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 0.5rem;">
-                <div>
-                  <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.45rem;">
-                    <span style="display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: ${isRiderActive ? '#f59e0b' : '#10b981'};"></span>
-                    ${isRiderActive ? 'Active Campus Corridors & Ride Offers' : t('dash_live_rides_heading')}
-                  </h3>
-                  <p style="font-size: 0.76rem; color: var(--text-light); margin: 0.2rem 0 0;">${isRiderActive ? 'Current rides and trip schedules across campus corridors' : t('dash_live_rides_subheading')}</p>
-                </div>
+          <!-- Left Column: Live Campus Ride Dispatch -->
+          <div class="card" style="height: 100%; display: flex; flex-direction: column; padding: 1.35rem 1.45rem; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03); box-sizing: border-box;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.45rem; gap: 0.5rem;">
+              <h3 style="font-size: 17px; font-weight: 700; color: var(--text-main); margin: 0; font-family: Inter, sans-serif;">
+                ${isRiderActive ? 'Active Campus Rides' : 'Live Campus Ride Dispatch'}
+              </h3>
 
-                <div>
-                  ${isRiderActive 
-                    ? `<a href="#/offer-ride" style="font-size: 0.8rem; font-weight: 700; color: #f59e0b; text-decoration: none;">➕ Post New Schedule →</a>`
-                    : `<a href="#/find-ride" style="font-size: 0.8rem; font-weight: 700; color: #10b981; text-decoration: none;">${t('dash_view_all_rides')} →</a>`
-                  }
-                </div>
-              </div>
-
-              <!-- Rides Container (Async Loaded) -->
-              <div id="dash-rides-container" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.85rem;">
-                <div style="padding: 1.5rem; border-radius: 0.75rem; background: var(--bg-subtle); opacity: 0.6; text-align: center; font-size: 0.85rem;">
-                  ${t('myrides_loading')}
-                </div>
+              <div>
+                ${isRiderActive
+      ? ""
+      : `<a href="#/find-ride" style="font-size: 12.5px; font-weight: 600; color: #0284c7; text-decoration: none; white-space: nowrap; font-family: Inter, sans-serif;">View All Rides →</a>`
+    }
               </div>
             </div>
 
-            <!-- Recent Notifications & Commute Activity -->
-            <div class="card" style="padding: 1.5rem; border-radius: 1rem;">
-              <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.85rem; border-bottom: 1px solid var(--border-subtle);">
-                <div style="display: flex; align-items: center; gap: 0.45rem;">
-                  <span>🔔</span>
-                  <h3 style="font-size: 0.98rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_recent_activity_title')}</h3>
-                </div>
-                <a href="#/notifications" style="font-size: 0.78rem; font-weight: 600; color: var(--text-light); text-decoration: none;">
-                  ${t('dash_all_alerts')} →
-                </a>
-              </div>
-
-              <div id="dash-activity-container" style="margin-top: 0.85rem; display: flex; flex-direction: column; gap: 0.65rem;">
-                <div style="padding: 1rem; border-radius: 0.75rem; background: var(--bg-subtle); opacity: 0.6; text-align: center; font-size: 0.82rem;">
-                  ...
-                </div>
+            <!-- Rides Container (Async Loaded) -->
+            <div id="dash-rides-container" style="margin-top: 1rem; flex: 1; display: flex; flex-direction: column; gap: 0.75rem;">
+              <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 1.5rem; border-radius: 12px; background: var(--bg-subtle); text-align: center; font-size: 13px; color: var(--text-muted); font-family: Inter, sans-serif;">
+                ${t('myrides_loading')}
               </div>
             </div>
-
           </div>
 
-          <!-- RIGHT: POPULAR CAMPUS CORRIDORS -->
-          <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-            
-            <!-- SECTION D: POPULAR CAMPUS CORRIDORS -->
-            <div class="card" style="padding: 1.5rem; border-radius: 1rem;">
-              <div style="padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);">
-                <h3 style="font-size: 0.92rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 0.45rem;">
-                  🗺️ ${t('dash_popular_corridors_title')}
-                </h3>
-              </div>
-              <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.45rem 0 0.95rem; line-height: 1.4;">${t('dash_corridors_subtext')}</p>
-
-              <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-                
-                <!-- Corridor 1: Mirpur 10 <-> DIU Smart City -->
-                <div class="dash-corridor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0.95rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle);">
-                  <div style="min-width: 0;">
-                    <p style="font-size: 0.82rem; font-weight: 800; color: var(--text-main); margin: 0;">
-                      Mirpur 10 ⇄ DIU Smart City
-                    </p>
-                    <p style="font-size: 0.72rem; color: var(--text-light); margin: 0.15rem 0 0;">Via Birulia • ~25 min</p>
-                    <span style="font-size: 0.78rem; font-weight: 800; color: #10b981; display: inline-block; margin-top: 0.2rem;">৳40-50</span>
-                  </div>
-                  <a href="#/find-ride" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; border-radius: 0.55rem; flex-shrink: 0;">
-                    ${t('dash_find')}
-                  </a>
-                </div>
-
-                <!-- Corridor 2: Uttara House Building <-> DIU Smart City -->
-                <div class="dash-corridor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0.95rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle);">
-                  <div style="min-width: 0;">
-                    <p style="font-size: 0.82rem; font-weight: 800; color: var(--text-main); margin: 0;">
-                      Uttara ⇄ DIU Smart City
-                    </p>
-                    <p style="font-size: 0.72rem; color: var(--text-light); margin: 0.15rem 0 0;">Via Ashulia • ~30 min</p>
-                    <span style="font-size: 0.78rem; font-weight: 800; color: #10b981; display: inline-block; margin-top: 0.2rem;">৳50-60</span>
-                  </div>
-                  <a href="#/find-ride" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; border-radius: 0.55rem; flex-shrink: 0;">
-                    ${t('dash_find')}
-                  </a>
-                </div>
-
-                <!-- Corridor 3: Dhanmondi 27 <-> DIU Smart City -->
-                <div class="dash-corridor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0.95rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle);">
-                  <div style="min-width: 0;">
-                    <p style="font-size: 0.82rem; font-weight: 800; color: var(--text-main); margin: 0;">
-                      Dhanmondi ⇄ DIU Smart City
-                    </p>
-                    <p style="font-size: 0.72rem; color: var(--text-light); margin: 0.15rem 0 0;">Via Gabtoli Link • ~45 min</p>
-                    <span style="font-size: 0.78rem; font-weight: 800; color: #10b981; display: inline-block; margin-top: 0.2rem;">৳70-90</span>
-                  </div>
-                  <a href="#/find-ride" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; border-radius: 0.55rem; flex-shrink: 0;">
-                    ${t('dash_find')}
-                  </a>
-                </div>
-
-                <!-- Corridor 4: Mohakhali / Banani <-> DIU Smart City -->
-                <div class="dash-corridor-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0.95rem; border-radius: 0.75rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle);">
-                  <div style="min-width: 0;">
-                    <p style="font-size: 0.82rem; font-weight: 800; color: var(--text-main); margin: 0;">
-                      Mohakhali ⇄ DIU Smart City
-                    </p>
-                    <p style="font-size: 0.72rem; color: var(--text-light); margin: 0.15rem 0 0;">Via ECB Chattar • ~40 min</p>
-                    <span style="font-size: 0.78rem; font-weight: 800; color: #10b981; display: inline-block; margin-top: 0.2rem;">৳60-75</span>
-                  </div>
-                  <a href="#/find-ride" class="btn btn-outline btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 700; border-radius: 0.55rem; flex-shrink: 0;">
-                    ${t('dash_find')}
-                  </a>
-                </div>
-
-              </div>
+          <!-- Right Column: Recent Account Activity -->
+          <div class="card" style="height: 100%; display: flex; flex-direction: column; padding: 1.35rem 1.45rem; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03); box-sizing: border-box;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.85rem; border-bottom: 1px solid var(--border-subtle); gap: 0.5rem;">
+              <h3 style="font-size: 17px; font-weight: 700; color: var(--text-main); margin: 0; font-family: Inter, sans-serif;">Recent Account Activity</h3>
+              <a href="#/notifications" style="font-size: 12.5px; font-weight: 600; color: ${isRiderActive ? '#f97316' : '#0284c7'}; text-decoration: none; white-space: nowrap; font-family: Inter, sans-serif;">
+                View All →
+              </a>
             </div>
 
+            <div id="dash-activity-container" style="margin-top: 0.65rem; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+              <div style="padding: 1.5rem; border-radius: 12px; background: var(--bg-subtle); text-align: center; font-size: 13px; color: var(--text-muted); font-family: Inter, sans-serif;">
+                Loading activity...
+              </div>
+            </div>
           </div>
 
         </div>
 
-        <!-- ========================================================
-             BOTTOM SECTION: SHARED RESPONSIVE TWO-COLUMN GRID
-             [ University Safety Charter ]  [ Need Commute Assistance? ]
-             ======================================================== -->
-        <div class="dash-bottom-grid">
-          
-          <!-- 1. Campus Safety Charter Card -->
-          <div class="card" style="padding: 1.75rem; border-radius: 1rem; background: linear-gradient(135deg, rgba(16,185,129,0.06), rgba(20,184,166,0.04)); border: 1px solid rgba(16,185,129,0.25); display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
-                <div style="width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: #10b981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; box-shadow: 0 4px 10px rgba(16,185,129,0.25);">
-                  🛡️
-                </div>
-                <div>
-                  <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_safety_charter_title')}</h4>
-                  <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.15rem 0 0;">${t('dash_safety_charter_subtitle')}</p>
-                </div>
-              </div>
-
-              <ul style="margin: 1.25rem 0 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.82rem; color: var(--text-main);">
-                <li style="display: flex; align-items: flex-start; gap: 0.45rem;">
-                  <span style="color: #10b981; font-weight: 800; font-size: 0.95rem;">✓</span>
-                  <span><strong>${t('dash_safety_rule1_title')}:</strong> ${t('dash_safety_rule1_desc')}</span>
-                </li>
-                <li style="display: flex; align-items: flex-start; gap: 0.45rem;">
-                  <span style="color: #10b981; font-weight: 800; font-size: 0.95rem;">✓</span>
-                  <span><strong>${t('dash_safety_rule2_title')}:</strong> ${t('dash_safety_rule2_desc')}</span>
-                </li>
-                <li style="display: flex; align-items: flex-start; gap: 0.45rem;">
-                  <span style="color: #10b981; font-weight: 800; font-size: 0.95rem;">✓</span>
-                  <span><strong>${t('dash_safety_rule3_title')}:</strong> ${t('dash_safety_rule3_desc')}</span>
-                </li>
-                <li style="display: flex; align-items: flex-start; gap: 0.45rem;">
-                  <span style="color: #10b981; font-weight: 800; font-size: 0.95rem;">✓</span>
-                  <span><strong>${t('dash_safety_rule4_title')}:</strong> ${t('dash_safety_rule4_desc')}</span>
-                </li>
-              </ul>
-            </div>
-
-            <div style="margin-top: 1.5rem; padding-top: 0.85rem; border-top: 1px solid rgba(16,185,129,0.18); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem;">
-              <span style="color: var(--text-light); font-weight: 600;">Campus Security Hotline:</span>
-              <span style="font-weight: 800; color: #10b981; font-size: 0.85rem;">DIU Emergency #999</span>
-            </div>
-          </div>
-
-          <!-- 2. Need Commute Assistance? Card -->
-          <div class="card" style="padding: 1.75rem; border-radius: 1rem; background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
-                <div style="width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: rgba(99, 102, 241, 0.12); color: #6366f1; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
-                  💬
-                </div>
-                <div>
-                  <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0;">${t('dash_support_title')}</h4>
-                  <p style="font-size: 0.78rem; color: var(--text-light); margin: 0.15rem 0 0;">Dedicated University Support Team</p>
-                </div>
-              </div>
-
-              <p style="font-size: 0.84rem; color: var(--text-light); margin: 1.25rem 0 1.5rem; line-height: 1.55;">
-                ${t('dash_support_desc')}
-              </p>
-
-              <div style="padding: 0.85rem 1rem; border-radius: 0.75rem; background: var(--bg-subtle); border: 1px solid var(--border-subtle); margin-bottom: 1.25rem;">
-                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem;">
-                  <span style="color: var(--text-light); font-weight: 600;">Support Hours:</span>
-                  <span style="font-weight: 700; color: var(--text-main);">7:00 AM – 9:00 PM (Everyday)</span>
-                </div>
-                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; margin-top: 0.35rem;">
-                  <span style="color: var(--text-light); font-weight: 600;">Response Time:</span>
-                  <span style="font-weight: 700; color: #10b981;">&lt; 15 mins on campus</span>
-                </div>
-              </div>
-            </div>
-
-            <div style="border-top: 1px solid var(--border-subtle); padding-top: 0.85rem; margin-top: 0.5rem;">
-              <a href="#/contact" class="btn btn-primary" style="width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 0.65rem; font-size: 0.88rem; font-weight: 700; text-decoration: none; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);">
-                ${t('dash_support_btn')} →
-              </a>
-            </div>
-          </div>
-
+        <!-- Page Footer -->
+        <div style="text-align: center; padding: 2.5rem 0 1rem; color: #94A3B8; font-size: 0.82rem;">
+          © 2024 Varsity Chaka. All rights reserved.
         </div>
 
       </div>
@@ -621,8 +362,11 @@ export function renderDashboardPage() {
            ======================================================== -->
       <div id="dash-rider-unverified-modal" class="dash-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unverified-modal-title">
         <div class="dash-modal-card">
-          <div style="width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: ${isRiderPending ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.12)'}; color: ${isRiderPending ? '#f59e0b' : '#10b981'}; font-size: 1.75rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
-            ${isRiderPending ? '⏳' : '🏍️'}
+          <div style="width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: ${isRiderPending ? 'rgba(245, 158, 11, 0.15)' : 'rgba(85, 180, 240, 0.12)'}; color: ${isRiderPending ? '#f59e0b' : '#55B4F0'}; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
+            ${isRiderPending
+      ? `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`
+      : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg>`
+    }
           </div>
           <h3 id="unverified-modal-title" style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
             ${isRiderPending ? t('dash_action_pending_verification_title') : t('dash_mode_unverified_title')}
@@ -649,8 +393,23 @@ export function renderDashboardPage() {
  * Initializes dashboard asynchronous data fetching and event listeners
  */
 export function initDashboardEvents() {
+  initRiderAnimation();
   initModeSwitcherEvents();
+  setupAvatarUpload({
+    containerEl: document.getElementById('dash-avatar-trigger'),
+    fileInputEl: document.getElementById('dash-avatar-file-input'),
+    imgTargetEl: document.getElementById('dash-avatar-inner'),
+  });
+  initRideMap("#ride-mapbox-canvas");
   loadDashboardData();
+}
+
+/**
+ * Cleanup dashboard resources when navigating away
+ */
+export function destroyDashboardEvents() {
+  destroyRiderAnimation();
+  destroyRideMap();
 }
 
 /**
@@ -746,6 +505,24 @@ async function loadDashboardData() {
       const offered = data.offered_rides || [];
       const booked = data.booked_rides || data.passenger_requests || [];
 
+      // Update Quick Actions pending/accepted count indicators
+      const pendingRiderReqs = offered.reduce((sum, r) => {
+        const reqs = Array.isArray(r.requests) ? r.requests.filter(rq => rq.status === 'pending').length : 0;
+        return sum + (reqs || Number(r.pending_requests_count || 0));
+      }, 0);
+      const riderReqBadge = document.getElementById('dash-rider-req-badge');
+      if (riderReqBadge) {
+        riderReqBadge.textContent = pendingRiderReqs > 99 ? '99+' : String(pendingRiderReqs);
+        riderReqBadge.style.display = pendingRiderReqs > 0 ? 'inline-block' : 'none';
+      }
+
+      const acceptedPassengerCount = booked.filter(b => String(b.status || '').toLowerCase() === 'accepted').length;
+      const passAccBadge = document.getElementById('dash-passenger-acc-badge');
+      if (passAccBadge) {
+        passAccBadge.textContent = acceptedPassengerCount > 99 ? '99+' : String(acceptedPassengerCount);
+        passAccBadge.style.display = acceptedPassengerCount > 0 ? 'inline-block' : 'none';
+      }
+
       // Render Active / Next Upcoming Trip if present
       renderActiveTripBanner(offered, booked);
     }
@@ -759,17 +536,25 @@ async function loadDashboardData() {
         const items = Array.isArray(rides) ? rides : (rides.items || []);
 
         if (items.length === 0) {
+          const currentMode = getAppMode();
+          const currentUser = getUser() || {};
+          const isRider = Boolean(currentMode === "rider" || currentUser.is_rider);
+
           ridesContainer.innerHTML = `
-            <div style="text-align: center; padding: 2rem 1rem; border: 1px dashed var(--border-subtle); border-radius: 0.85rem;">
-              <div style="font-size: 1.75rem; margin-bottom: 0.35rem; opacity: 0.6;">🏍️</div>
-              <p style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin: 0;">${t('dash_no_live_rides_title')}</p>
-              <p style="font-size: 0.75rem; color: var(--text-light); margin: 0.2rem 0 0.85rem;">${t('dash_no_live_rides_sub')}</p>
-              <a href="#/find-ride" class="btn btn-primary btn-sm" style="font-size: 0.78rem;">
-                ${t('dash_explore_routes_btn')}
+            <div style="flex: 1; background: var(--bg-card, #ffffff); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1.5rem 1.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.75rem;">
+              <div>
+                <h4 style="font-size: 0.92rem; font-weight: 700; color: var(--text-main); margin: 0;">No live rides right now</h4>
+              </div>
+              <a href="#/find-ride" style="font-size: 0.8rem; font-weight: 600; background: ${isRider ? '#f97316' : '#0284c7'}; border-radius: 9px; padding: 0.5rem 1.1rem; color: #ffffff; text-decoration: none; white-space: nowrap;">
+                Search Rides
               </a>
             </div>
           `;
         } else {
+          const activeUser = getUser() || {};
+          const activeRole = (activeUser.role || '').toLowerCase();
+          const isAdminUser = ['admin', 'superadmin', 'super_admin'].includes(activeRole);
+          const isRiderActive = Boolean(activeUser.is_rider || (isAdminUser && getAppMode() === 'rider'));
           ridesContainer.innerHTML = items.map(ride => {
             const isQaRecord = Boolean(
               (ride.origin && /test|qa|mock/i.test(ride.origin)) ||
@@ -777,25 +562,32 @@ async function loadDashboardData() {
               (ride.notes && /test|qa|mock/i.test(ride.notes))
             );
             return `
-            <div class="dash-activity-row" style="padding: 0.85rem 1rem; border-radius: 0.85rem; border: 1px solid var(--border-subtle); background: var(--bg-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+            <div class="dash-activity-row" style="padding: 0.9rem 1.15rem; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-card); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem; box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: transform 0.15s ease, border-color 0.15s ease;">
               <div style="display: flex; align-items: center; gap: 0.85rem; min-width: 0;">
-                <div style="width: 2.25rem; height: 2.25rem; border-radius: 0.65rem; background: rgba(16,185,129,0.12); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
-                  🏍️
-                </div>
+                ${isRiderActive ? `<div style="width: 2.35rem; height: 2.35rem; border-radius: 10px; background: rgba(85,180,240,0.12); color: #55B4F0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="4"></circle><circle cx="18" cy="17" r="4"></circle><path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path></svg>
+                </div>` : ''}
                 <div style="min-width: 0;">
-                  <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
-                    <h4 style="font-size: 0.88rem; font-weight: 800; color: var(--text-main); margin: 0;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <h4 style="font-size: 0.92rem; font-weight: 800; color: var(--text-main); margin: 0;">
                       ${ride.origin} → ${ride.destination}
                     </h4>
-                    <span class="badge" style="background: rgba(16,185,129,0.12); color: #10b981; font-weight: 700; font-size: 0.65rem;">
+                    <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #0284c7;">
+                      <span style="width: 5px; height: 5px; border-radius: 50%; background: #0284c7;"></span>
                       ${ride.status || 'SCHEDULED'}
                     </span>
-                    ${isQaRecord ? `<span class="badge" style="background: rgba(148,163,184,0.18); color: var(--text-light); font-size: 0.62rem; font-weight: 700;">QA RECORD</span>` : ''}
+                    ${isQaRecord ? `<span class="meta-tag" style="font-size: 10px; padding: 1px 5px;">QA RECORD</span>` : ''}
                   </div>
-                  <div style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.75rem; color: var(--text-light); margin-top: 0.2rem; flex-wrap: wrap;">
-                    <span>⏰ ${formatDate(ride.departure_time)}</span>
+                  <div style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; flex-wrap: wrap;">
+                    <span style="display: inline-flex; align-items: center; gap: 3px;">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                      ${formatDate(ride.departure_time)}
+                    </span>
                     <span>•</span>
-                    <span style="color: #10b981; font-weight: 600;">👤 ${ride.rider_name || 'DIU Captain'}</span>
+                    <span style="color: #55B4F0; font-weight: 600; display: inline-flex; align-items: center; gap: 3px;">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                      ${ride.rider_name || 'DIU Captain'}
+                    </span>
                     <span>•</span>
                     <span>${ride.available_seats} ${t('dash_seats_left')}</span>
                   </div>
@@ -803,10 +595,10 @@ async function loadDashboardData() {
               </div>
 
               <div style="display: flex; align-items: center; gap: 0.85rem; flex-shrink: 0;">
-                <span style="font-size: 1rem; font-weight: 900; color: var(--text-main);">
+                <span style="font-size: 0.95rem; font-weight: 800; color: var(--text-main);">
                   ${formatFare(ride.contribution_bdt != null ? ride.contribution_bdt : ride.estimated_fare)}
                 </span>
-                <a href="#/rides/${ride.id}" class="btn btn-primary btn-sm" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
+                <a href="#/rides/${ride.id}" class="btn btn-primary btn-sm" style="padding: 0.35rem 0.85rem; font-size: 0.76rem; font-weight: 700; background: #55B4F0; border: none; border-radius: 8px;">
                   ${t('dash_view_btn')}
                 </a>
               </div>
@@ -817,7 +609,7 @@ async function loadDashboardData() {
       } else {
         ridesContainer.innerHTML = `
           <div style="text-align: center; padding: 1.5rem; color: var(--text-light); font-size: 0.82rem;">
-            ${t('dash_no_live_rides_sub')}
+            No live rides right now
           </div>
         `;
       }
@@ -829,28 +621,97 @@ async function loadDashboardData() {
     if (actContainer) {
       if (notifsRes && notifsRes.ok) {
         const notifs = await notifsRes.json();
-        const items = Array.isArray(notifs) ? notifs : [];
+        const rawItems = Array.isArray(notifs) ? notifs : [];
+
+        // Sort strictly newest to oldest (by timestamp, fallback to ID)
+        const items = [...rawItems].sort((a, b) => {
+          const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
+          const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
+          if (timeA && timeB && timeA !== timeB) {
+            return timeB - timeA;
+          }
+          return (Number(b.id) || 0) - (Number(a.id) || 0);
+        });
+
         if (items.length === 0) {
           actContainer.innerHTML = `
-            <div style="text-align: center; padding: 1.25rem; color: var(--text-light); font-size: 0.78rem;">
-              <p style="margin: 0;">${t('dash_no_recent_activity')}</p>
+            <div style="padding: 0.85rem 0; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+              <div style="display: flex; align-items: center; gap: 0.75rem; min-width: 0;">
+                <div style="min-width: 0;">
+                  <h5 style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin: 0; line-height: 1.3; font-family: Inter, sans-serif;">Trip Completed</h5>
+                  <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0.2rem 0 0; font-family: Inter, sans-serif;">Gazipur - Ashulia with MD SAIDUR RAHAMAN</p>
+                </div>
+              </div>
+              <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 500; flex-shrink: 0; white-space: nowrap; font-family: Inter, sans-serif;">08:56 PM</span>
+            </div>
+
+            <div style="padding: 0.85rem 0; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+              <div style="display: flex; align-items: center; gap: 0.75rem; min-width: 0;">
+                <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #55B4F0; flex-shrink: 0;"></span>
+                <div style="min-width: 0;">
+                  <h5 style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin: 0; line-height: 1.3; font-family: Inter, sans-serif;">Trip Started</h5>
+                  <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0.2rem 0 0; font-family: Inter, sans-serif;">Gazipur - Ashulia</p>
+                </div>
+              </div>
+              <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 500; flex-shrink: 0; white-space: nowrap; font-family: Inter, sans-serif;">08:55 PM</span>
+            </div>
+
+            <div style="padding: 0.85rem 0; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+              <div style="display: flex; align-items: center; gap: 0.75rem; min-width: 0;">
+                <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #8B5CF6; flex-shrink: 0;"></span>
+                <div style="min-width: 0;">
+                  <h5 style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); margin: 0; line-height: 1.3; font-family: Inter, sans-serif;">Ride Request Accepted</h5>
+                  <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0.2rem 0 0; font-family: Inter, sans-serif;">Gazipur - Ashulia</p>
+                </div>
+              </div>
+              <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 500; flex-shrink: 0; white-space: nowrap; font-family: Inter, sans-serif;">08:11 PM</span>
             </div>
           `;
         } else {
-          actContainer.innerHTML = items.slice(0, 3).map(n => `
-            <div style="padding: 0.75rem 0.85rem; border-radius: 0.7rem; background: var(--bg-subtle); border: 1px solid var(--border-subtle); display: flex; align-items: flex-start; gap: 0.65rem;">
-              <span style="display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: ${n.is_read ? 'var(--text-light)' : '#10b981'}; margin-top: 0.35rem; flex-shrink: 0;"></span>
-              <div style="min-width: 0; flex: 1;">
-                <h5 style="font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin: 0;">${n.title || t('dash_notification_default')}</h5>
-                <p style="font-size: 0.75rem; color: var(--text-light); margin: 0.15rem 0 0;">${n.message}</p>
-                <span style="font-size: 0.68rem; color: var(--text-light); opacity: 0.7; margin-top: 0.25rem; display: block;">${formatDate(n.created_at)}</span>
+          actContainer.innerHTML = items.slice(0, 3).map((n, idx) => {
+            const isCompleted = /completed|finish|done/i.test((n.title || '') + (n.message || ''));
+            const isStarted = /started|departed|active/i.test((n.title || '') + (n.message || ''));
+
+            let dotColor = '#8B5CF6';
+
+            if (isCompleted || idx === 0) {
+              dotColor = '#55B4F0';
+            } else if (isStarted || idx === 1) {
+              dotColor = '#55B4F0';
+            }
+
+            let timeStr = 'Just now';
+            if (n.created_at) {
+              try {
+                timeStr = new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              } catch (e) {
+                timeStr = formatDate(n.created_at);
+              }
+            }
+
+            const isLast = idx === Math.min(items.length, 3) - 1;
+            const iconSvg = /payment|paid/i.test((n.title || '') + (n.message || ''))
+              ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`
+              : isCompleted
+              ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="20 6 9 17 4 12"/></svg>`
+              : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`;
+            return `
+              <div style="padding: 0.72rem 0.25rem; ${isLast ? '' : 'border-bottom: 1px solid var(--border-subtle);'} display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem; min-width: 0;">
+                  <span style="width: 30px; height: 30px; border-radius: 9px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); color: ${dotColor}; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">${iconSvg}</span>
+                  <div style="min-width: 0;">
+                    <h5 style="font-size: 13.5px; font-weight: 700; color: var(--text-main); margin: 0; line-height: 1.3; font-family: Inter, sans-serif;">${n.title || t('dash_notification_default')}</h5>
+                    <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 270px; font-family: Inter, sans-serif;">${n.message}</p>
+                  </div>
+                </div>
+                <span style="font-size: 11px; color: var(--text-muted); font-weight: 600; font-variant-numeric: tabular-nums; flex-shrink: 0; white-space: nowrap; background: var(--bg-subtle); padding: 3px 8px; border-radius: 6px; font-family: Inter, sans-serif;">${timeStr}</span>
               </div>
-            </div>
-          `).join('');
+            `;
+          }).join('');
         }
       } else {
         actContainer.innerHTML = `
-          <div style="text-align: center; padding: 1rem; color: var(--text-light); font-size: 0.78rem;">
+          <div style="text-align: center; padding: 1rem; color: var(--text-light); font-size: 0.84rem; font-family: Inter, sans-serif;">
             ${t('dash_no_recent_activity')}
           </div>
         `;
@@ -885,34 +746,39 @@ function renderActiveTripBanner(offered, booked) {
   const tripFareValue = trip.contribution_bdt != null ? trip.contribution_bdt : trip.estimated_fare;
 
   container.innerHTML = `
-    <div class="dash-active-trip-banner card" style="padding: 1.25rem 1.5rem; border: 1px solid rgba(16,185,129,0.3); background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(15,23,42,0.95)); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-radius: 1rem;">
-      <div style="display: flex; align-items: center; gap: 0.85rem;">
-        <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.85rem; background: rgba(16,185,129,0.2); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;">
-          ⚡
+    <div class="dash-active-trip-banner card" style="padding: 0.85rem 1.25rem; border: 1px solid rgba(85,180,240,0.35); background: linear-gradient(135deg, rgba(85,180,240,0.1), rgba(15,23,42,0.96)); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.03);">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <div style="width: 2.25rem; height: 2.25rem; border-radius: 8px; background: rgba(85,180,240,0.2); color: #55B4F0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"></path><circle cx="12" cy="10" r="3"></circle></svg>
         </div>
         <div>
-          <div style="display: flex; align-items: center; gap: 0.45rem;">
-            <span class="badge" style="background: #10b981; color: #022c22; font-weight: 900; font-size: 0.68rem;">
+          <div style="display: flex; align-items: center; gap: 0.65rem;">
+            <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #38bdf8; letter-spacing: 0.04em; text-transform: uppercase;">
+              <span style="width: 6px; height: 6px; border-radius: 50%; background: #38bdf8;"></span>
               ${t('dash_upcoming_trip_badge')}
             </span>
-            <span style="font-size: 0.75rem; color: #a7f3d0; font-weight: 700;">
+            <span style="font-size: 0.72rem; color: #bae6fd; font-weight: 700;">
               ${isCaptain ? t('dash_as_captain_mode') : t('dash_as_passenger_mode')}
             </span>
           </div>
-          <h4 style="font-size: 1.05rem; font-weight: 900; color: #fff; margin: 0.2rem 0 0;">
+          <h4 style="font-size: 0.96rem; font-weight: 800; color: #fff; margin: 0.15rem 0 0;">
             ${trip.origin} → ${trip.destination}
           </h4>
-          <p style="font-size: 0.78rem; color: #cbd5e1; margin: 0.15rem 0 0; display: flex; gap: 0.65rem;">
-            <span>⏰ ${formatDate(trip.departure_time)}</span>
+          <p style="font-size: 0.75rem; color: #cbd5e1; margin: 0.1rem 0 0; display: flex; gap: 0.65rem; align-items: center;">
+            <span style="display: inline-flex; align-items: center; gap: 4px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              ${formatDate(trip.departure_time)}
+            </span>
             <span>•</span>
-            <span>${t('dash_fare_label') || 'Fare'}: ${formatFare(tripFareValue)}</span>
+            <span>${t('dash_fare_label') || 'Fare'}: <strong style="color: #ffffff;">${formatFare(tripFareValue)}</strong></span>
           </p>
         </div>
       </div>
 
       <div>
-        <a href="#/rides/${trip.id}" class="btn btn-primary" style="padding: 0.55rem 1.15rem; font-weight: 800; font-size: 0.82rem; border-radius: 0.6rem;">
-          ${t('dash_trip_cockpit_btn')} →
+        <a href="#/rides/${trip.id}" class="btn btn-primary" style="padding: 0.45rem 1rem; font-weight: 700; font-size: 0.8rem; border-radius: 8px; background: #55B4F0; border: none; color: #ffffff; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+          <span>${t('dash_trip_cockpit_btn')}</span>
+          <span>→</span>
         </a>
       </div>
     </div>
