@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
     VERIFICATION_CODE_EXPIRE_HOURS: int = 24
+    EMAIL_VERIFICATION_TOKEN_EXPIRE_MINUTES: int = 30
 
     # Document Storage Configuration (Phase 4)
     UPLOAD_DIR: Path = _DEFAULT_UPLOAD_DIR
@@ -60,12 +61,11 @@ class Settings(BaseSettings):
     # Frontend Base URL for Web client links (Password Reset, Notifications)
     FRONTEND_BASE_URL: str = "http://localhost:5173"
 
-    # SMTP Mailer Settings
-    SMTP_HOST: str = ""
-    SMTP_PORT: int = 587
-    SMTP_USER: str = ""
-    SMTP_PASSWORD: str = ""
-    EMAILS_FROM_EMAIL: str = "noreply@varsitychaka.com"
+    # Email Delivery Configuration (Resend REST API)
+    RESEND_API_KEY: str = ""
+    RESEND_FROM_EMAIL: str = "noreply@n4server.bid"
+    RESEND_FROM_NAME: str = "Varsity Chaka"
+    EMAILS_FROM_EMAIL: str = "noreply@n4server.bid"
     EMAILS_FROM_NAME: str = "Varsity Chaka"
 
     # SMS Gateway Configuration (Bangladesh Telco SMS: e.g., SSL Wireless, Greenweb, BulkSMSBD)
@@ -137,6 +137,18 @@ class Settings(BaseSettings):
             return "********"
         return f"{self.SECRET_KEY[:3]}...{self.SECRET_KEY[-3:]} ({len(self.SECRET_KEY)} chars)"
 
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def assemble_db_url(cls, v: str) -> str:
+        if v and v.startswith("sqlite:///") and not v.startswith("sqlite:////"):
+            rel_path = v[len("sqlite:///"):]
+            if rel_path.startswith("./"):
+                rel_path = rel_path[2:]
+            if not Path(rel_path).is_absolute():
+                abs_path = (_BACKEND_DIR / rel_path).resolve().as_posix()
+                return f"sqlite:///{abs_path}"
+        return v
+
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
@@ -147,7 +159,7 @@ class Settings(BaseSettings):
         raise ValueError(v)
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(str(Path(__file__).resolve().parent.parent.parent / ".env"), ".env"),
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore"

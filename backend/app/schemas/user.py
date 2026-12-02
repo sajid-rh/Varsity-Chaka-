@@ -20,8 +20,21 @@ class UserRegister(UserBase):
     emergency_contact_name: Optional[str] = Field(None, max_length=100)
     emergency_contact_phone: Optional[str] = Field(None, max_length=20)
     profile_photo: Optional[str] = Field(None, description="Base64 or image URL")
+    student_id_card_url: Optional[str] = Field(None, description="Base64 or image URL for University ID card")
+    nid_card_url: Optional[str] = Field(None, description="Base64 or image URL for NID card")
     is_rider: Optional[bool] = Field(False, description="Flag indicating rider registration")
     driving_license_number: Optional[str] = Field(None, max_length=100, description="BRTA Driving License number")
+    bike_brand: Optional[str] = Field(None, max_length=50)
+    bike_model: Optional[str] = Field(None, max_length=50)
+    bike_year: Optional[int] = Field(None, ge=1990, le=2035)
+    bike_color: Optional[str] = Field(None, max_length=30)
+    bike_plate: Optional[str] = Field(None, max_length=50)
+    bike_reg_doc_no: Optional[str] = Field(None, max_length=50)
+    bike_cc: Optional[int] = Field(None, ge=50, le=2500)
+    bike_is_active: Optional[bool] = Field(True)
+    license_front_url: Optional[str] = Field(None, description="Base64 or image URL for driver's license photo")
+    bike_registration_photo_url: Optional[str] = Field(None, description="Base64 or image URL for bike registration photo")
+    bike_with_plate_photo_url: Optional[str] = Field(None, description="Base64 or image URL for bike photo with license plate")
 
 
 class UserLogin(BaseModel):
@@ -39,8 +52,17 @@ class UserLogin(BaseModel):
 
 
 class VerifyEmailRequest(BaseModel):
-    email: EmailStr = Field(..., json_schema_extra={"example": "tanvir.cse@diu.edu.bd"})
-    code: str = Field(..., min_length=6, max_length=10, json_schema_extra={"example": "123456"})
+    email: Optional[EmailStr] = Field(None, json_schema_extra={"example": "tanvir.cse@diu.edu.bd"})
+    code: Optional[str] = Field(None, min_length=4, max_length=16, json_schema_extra={"example": "123456"})
+    token: Optional[str] = Field(None, min_length=16, max_length=255, description="Cryptographic token from email verification link")
+
+    @model_validator(mode="after")
+    def validate_code_or_token(self):
+        if not self.token and not self.code:
+            raise ValueError("Either 'token' or 'code' must be provided.")
+        if not self.token and not self.email:
+            raise ValueError("Email is required when verifying with a code.")
+        return self
 
 
 class ResendVerificationRequest(BaseModel):
@@ -66,6 +88,8 @@ class UserProfileUpdate(BaseModel):
     emergency_contact_phone: Optional[str] = Field(None, max_length=20)
     gender: Optional[str] = Field(None, max_length=20)
     profile_photo: Optional[str] = Field(None, description="Base64 or image URL")
+    student_id_card_url: Optional[str] = Field(None, description="Base64 or image URL for University ID card")
+    nid_card_url: Optional[str] = Field(None, description="Base64 or image URL for NID card")
 
 
 class RiderApplyRequest(BaseModel):
@@ -113,9 +137,12 @@ class UserResponse(BaseModel):
     rider_rejection_reason: Optional[str] = None
     rider_applied_at: Optional[datetime] = None
     rider_verified_at: Optional[datetime] = None
+    rider_verified_by_id: Optional[int] = None
+    rider_verified_by_name: Optional[str] = None
     rating_avg: float = 5.0
     rating_count: int = 0
     is_email_verified: bool
+    is_verified: bool = False
     is_active: bool
     must_change_password: bool = False
     message: Optional[str] = None

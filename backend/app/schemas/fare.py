@@ -16,6 +16,10 @@ class CostBreakdown(BaseModel):
     fuel_liters_needed: float
     total_fuel_cost_bdt: float
     platform_maintenance_fee_bdt: float
+    base_fare_bdt: int = 50
+    per_km_rate_bdt: float = 8.0
+    platform_fee_percent: float = 5.0
+    rider_earnings_bdt: float = 0.0
     suggested_contribution_bdt: int
     commercial_alternative_bdt: int
     student_savings_bdt: int

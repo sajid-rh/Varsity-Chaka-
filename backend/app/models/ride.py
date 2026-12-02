@@ -15,7 +15,7 @@ class Ride(Base):
     """
     Motorcycle Ride offer model.
     STRICT 1:1 motorcycle capacity (available_seats is strictly 1).
-    Fuel cost-sharing contribution (BDT).
+    Fuel fare-sharing contribution (BDT).
     """
     __tablename__ = "rides"
 
@@ -30,7 +30,7 @@ class Ride(Base):
     corridor: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     departure_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
 
-    # 1:1 Motorcycle Capacity & Fuel Cost Sharing Contribution
+    # 1:1 Motorcycle Capacity & Fuel Fare Sharing Contribution
     available_seats: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     contribution_bdt: Mapped[int] = mapped_column(Integer, nullable=False)
     helmet_provided: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)

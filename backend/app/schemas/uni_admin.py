@@ -171,19 +171,31 @@ class UniRiderItem(BaseModel):
     id: int
     user_id: int
     university_id: Optional[int] = None
+    university_name: Optional[str] = None
     full_name: str
     email: str
     phone: Optional[str] = None
     student_id: Optional[str] = None
+    department: Optional[str] = None
+    batch: Optional[str] = None
     driving_license_number: Optional[str] = None
     driving_license_expiry: Optional[str] = None
     rider_verification_status: str
     motorcycle_brand: Optional[str] = None
     motorcycle_model: Optional[str] = None
     license_plate: Optional[str] = None
+    motorcycle_color: Optional[str] = None
+    license_front_url: Optional[str] = None
+    license_back_url: Optional[str] = None
+    student_id_card_url: Optional[str] = None
+    registration_document_url: Optional[str] = None
+    rider_rejection_reason: Optional[str] = None
+    applied_at: Optional[str] = None
+    decision_date: Optional[str] = None
+    reviewed_by_name: Optional[str] = None
+    reviewed_by_email: Optional[str] = None
     rating_avg: float = 5.0
     rating_count: int = 0
-    applied_at: Optional[str] = None
 
 class UniRideItem(BaseModel):
     id: int

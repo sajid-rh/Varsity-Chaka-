@@ -22,7 +22,7 @@ class RideBase(BaseModel):
     corridor: Optional[str] = Field(None, max_length=100, json_schema_extra={"example": "Mirpur 10 - Ashulia"})
     departure_time: datetime
     available_seats: int = Field(1, ge=1, le=2, description="Available seats (strict 1:1 motorcycle capacity)")
-    contribution_bdt: int = Field(..., ge=10, le=500, description="Recommended fuel cost contribution in BDT")
+    contribution_bdt: int = Field(..., ge=50, description="Recommended fuel fare contribution in BDT")
     helmet_provided: bool = Field(True, description="Whether the rider provides a passenger helmet")
     notes: Optional[str] = Field(None, max_length=500)
     motorcycle_id: Optional[int] = None

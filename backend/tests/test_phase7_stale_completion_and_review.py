@@ -168,6 +168,7 @@ def test_completed_trip_passenger_and_rider_review_reciprocity():
         passenger_id=passenger.id,
         pickup_point="Uttara House Building",
         status="completed",
+        payment_status="unpaid",
         started_at=datetime.now(timezone.utc) - timedelta(minutes=40),
         completed_at=datetime.now(timezone.utc) - timedelta(minutes=5),
     )
@@ -178,13 +179,27 @@ def test_completed_trip_passenger_and_rider_review_reciprocity():
     rider_token = create_access_token(subject=rider.id)
     outsider_token = create_access_token(subject=outsider.id)
 
-    # 1. Passenger reviews Rider on completed trip (MUST SUCCEED now, fixed bug!)
     rev_payload = {
         "ride_id": ride.id,
         "reviewee_id": rider.id,
         "rating": 5,
         "comment": "Smooth, punctual and safe campus commute!",
     }
+
+    # 1. Review before rider payment confirmation MUST BE REJECTED with 400
+    pre_pay_resp = client.post(
+        "/api/v1/reviews",
+        json=rev_payload,
+        headers={"Authorization": f"Bearer {passenger_token}"},
+    )
+    assert pre_pay_resp.status_code == 400
+    assert "payment confirmation" in pre_pay_resp.json()["detail"].lower()
+
+    # Now rider confirms payment
+    req.payment_status = "paid"
+    db.commit()
+
+    # 2. Passenger reviews Rider on completed paid trip (MUST SUCCEED)
     resp = client.post(
         "/api/v1/reviews",
         json=rev_payload,
@@ -195,7 +210,7 @@ def test_completed_trip_passenger_and_rider_review_reciprocity():
     assert data["rating"] == 5
     assert data["reviewee_id"] == rider.id
 
-    # 2. Duplicate review by passenger rejected with 409
+    # 3. Duplicate review by passenger rejected with 409
     dup_resp = client.post(
         "/api/v1/reviews",
         json=rev_payload,
@@ -203,7 +218,7 @@ def test_completed_trip_passenger_and_rider_review_reciprocity():
     )
     assert dup_resp.status_code == 409
 
-    # 3. Rider reviews Passenger on completed trip (MUST SUCCEED)
+    # 4. Rider attempting to review Passenger (MUST BE REJECTED 403: only passengers can review)
     rider_rev = {
         "ride_id": ride.id,
         "reviewee_id": passenger.id,
@@ -215,7 +230,7 @@ def test_completed_trip_passenger_and_rider_review_reciprocity():
         json=rider_rev,
         headers={"Authorization": f"Bearer {rider_token}"},
     )
-    assert r_resp.status_code == 201
+    assert r_resp.status_code == 403
 
     # 4. Outsider not on trip attempted review (MUST BE REJECTED 403)
     out_payload = {
