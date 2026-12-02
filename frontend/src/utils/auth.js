@@ -29,6 +29,8 @@ export function setAuth(token, user, remember = true) {
     } else {
       sessionStorage.removeItem("varsity_chaka_session_only");
     }
+    // Flag for one-time rider welcome animation on passenger dashboard
+    sessionStorage.setItem("riderPlayed", "pending");
   }
   if (user) {
     localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -43,6 +45,17 @@ export function clearAuth() {
   localStorage.removeItem(USER_KEY);
   localStorage.removeItem(MODE_KEY);
   sessionStorage.removeItem("varsity_chaka_session_only");
+  sessionStorage.removeItem("riderPlayed");
+  sessionStorage.removeItem("vc_trip_sim_state_v1");
+  sessionStorage.removeItem("vc_started_trips_alerted");
+  sessionStorage.removeItem("vc_popup_shown_notif_id");
+  try {
+    Object.keys(sessionStorage).forEach((key) => {
+      if (key.startsWith("vc_arrival_dismissed_v1_") || key.startsWith("vc_paid_dialog_dismissed_v1_")) {
+        sessionStorage.removeItem(key);
+      }
+    });
+  } catch {}
 }
 
 export function isAuthenticated() {
@@ -79,20 +92,39 @@ export function isApprovedRider(user) {
 
 export function getAppMode() {
   const user = getUser();
-  if (!user || !isApprovedRider(user)) {
+  if (!user) {
+    return "passenger";
+  }
+  if (["admin", "superadmin", "super_admin"].includes(user.role)) {
+    const saved = localStorage.getItem(MODE_KEY);
+    return saved === "rider" ? "rider" : "passenger";
+  }
+  // Strict role separation: A rider account is in rider mode, passenger in passenger mode
+  if (user.is_rider && !user.is_passenger) {
+    return "rider";
+  }
+  if (!user.is_rider) {
     return "passenger";
   }
   const saved = localStorage.getItem(MODE_KEY);
-  if (saved === "rider") {
-    return "rider";
-  }
-  return "passenger";
+  return saved === "rider" ? "rider" : "passenger";
 }
 
 export function setAppMode(mode) {
-  if (mode === "rider" && !isApprovedRider()) {
-    return false;
+  const user = getUser();
+  if (!user) return false;
+
+  const isAdminUser = ["admin", "superadmin", "super_admin"].includes(user.role);
+  if (!isAdminUser) {
+    // Non-admins cannot switch away from their registered role
+    if (user.is_rider && !user.is_passenger && mode !== "rider") {
+      return false;
+    }
+    if (!user.is_rider && mode !== "passenger") {
+      return false;
+    }
   }
+
   const newMode = mode === "rider" ? "rider" : "passenger";
   localStorage.setItem(MODE_KEY, newMode);
   window.dispatchEvent(new CustomEvent("appModeChanged", {

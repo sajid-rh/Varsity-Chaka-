@@ -1,3 +1,5 @@
+import React from "react";
+import ReactDOM from "react-dom/client";
 import { renderNavbar, initNavbarEvents } from "./components/Navbar.js";
 import { renderFooter } from "./components/Footer.js";
 import { renderPhase2Modal, initPhase2ModalEvents } from "./components/Phase2Modal.js";
@@ -23,18 +25,23 @@ import { renderVerifyEmailPage, initVerifyEmailEvents } from "./pages/VerifyEmai
 import { renderAccountPage, initAccountEvents } from "./pages/Account.js";
 
 // Phase 4: Functional University Motorcycle Ride-Sharing Platform
-import { renderDashboardPage, initDashboardEvents } from "./pages/Dashboard.js";
+import { renderDashboardPage, initDashboardEvents, destroyDashboardEvents } from "./pages/Dashboard.js";
 import { renderProfilePage, initProfileEvents } from "./pages/Profile.js";
 import { renderBecomeRiderPage, initBecomeRiderEvents } from "./pages/BecomeRider.js";
 import { renderMotorcyclesPage, initMotorcyclesEvents } from "./pages/Motorcycles.js";
 import { renderOfferRidePage, initOfferRideEvents } from "./pages/OfferRide.js";
 import { renderFindRidePage, initFindRideEvents } from "./pages/FindRide.js";
 import { renderRideDetailsPage, initRideDetailsEvents } from "./pages/RideDetails.js";
+import { renderCheckoutPage, initCheckoutEvents } from "./pages/CheckoutPage.jsx";
 import { renderMyRidesPage, initMyRidesEvents } from "./pages/MyRides.js";
 import { renderNotificationsPage, initNotificationsEvents } from "./pages/Notifications.js";
 
 // Advanced Passenger Portal Pages
-import { renderPassengerLiveMapPage, initPassengerLiveMapEvents } from "./pages/passenger/PassengerLiveMap.js";
+import {
+  renderPassengerLiveMapPage,
+  initPassengerLiveMapEvents,
+  destroyPassengerLiveMapEvents,
+} from "./pages/passenger/PassengerLiveMap.js";
 import {
   renderMyBookingsPage,
   initMyBookingsEvents,
@@ -71,6 +78,7 @@ import {
   renderContactSupportPage,
   initContactSupportEvents,
 } from "./pages/passenger/PassengerAccountHelp.js";
+import { renderMessagesPage, initMessagesEvents } from "./pages/Messages.js";
 
 // Advanced Rider Portal Pages
 import {
@@ -101,6 +109,10 @@ import {
   renderRiderReviewsPage,
   initRiderReviewsEvents,
 } from "./pages/rider/RiderCostSharing.js";
+import {
+  renderRiderPaymentCollectedPage,
+  initRiderPaymentCollectedEvents,
+} from "./pages/rider/RiderPaymentCollected.js";
 import {
   renderRiderSafetyPage,
   initRiderSafetyEvents,
@@ -243,6 +255,14 @@ const routes = {
       initLoginEvents("signup");
     },
   },
+  signup: {
+    title: "Sign Up | Varsity Chaka",
+    render: () => renderLoginPage("signup"),
+    standalone: true,
+    init: () => {
+      initLoginEvents("signup");
+    },
+  },
   login: {
     title: "Sign In | Varsity Chaka",
     render: () => renderLoginPage("login"),
@@ -253,6 +273,14 @@ const routes = {
   },
   "admin/login": {
     title: "Admin Command Portal | Varsity Chaka",
+    render: () => renderLoginPage("login"),
+    standalone: true,
+    init: () => {
+      initLoginEvents("login");
+    },
+  },
+  "uni-admin/login": {
+    title: "University Admin Sign In | Varsity Chaka",
     render: () => renderLoginPage("login"),
     standalone: true,
     init: () => {
@@ -314,6 +342,9 @@ const routes = {
     protected: true,
     init: () => {
       initDashboardEvents();
+    },
+    destroy: () => {
+      destroyDashboardEvents();
     },
   },
   profile: {
@@ -378,6 +409,22 @@ const routes = {
       initRideDetailsEvents();
     },
   },
+  checkout: {
+    title: "Payment Gateway · bKash & Banking | Varsity Chaka",
+    render: renderCheckoutPage,
+    protected: true,
+    init: () => {
+      initCheckoutEvents();
+    },
+  },
+  payment: {
+    title: "Payment Gateway · bKash & Banking | Varsity Chaka",
+    render: renderCheckoutPage,
+    protected: true,
+    init: () => {
+      initCheckoutEvents();
+    },
+  },
   "my-rides": {
     title: "My Rides & Requests | Varsity Chaka",
     render: renderMyRidesPage,
@@ -402,6 +449,9 @@ const routes = {
     protected: true,
     init: () => {
       initPassengerLiveMapEvents();
+    },
+    destroy: () => {
+      destroyPassengerLiveMapEvents();
     },
   },
   "my-bookings": {
@@ -434,6 +484,14 @@ const routes = {
     protected: true,
     init: () => {
       initSavedRoutesEvents();
+    },
+  },
+  "messages": {
+    title: "Messages | Varsity Chaka",
+    render: renderMessagesPage,
+    protected: true,
+    init: () => {
+      initMessagesEvents();
     },
   },
   "messages-support": {
@@ -596,6 +654,14 @@ const routes = {
     protected: true,
     init: () => {
       initFuelContributionsEvents();
+    },
+  },
+  "payment-collected": {
+    title: "Fair Collected | Varsity Chaka",
+    render: renderRiderPaymentCollectedPage,
+    protected: true,
+    init: () => {
+      initRiderPaymentCollectedEvents();
     },
   },
   "rider-expenses": {
@@ -1233,7 +1299,7 @@ const routes = {
     },
   },
 
-  // 14. Payment & Cost Management
+  // 14. Payment & Fare Management
   "admin/payments": {
     title: "Financial Overview | Varsity Chaka Admin",
     render: () => renderAdminPaymentsPage("overview"),
@@ -1243,7 +1309,7 @@ const routes = {
     },
   },
   "admin/payments/cost-sharing": {
-    title: "Cost Sharing Records | Varsity Chaka Admin",
+    title: "Fare Sharing Records | Varsity Chaka Admin",
     render: () => renderAdminPaymentsPage("cost-sharing"),
     adminProtected: true,
     init: () => {
@@ -2027,7 +2093,7 @@ const routes = {
     init: () => initUniAdminCommunicationEvents(),
   },
   "uni-admin/finance": {
-    title: "Payments & Cost Sharing | University Admin",
+    title: "Payments & Fare Sharing | University Admin",
     render: renderUniAdminFinancePage,
     uniAdminProtected: true,
     init: () => initUniAdminFinanceEvents(),
@@ -2208,6 +2274,8 @@ export function getActiveRouteKey() {
   return firstPart in routes ? firstPart : "home";
 }
 
+let previousActiveRouteKey = null;
+
 export function navigateTo(routeKey) {
   window.location.hash = routeKey === "home" ? "#/" : `#/${routeKey}`;
 }
@@ -2219,8 +2287,21 @@ export function renderApp() {
   const activeKey = getActiveRouteKey();
   const route = routes[activeKey] || routes.home;
 
+  // Cleanup previously mounted route before swapping views
+  if (previousActiveRouteKey && previousActiveRouteKey !== activeKey) {
+    const prevRoute = routes[previousActiveRouteKey];
+    if (prevRoute && typeof prevRoute.destroy === "function") {
+      try {
+        prevRoute.destroy();
+      } catch (err) {
+        console.warn(`Error destroying route ${previousActiveRouteKey}:`, err);
+      }
+    }
+  }
+  previousActiveRouteKey = activeKey;
+
   // Safe redirect for previous separate admin login route
-  if (activeKey === "admin/login") {
+  if (activeKey === "admin/login" || activeKey === "uni-admin/login") {
     window.location.hash = "#/login?admin=1";
     return;
   }
@@ -2259,7 +2340,30 @@ export function renderApp() {
     return;
   }
 
-  // 3. Rider-Only Route Protection Check (Blocks non-riders from Rider Dispatch & UI)
+  // 3. Strict Role Separation: Passenger-Only and Rider-Only Route Protection
+  const passengerOnlyPages = [
+    "find-ride",
+    "my-bookings",
+    "upcoming-rides",
+    "saved-routes",
+    "my-contributions",
+    "trip-expenses",
+    "become-a-rider",
+    "become-rider",
+  ];
+
+  if (passengerOnlyPages.includes(activeKey)) {
+    if (isAuthenticated()) {
+      const currentUser = getUser();
+      const isAdminUser = currentUser && ["admin", "superadmin", "super_admin"].includes(currentUser.role);
+      if (currentUser && currentUser.is_rider && !isAdminUser) {
+        // A rider account has no access to passenger journeys/booking portal
+        window.location.hash = "#/dashboard";
+        return;
+      }
+    }
+  }
+
   const riderOnlyPages = [
     "offer-ride",
     "my-motorcycles",
@@ -2274,6 +2378,7 @@ export function renderApp() {
     "rider-verification",
     "rider-messages",
     "fuel-contributions",
+    "payment-collected",
     "rider-expenses",
     "rider-reviews",
     "rider-safety",
@@ -2289,10 +2394,27 @@ export function renderApp() {
       return;
     }
     const currentUser = getUser();
-    if (!isApprovedRider(currentUser)) {
-      // Unverified user attempting to access rider interface -> redirect to application
-      window.location.hash = "#/become-rider";
-      return;
+    const isAdminUser = currentUser && ["admin", "superadmin", "super_admin"].includes(currentUser.role);
+    if (!isAdminUser) {
+      if (!currentUser || !currentUser.is_rider) {
+        // A passenger account has no access to rider interface
+        window.location.hash = "#/dashboard";
+        return;
+      }
+      const allowedUnapprovedRiderPages = [
+        "rider-verification",
+        "vehicle-documents",
+        "become-rider",
+        "become-a-rider",
+        "rider-safety",
+        "rider-report-incident",
+        "rider-help-faqs",
+        "rider-contact-support",
+      ];
+      if (!isApprovedRider(currentUser) && !allowedUnapprovedRiderPages.includes(activeKey)) {
+        window.location.hash = "#/dashboard";
+        return;
+      }
     }
   }
 
@@ -2329,6 +2451,8 @@ export function renderApp() {
     "offer-ride",
     "find-ride",
     "rides/details",
+    "checkout",
+    "payment",
     "my-rides",
     "notifications",
     "account",
@@ -2337,6 +2461,7 @@ export function renderApp() {
     "my-bookings",
     "upcoming-rides",
     "ride-history",
+    "messages",
     "saved-routes",
     "messages-support",
     "my-contributions",
@@ -2359,6 +2484,7 @@ export function renderApp() {
     "rider-verification",
     "rider-messages",
     "fuel-contributions",
+    "payment-collected",
     "rider-expenses",
     "rider-reviews",
     "rider-safety",
@@ -2459,6 +2585,8 @@ export function initRouter() {
       "offer-ride",
       "find-ride",
       "rides/details",
+      "checkout",
+      "payment",
       "my-rides",
       "notifications",
       "account",
@@ -2489,6 +2617,7 @@ export function initRouter() {
       "rider-verification",
       "rider-messages",
       "fuel-contributions",
+    "payment-collected",
       "rider-expenses",
       "rider-reviews",
       "rider-safety",
@@ -2504,6 +2633,9 @@ export function initRouter() {
       const translatedTitle = t(titleKey);
       const pageTitle = (translatedTitle && translatedTitle !== titleKey) ? translatedTitle : (route.title.split("|")[0].trim());
       const scrollPos = window.scrollY;
+      if (typeof route.destroy === "function") {
+        try { route.destroy(); } catch (err) {}
+      }
       app.innerHTML = renderUserLayout(activeKey, route.render(), pageTitle);
       initUserLayoutEvents();
       if (typeof route.init === "function") {
