@@ -3,14 +3,11 @@ import { t } from "../utils/i18n.js";
 export function renderForgotPassword() {
   return `
     <div class="auth-page-container">
-      <div class="auth-card-wrapper" style="max-width: 480px; margin: 2.5rem auto; padding: 2rem;">
+      <div class="forgot-card-wrapper" style="display: flex; flex-direction: column; width: 100%; max-width: 480px; margin: 2.5rem auto; padding: 2.25rem; background: var(--bg-card, #ffffff); border: 1px solid var(--border-subtle, #e2e8f0); box-shadow: 0 20px 48px -12px rgba(15, 23, 42, 0.08);">
         <div class="auth-form-header" style="text-align: center; margin-bottom: 1.5rem;">
-          <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(37, 99, 235, 0.1); color: #2563eb; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-          </div>
+          <a href="#/" style="display: inline-flex; align-items: center; justify-content: center; text-decoration: none; margin-bottom: 0.75rem;" title="Varsity Chaka">
+            <img src="/images/varsity-chaka-logo.svg" alt="Varsity Chaka" style="height: 64px; max-width: 140px; object-fit: contain;" onerror="this.src='/images/varsity-chaka-logo.png'" />
+          </a>
           <h1 class="auth-form-title" style="font-size: 1.6rem; font-weight: 700; color: var(--text-heading); margin-bottom: 0.5rem;">
             ${t("auth_forgot_title") || "Reset Your Password"}
           </h1>

@@ -9,11 +9,16 @@ import { t } from "../utils/i18n.js";
 export function renderActivateAccountPage() {
   return `
     <div class="auth-page-container" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; background: var(--bg-main);">
-      <div class="auth-card-wrapper" style="width: 100%; max-width: 520px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg, 16px); box-shadow: var(--shadow-lg); padding: 2.25rem 2rem;">
+      <div class="activate-card-wrapper" style="display: flex; flex-direction: column; width: 100%; max-width: 520px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg, 16px); box-shadow: var(--shadow-lg); padding: 2.25rem 2rem;">
+        <div style="text-align: center; margin-bottom: 1.25rem;">
+          <a href="#/" style="display: inline-flex; align-items: center; justify-content: center; text-decoration: none;" title="Varsity Chaka">
+            <img src="/images/varsity-chaka-logo.svg" alt="Varsity Chaka" style="height: 64px; max-width: 140px; object-fit: contain;" onerror="this.src='/images/varsity-chaka-logo.png'" />
+          </a>
+        </div>
         
         <!-- Loading State Indicator (Initial) -->
         <div id="activate-loading-state" style="text-align: center; padding: 2.5rem 1rem;">
-          <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: rgba(13, 148, 136, 0.12); color: var(--primary, #0d9488); margin-bottom: 1.25rem;">
+          <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: rgba(56, 182, 255, 0.12); color: var(--primary, #38b6ff); margin-bottom: 1.25rem;">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="animate-spin">
               <circle cx="12" cy="12" r="10" stroke-dasharray="31.4" stroke-dashoffset="10" fill="none"></circle>
             </svg>
@@ -69,7 +74,7 @@ export function renderActivateAccountPage() {
         <div id="activate-form-container" style="display: none;">
           <!-- Header: Tenant Branding & Welcome -->
           <div style="text-align: center; margin-bottom: 1.75rem;">
-            <div style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.85rem; border-radius: 9999px; background: rgba(13, 148, 136, 0.1); color: var(--primary, #0d9488); font-size: 0.75rem; font-weight: 700; margin-bottom: 0.85rem;">
+            <div style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.85rem; border-radius: 9999px; background: rgba(56, 182, 255, 0.1); color: var(--primary, #38b6ff); font-size: 0.75rem; font-weight: 700; margin-bottom: 0.85rem;">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
               <span>Institutional Tenant Setup</span>
             </div>
@@ -90,7 +95,7 @@ export function renderActivateAccountPage() {
             <div style="padding: 0.75rem 0.95rem; background: var(--bg-main); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.2rem;">
                 <span id="activate-admin-name" style="font-weight: 700; font-size: 0.84rem; color: var(--text-main);">Administrator Name</span>
-                <span class="badge" style="background: rgba(13, 148, 136, 0.12); color: var(--primary, #0d9488); font-size: 0.68rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 4px;">University Admin</span>
+                <span class="badge" style="background: rgba(56, 182, 255, 0.12); color: var(--primary, #38b6ff); font-size: 0.68rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 4px;">University Admin</span>
               </div>
               <div id="activate-admin-email" style="font-size: 0.78rem; font-family: var(--font-mono, monospace); color: var(--text-muted);">admin@university.edu.bd</div>
             </div>
@@ -156,7 +161,7 @@ export function renderActivateAccountPage() {
           </form>
 
           <div style="text-align: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--border-subtle);">
-            <a href="#/login" style="font-size: 0.82rem; font-weight: 600; color: var(--primary, #0d9488); text-decoration: none;">
+            <a href="#/login" style="font-size: 0.82rem; font-weight: 600; color: var(--primary, #38b6ff); text-decoration: none;">
               &larr; Return to Sign In
             </a>
           </div>
@@ -239,7 +244,7 @@ export function initActivateAccountEvents() {
     togglePassBtn.addEventListener("click", () => {
       visible = !visible;
       passInput.type = visible ? "text" : "password";
-      togglePassBtn.style.color = visible ? "var(--primary, #0d9488)" : "var(--text-light)";
+      togglePassBtn.style.color = visible ? "var(--primary, #38b6ff)" : "var(--text-light)";
     });
   }
 
