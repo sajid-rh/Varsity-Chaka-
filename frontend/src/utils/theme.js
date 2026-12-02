@@ -19,6 +19,16 @@ export function getTheme() {
 
 export function setTheme(theme) {
   const current = theme === "dark" ? "dark" : "light";
+
+  // Prevent transition lag / mismatched background flicker during theme switch
+  const disableTransitions = document.createElement("style");
+  disableTransitions.appendChild(
+    document.createTextNode(
+      "*, *::before, *::after { -webkit-transition: none !important; -moz-transition: none !important; -o-transition: none !important; -ms-transition: none !important; transition: none !important; }"
+    )
+  );
+  document.head.appendChild(disableTransitions);
+
   document.documentElement.setAttribute("data-theme", current);
   if (current === "dark") {
     document.documentElement.classList.add("dark");
@@ -29,6 +39,17 @@ export function setTheme(theme) {
   }
   localStorage.setItem(THEME_STORAGE_KEY, current);
   window.dispatchEvent(new CustomEvent("themeChanged", { detail: { theme: current } }));
+
+  // Force reflow and cleanly restore normal transitions on the next frame
+  window.getComputedStyle(disableTransitions).opacity;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (disableTransitions.parentNode) {
+        disableTransitions.parentNode.removeChild(disableTransitions);
+      }
+    });
+  });
+
   return current;
 }
 

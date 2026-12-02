@@ -12,7 +12,7 @@
 export const DEFAULT_BRANDING = {
   platform_name: "Varsity Chaka",
   platform_logo_url: "/images/varsity-chaka-logo.svg",
-  primary_color: "#0c66e4",
+  primary_color: "#38b6ff",
   tagline: "University Motorcycle Ride-Sharing Platform",
 };
 
@@ -38,6 +38,10 @@ let currentBranding = {
 
 export function getBrandLogoUrl() {
   return currentBranding.platform_logo_url || DEFAULT_BRANDING.platform_logo_url;
+}
+
+export function getBrandMarkUrl() {
+  return "/images/varsity-chaka-mark.svg";
 }
 
 export function getBrandName() {
