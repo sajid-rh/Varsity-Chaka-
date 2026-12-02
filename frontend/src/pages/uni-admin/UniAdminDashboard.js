@@ -97,7 +97,7 @@ export function renderUniAdminDashboardPage() {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
         </div>
         <div>
-          <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Cost Shared (BDT)</div>
+          <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Fare Shared (BDT)</div>
           <div style="font-size: 1.1rem; font-weight: 800; color: var(--text-primary);" id="pill-cost-shared">৳ --</div>
         </div>
       </div>
@@ -474,7 +474,7 @@ export function initUniAdminDashboardEvents() {
       if (pillCost) pillCost.textContent = `৳ ${(data.gross_sharing_volume || 0).toLocaleString()}`;
 
       const pillAvg = document.getElementById("pill-avg-rating");
-      if (pillAvg) pillAvg.textContent = `${data.avg_rider_rating || 4.9} ★`;
+      if (pillAvg) pillAvg.textContent = `${data.avg_rider_rating || 4.9}`;
 
       // Render Tables
       renderRecentStudentsTable(data.recent_students || []);
@@ -530,7 +530,7 @@ export function initUniAdminDashboardEvents() {
           ${r.rider_status !== 'approved' ? `
             <button class="btn btn-primary btn-sm uni-fast-verify-btn" data-id="${r.id}" style="font-size: 0.68rem; padding: 0.15rem 0.45rem;">Verify</button>
           ` : `
-            <span style="font-size: 0.72rem; color: #10b981;">✓ Approved</span>
+            <span style="font-size: 0.72rem; color: #10b981; display: inline-flex; align-items: center; gap: 3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Approved</span>
           `}
         </td>
       </tr>

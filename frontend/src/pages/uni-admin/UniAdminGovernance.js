@@ -42,10 +42,10 @@ export function renderUniAdminGovernancePage() {
       <div class="card" style="border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-surface); padding: 1.25rem;">
         <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-top: 0; margin-bottom: 0.75rem;">Institutional Authority Matrix</h3>
         <ul style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.8; padding-left: 1.2rem; margin: 0;">
-          <li>✓ <strong>Student Verification:</strong> Authorize student access via institutional ID</li>
-          <li>✓ <strong>Rider Certification:</strong> Validate BRTA licenses and motorcycle plates</li>
-          <li>✓ <strong>Safety Oversight:</strong> Manage campus emergency responses and incident reports</li>
-          <li>✓ <strong>Broadcast Communication:</strong> Dispatch alerts to registered university commuters</li>
+          <li style="list-style: none; display: flex; align-items: center; gap: 4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" style="vertical-align: -1px; margin-right: 5px;"><polyline points="20 6 9 17 4 12"/></svg><strong>Student Verification:</strong> Authorize student access via institutional ID</li>
+          <li style="list-style: none; display: flex; align-items: center; gap: 4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" style="vertical-align: -1px; margin-right: 5px;"><polyline points="20 6 9 17 4 12"/></svg><strong>Rider Certification:</strong> Validate BRTA licenses and motorcycle plates</li>
+          <li style="list-style: none; display: flex; align-items: center; gap: 4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" style="vertical-align: -1px; margin-right: 5px;"><polyline points="20 6 9 17 4 12"/></svg><strong>Safety Oversight:</strong> Manage campus emergency responses and incident reports</li>
+          <li style="list-style: none; display: flex; align-items: center; gap: 4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" style="vertical-align: -1px; margin-right: 5px;"><polyline points="20 6 9 17 4 12"/></svg><strong>Broadcast Communication:</strong> Dispatch alerts to registered university commuters</li>
         </ul>
       </div>
     </div>

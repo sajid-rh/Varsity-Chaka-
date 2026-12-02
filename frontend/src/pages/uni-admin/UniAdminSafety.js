@@ -124,7 +124,7 @@ export function initUniAdminSafetyEvents() {
             ${inc.status !== 'resolved' ? `
               <button class="btn btn-primary btn-sm uni-resolve-btn" data-id="${inc.id}" style="font-size: 0.68rem; padding: 0.15rem 0.45rem;">Resolve</button>
             ` : `
-              <span style="font-size: 0.72rem; color: #10b981;">✓ Resolved</span>
+              <span style="font-size: 0.72rem; color: #10b981; display: inline-flex; align-items: center; gap: 3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Resolved</span>
             `}
           </td>
         </tr>

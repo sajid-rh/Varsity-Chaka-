@@ -44,7 +44,7 @@ export function renderUniAdminSettingsPage() {
         </div>
 
         <div style="margin-bottom: 1rem;">
-          <label style="font-size: 0.8rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Max Cost-Share Surcharge Cap (BDT)</label>
+          <label style="font-size: 0.8rem; font-weight: 600; display: block; margin-bottom: 0.35rem;">Max Fare-Share Surcharge Cap (BDT)</label>
           <input type="number" id="settings-max-fare" class="form-input" value="80" style="width: 100%; font-size: 0.82rem;" />
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.25rem;">Prevents commercial overcharging between students on campus corridors.</div>
         </div>

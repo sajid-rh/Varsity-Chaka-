@@ -58,7 +58,7 @@ export function renderUniAdminReportsPage() {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
           </div>
           <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin: 0 0 0.4rem 0;">Campus Corridor Trip History</h3>
-          <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 1rem 0;">Historical ride logs, departure times, passenger counts, and cost-sharing amounts.</p>
+          <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 1rem 0;">Historical ride logs, departure times, passenger counts, and fare-sharing amounts.</p>
         </div>
         <button id="export-rides-csv" class="btn btn-outline btn-sm" style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>

@@ -1,7 +1,7 @@
 import { renderAdminLayout, initAdminLayoutEvents } from "../../components/AdminLayout.js";
 import { fetchWithAuth, getUser } from "../../utils/auth.js";
 import { showAdminToast } from "../../utils/adminToast.js";
-import { t, getLang } from "../../utils/i18n.js";
+import { t } from "../../utils/i18n.js";
 
 /**
  * Enterprise Admin Users Management View

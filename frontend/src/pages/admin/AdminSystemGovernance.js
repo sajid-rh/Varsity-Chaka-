@@ -202,7 +202,7 @@ export function renderAdminSettingsPage(subpage = "general") {
           </div>
           <div class="admin-detail-item">
             <span class="admin-detail-label">Commercial Taxi Mode</span>
-            <span class="admin-detail-val" style="color: #dc2626;">Disabled (Strict Cost-Sharing)</span>
+            <span class="admin-detail-val" style="color: #dc2626;">Disabled (Strict Fare-Sharing)</span>
           </div>
         </div>
       </div>
@@ -223,7 +223,7 @@ export function renderAdminSettingsPage(subpage = "general") {
           <!-- Logo Preview Box -->
           <div style="display: flex; flex-direction: column; align-items: center; gap: 0.65rem; background: var(--bg-surface); padding: 1.25rem; border-radius: 14px; border: 1.5px dashed var(--border-color);">
             <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Active Central Logo</span>
-            <div style="width: 160px; height: 100px; display: flex; align-items: center; justify-content: center; background: #ffffff; border-radius: 10px; padding: 0.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <div style="width: 160px; height: 100px; display: flex; align-items: center; justify-content: center; background: var(--bg-card); border-radius: 10px; padding: 0.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
               <img id="admin-logo-preview-img" src="/images/varsity-chaka-logo.svg" alt="Active Central Logo" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
             </div>
             <label class="btn btn-outline btn-xs" style="cursor: pointer; margin-top: 0.25rem;">
