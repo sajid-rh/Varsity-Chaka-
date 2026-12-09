@@ -518,7 +518,7 @@ export function maybeShowArrivalDialog(sim) {
   ].join("; ");
 
   overlay.innerHTML = `
-    <div style="width: 100%; max-width: 400px; background: var(--bg-card, #ffffff); color: var(--text-main, #0f172a); border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 16px; padding: 24px; box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22); text-align: left; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;">
+    <div style="width: 100%; max-width: 400px; background: var(--bg-card, #ffffff); color: var(--text-main, #0f172a); border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 16px; padding: 24px; box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22); text-align: left; font-family: var(--font-sans);">
       <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
         <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(16, 185, 129, 0.12); color: #10b981; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -628,7 +628,7 @@ function showRiderPaymentReceivedDialog(ride, req) {
   ].join("; ");
 
   overlay.innerHTML = `
-    <div style="width: 100%; max-width: 372px; background: var(--bg-card, #ffffff); color: var(--text-main, #0f172a); border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 16px; padding: 1.5rem 1.35rem 1.25rem; box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22); text-align: center; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;">
+    <div style="width: 100%; max-width: 372px; background: var(--bg-card, #ffffff); color: var(--text-main, #0f172a); border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 16px; padding: 1.5rem 1.35rem 1.25rem; box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22); text-align: center; font-family: var(--font-sans);">
       <div style="width: 46px; height: 46px; margin: 0 auto 0.85rem; border-radius: 50%; background: rgba(22, 163, 74, 0.14); color: #16a34a; display: flex; align-items: center; justify-content: center;">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </div>

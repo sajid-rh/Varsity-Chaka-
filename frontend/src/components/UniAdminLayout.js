@@ -1,7 +1,7 @@
 import { getUser, clearAuth, fetchWithAuth } from "../utils/auth.js";
 import { getTheme, toggleTheme } from "../utils/theme.js";
 import { showAdminToast } from "../utils/adminToast.js";
-import { t } from "../utils/i18n.js";
+import { t, getLang, setLang } from "../utils/i18n.js";
 import { getBrandLogoUrl, getBrandName, getBrandMarkUrl } from "../utils/branding.js";
 
 /**
@@ -11,271 +11,71 @@ import { getBrandLogoUrl, getBrandName, getBrandMarkUrl } from "../utils/brandin
  */
 export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "University Command Center") {
   const user = getUser() || {};
+  const currentLang = getLang();
   const adminName = user.full_name || user.username || "University Administrator";
   const uniName = user.university_name || (user.university && user.university.name) || "Daffodil International University";
   const uniSlug = user.university_slug || (user.university && user.university.slug) || "DIU";
   const adminInitials = (adminName || "Admin").split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2);
   const currentTheme = (typeof getTheme === "function") ? getTheme() : "light";
+  const isCollapsed = (typeof localStorage !== "undefined") && localStorage.getItem("varsity_admin_sidebar_collapsed") === "true";
 
   const navSections = [
     {
-      sectionTitle: "Campus Mobility Operations",
+      sectionTitle: "Campus Operations",
       groups: [
         {
           id: "uni-dashboard",
           label: "Dashboard",
           href: "#/uni-admin/dashboard",
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
-          items: [
-            { id: "dash-overview", label: "University Overview", href: "#/uni-admin/dashboard" },
-            { id: "dash-analytics", label: "University Analytics", href: "#/uni-admin/analytics" },
-            { id: "dash-ops", label: "Operational Summary", href: "#/uni-admin/operations" },
-          ],
+          items: [],
         },
         {
-          id: "uni-users",
-          label: "User Management",
-          href: "#/uni-admin/users",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`,
-          items: [
-            { id: "users-all", label: "All Users", href: "#/uni-admin/users" },
-            { id: "users-add", label: "Add University User", href: "#/uni-admin/users/add" },
-            { id: "users-students", label: "Students & Passengers", href: "#/uni-admin/users/students" },
-            { id: "users-details", label: "User Details", href: "#/uni-admin/users/details" },
-            { id: "users-suspended", label: "Suspended Users", href: "#/uni-admin/users/suspended" },
-            { id: "users-activity", label: "User Activity", href: "#/uni-admin/users/activity" },
-            { id: "users-verif", label: "User Verification Status", href: "#/uni-admin/users/verification" },
-          ],
-        },
-        {
-          id: "uni-students",
-          label: "Student Management",
-          href: "#/uni-admin/students",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>`,
-          items: [
-            { id: "students-all", label: "All Students", href: "#/uni-admin/students" },
-            { id: "students-registered", label: "Registered Students", href: "#/uni-admin/students/registered" },
-            { id: "students-verified", label: "Verified Students", href: "#/uni-admin/students/verified" },
-            { id: "students-pending", label: "Pending Students", href: "#/uni-admin/students/pending" },
-            { id: "students-id", label: "Student ID Verification", href: "#/uni-admin/students/id-verification" },
-            { id: "students-details", label: "Student Profile Details", href: "#/uni-admin/students/details" },
-            { id: "students-activity", label: "Student Activity", href: "#/uni-admin/students/activity" },
-            { id: "students-complaints", label: "Student Complaints", href: "#/uni-admin/students/complaints" },
-          ],
-        },
-        {
-          id: "uni-riders",
-          label: "Rider Management",
-          href: "#/uni-admin/riders",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="18.5" cy="17.5" r="3.5"></circle><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h4"></path></svg>`,
-          items: [
-            { id: "riders-all", label: "All Riders", href: "#/uni-admin/riders" },
-            { id: "riders-add", label: "Add Rider", href: "#/uni-admin/riders/add" },
-            { id: "riders-apps", label: "Rider Applications", href: "#/uni-admin/riders/applications" },
-            { id: "riders-verified", label: "Verified Riders", href: "#/uni-admin/riders/verified" },
-            { id: "riders-pending", label: "Pending Rider Verification", href: "#/uni-admin/riders/pending" },
-            { id: "riders-details", label: "Rider Profile Details", href: "#/uni-admin/riders/details" },
-            { id: "riders-license", label: "Rider License Verification", href: "#/uni-admin/riders/license" },
-            { id: "riders-motos", label: "Motorcycle Management", href: "#/uni-admin/riders/motorcycles" },
-            { id: "riders-suspended", label: "Suspended Riders", href: "#/uni-admin/riders/suspended" },
-            { id: "riders-activity", label: "Rider Activity", href: "#/uni-admin/riders/activity" },
-          ],
-        },
-        {
-          id: "uni-passengers",
-          label: "Passenger Management",
-          href: "#/uni-admin/passengers",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>`,
-          items: [
-            { id: "pass-all", label: "All Passengers", href: "#/uni-admin/passengers" },
-            { id: "pass-directory", label: "Passenger Directory", href: "#/uni-admin/passengers/directory" },
-            { id: "pass-details", label: "Passenger Profile Details", href: "#/uni-admin/passengers/details" },
-            { id: "pass-history", label: "Passenger Ride History", href: "#/uni-admin/passengers/rides" },
-            { id: "pass-activity", label: "Passenger Activity", href: "#/uni-admin/passengers/activity" },
-            { id: "pass-complaints", label: "Passenger Complaints", href: "#/uni-admin/passengers/complaints" },
-          ],
-        },
-        {
-          id: "uni-rides",
-          label: "Ride Management",
-          href: "#/uni-admin/rides",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
-          items: [
-            { id: "rides-all", label: "All Rides", href: "#/uni-admin/rides" },
-            { id: "rides-live", label: "Live Rides", href: "#/uni-admin/rides/live" },
-            { id: "rides-upcoming", label: "Upcoming Rides", href: "#/uni-admin/rides/upcoming" },
-            { id: "rides-completed", label: "Completed Rides", href: "#/uni-admin/rides/completed" },
-            { id: "rides-cancelled", label: "Cancelled Rides", href: "#/uni-admin/rides/cancelled" },
-            { id: "rides-details", label: "Ride Details", href: "#/uni-admin/rides/details" },
-            { id: "rides-monitoring", label: "Ride Monitoring", href: "#/uni-admin/rides/monitoring" },
-            { id: "rides-complaints", label: "Ride Complaints", href: "#/uni-admin/rides/complaints" },
-          ],
-        },
-        {
-          id: "uni-matching",
-          label: "Ride Matching",
-          href: "#/uni-admin/matching",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>`,
-          items: [
-            { id: "matching-overview", label: "Matching Overview", href: "#/uni-admin/matching" },
-            { id: "matching-active", label: "Active Matches", href: "#/uni-admin/matching/active" },
-            { id: "matching-history", label: "Matching History", href: "#/uni-admin/matching/history" },
-            { id: "matching-perf", label: "Matching Performance", href: "#/uni-admin/matching/performance" },
-            { id: "matching-cfg", label: "Matching Configuration", href: "#/uni-admin/matching/config" },
-          ],
-        },
-      ],
-    },
-    {
-      sectionTitle: "Campus Trust & Infrastructure",
-      groups: [
-        {
-          id: "uni-campus",
-          label: "Campus & University",
-          href: "#/uni-admin/campus",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M3 7v14M21 7v14M6 11h2M6 15h2M10 11h2M10 15h2M14 11h2M14 15h2M18 11h2M18 15h2M12 3l9 4H3l9-4z"></path></svg>`,
-          items: [
-            { id: "campus-profile", label: "University Profile", href: "#/uni-admin/campus/profile" },
-            { id: "campus-locations", label: "Campus Locations", href: "#/uni-admin/campus/locations" },
-            { id: "campus-add", label: "Add Campus", href: "#/uni-admin/campus/add" },
-            { id: "campus-details", label: "Campus Details", href: "#/uni-admin/campus/details" },
-            { id: "campus-corridors", label: "Campus Corridors", href: "#/uni-admin/campus/corridors" },
-            { id: "campus-routes", label: "Commuter Routes", href: "#/uni-admin/campus/routes" },
-            { id: "campus-pickups", label: "Pickup Locations", href: "#/uni-admin/campus/pickups" },
-            { id: "campus-dropoffs", label: "Drop-off Locations", href: "#/uni-admin/campus/dropoffs" },
-            { id: "campus-status", label: "Campus Operational Status", href: "#/uni-admin/campus/status" },
-          ],
-        },
-        {
-          id: "uni-verif",
+          id: "uni-verification",
           label: "Verification Center",
           href: "#/uni-admin/verification",
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>`,
-          items: [
-            { id: "verif-overview", label: "Verification Overview", href: "#/uni-admin/verification" },
-            { id: "verif-email", label: "Institutional Email Verification", href: "#/uni-admin/verification/email" },
-            { id: "verif-id", label: "Student ID Verification", href: "#/uni-admin/verification/student-id" },
-            { id: "verif-license", label: "Rider License Verification", href: "#/uni-admin/verification/license" },
-            { id: "verif-moto", label: "Motorcycle Document Verification", href: "#/uni-admin/verification/motorcycle" },
-            { id: "verif-pending", label: "Pending Requests", href: "#/uni-admin/verification/pending" },
-            { id: "verif-approved", label: "Approved Requests", href: "#/uni-admin/verification/approved" },
-            { id: "verif-rejected", label: "Rejected Requests", href: "#/uni-admin/verification/rejected" },
-            { id: "verif-history", label: "Verification History", href: "#/uni-admin/verification/history" },
-          ],
+          items: [],
         },
         {
-          id: "uni-safety",
-          label: "Trust & Safety",
-          href: "#/uni-admin/safety",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
-          items: [
-            { id: "safety-overview", label: "Safety Dashboard", href: "#/uni-admin/safety" },
-            { id: "safety-incidents", label: "Incident Reports", href: "#/uni-admin/safety/incidents" },
-            { id: "safety-emergencies", label: "Emergency Reports", href: "#/uni-admin/safety/emergencies" },
-            { id: "safety-complaints", label: "Safety Complaints", href: "#/uni-admin/safety/complaints" },
-            { id: "safety-details", label: "Report Details", href: "#/uni-admin/safety/details" },
-            { id: "safety-resolved", label: "Resolved Cases", href: "#/uni-admin/safety/resolved" },
-            { id: "safety-pending", label: "Pending Cases", href: "#/uni-admin/safety/pending" },
-            { id: "safety-monitoring", label: "Safety Monitoring", href: "#/uni-admin/safety/monitoring" },
-          ],
+          id: "uni-users",
+          label: "Campus Users",
+          href: "#/uni-admin/users",
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`,
+          items: [],
         },
         {
-          id: "uni-comm",
-          label: "Communication Center",
-          href: "#/uni-admin/communication",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>`,
-          items: [
-            { id: "comm-overview", label: "Communication Overview", href: "#/uni-admin/communication" },
-            { id: "comm-notifs", label: "Notifications", href: "#/uni-admin/communication/notifications" },
-            { id: "comm-send", label: "Send Notifications", href: "#/uni-admin/communication/send" },
-            { id: "comm-announcements", label: "Announcements", href: "#/uni-admin/communication/announcements" },
-            { id: "comm-create", label: "Create Announcement", href: "#/uni-admin/communication/create" },
-            { id: "comm-broadcast", label: "University Broadcast", href: "#/uni-admin/communication/broadcast" },
-            { id: "comm-history", label: "Communication History", href: "#/uni-admin/communication/history" },
-            { id: "comm-templates", label: "Message Templates", href: "#/uni-admin/communication/templates" },
-          ],
+          id: "uni-rides",
+          label: "Campus Rides",
+          href: "#/uni-admin/rides",
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+          items: [],
         },
       ],
     },
     {
-      sectionTitle: "Finance & Institutional Governance",
+      sectionTitle: "Trust & Governance",
       groups: [
         {
-          id: "uni-payments",
-          label: "Payments & Fare Sharing",
-          href: "#/uni-admin/payments",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`,
-          items: [
-            { id: "pay-overview", label: "Financial Overview", href: "#/uni-admin/payments" },
-            { id: "pay-tx", label: "Ride Transactions", href: "#/uni-admin/payments/transactions" },
-            { id: "pay-cost", label: "Fare Sharing Records", href: "#/uni-admin/payments/cost-sharing" },
-            { id: "pay-history", label: "Payment History", href: "#/uni-admin/payments/history" },
-            { id: "pay-pending", label: "Pending Payments", href: "#/uni-admin/payments/pending" },
-            { id: "pay-completed", label: "Completed Payments", href: "#/uni-admin/payments/completed" },
-            { id: "pay-refunds", label: "Refund Requests", href: "#/uni-admin/payments/refunds" },
-            { id: "pay-reports", label: "Financial Reports", href: "#/uni-admin/payments/reports" },
-          ],
+          id: "uni-safety",
+          label: "Campus Safety",
+          href: "#/uni-admin/safety",
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
+          items: [],
+        },
+        {
+          id: "uni-finance",
+          label: "Payments & Billing",
+          href: "#/uni-admin/finance",
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>`,
+          items: [],
         },
         {
           id: "uni-reports",
           label: "Reports & Analytics",
           href: "#/uni-admin/reports",
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`,
-          items: [
-            { id: "rep-overview", label: "University Overview Reports", href: "#/uni-admin/reports" },
-            { id: "rep-students", label: "Student Reports", href: "#/uni-admin/reports/students" },
-            { id: "rep-riders", label: "Rider Reports", href: "#/uni-admin/reports/riders" },
-            { id: "rep-passengers", label: "Passenger Reports", href: "#/uni-admin/reports/passengers" },
-            { id: "rep-rides", label: "Ride Reports", href: "#/uni-admin/reports/rides" },
-            { id: "rep-verif", label: "Verification Reports", href: "#/uni-admin/reports/verification" },
-            { id: "rep-safety", label: "Safety Reports", href: "#/uni-admin/reports/safety" },
-            { id: "rep-financial", label: "Financial Reports", href: "#/uni-admin/reports/financial" },
-            { id: "rep-export", label: "Export Reports", href: "#/uni-admin/reports/export" },
-          ],
-        },
-        {
-          id: "uni-admins",
-          label: "University Administration",
-          href: "#/uni-admin/administrators",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>`,
-          items: [
-            { id: "adm-list", label: "University Administrators", href: "#/uni-admin/administrators" },
-            { id: "adm-profiles", label: "Administrator Profiles", href: "#/uni-admin/administrators/profiles" },
-            { id: "adm-staff", label: "Staff Management", href: "#/uni-admin/administrators/staff" },
-            { id: "adm-permissions", label: "Role & Permissions", href: "#/uni-admin/administrators/permissions" },
-            { id: "adm-activity", label: "Administrative Activity", href: "#/uni-admin/administrators/activity" },
-          ],
-        },
-        {
-          id: "uni-settings",
-          label: "University Settings",
-          href: "#/uni-admin/settings",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`,
-          items: [
-            { id: "set-profile", label: "University Profile Settings", href: "#/uni-admin/settings" },
-            { id: "set-branding", label: "University Branding", href: "#/uni-admin/settings/branding" },
-            { id: "set-domains", label: "Institutional Email Domains", href: "#/uni-admin/settings/domains" },
-            { id: "set-campus", label: "Campus Settings", href: "#/uni-admin/settings/campus" },
-            { id: "set-ops", label: "Operational Settings", href: "#/uni-admin/settings/operations" },
-            { id: "set-policies", label: "Ride Policies", href: "#/uni-admin/settings/policies" },
-            { id: "set-notifs", label: "Notification Settings", href: "#/uni-admin/settings/notifications" },
-            { id: "set-security", label: "Security Settings", href: "#/uni-admin/settings/security" },
-          ],
-        },
-        {
-          id: "uni-account",
-          label: "Account & Support",
-          href: "#/uni-admin/account",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`,
-          items: [
-            { id: "acc-profile", label: "My Profile", href: "#/uni-admin/account/profile" },
-            { id: "acc-password", label: "Change Password", href: "#/uni-admin/account/password" },
-            { id: "acc-security", label: "Login Security", href: "#/uni-admin/account/security" },
-            { id: "acc-sessions", label: "Active Sessions", href: "#/uni-admin/account/sessions" },
-            { id: "acc-help", label: "Help Center", href: "#/uni-admin/account/help" },
-            { id: "acc-contact", label: "Contact Platform Support", href: "#/uni-admin/account/contact" },
-            { id: "acc-tickets", label: "Support Tickets", href: "#/uni-admin/account/tickets" },
-          ],
+          items: [],
         },
       ],
     },
@@ -285,21 +85,11 @@ export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "Univer
     ? window.location.hash.toLowerCase().split("?")[0]
     : "";
 
-  const isGroupActive = (group) => {
-    if (activeTab === group.id) return true;
-    if (group.href && currentHash === group.href.toLowerCase()) return true;
-    return group.items && group.items.some((item) => {
-      if (item.id === activeTab) return true;
-      if (item.href && currentHash === item.href.toLowerCase()) return true;
-      return false;
-    });
-  };
-
   return `
-    <div class="admin-layout" id="admin-layout">
+    <div class="user-layout-shell admin-layout ${isCollapsed ? 'sidebar-collapsed' : ''}" id="admin-layout">
       <!-- Uni Admin Sidebar -->
-      <aside class="admin-sidebar" id="admin-sidebar">
-        <div class="admin-sidebar-header">
+      <aside class="user-sidebar admin-sidebar ${isCollapsed ? 'collapsed' : ''}" id="admin-sidebar" aria-label="University Admin Navigation">
+        <div class="user-sidebar-header admin-sidebar-header">
           <div class="admin-sidebar-brand-wrap" style="display: flex; align-items: center; gap: 0.75rem;">
             <div class="brand-icon" style="width: 38px; height: 38px; flex-shrink: 0; background: var(--bg-card); border: 1.5px solid var(--border-color); padding: 4px; border-radius: 9px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06);" title="${getBrandName()}">
               <img
@@ -311,88 +101,51 @@ export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "Univer
                 onerror="this.src='/images/varsity-chaka-mark.svg'"
               />
             </div>
-            <div class="admin-sidebar-brand-text" style="min-width: 0;">
-              <div style="font-family: var(--font-heading); font-weight: 800; font-size: 0.98rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${uniName}">
-                ${uniSlug.toUpperCase()} <span style="color: var(--primary); font-size: 0.85rem;">Admin</span>
+            <div class="user-sidebar-brand-text admin-sidebar-brand-text" style="min-width: 0;">
+              <div class="user-brand-name admin-brand-name" style="font-family: var(--font-heading); font-weight: 800; font-size: 1.05rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em;" title="${uniName}">
+                ${uniSlug.toUpperCase()} <span style="color: var(--primary);">Admin</span>
               </div>
-              <span class="badge" style="background-color: rgba(13, 148, 136, 0.15); color: var(--primary); font-size: 0.68rem; padding: 0.1rem 0.4rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 135px;" title="${uniName}">
-                ${uniName.split(" ")[0]} Hub
+              <span class="badge" style="background-color: rgba(56, 182, 255, 0.12); color: var(--primary); font-size: 0.68rem; padding: 0.1rem 0.45rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 135px; border-radius: var(--radius-sm); letter-spacing: 0.04em; text-transform: uppercase;" title="${uniName}">
+                ${uniSlug.toUpperCase()} Campus Hub
               </span>
             </div>
           </div>
         </div>
 
-        <!-- Sidebar Navigation Groups (16 Scoped Sections) -->
+        <!-- Sidebar Navigation (Unified Clean List) -->
         <nav class="admin-sidebar-nav" id="admin-sidebar-nav" aria-label="University Admin Navigation">
-          ${navSections
-            .map((section) => {
-              return `
-                <div class="admin-sidebar-section-title">${section.sectionTitle}</div>
-                <div style="display: flex; flex-direction: column; gap: 0.2rem; margin-bottom: 0.75rem;">
-                  ${section.groups
-                    .map((group) => {
-                      const hasSub = group.items && group.items.length > 0;
-                      const active = isGroupActive(group);
-                      const expandedClass = active ? "expanded active" : "";
-                      const groupLabel = group.label;
-
-                      if (!hasSub) {
-                        const isSingleActive = activeTab === group.id || (group.href && currentHash === group.href.toLowerCase());
-                        return `
-                          <div class="admin-nav-item ${isSingleActive ? "active" : ""}">
-                            <a href="${group.href}" title="${groupLabel}" data-tooltip="${groupLabel}">
-                              <span class="nav-icon">${group.icon}</span>
-                              <span class="nav-label">${groupLabel}</span>
-                            </a>
-                          </div>
-                        `;
-                      }
-
-                      return `
-                        <div class="admin-nav-group ${expandedClass}" data-group="${group.id}">
-                          <button class="admin-nav-group-header" data-toggle="${group.id}" aria-expanded="${active ? "true" : "false"}" title="${groupLabel}" data-tooltip="${groupLabel}">
-                            <span class="group-title">
-                              <span class="nav-icon">${group.icon}</span>
-                              <span class="nav-label">${groupLabel}</span>
-                            </span>
-                            <span class="chevron">▶</span>
-                          </button>
-                          <ul class="admin-nav-group-items">
-                            ${group.items
-                              .map((sub) => {
-                                const isSubActive = activeTab === sub.id || (sub.href && currentHash === sub.href.toLowerCase());
-                                return `
-                                  <li class="admin-nav-item sub-item ${isSubActive ? "active" : ""}">
-                                    <a href="${sub.href}" title="${sub.label}">
-                                      <span>${sub.label}</span>
-                                    </a>
-                                  </li>
-                                `;
-                              })
-                              .join("")}
-                          </ul>
-                        </div>
-                      `;
-                    })
-                    .join("")}
-                </div>
-              `;
-            })
-            .join("")}
+          <div style="display: flex; flex-direction: column; gap: 0.28rem;">
+            ${navSections
+              .flatMap((section) => section.groups)
+              .map((group) => {
+                const groupLabel = group.label;
+                const isSingleActive = activeTab === group.id ||
+                  (group.id === "uni-dashboard" && (activeTab === "uni-dashboard" || activeTab === "dashboard" || currentHash === "#/uni-admin" || currentHash === "#/uni-admin/dashboard")) ||
+                  (group.id === "uni-verification" && (typeof activeTab === "string" && activeTab.startsWith("verif") || currentHash.startsWith("#/uni-admin/verification"))) ||
+                  (group.id === "uni-users" && (activeTab === "uni-users" || currentHash.startsWith("#/uni-admin/users") || currentHash.startsWith("#/uni-admin/students") || currentHash.startsWith("#/uni-admin/riders") || currentHash.startsWith("#/uni-admin/passengers"))) ||
+                  (group.id === "uni-rides" && (activeTab === "uni-rides" || currentHash.startsWith("#/uni-admin/rides") || currentHash.startsWith("#/uni-admin/matching"))) ||
+                  (group.id === "uni-safety" && (activeTab === "uni-safety" || currentHash.startsWith("#/uni-admin/safety"))) ||
+                  (group.id === "uni-finance" && (activeTab === "uni-finance" || currentHash.startsWith("#/uni-admin/finance"))) ||
+                  (group.id === "uni-reports" && (activeTab === "uni-reports" || currentHash.startsWith("#/uni-admin/reports") || currentHash.startsWith("#/uni-admin/analytics"))) ||
+                  (group.id === "uni-settings" && (activeTab === "uni-settings" || currentHash.startsWith("#/uni-admin/settings") || currentHash.startsWith("#/uni-admin/campus"))) ||
+                  (group.href && currentHash === group.href.toLowerCase());
+                return `
+                  <div class="admin-nav-item ${isSingleActive ? "active" : ""}">
+                    <a href="${group.href}" title="${groupLabel}" data-tooltip="${groupLabel}">
+                      <span class="nav-icon">${group.icon}</span>
+                      <span class="nav-label">${groupLabel}</span>
+                    </a>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
         </nav>
 
-        <!-- Standardized 2-Button Footer -->
+        <!-- Single Log Out Footer -->
         <div class="admin-sidebar-footer">
-          <div class="admin-sidebar-footer-full">
-            <a href="#/" class="sidebar-footer-public-btn admin-sidebar-public-btn" id="uni-sidebar-public-btn" title="Public Site">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-              </svg>
-              <span>Public Site</span>
-            </a>
-            <button id="uni-sidebar-logout-btn" class="sidebar-footer-logout-btn admin-sidebar-logout-btn" title="Log Out">
+          <div class="admin-sidebar-footer-full" style="display: flex; width: 100%;">
+            <button id="uni-sidebar-logout-btn" class="sidebar-footer-logout-btn admin-sidebar-logout-btn" style="width: 100%; justify-content: center;" title="Log Out">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                 <polyline points="16 17 21 12 16 7"></polyline>
@@ -403,9 +156,6 @@ export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "Univer
           </div>
 
           <div class="admin-sidebar-footer-mini">
-            <a href="#/" class="sidebar-mini-public-btn admin-sidebar-public-btn" title="Public Site" aria-label="Public Site">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line></svg>
-            </a>
             <button id="uni-sidebar-mini-logout-btn" class="sidebar-mini-logout-btn admin-sidebar-logout-btn" title="Log Out" aria-label="Log Out">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline></svg>
             </button>
@@ -417,55 +167,65 @@ export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "Univer
       <div class="admin-sidebar-backdrop" id="admin-sidebar-backdrop"></div>
 
       <!-- Main Container -->
-      <div class="admin-main">
+      <div class="user-main-wrapper admin-main">
         <!-- University Admin Topbar -->
-        <header class="admin-topbar">
-          <div class="admin-topbar-left" style="display: flex; align-items: center; gap: 0.85rem; min-width: 0;">
-            <button id="admin-sidebar-toggle" class="mobile-toggle" aria-label="Toggle navigation" style="display: inline-flex; align-items: center; justify-content: center; background: none; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.4rem; cursor: pointer; color: var(--text-main);">
+        <header class="user-top-header admin-topbar" style="height: 64px;">
+          <div class="user-top-header-left admin-topbar-left" style="display: flex; align-items: center; gap: 0.85rem; min-width: 0;">
+            <button id="admin-sidebar-toggle" class="user-sidebar-toggle mobile-toggle" aria-label="Toggle navigation" style="display: inline-flex; align-items: center; justify-content: center; background: none; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.4rem; cursor: pointer; color: var(--text-main);">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="3" y1="12" x2="21" y2="12"></line>
                 <line x1="3" y1="6" x2="21" y2="6"></line>
                 <line x1="3" y1="18" x2="21" y2="18"></line>
               </svg>
             </button>
-            <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0;">
-              <h2 class="admin-topbar-title" style="font-size: 1.12rem; font-weight: 800; margin: 0; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em;">${pageTitle}</h2>
-              <span class="badge" style="background: rgba(56, 182, 255, 0.12); color: #38b6ff; font-size: 0.72rem; padding: 0.18rem 0.55rem; font-weight: 700; border: 1px solid rgba(56, 182, 255, 0.25); white-space: nowrap;">
-                ${uniSlug.toUpperCase()} Tenant
-              </span>
-            </div>
           </div>
 
-          <div class="admin-topbar-right" style="display: flex; align-items: center; gap: 0.65rem;">
-            <!-- Global Search Trigger -->
-            <button id="uni-header-search-btn" class="admin-topbar-icon-btn admin-search-trigger" title="Quick Search (Cmd+K)" aria-label="Search" style="display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.42rem 0.85rem; min-width: 200px; border: 1px solid var(--border-subtle); background: var(--bg-card); border-radius: var(--radius-md); color: var(--text-muted); cursor: pointer; box-shadow: var(--shadow-xs);">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted); flex-shrink: 0;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <span style="font-size: 0.78rem; font-weight: 500; flex: 1; text-align: left;" class="search-label-desktop">Search ${uniSlug.toUpperCase()} campus...</span>
-              <kbd style="font-size: 0.68rem; font-weight: 700; background: var(--bg-subtle); padding: 0.12rem 0.38rem; border-radius: 4px; border: 1px solid var(--border-subtle); color: var(--text-light); font-family: inherit;">⌘K</kbd>
-            </button>
+          <div class="user-top-header-right admin-topbar-right" style="display: flex; align-items: center; gap: 0.65rem;">
+            <!-- Direct Inline Search Bar & Dropdown (Matches Super Admin) -->
+            <div class="admin-header-dropdown-wrap" id="uni-search-wrap" style="position: relative;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.36rem 0.75rem; width: 250px; border: 1px solid var(--border-subtle); background: var(--bg-card); border-radius: var(--radius-md); box-shadow: var(--shadow-xs);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted); flex-shrink: 0;">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="uni-search-input" placeholder="Search anything..." style="flex: 1; min-width: 0; border: none; background: transparent; font-size: 0.82rem; font-weight: 500; color: var(--text-main); outline: none; font-family: inherit;" autocomplete="off" />
+                <button type="button" id="uni-search-clear-btn" title="Clear search" style="display: none; border: none; background: transparent; color: var(--text-muted); font-size: 0.82rem; line-height: 1; padding: 0.1rem 0.25rem; cursor: pointer;">✕</button>
+              </div>
+              <div id="uni-search-dropdown" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); width: 360px; max-width: calc(100vw - 2rem); background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); z-index: 1200; overflow: hidden; flex-direction: column;">
+                <div id="uni-search-results" style="padding: 0.6rem 0.75rem; max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.35rem;"></div>
+              </div>
+            </div>
 
-            <!-- Light / Dark Mode Toggle -->
-            <button id="uni-theme-toggle-btn" class="admin-topbar-icon-btn" title="Toggle Theme" aria-label="Toggle theme" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border-subtle); background: var(--bg-card); border-radius: var(--radius-md); color: var(--text-main); cursor: pointer;">
-              <span class="theme-icon-light" style="${currentTheme === 'dark' ? 'display: none;' : 'display: inline-flex;'}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-              </span>
-              <span class="theme-icon-dark" style="${currentTheme === 'dark' ? 'display: inline-flex;' : 'display: none;'}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line></svg>
-              </span>
-            </button>
-
-            <!-- Notifications Bell -->
-            <div class="admin-header-dropdown-wrap" style="position: relative;">
-              <a href="#/uni-admin/communication/notifications" class="admin-topbar-icon-btn" title="Campus Alerts" aria-label="Notifications" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border-subtle); background: var(--bg-card); border-radius: var(--radius-md); color: var(--text-main); text-decoration: none; position: relative;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                <span id="uni-notif-badge" style="position: absolute; top: -3px; right: -3px; background: #38b6ff; color: #fff; font-size: 0.65rem; font-weight: 800; border-radius: 9999px; min-width: 17px; height: 17px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; border: 2px solid var(--bg-card);">Live</span>
-              </a>
+            <!-- Notifications Bell & Dropdown (Matches Super Admin) -->
+            <div class="admin-header-dropdown-wrap" id="uni-notifications-wrap" style="position: relative;">
+              <button id="uni-notifications-btn" class="admin-topbar-icon-btn" title="Campus Notifications" aria-label="Notifications" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border-subtle); background: var(--bg-card); border-radius: var(--radius-md); color: var(--text-main); cursor: pointer; position: relative; transition: all var(--transition-fast);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span id="uni-notif-badge" style="position: absolute; top: -3px; right: -3px; background: #e11d48; color: #fff; font-size: 0.65rem; font-weight: 800; border-radius: 9999px; min-width: 17px; height: 17px; display: none; align-items: center; justify-content: center; padding: 0 4px; border: 2px solid var(--bg-card);">0</span>
+              </button>
+              <div class="admin-dropdown-menu" id="uni-notifications-menu" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); width: 340px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 0; z-index: 500; overflow: hidden;">
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1rem; border-bottom: 1px solid var(--border-subtle); background: var(--bg-subtle);">
+                  <div style="font-weight: 800; color: var(--text-main); font-size: 0.92rem;">Campus Notifications</div>
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span id="uni-notif-status-badge" class="badge" style="background: rgba(56, 182, 255, 0.15); color: #38b6ff; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.45rem;">0 Unread</span>
+                    <button id="uni-mark-all-read-btn" title="Mark all notifications as read" style="background: none; border: none; font-size: 0.72rem; color: var(--primary); font-weight: 700; cursor: pointer; padding: 0.1rem 0.3rem;">Mark read</button>
+                  </div>
+                </div>
+                <div id="uni-notifications-list" style="max-height: 330px; overflow-y: auto;">
+                  <div style="padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.8rem;">Loading campus notifications...</div>
+                </div>
+                <div style="padding: 0.65rem 1rem; text-align: center; border-top: 1px solid var(--border-subtle); background: var(--bg-subtle);">
+                  <a href="#/uni-admin/safety" style="font-size: 0.78rem; font-weight: 700; color: var(--primary); text-decoration: none;">Open Campus Safety →</a>
+                </div>
+              </div>
             </div>
 
             <!-- Uni Admin Avatar & Dropdown -->
             <div class="admin-header-dropdown-wrap" id="uni-profile-wrap" style="position: relative;">
-              <button id="uni-profile-btn" class="admin-topbar-avatar-btn" aria-haspopup="true" aria-expanded="false" title="Account Menu" style="width: 36px; height: 36px; border-radius: 50%; padding: 0; border: 2px solid var(--border-subtle); background: linear-gradient(135deg, #0284c7, #38b6ff); color: #fff; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); flex-shrink: 0;">
-                ${adminInitials}
+              <button id="uni-profile-btn" class="admin-topbar-avatar-btn global-user-avatar-img" aria-haspopup="true" aria-expanded="false" title="Account Menu" style="width: 36px; height: 36px; border-radius: 50%; padding: 0; border: 2px solid var(--border-subtle); background: linear-gradient(135deg, #0284c7, #38b6ff); color: #fff; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); flex-shrink: 0; overflow: hidden;">
+                ${user.profile_photo ? `<img src="${user.profile_photo}" alt="${adminName}" style="width: 100%; height: 100%; object-fit: cover;">` : adminInitials}
               </button>
               <div class="admin-dropdown-menu" id="uni-profile-menu" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); width: 250px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl); padding: 0.5rem; z-index: 500;">
                 <div style="padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border-subtle); margin-bottom: 0.35rem;">
@@ -494,9 +254,13 @@ export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "Univer
         </header>
 
         <!-- Dynamic Content Body -->
-        <main class="admin-content-area" id="admin-content-area">
-          ${contentHtml}
+        <main class="user-content-area admin-content-area" id="admin-content-area">
+          <div class="admin-main-container" style="max-width: 1200px; margin: 0 auto; width: 100%;">
+            ${contentHtml}
+          </div>
         </main>
+      </div>
+    </div>
       </div>
     </div>
   `;
@@ -585,17 +349,242 @@ export function initUniAdminLayoutEvents() {
     });
   });
 
-  // Profile Menu
+  // Notifications Bell & Profile Menu
+  const notifBtn = document.getElementById("uni-notifications-btn");
+  const notifMenu = document.getElementById("uni-notifications-menu");
+
+  if (notifBtn && notifMenu) {
+    notifBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (profileMenu) profileMenu.style.display = "none";
+      const isOpen = notifMenu.style.display === "block";
+      notifMenu.style.display = isOpen ? "none" : "block";
+    });
+    notifMenu.addEventListener("click", (e) => {
+      if (e.target.closest("a")) notifMenu.style.display = "none";
+    });
+  }
+
   if (profileBtn && profileMenu) {
     profileBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (notifMenu) notifMenu.style.display = "none";
       const isOpen = profileMenu.style.display === "block";
       profileMenu.style.display = isOpen ? "none" : "block";
     });
-    document.addEventListener("click", () => {
-      profileMenu.style.display = "none";
+  }
+
+  document.addEventListener("click", (e) => {
+    if (profileMenu) profileMenu.style.display = "none";
+    if (notifMenu) notifMenu.style.display = "none";
+    const sWrap = document.getElementById("uni-search-wrap");
+    const sDrop = document.getElementById("uni-search-dropdown");
+    if (sWrap && sDrop && !sWrap.contains(e.target)) {
+      sDrop.style.display = "none";
+    }
+  });
+
+  // Direct Inline Search Controller
+  const uniSearchInput = document.getElementById("uni-search-input");
+  const uniSearchClear = document.getElementById("uni-search-clear-btn");
+  const uniSearchDrop = document.getElementById("uni-search-dropdown");
+  const uniSearchResults = document.getElementById("uni-search-results");
+  let uniSearchTimer = null;
+
+  const uniNavLinks = [
+    { title: "Dashboard", url: "#/uni-admin/dashboard", badge: "Page" },
+    { title: "Verification Center", url: "#/uni-admin/verification", badge: "Page" },
+    { title: "Campus Users", url: "#/uni-admin/users", badge: "Page" },
+    { title: "Campus Rides", url: "#/uni-admin/rides", badge: "Page" },
+    { title: "Campus Safety", url: "#/uni-admin/safety", badge: "Page" },
+    { title: "Payments & Billing", url: "#/uni-admin/finance", badge: "Page" },
+    { title: "Reports & Analytics", url: "#/uni-admin/reports", badge: "Page" },
+    { title: "University Settings", url: "#/uni-admin/settings", badge: "Page" },
+  ];
+
+  if (uniSearchClear && uniSearchInput && uniSearchDrop) {
+    uniSearchClear.addEventListener("click", () => {
+      uniSearchInput.value = "";
+      uniSearchClear.style.display = "none";
+      uniSearchDrop.style.display = "none";
+      uniSearchInput.focus();
     });
   }
+
+  if (uniSearchInput && uniSearchDrop && uniSearchResults) {
+    uniSearchInput.addEventListener("focus", () => {
+      if (uniSearchInput.value.trim()) uniSearchDrop.style.display = "flex";
+    });
+    uniSearchInput.addEventListener("input", () => {
+      const q = uniSearchInput.value.trim();
+      if (uniSearchClear) uniSearchClear.style.display = q ? "inline-flex" : "none";
+      if (!q) {
+        uniSearchDrop.style.display = "none";
+        uniSearchResults.innerHTML = "";
+        return;
+      }
+      uniSearchDrop.style.display = "flex";
+      clearTimeout(uniSearchTimer);
+      uniSearchTimer = setTimeout(async () => {
+        const ql = q.toLowerCase();
+        const pageHits = uniNavLinks
+          .filter((p) => p.title.toLowerCase().includes(ql))
+          .map((p) => ({ title: p.title, sub: "Navigation", url: p.url, badge: p.badge }));
+
+        let userHits = [];
+        try {
+          const resp = await fetchWithAuth(`/api/v1/uni-admin/users?search=${encodeURIComponent(q)}&limit=6`);
+          if (resp.ok) {
+            const users = await resp.json();
+            userHits = (Array.isArray(users) ? users : []).map((u) => ({
+              title: u.full_name || u.username || u.email,
+              sub: `${u.email || ""} • ${u.role || "student"}`,
+              url: "#/uni-admin/users",
+              badge: "User",
+            }));
+          }
+        } catch {}
+
+        const allHits = [...pageHits, ...userHits];
+        if (allHits.length === 0) {
+          uniSearchResults.innerHTML = `<div style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.78rem;">No results found for "<strong>${q}</strong>".</div>`;
+          return;
+        }
+        uniSearchResults.innerHTML = allHits.map((item) => `
+          <a href="${item.url}" style="display: flex; align-items: center; justify-content: space-between; padding: 0.55rem 0.7rem; border-radius: var(--radius-md); text-decoration: none; color: var(--text-main); border: 1px solid var(--border-subtle); background: var(--bg-card);">
+            <div style="min-width: 0;">
+              <div style="font-size: 0.82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.title}</div>
+              <div style="font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.sub}</div>
+            </div>
+            <span class="badge" style="background: rgba(56, 182, 255, 0.12); color: #0284c7; font-size: 0.68rem; font-weight: 700;">${item.badge}</span>
+          </a>
+        `).join("");
+        uniSearchResults.querySelectorAll("a").forEach((a) => {
+          a.addEventListener("click", () => { uniSearchDrop.style.display = "none"; });
+        });
+      }, 220);
+    });
+  }
+
+  async function loadUniNotifications() {
+    const listEl = document.getElementById("uni-notifications-list");
+    const badge = document.getElementById("uni-notif-badge");
+    const statusBadge = document.getElementById("uni-notif-status-badge");
+    const markReadBtn = document.getElementById("uni-mark-all-read-btn");
+    if (!listEl) return;
+
+    try {
+      const [resp, dbNotifRes] = await Promise.all([
+        fetchWithAuth("/api/v1/uni-admin/dashboard"),
+        fetchWithAuth("/api/v1/notifications?limit=25").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
+      const dash = resp.ok ? await resp.json() : {};
+      const alerts = [];
+
+      const rawDbNotifs = Array.isArray(dbNotifRes) ? dbNotifRes : (dbNotifRes?.notifications || []);
+      if (rawDbNotifs.length) {
+        rawDbNotifs.forEach((n) => {
+          alerts.push({
+            _dbId: n.id,
+            _dbRead: Boolean(n.is_read),
+            key: `db-${n.id}`,
+            title: n.title || "Campus Notification",
+            desc: n.message || "",
+            href: n.link || "#/uni-admin/verification",
+            color: n.type === "verification" ? "#d97706" : "#0284c7",
+            bg: n.type === "verification" ? "rgba(245, 158, 11, 0.06)" : "rgba(56, 182, 255, 0.06)",
+          });
+        });
+      }
+
+      const kpiPending = dash?.kpi_cards?.pending_verifications ?? dash.pending_verifications ?? 0;
+      const kpiSafety = dash?.kpi_cards?.safety_incidents ?? dash.safety_incidents ?? 0;
+
+      if (kpiPending > 0) {
+        alerts.push({
+          key: `verif-${kpiPending}`,
+          title: `${kpiPending} Pending Verification(s)`,
+          desc: "Students or riders awaiting campus ID & license approval.",
+          href: "#/uni-admin/verification",
+          color: "#d97706",
+          bg: "rgba(245, 158, 11, 0.06)",
+        });
+      }
+      if (kpiSafety > 0) {
+        alerts.push({
+          key: `safety-${kpiSafety}`,
+          title: `${kpiSafety} Campus Safety Alert(s)`,
+          desc: "Open safety incidents require campus admin review.",
+          href: "#/uni-admin/safety",
+          color: "#ef4444",
+          bg: "rgba(239, 68, 68, 0.06)",
+        });
+      }
+
+      const readKeys = (() => {
+        try { return JSON.parse(localStorage.getItem("varsity_uni_read_alerts") || "[]"); } catch { return []; }
+      })();
+
+      if (alerts.length === 0) {
+        if (badge) badge.style.display = "none";
+        if (statusBadge) statusBadge.textContent = "0 Unread";
+        listEl.innerHTML = `
+          <div style="padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.8rem;">
+            <div style="display: flex; justify-content: center; margin-bottom: 0.35rem;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16A36A" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+            All campus operations normal. Zero active alerts.
+          </div>
+        `;
+        return;
+      }
+
+      const isAlertRead = (a) => (a._dbId ? a._dbRead || readKeys.includes(a.key) : readKeys.includes(a.key));
+      const unread = alerts.filter((a) => !isAlertRead(a)).length;
+      if (badge) {
+        badge.style.display = unread > 0 ? "inline-flex" : "none";
+        badge.textContent = unread;
+      }
+      if (statusBadge) statusBadge.textContent = `${unread} Unread`;
+
+      listEl.innerHTML = alerts.map((a) => {
+        const isRead = isAlertRead(a);
+        return `
+          <div class="uni-notif-item" data-db-id="${a._dbId || ""}" style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-subtle); background: ${isRead ? "transparent" : a.bg}; border-left: 3px solid ${isRead ? "var(--border-subtle)" : a.color};">
+            <div style="font-weight: 700; font-size: 0.82rem; color: var(--text-main);">${a.title}</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.15rem;">${a.desc}</div>
+            <a href="${a.href}" class="uni-notif-link" data-db-id="${a._dbId || ""}" style="display: inline-block; margin-top: 0.35rem; font-size: 0.72rem; font-weight: 700; color: var(--primary); text-decoration: none;">Take Action →</a>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".uni-notif-link[data-db-id]").forEach((lnk) => {
+        const nid = lnk.getAttribute("data-db-id");
+        if (nid) {
+          lnk.addEventListener("click", () => {
+            fetchWithAuth(`/api/v1/notifications/${nid}/read`, { method: "POST" }).catch(() => {});
+          });
+        }
+      });
+
+      if (markReadBtn) {
+        markReadBtn.onclick = async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          await fetchWithAuth("/api/v1/notifications/read-all", { method: "POST" }).catch(() => {});
+          try { localStorage.setItem("varsity_uni_read_alerts", JSON.stringify(alerts.map((a) => a.key))); } catch {}
+          if (badge) badge.style.display = "none";
+          if (statusBadge) statusBadge.textContent = "0 Unread";
+          listEl.querySelectorAll(".uni-notif-item").forEach((el) => {
+            el.style.background = "transparent";
+            el.style.borderLeftColor = "var(--border-subtle)";
+          });
+          showAdminToast("Campus notifications marked as read", "info");
+        };
+      }
+    } catch (e) {
+      listEl.innerHTML = `<div style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.78rem;">Unable to load alerts.</div>`;
+    }
+  }
+  loadUniNotifications();
 
   // Theme Toggle
   if (themeToggle) {

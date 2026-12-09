@@ -14,10 +14,10 @@ export function renderAdminUniversitiesPage(subpage = "all") {
     subpage === "domains"
       ? "unis-domains"
       : subpage === "campuses"
-      ? "unis-campuses"
-      : subpage === "status"
-      ? "unis-status"
-      : "unis-all";
+        ? "unis-campuses"
+        : subpage === "status"
+          ? "unis-status"
+          : "unis-all";
 
   const getSubpageTitle = () => {
     switch (subpage) {
@@ -77,11 +77,11 @@ export function renderAdminUniversitiesPage(subpage = "all") {
       </button>
 
       <!-- 2. Dynamic Total Universities Badge -->
-      <div id="uni-toolbar-total-badge" class="admin-toolbar-total-badge">
-        <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: inline-block; box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);"></span>
-        <span id="uni-toolbar-total-label">${getBadgeLabel()}</span>
-        <span id="uni-toolbar-total-count" style="font-weight: 800; font-size: 0.82rem; font-variant-numeric: tabular-nums;">--</span>
-        <span id="uni-toolbar-system-total" style="font-size: 0.74rem; font-weight: 500; opacity: 0.85; margin-left: 0.2rem; display: ${subpage !== "all" ? "inline" : "none"};"></span>
+      <div id="uni-toolbar-total-badge" class="admin-toolbar-total-badge" style="background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important;">
+        <span style="width: 7px; height: 7px; border-radius: 50%; background: #0f172a; display: inline-block;"></span>
+        <span id="uni-toolbar-total-label" style="color: #0f172a;">${getBadgeLabel()}</span>
+        <span id="uni-toolbar-total-count" style="font-weight: 800; font-size: 0.82rem; font-variant-numeric: tabular-nums; color: #0f172a;">--</span>
+        <span id="uni-toolbar-system-total" style="font-size: 0.74rem; font-weight: 500; opacity: 0.85; margin-left: 0.2rem; color: #0f172a; display: ${subpage !== "all" ? "inline" : "none"};"></span>
       </div>
 
       <!-- 3. Search Input -->
@@ -125,6 +125,21 @@ export function renderAdminUniversitiesPage(subpage = "all") {
         </svg>
         <span id="uni-refresh-btn-label">${t("admin_unis_refresh") || "Refresh"}</span>
       </button>
+
+      <!-- 7. Primary Action: Add University Tenant Button -->
+      <a
+        href="#/admin/universities/add"
+        id="uni-toolbar-add-btn"
+        class="btn btn-primary btn-sm admin-primary-action-btn"
+        style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; font-weight: 700; padding: 0.48rem 1rem; border-radius: var(--radius-md); background: #0f172a; color: #ffffff; border: none; box-shadow: none; text-decoration: none; transition: all 0.2s ease; cursor: pointer; white-space: nowrap; flex-shrink: 0;"
+        title="Add University"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Add University</span>
+      </a>
     </div>
 
     <!-- Universities Table Container with Compact Layout & Zero Horizontal Scrollbar -->
@@ -172,7 +187,7 @@ export function renderAdminUniversitiesPage(subpage = "all") {
       .admin-unis-compact-table td {
         font-size: 0.8rem !important;
         border-bottom: 1px solid var(--border-subtle) !important;
-        color: var(--text-muted) !important;
+        color: #0f172a !important;
       }
       .admin-unis-compact-table tr:hover td {
         background-color: rgba(13, 148, 136, 0.035) !important;
@@ -185,13 +200,13 @@ export function renderAdminUniversitiesPage(subpage = "all") {
       .admin-unis-compact-table .admin-action-group {
         display: inline-flex !important;
         align-items: center !important;
-        gap: 0.2rem !important;
+        gap: 0.35rem !important;
         justify-content: flex-end !important;
         flex-wrap: nowrap !important;
       }
       .admin-unis-compact-table .admin-action-icon-btn {
-        width: 25px !important;
-        height: 25px !important;
+        width: 28px !important;
+        height: 28px !important;
         padding: 0 !important;
         display: inline-flex !important;
         align-items: center !important;
@@ -200,33 +215,27 @@ export function renderAdminUniversitiesPage(subpage = "all") {
         flex-shrink: 0 !important;
         border: 1px solid var(--border-subtle) !important;
         background: var(--bg-card) !important;
-        color: var(--text-muted) !important;
+        color: #0f172a !important;
         cursor: pointer !important;
         transition: all 0.15s ease !important;
       }
       .admin-unis-compact-table .admin-action-icon-btn:hover {
-        background: var(--bg-subtle) !important;
-        color: var(--text-main) !important;
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border-color: #94a3b8 !important;
         transform: translateY(-1px) !important;
       }
-      .admin-unis-compact-table .admin-action-icon-btn.btn-action-view:hover {
-        color: var(--primary) !important;
-        border-color: rgba(13, 148, 136, 0.35) !important;
-        background: rgba(13, 148, 136, 0.08) !important;
-      }
-      .admin-unis-compact-table .admin-action-icon-btn.btn-action-edit:hover {
-        color: #0284c7 !important;
-        border-color: rgba(2, 132, 199, 0.35) !important;
-        background: rgba(2, 132, 199, 0.08) !important;
-      }
+      .admin-unis-compact-table .admin-action-icon-btn.btn-action-dashboard:hover,
+      .admin-unis-compact-table .admin-action-icon-btn.btn-action-view:hover,
+      .admin-unis-compact-table .admin-action-icon-btn.btn-action-edit:hover,
       .admin-unis-compact-table .admin-action-icon-btn.btn-action-delete:hover {
-        color: #ef4444 !important;
-        border-color: rgba(239, 68, 68, 0.35) !important;
-        background: rgba(239, 68, 68, 0.08) !important;
+        color: #0f172a !important;
+        border-color: #94a3b8 !important;
+        background: #f1f5f9 !important;
       }
       .admin-unis-compact-table .admin-action-icon-btn svg {
-        width: 12px !important;
-        height: 12px !important;
+        width: 13px !important;
+        height: 13px !important;
       }
 
       /* Tablet Optimization (769px to 1024px) */
@@ -241,12 +250,12 @@ export function renderAdminUniversitiesPage(subpage = "all") {
           padding: 0.45rem 0.38rem !important;
         }
         .admin-unis-compact-table .admin-action-icon-btn {
-          width: 23px !important;
-          height: 23px !important;
+          width: 25px !important;
+          height: 25px !important;
         }
         .admin-unis-compact-table .admin-action-icon-btn svg {
-          width: 11px !important;
-          height: 11px !important;
+          width: 12px !important;
+          height: 12px !important;
         }
       }
 
@@ -337,9 +346,8 @@ export function renderAdminUniversitiesPage(subpage = "all") {
     <div class="admin-table-container admin-unis-table-container">
       <table class="admin-table admin-unis-compact-table" style="width: 100%;">
         <thead>
-          ${
-            subpage === "domains"
-              ? `
+          ${subpage === "domains"
+      ? `
             <tr>
               <th style="width: 25%;" title="${t("admin_unis_col_domain_pattern") || "Institutional Domain"}">${t("admin_unis_col_domain_pattern") || "Institutional Domain"}</th>
               <th style="width: 27%;" title="${t("admin_unis_col_assigned_uni") || "Assigned University"}">${t("admin_unis_col_assigned_uni") || "Assigned University"}</th>
@@ -349,8 +357,8 @@ export function renderAdminUniversitiesPage(subpage = "all") {
               <th style="width: 8%; text-align: right;" title="${t("admin_unis_col_actions") || "Actions"}">${t("admin_unis_col_actions") || "Actions"}</th>
             </tr>
           `
-              : subpage === "campuses"
-              ? `
+      : subpage === "campuses"
+        ? `
             <tr>
               <th style="width: 28%;" title="${t("admin_unis_col_campus_hub") || "Campus Hub & Partition"}">${t("admin_unis_col_campus_hub") || "Campus Hub & Partition"}</th>
               <th style="width: 18%;" title="${t("admin_unis_col_geofence") || "Geofence Radius"}">${t("admin_unis_col_geofence") || "Geofence Radius"}</th>
@@ -359,8 +367,8 @@ export function renderAdminUniversitiesPage(subpage = "all") {
               <th style="width: 14%; text-align: right;" title="${t("admin_unis_col_status") || "Status"}">${t("admin_unis_col_status") || "Status"}</th>
             </tr>
           `
-              : subpage === "status"
-              ? `
+        : subpage === "status"
+          ? `
             <tr>
               <th style="width: 30%;" title="${t("admin_unis_col_tenant_partition") || "Tenant Name & Partition"}">${t("admin_unis_col_tenant_partition") || "Tenant Name & Partition"}</th>
               <th style="width: 18%;" title="${t("admin_unis_col_isolation_level") || "Database Isolation"}">${t("admin_unis_col_isolation_level") || "Database Isolation"}</th>
@@ -369,18 +377,18 @@ export function renderAdminUniversitiesPage(subpage = "all") {
               <th style="width: 22%; text-align: right;" title="${t("admin_unis_col_toggle_status") || "Tenant Status"}">${t("admin_unis_col_toggle_status") || "Tenant Status"}</th>
             </tr>
           `
-              : `
+          : `
             <tr>
-              <th style="width: 28%;" title="${t("admin_unis_col_name") || "University & Identity"}">${t("admin_unis_col_name") || "University & Identity"}</th>
+              <th style="width: 25%;" title="${t("admin_unis_col_name") || "University & Identity"}">${t("admin_unis_col_name") || "University & Identity"}</th>
               <th style="width: 8%;" title="${t("admin_unis_col_slug") || "Slug"}">${t("admin_unis_col_slug") || "Slug"}</th>
               <th style="width: 17%;" title="${t("admin_unis_col_domain") || "Institutional Domain"}">${t("admin_unis_col_domain") || "Institutional Domain"}</th>
               <th style="width: 11%;" title="${t("admin_unis_col_students") || "Registered Students"}">${t("admin_unis_col_students") || "Registered Students"}</th>
               <th style="width: 11%;" title="${t("admin_unis_col_fleet") || "Campus Fleet"}">${t("admin_unis_col_fleet") || "Campus Fleet"}</th>
               <th style="width: 10%;" title="${t("admin_unis_col_status") || "Tenant Status"}">${t("admin_unis_col_status") || "Tenant Status"}</th>
-              <th style="width: 15%; text-align: right;" title="${t("admin_unis_col_actions") || "Actions"}">${t("admin_unis_col_actions") || "Actions"}</th>
+              <th style="width: 18%; text-align: right;" title="${t("admin_unis_col_actions") || "Actions"}">${t("admin_unis_col_actions") || "Actions"}</th>
             </tr>
           `
-          }
+    }
         </thead>
         <tbody id="admin-unis-tbody">
           <tr>
@@ -391,7 +399,7 @@ export function renderAdminUniversitiesPage(subpage = "all") {
           </tr>
         </tbody>
       </table>
-      <div class="admin-table-footer" id="admin-unis-footer" style="padding: 0.75rem 1rem; font-size: 0.82rem; color: var(--text-muted); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between;">
+      <div class="admin-table-footer" id="admin-unis-footer" style="padding: 0.75rem 1.25rem; font-size: 0.82rem; color: var(--text-muted); border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
         <span>Loading records...</span>
       </div>
     </div>
@@ -451,14 +459,19 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
     });
   }
 
+  // Pagination state (10 items per page)
+  const PAGE_SIZE = 10;
+  let currentPage = 1;
+  let currentFilteredList = [];
+
   // Search input handler
   if (searchInput) {
-    searchInput.addEventListener("input", applyFilters);
+    searchInput.addEventListener("input", () => applyFilters(true));
   }
 
   // Filters handler
-  if (domainFilter) domainFilter.addEventListener("change", applyFilters);
-  if (statusFilter) statusFilter.addEventListener("change", applyFilters);
+  if (domainFilter) domainFilter.addEventListener("change", () => applyFilters(true));
+  if (statusFilter) statusFilter.addEventListener("change", () => applyFilters(true));
 
   // Load from API
   await loadUniversities();
@@ -469,7 +482,7 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
       if (res.ok) {
         cachedUniversities = await res.json();
         populateDomainFilter(cachedUniversities);
-        applyFilters();
+        applyFilters(false);
       } else {
         tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 2.5rem; color: #ef4444;">Failed to load universities from database.</td></tr>`;
       }
@@ -491,7 +504,9 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
     if (currentVal) domainFilter.value = currentVal;
   }
 
-  function applyFilters() {
+  function applyFilters(resetPage = true) {
+    if (resetPage) currentPage = 1;
+
     const q = searchInput ? searchInput.value.toLowerCase().trim() : "";
     const selectedDomain = domainFilter ? domainFilter.value : "all";
     const selectedStatus = statusFilter ? statusFilter.value : "all";
@@ -522,6 +537,8 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
       return matchesSearch && matchesDomain && matchesStatus;
     });
 
+    currentFilteredList = filtered;
+
     if (countBadge) countBadge.textContent = filtered.length;
     if (systemTotalBadge) {
       systemTotalBadge.textContent = `(${cachedUniversities.length} total)`;
@@ -538,79 +555,72 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
     }
   }
 
-  function renderUniversitiesRows(unis) {
+  function renderUniversitiesRows(allFiltered) {
     if (!tbody) return;
-    if (!unis || unis.length === 0) {
+    if (!allFiltered || allFiltered.length === 0) {
       tbody.innerHTML = `
         <tr>
           <td colspan="7" style="text-align: center; padding: 3.5rem 1.5rem; color: var(--text-muted);">
             <div style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">
               No matching university tenants found
             </div>
-            <div style="font-size: 0.84rem; color: var(--text-light); max-width: 420px; margin: 0 auto;">
+            <div style="font-size: 0.84rem; color: var(--text-light); max-width: 420px; margin: 0 auto 1.25rem auto;">
               Try clearing search queries or switching the domain and status filters.
             </div>
+            <a
+              href="#/admin/universities/add"
+              class="btn btn-primary btn-sm"
+              style="display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 700; padding: 0.5rem 1.15rem; border-radius: var(--radius-md); background: #0f172a; color: #fff; text-decoration: none; box-shadow: none;"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Add University</span>
+            </a>
           </td>
         </tr>
       `;
       if (footer) {
-        footer.innerHTML = `<span>${t("admin_unis_showing_records", { count: 0, total: cachedUniversities.length }) || `Showing <strong>0</strong> of <strong>${cachedUniversities.length}</strong> university tenants`}</span>`;
+        footer.innerHTML = `<span>Showing <strong>0</strong> of <strong>${cachedUniversities.length}</strong> university tenants</span>`;
       }
       return;
     }
 
-    tbody.innerHTML = unis
+    const totalCount = allFiltered.length;
+    const totalPages = Math.ceil(totalCount / PAGE_SIZE) || 1;
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    const startIndex = (currentPage - 1) * PAGE_SIZE;
+    const endIndex = Math.min(startIndex + PAGE_SIZE, totalCount);
+    const paginatedUnis = allFiltered.slice(startIndex, endIndex);
+
+    tbody.innerHTML = paginatedUnis
       .map((u) => {
         const initials = u.slug.toUpperCase();
-        const brandColor = u.primary_color || "#16a34a";
         const isArchived = Boolean(u.is_archived);
         const statusHtml = isArchived
-          ? `<span style="color: #d97706; font-weight: 700; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.3rem;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #d97706; display: inline-block;"></span><span>Archived</span></span>`
+          ? `<span style="color: #0f172a; font-weight: 700; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.3rem;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #0f172a; display: inline-block;"></span><span>Archived</span></span>`
           : u.is_active
-          ? `<span style="color: #059669; font-weight: 700; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.3rem;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #059669; display: inline-block;"></span><span>Active</span></span>`
-          : `<span style="color: #dc2626; font-weight: 700; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.3rem;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #dc2626; display: inline-block;"></span><span>Disabled</span></span>`;
+            ? `<span style="color: #0f172a; font-weight: 700; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.3rem;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #0f172a; display: inline-block;"></span><span>Active</span></span>`
+            : `<span style="color: #0f172a; font-weight: 700; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.3rem;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #0f172a; display: inline-block;"></span><span>Disabled</span></span>`;
 
         return `
-          <tr data-uni-id="${u.id}" class="admin-user-row" style="${isArchived ? "opacity: 0.88; background: rgba(245, 158, 11, 0.02);" : ""}">
+          <tr data-uni-id="${u.id}" class="admin-user-row" style="${isArchived ? "opacity: 0.88; background: rgba(15, 23, 42, 0.02);" : ""}">
             <!-- 1. University & Identity -->
             <td class="uni-cell-identity">
               <div style="display: flex; align-items: center; gap: 0.45rem; min-width: 0;">
-                <div style="width: 26px; height: 26px; border-radius: 50%; background: ${brandColor}18; color: ${brandColor}; border: 1.5px solid ${brandColor}40; font-weight: 800; font-size: 0.72rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: var(--shadow-xs);">
+                <div style="width: 26px; height: 26px; border-radius: 50%; background: #f1f5f9; color: #0f172a; border: 1.5px solid #cbd5e1; font-weight: 800; font-size: 0.72rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                   ${initials.slice(0, 3)}
                 </div>
                 <div style="min-width: 0; flex: 1;">
-                  <div style="font-weight: 700; color: var(--text-main); font-size: 0.82rem; line-height: 1.2; display: flex; align-items: center; gap: 0.3rem;" title="${escapeHtml(u.name)}">
+                  <div style="font-weight: 700; color: #0f172a; font-size: 0.82rem; line-height: 1.2; display: flex; align-items: center; gap: 0.3rem;" title="${escapeHtml(u.name)}">
                     <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(u.name)}</span>
-                    ${
-                      isArchived
-                        ? `<span class="badge" style="background: rgba(217, 119, 6, 0.12); color: #d97706; border: 1px solid rgba(217, 119, 6, 0.28); font-size: 0.58rem; padding: 0.04rem 0.28rem; border-radius: 4px; font-weight: 700; flex-shrink: 0;">ARCHIVED</span>`
-                        : ""
-                    }
-                  </div>
-                  <div style="font-size: 0.68rem; color: var(--text-light); margin-top: 0.05rem; font-family: var(--font-mono, monospace); display: flex; align-items: center; gap: 0.35rem; flex-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                    <span>Tenant #${u.id}</span>
-                    ${
-                      u.initial_admin_name || u.initial_admin_email
-                        ? `
-                      <span>•</span>
-                      <span style="color: var(--text-muted); font-weight: 600;">Admin:</span>
-                      <span style="font-weight: 600; color: var(--text-main); max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(u.initial_admin_email || '')}">${escapeHtml(u.initial_admin_name || u.initial_admin_email)}</span>
-                      <span class="badge" style="font-size: 0.6rem; padding: 0.04rem 0.25rem; border-radius: 3px; ${
-                        u.initial_admin_status === "active"
-                          ? "background: #d1fae5; color: #065f46;"
-                          : u.initial_admin_status === "expired"
-                          ? "background: #fee2e2; color: #b91c1c;"
-                          : "background: #fef3c7; color: #92400e;"
-                      }">${
-                        u.initial_admin_status === "active"
-                          ? "Active"
-                          : u.initial_admin_status === "expired"
-                          ? "Expired"
-                          : "Pending"
-                      }</span>
-                    `
-                        : ""
-                    }
+                    ${isArchived
+            ? `<span class="badge" style="background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; font-size: 0.58rem; padding: 0.04rem 0.28rem; border-radius: 4px; font-weight: 700; flex-shrink: 0;">ARCHIVED</span>`
+            : ""
+          }
                   </div>
                 </div>
               </div>
@@ -618,23 +628,23 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
 
             <!-- 2. Slug Identifier -->
             <td data-label="Slug">
-              <code style="background: var(--bg-subtle); padding: 0.12rem 0.32rem; border-radius: 4px; font-size: 0.72rem; font-family: var(--font-mono, monospace); color: var(--text-muted); border: 1px solid var(--border-subtle); display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;" title="${escapeHtml(u.slug)}">${escapeHtml(u.slug)}</code>
+              <code style="background: var(--bg-subtle); padding: 0.12rem 0.32rem; border-radius: 4px; font-size: 0.72rem; font-family: var(--font-mono, monospace); color: #0f172a; font-weight: 600; border: 1px solid var(--border-subtle); display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;" title="${escapeHtml(u.slug)}">${escapeHtml(u.slug)}</code>
             </td>
 
             <!-- 3. Institutional Domain -->
             <td data-label="Domain">
-              <code style="background: var(--bg-subtle); padding: 0.12rem 0.35rem; border-radius: 4px; font-size: 0.72rem; font-family: var(--font-mono, monospace); color: var(--primary); border: 1px solid var(--border-subtle); display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;" title="@${escapeHtml(u.email_domain)}">@${escapeHtml(u.email_domain)}</code>
+              <code style="background: var(--bg-subtle); padding: 0.12rem 0.35rem; border-radius: 4px; font-size: 0.72rem; font-family: var(--font-mono, monospace); color: #0f172a; font-weight: 600; border: 1px solid var(--border-subtle); display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;" title="@${escapeHtml(u.email_domain)}">@${escapeHtml(u.email_domain)}</code>
             </td>
 
             <!-- 4. Registered Students -->
             <td data-label="Students">
-              <span style="font-weight: 700; color: var(--text-main); font-size: 0.8rem;">${(u.user_count || 0).toLocaleString()}</span>
-              <span style="font-size: 0.68rem; color: var(--text-light); margin-left: 0.12rem;">peers</span>
+              <span style="font-weight: 700; color: #0f172a; font-size: 0.8rem;">${(u.user_count || 0).toLocaleString()}</span>
+              <span style="font-size: 0.68rem; color: #0f172a; margin-left: 0.12rem;">peers</span>
             </td>
 
             <!-- 5. Campus Fleet -->
             <td data-label="Campus Fleet">
-              <span class="badge" style="background: rgba(56, 182, 255, 0.12); color: #38b6ff; border: 1px solid rgba(56, 182, 255, 0.25); font-weight: 700; font-size: 0.68rem; padding: 0.12rem 0.42rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.22rem;">
+              <span class="badge" style="background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; font-weight: 700; font-size: 0.68rem; padding: 0.12rem 0.42rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.22rem;">
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="17" r="4"></circle><circle cx="18" cy="17" r="4"></circle><path d="m14 17-5.5-8.5a1 1 0 0 1 .83-1.5h4.34a1 1 0 0 1 .83.45L17 11"></path></svg>
                 <span>${u.rider_count || 0} riders</span>
               </span>
@@ -646,59 +656,51 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
             <!-- 7. Actions Column -->
             <td class="admin-actions-cell" data-label="Actions">
               <div class="admin-action-group">
-                <!-- 1. View Details -->
+                <!-- 1. Open Campus Dashboard -->
+                <a
+                  href="#/uni-admin/dashboard"
+                  class="admin-action-icon-btn btn-action-dashboard"
+                  title="Campus Dashboard"
+                  aria-label="Campus Dashboard"
+                  style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; color: #0f172a;"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                  </svg>
+                </a>
+
+                <!-- 2. View Details -->
                 <button
                   type="button"
                   class="admin-action-icon-btn btn-action-view view-uni-btn"
                   data-id="${u.id}"
-                  title="View University Details"
+                  title="View Details"
                   aria-label="View university details"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                     <circle cx="12" cy="12" r="3"></circle>
                   </svg>
                 </button>
 
-                ${
-                  !isArchived
-                    ? `
-                  <!-- 2. Edit Profile -->
+                ${!isArchived
+            ? `
+                  <!-- 3. Edit Profile -->
                   <button
                     type="button"
                     class="admin-action-icon-btn btn-action-edit edit-uni-btn"
                     data-id="${u.id}"
-                    title="Edit University Profile"
+                    title="Edit University"
                     aria-label="Edit university profile"
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                     </svg>
                   </button>
-
-                  <!-- 3. Resend Admin Invitation (if unactivated) -->
-                  ${
-                    u.initial_admin_status === "pending" || u.initial_admin_status === "expired"
-                      ? `
-                    <button
-                      type="button"
-                      class="admin-action-icon-btn resend-inv-btn"
-                      data-id="${u.id}"
-                      data-name="${escapeHtml(u.name)}"
-                      data-email="${escapeHtml(u.initial_admin_email || '')}"
-                      title="Resend Admin Activation Invitation"
-                      aria-label="Resend admin activation invitation"
-                      style="color: #d97706;"
-                    >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="22" y1="2" x2="11" y2="13"></line>
-                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                      </svg>
-                    </button>
-                  `
-                      : ""
-                  }
 
                   <!-- 4. Toggle Status -->
                   <button
@@ -708,63 +710,45 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
                     data-active="${u.is_active}"
                     title="${u.is_active ? "Disable Tenant Partition" : "Activate Tenant Partition"}"
                     aria-label="Toggle tenant status"
-                    style="color: ${u.is_active ? "#059669" : "#dc2626"};"
+                    style="color: #0f172a;"
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
                       <line x1="12" y1="2" x2="12" y2="12"></line>
                     </svg>
                   </button>
-
-                  <!-- 4. Archive University (Archive Drawer Icon) -->
-                  <button
-                    type="button"
-                    class="admin-action-icon-btn archive-uni-btn"
-                    data-id="${u.id}"
-                    data-name="${escapeHtml(u.name)}"
-                    data-active="${u.is_active}"
-                    title="${t("admin_unis_action_archive") || "Archive University Tenant"}"
-                    aria-label="Archive university tenant"
-                    style="color: #d97706;"
-                  >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="21 8 21 21 3 21 3 8"></polyline>
-                      <rect x="1" y="3" width="22" height="5"></rect>
-                      <line x1="10" y1="12" x2="14" y2="12"></line>
-                    </svg>
-                  </button>
                 `
-                    : `
+            : `
                   <!-- Restore University (Undo/Restore Icon) -->
                   <button
                     type="button"
                     class="admin-action-icon-btn restore-uni-btn"
                     data-id="${u.id}"
                     data-name="${escapeHtml(u.name)}"
-                    title="${t("admin_unis_action_restore") || "Restore University Tenant"}"
+                    title="Restore University Tenant"
                     aria-label="Restore university tenant"
-                    style="color: #0284c7;"
+                    style="color: #0f172a;"
                   >
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="1 4 1 10 7 10"></polyline>
                       <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
                     </svg>
                   </button>
                 `
-                }
+          }
 
-                <!-- 5. Permanent Delete (Dedicated Red Trash Icon - Always Visible on every row) -->
+                <!-- 5. Remove University (Trash Can Icon) -->
                 <button
                   type="button"
-                  class="admin-action-icon-btn btn-action-delete permanent-delete-uni-btn"
+                  class="admin-action-icon-btn btn-action-delete permanent-delete-uni-btn remove-uni-btn"
                   data-id="${u.id}"
                   data-name="${escapeHtml(u.name)}"
                   data-active="${u.is_active}"
-                  title="${t("admin_unis_action_permanent_delete") || "Permanently Delete University Tenant"}"
-                  aria-label="Permanently delete university"
-                  style="color: #ef4444;"
+                  title="Remove University"
+                  aria-label="Remove university"
+                  style="color: #0f172a;"
                 >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="3 6 5 6 21 6"></polyline>
                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                     <line x1="10" y1="11" x2="10" y2="17"></line>
@@ -779,7 +763,81 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
       .join("");
 
     if (footer) {
-      footer.innerHTML = `<span>${t("admin_unis_showing_records", { count: unis.length, total: cachedUniversities.length }) || `Showing <strong>${unis.length}</strong> of <strong>${cachedUniversities.length}</strong> university tenants`}</span>`;
+      footer.innerHTML = `
+        <div style="font-size: 0.82rem; color: #0f172a; font-weight: 500;">
+          Showing <strong style="color: #0f172a; font-weight: 700;">${startIndex + 1}</strong> to <strong style="color: #0f172a; font-weight: 700;">${endIndex}</strong> of <strong style="color: #0f172a; font-weight: 700;">${totalCount}</strong> university tenants
+        </div>
+        ${totalPages > 1
+          ? `
+          <div class="admin-pagination" style="display: flex; align-items: center; gap: 0.35rem;">
+            <button
+              type="button"
+              id="uni-page-prev"
+              class="btn btn-outline btn-sm admin-pagination-btn"
+              style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 600; color: #0f172a; border-radius: var(--radius-md); ${currentPage <= 1 ? "opacity: 0.4; cursor: not-allowed;" : "cursor: pointer;"
+          }"
+              ${currentPage <= 1 ? "disabled" : ""}
+            >
+              &laquo; Prev
+            </button>
+            ${Array.from({ length: totalPages }, (_, i) => i + 1)
+            .map(
+              (p) => `
+              <button
+                type="button"
+                class="btn btn-sm admin-page-num-btn"
+                data-page="${p}"
+                style="min-width: 32px; height: 32px; padding: 0 0.5rem; font-size: 0.8rem; font-weight: ${p === currentPage ? "800" : "600"
+                }; border-radius: var(--radius-md); ${p === currentPage
+                  ? "background: #0f172a; color: #ffffff; border: 1px solid #0f172a; box-shadow: none;"
+                  : "background: var(--bg-card); color: #0f172a; border: 1px solid var(--border-subtle); cursor: pointer;"
+                }"
+              >
+                ${p}
+              </button>
+            `
+            )
+            .join("")}
+            <button
+              type="button"
+              id="uni-page-next"
+              class="btn btn-outline btn-sm admin-pagination-btn"
+              style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 600; color: #0f172a; border-radius: var(--radius-md); ${currentPage >= totalPages ? "opacity: 0.4; cursor: not-allowed;" : "cursor: pointer;"
+          }"
+              ${currentPage >= totalPages ? "disabled" : ""}
+            >
+              Next &raquo;
+            </button>
+          </div>
+        `
+          : ""
+        }
+      `;
+
+      // Pagination events
+      const prevBtn = document.getElementById("uni-page-prev");
+      const nextBtn = document.getElementById("uni-page-next");
+      if (prevBtn && currentPage > 1) {
+        prevBtn.addEventListener("click", () => {
+          currentPage--;
+          renderUniversitiesRows(allFiltered);
+        });
+      }
+      if (nextBtn && currentPage < totalPages) {
+        nextBtn.addEventListener("click", () => {
+          currentPage++;
+          renderUniversitiesRows(allFiltered);
+        });
+      }
+      document.querySelectorAll(".admin-page-num-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const targetPage = parseInt(e.currentTarget.getAttribute("data-page"), 10);
+          if (targetPage && targetPage !== currentPage) {
+            currentPage = targetPage;
+            renderUniversitiesRows(allFiltered);
+          }
+        });
+      });
     }
 
     attachActionEvents();
@@ -812,11 +870,10 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
               </span>
             </td>
             <td data-label="Status">
-              ${
-                u.is_active
-                  ? `<span class="badge badge-live" style="font-size: 0.68rem; padding: 0.12rem 0.4rem;">Enforced</span>`
-                  : `<span class="badge" style="font-size: 0.68rem; padding: 0.12rem 0.4rem;">Disabled</span>`
-              }
+              ${u.is_active
+            ? `<span class="badge badge-live" style="font-size: 0.68rem; padding: 0.12rem 0.4rem;">Enforced</span>`
+            : `<span class="badge" style="font-size: 0.68rem; padding: 0.12rem 0.4rem;">Disabled</span>`
+          }
             </td>
             <td class="admin-actions-cell" data-label="Actions">
               <div class="admin-action-group">
@@ -903,19 +960,18 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
         const statusHtml = isArchived
           ? `<span style="color: #d97706; font-weight: 700; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.3rem;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #d97706; display: inline-block;"></span><span>Archived Partition</span></span>`
           : u.is_active
-          ? `<span style="color: #059669; font-weight: 700; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.3rem;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #059669; display: inline-block;"></span><span>Operational</span></span>`
-          : `<span style="color: #dc2626; font-weight: 700; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.3rem;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #dc2626; display: inline-block;"></span><span>Standby / Disabled</span></span>`;
+            ? `<span style="color: #059669; font-weight: 700; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.3rem;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #059669; display: inline-block;"></span><span>Operational</span></span>`
+            : `<span style="color: #dc2626; font-weight: 700; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 0.3rem;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #dc2626; display: inline-block;"></span><span>Standby / Disabled</span></span>`;
 
         return `
           <tr data-uni-id="${u.id}" class="admin-user-row" style="${isArchived ? "opacity: 0.88; background: rgba(245, 158, 11, 0.02);" : ""}">
             <td class="uni-cell-identity" data-label="Tenant Name">
               <div class="uni-name-cell" style="display: flex; align-items: center; gap: 0.35rem;">
                 <span style="font-weight: 700; color: var(--text-main); font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(u.name)}">${escapeHtml(u.name)}</span>
-                ${
-                  isArchived
-                    ? `<span class="badge" style="background: rgba(217, 119, 6, 0.12); color: #d97706; border: 1px solid rgba(217, 119, 6, 0.28); font-size: 0.58rem; padding: 0.04rem 0.28rem; border-radius: 4px; font-weight: 700;">ARCHIVED</span>`
-                    : ""
-                }
+                ${isArchived
+            ? `<span class="badge" style="background: rgba(217, 119, 6, 0.12); color: #d97706; border: 1px solid rgba(217, 119, 6, 0.28); font-size: 0.58rem; padding: 0.04rem 0.28rem; border-radius: 4px; font-weight: 700;">ARCHIVED</span>`
+            : ""
+          }
               </div>
               <div style="font-size: 0.68rem; color: var(--text-light); font-family: monospace; margin-top: 0.05rem;">Partition: <code>${escapeHtml(u.slug)}</code></div>
             </td>
@@ -934,9 +990,8 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
             <td class="admin-actions-cell" data-label="Tenant Status" style="text-align: right;">
               <div class="status-action-group" style="display: inline-flex; align-items: center; gap: 0.35rem; justify-content: flex-end;">
                 ${statusHtml}
-                ${
-                  isArchived
-                    ? `
+                ${isArchived
+            ? `
                   <button
                     type="button"
                     class="btn btn-outline btn-sm restore-uni-btn"
@@ -947,7 +1002,7 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
                     Restore
                   </button>
                 `
-                    : `
+            : `
                   <button
                     type="button"
                     class="btn btn-outline btn-sm toggle-uni-status-btn"
@@ -958,7 +1013,7 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
                     ${u.is_active ? "Disable" : "Activate"}
                   </button>
                 `
-                }
+          }
               </div>
             </td>
           </tr>
@@ -1007,11 +1062,11 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
       });
     });
 
-    // 4. Archive University Button (Archive drawer icon)
+    // 4. Archive University Button
     document.querySelectorAll(".archive-uni-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         const id = parseInt(e.currentTarget.getAttribute("data-id"), 10);
-        openArchiveUniModal(id);
+        openPermanentDeleteModal(id);
       });
     });
 
@@ -1023,11 +1078,11 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
       });
     });
 
-    // Legacy fallback for remove-uni-btn
+    // Remove University Button (Trash icon)
     document.querySelectorAll(".remove-uni-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         const id = parseInt(e.currentTarget.getAttribute("data-id"), 10);
-        openArchiveUniModal(id);
+        openPermanentDeleteModal(id);
       });
     });
 
@@ -1054,7 +1109,7 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
         if (navigator.clipboard && data.activation_url) {
           try {
             await navigator.clipboard.writeText(data.activation_url);
-          } catch (_) {}
+          } catch (_) { }
         }
         showAdminToast(
           `Fresh invitation generated for ${data.invitation.email}! Link copied to clipboard (Expires in 48h).`,
@@ -1114,140 +1169,191 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
       if (!res.ok) return;
       const uni = await res.json();
 
+      const brandColor = uni.primary_color || "#0284c7";
+      const adminUsername = uni.initial_admin_username || `${uni.slug}admin`;
+      const adminPassword = uni.initial_admin_password || `${uni.slug}12345`;
+      const adminEmail = uni.initial_admin_email || `admin@${uni.email_domain}`;
+      const adminName = uni.initial_admin_name || `${uni.name} Administrator`;
+      const createdObj = uni.created_at ? new Date(uni.created_at) : new Date();
+      const createdDateStr = createdObj.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+      const createdTimeStr = createdObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+
       modalContainer.innerHTML = `
-        <div class="admin-modal-overlay" id="uni-modal-backdrop">
-          <div class="admin-modal-container" style="max-width: 600px; padding: 1.75rem;">
-            <div class="admin-modal-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.85rem;">
-              <div style="display: flex; align-items: center; gap: 0.65rem;">
-                <div style="width: 34px; height: 34px; border-radius: 50%; background: ${uni.primary_color || "#16a34a"}18; color: ${uni.primary_color || "#16a34a"}; border: 1.5px solid ${uni.primary_color || "#16a34a"}40; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center;">
+        <div class="admin-modal-overlay" id="uni-modal-backdrop" style="position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 1rem;">
+          <div class="admin-modal-container" style="max-width: 580px; width: 100%; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.18); padding: 1.4rem; box-sizing: border-box; display: flex; flex-direction: column; gap: 0.9rem;">
+            
+            <!-- 1. Header -->
+            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.75rem;">
+              <div style="display: flex; align-items: center; gap: 0.75rem; min-width: 0;">
+                <div style="width: 42px; height: 42px; border-radius: 10px; background: #0f172a; color: #ffffff; font-weight: 800; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                   ${uni.slug.toUpperCase().slice(0, 3)}
                 </div>
-                <div>
-                  <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--text-main); margin: 0;">${escapeHtml(uni.name)}</h3>
-                  <span style="font-size: 0.74rem; color: var(--text-light); font-family: monospace;">Partition #${uni.id} &bull; Slug: <code>${escapeHtml(uni.slug)}</code></span>
+                <div style="min-width: 0;">
+                  <h3 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(uni.name)}">
+                    ${escapeHtml(uni.name)}
+                  </h3>
+                  <div style="display: flex; align-items: center; gap: 0.45rem; margin-top: 0.2rem; font-size: 0.75rem; color: #64748b; flex-wrap: wrap;">
+                    <span style="font-family: monospace; font-weight: 700; color: #0284c7;">@${escapeHtml(uni.email_domain)}</span>
+                    <span>&bull;</span>
+                    <span style="font-family: monospace;">Tenant #${uni.id}</span>
+                    <span>&bull;</span>
+                    <span style="color: #059669; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #059669; display: inline-block;"></span>Active</span>
+                  </div>
                 </div>
               </div>
-              <button id="close-uni-x" style="background:none; border:none; font-size:1.4rem; color:var(--text-light); cursor:pointer;">&times;</button>
+              <button id="close-uni-x" style="background: none; border: none; font-size: 1.4rem; color: #94a3b8; cursor: pointer; line-height: 1; padding: 0.2rem 0.4rem; border-radius: 4px;" title="Close dialog">&times;</button>
             </div>
 
-            <div class="admin-modal-body" style="display: flex; flex-direction: column; gap: 1.25rem;">
-              <div class="grid grid-2" style="gap: 1rem; background: var(--bg-main); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
-                <div>
-                  <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-light); text-transform: uppercase;">Allowed Domain</div>
-                  <div style="font-size: 0.88rem; font-weight: 700; color: var(--primary); font-family: monospace; margin-top: 0.2rem;">@${escapeHtml(uni.email_domain)}</div>
+            <!-- 2. University Administrator Access (Clean Light SaaS Card - No Black BG) -->
+            <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 1rem 1.15rem; display: flex; flex-direction: column; gap: 0.65rem;">
+              <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.45rem;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  <span style="font-size: 0.82rem; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em;">University Admin Login Credentials</span>
                 </div>
-                <div>
-                  <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-light); text-transform: uppercase;">Tenant Status</div>
-                  <div style="margin-top: 0.2rem;">
-                    ${
-                      uni.is_archived
-                        ? `<span class="badge" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; background: rgba(217, 119, 6, 0.15); color: #d97706; border: 1px solid rgba(217, 119, 6, 0.3);">Archived Partition</span>`
-                        : uni.is_active
-                        ? `<span class="badge badge-live" style="font-size: 0.72rem; padding: 0.2rem 0.55rem;">Active Partition</span>`
-                        : `<span class="badge" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; background: #fee2e2; color: #b91c1c;">Disabled</span>`
-                    }
-                  </div>
-                </div>
-                <div>
-                  <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-light); text-transform: uppercase;">Brand Accent</div>
-                  <div style="display: flex; align-items: center; gap: 0.45rem; margin-top: 0.2rem;">
-                    <span style="width: 14px; height: 14px; border-radius: 50%; background: ${uni.primary_color || "#16a34a"}; display: inline-block;"></span>
-                    <code style="font-size: 0.78rem;">${uni.primary_color || "#16a34a"}</code>
-                  </div>
-                </div>
-                <div>
-                  <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-light); text-transform: uppercase;">Active Corridors</div>
-                  <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-top: 0.2rem;">${uni.active_corridors || 0} routes</div>
+                <div style="display: flex; align-items: center; gap: 0.45rem;">
+                  <button type="button" id="view-modal-reset-creds-btn" style="background: #0f172a; color: #ffffff; border: none; font-size: 0.66rem; font-weight: 700; padding: 0.16rem 0.55rem; border-radius: 6px; cursor: pointer;">
+                    Change / Reset
+                  </button>
+                  <span style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; font-size: 0.66rem; font-weight: 700; padding: 0.12rem 0.5rem; border-radius: 9999px;">
+                    Active Login
+                  </span>
                 </div>
               </div>
 
-              ${
-                uni.is_archived
-                  ? `
-                <div style="background: rgba(217, 119, 6, 0.08); border: 1px solid rgba(217, 119, 6, 0.28); border-radius: var(--radius-md); padding: 0.8rem 1rem; font-size: 0.78rem; color: #92400e;">
-                  <div style="font-weight: 700; margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.35rem;">
-                    <span>Archived University Partition</span>
+              <!-- Username & Password Row (Light Styled Cards) -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
+                <!-- Username Box -->
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.55rem 0.75rem;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.2rem;">
+                    <span style="font-size: 0.66rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Username</span>
+                    <button type="button" class="copy-cred-btn" data-copy="${escapeHtml(adminUsername)}" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; cursor: pointer; font-size: 0.66rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 0.2rem;">
+                      Copy
+                    </button>
                   </div>
-                  <div>Archived by Super Admin${uni.archived_at ? ` on ${new Date(uni.archived_at).toLocaleString()}` : ""}.${uni.archival_reason ? ` Reason: <em>${escapeHtml(uni.archival_reason)}</em>` : ""} Historical commuter records and logs are preserved.</div>
+                  <div style="font-family: monospace; font-size: 0.94rem; font-weight: 800; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    ${escapeHtml(adminUsername)}
+                  </div>
                 </div>
-              `
-                  : ""
-              }
 
-              <!-- Metrics Summary Cards -->
-              <div class="grid grid-3" style="gap: 0.75rem;">
-                <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem; text-align: center;">
-                  <div style="font-size: 0.72rem; color: var(--text-light); font-weight: 600;">Total Users</div>
-                  <div style="font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-top: 0.2rem;">${uni.total_users || 0}</div>
-                </div>
-                <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem; text-align: center;">
-                  <div style="font-size: 0.72rem; color: var(--text-light); font-weight: 600;">Campus Riders</div>
-                  <div style="font-size: 1.25rem; font-weight: 800; color: #38b6ff; margin-top: 0.2rem;">${uni.total_riders || 0}</div>
-                </div>
-                <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem; text-align: center;">
-                  <div style="font-size: 0.72rem; color: var(--text-light); font-weight: 600;">Verified Peers</div>
-                  <div style="font-size: 1.25rem; font-weight: 800; color: #059669; margin-top: 0.2rem;">${uni.total_verified || 0}</div>
+                <!-- Password Box -->
+                <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.55rem 0.75rem;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.2rem;">
+                    <span style="font-size: 0.66rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Password</span>
+                    <div style="display: flex; align-items: center; gap: 0.3rem;">
+                      <button type="button" id="toggle-pw-visibility-btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; cursor: pointer; font-size: 0.66rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 4px;">
+                        <span id="pw-eye-label">Show</span>
+                      </button>
+                      <button type="button" class="copy-cred-btn" data-copy="${escapeHtml(adminPassword)}" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; cursor: pointer; font-size: 0.66rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 0.2rem;">
+                        Copy
+                      </button>
+                    </div>
+                  </div>
+                  <div id="pw-display-container" style="font-family: monospace; font-size: 0.94rem; font-weight: 800; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    &bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;
+                  </div>
                 </div>
               </div>
 
-              <!-- Initial University Administrator Card -->
-              <div style="background: var(--bg-main); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem;">
-                  <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 0.35rem;">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7.5" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
-                    <span>Initial University Administrator</span>
-                  </div>
-                  ${
-                    uni.initial_admin_status
-                      ? `
-                    <span class="badge" style="font-size: 0.68rem; padding: 0.12rem 0.5rem; border-radius: 9999px; ${
-                      uni.initial_admin_status === "active"
-                        ? "background: #d1fae5; color: #065f46;"
-                        : uni.initial_admin_status === "expired"
-                        ? "background: #fee2e2; color: #b91c1c;"
-                        : "background: #fef3c7; color: #92400e;"
-                    }">
-                      ${
-                        uni.initial_admin_status === "active"
-                          ? "Active Administrator"
-                          : uni.initial_admin_status === "expired"
-                          ? "Invitation Expired"
-                          : "Invitation Pending"
-                      }
-                    </span>
-                  `
-                      : '<span style="font-size: 0.72rem; color: var(--text-muted);">None provisioned</span>'
-                  }
+              <!-- Admin Email & Focal Person Row -->
+              <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.45rem 0.75rem; display: flex; align-items: center; justify-content: space-between; font-size: 0.76rem;">
+                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #475569;">
+                  <span style="font-weight: 700; color: #64748b; text-transform: uppercase; font-size: 0.66rem; margin-right: 0.35rem;">Admin Email:</span>
+                  <code style="font-family: monospace; color: #0f172a; font-weight: 700;">${escapeHtml(adminEmail)}</code>
+                  <span style="margin: 0 0.4rem; color: #cbd5e1;">|</span>
+                  <span style="font-weight: 600; color: #0f172a;">${escapeHtml(adminName)}</span>
                 </div>
-                ${
-                  uni.initial_admin_email
-                    ? `
-                  <div style="display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.82rem;">
-                    <div><strong>Name:</strong> ${escapeHtml(uni.initial_admin_name || "N/A")}</div>
-                    <div><strong>Email:</strong> <code style="color: var(--primary); font-family: monospace;">${escapeHtml(uni.initial_admin_email)}</code></div>
-                    ${uni.initial_admin_phone ? `<div><strong>Phone:</strong> ${escapeHtml(uni.initial_admin_phone)}</div>` : ""}
-                    ${
-                      uni.initial_admin_status !== "active"
-                        ? `
-                      <div style="margin-top: 0.6rem; display: flex; align-items: center; justify-content: space-between; padding-top: 0.6rem; border-top: 1px solid var(--border-subtle);">
-                        <span style="font-size: 0.74rem; color: var(--text-muted);">Account waiting for activation token setup.</span>
-                        <button type="button" class="btn btn-outline btn-sm resend-modal-inv-btn" data-id="${uni.id}" style="font-size: 0.76rem; padding: 0.28rem 0.75rem; font-weight: 600; color: #d97706; border-color: #d97706;">
-                          Resend Activation Link
-                        </button>
-                      </div>
-                    `
-                        : ""
-                    }
-                  </div>
-                `
-                    : `<div style="font-size: 0.78rem; color: var(--text-muted);">No initial administrator account recorded for this tenant.</div>`
-                }
+                <button type="button" class="copy-cred-btn" data-copy="${escapeHtml(adminEmail)}" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; cursor: pointer; font-size: 0.66rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 4px; flex-shrink: 0; margin-left: 0.5rem;">
+                  Copy Email
+                </button>
               </div>
             </div>
 
-            <div class="admin-modal-footer" style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
-              <button id="close-uni-btn" class="btn btn-outline btn-sm" style="font-weight: 600; padding: 0.45rem 1rem;">Close</button>
+            <!-- 3. University Creation Date & Time -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
+              <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.6rem 0.8rem; display: flex; align-items: center; gap: 0.65rem;">
+                <div style="width: 34px; height: 34px; border-radius: 6px; background: #f1f5f9; color: #0f172a; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                </div>
+                <div>
+                  <div style="font-size: 0.66rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Created Date</div>
+                  <div style="font-size: 0.9rem; font-weight: 800; color: #0f172a; margin-top: 0.1rem;">
+                    ${createdDateStr}
+                  </div>
+                </div>
+              </div>
+
+              <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.6rem 0.8rem; display: flex; align-items: center; gap: 0.65rem;">
+                <div style="width: 34px; height: 34px; border-radius: 6px; background: #f1f5f9; color: #0f172a; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                </div>
+                <div>
+                  <div style="font-size: 0.66rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Created Time</div>
+                  <div style="font-size: 0.9rem; font-weight: 800; color: #0f172a; margin-top: 0.1rem;">
+                    ${createdTimeStr}
+                  </div>
+                </div>
+              </div>
             </div>
+
+            <!-- 4. Mobility & Fleet Statistics -->
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem;">
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem; text-align: center;">
+                <div style="font-size: 0.64rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Students</div>
+                <div style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-top: 0.05rem;">${(uni.total_users || 0).toLocaleString()}</div>
+              </div>
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem; text-align: center;">
+                <div style="font-size: 0.64rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Campus Fleet</div>
+                <div style="font-size: 1.15rem; font-weight: 800; color: #0284c7; margin-top: 0.05rem;">${(uni.total_riders || 0).toLocaleString()}</div>
+              </div>
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem; text-align: center;">
+                <div style="font-size: 0.64rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Verified</div>
+                <div style="font-size: 1.15rem; font-weight: 800; color: #059669; margin-top: 0.05rem;">${(uni.total_verified || 0).toLocaleString()}</div>
+              </div>
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem; text-align: center;">
+                <div style="font-size: 0.64rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Transit Routes</div>
+                <div style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-top: 0.05rem;">${uni.active_corridors || 0}</div>
+              </div>
+            </div>
+
+            <!-- 5. Footer Actions -->
+            <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #f1f5f9; padding-top: 0.75rem; margin-top: 0.1rem;">
+              <a
+                href="#/uni-admin/dashboard"
+                class="btn btn-outline btn-sm"
+                style="font-size: 0.78rem; font-weight: 700; color: #0f172a; border-color: #cbd5e1; text-decoration: none; padding: 0.42rem 0.85rem; border-radius: 6px; display: inline-flex; align-items: center; gap: 0.35rem;"
+              >
+                <span>Campus Dashboard &rarr;</span>
+              </a>
+
+              <div style="display: flex; gap: 0.45rem;">
+                <button
+                  type="button"
+                  id="view-modal-edit-btn"
+                  class="btn btn-outline btn-sm"
+                  style="font-size: 0.78rem; font-weight: 600; padding: 0.42rem 0.85rem; border-radius: 6px; cursor: pointer; color: #475569; border-color: #cbd5e1;"
+                >
+                  Edit University
+                </button>
+                <button
+                  type="button"
+                  id="close-uni-btn"
+                  class="btn btn-sm"
+                  style="font-size: 0.78rem; font-weight: 700; padding: 0.42rem 1.25rem; border-radius: 6px; cursor: pointer; background: #0f172a; color: #ffffff; border: 1px solid #0f172a;"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+
           </div>
         </div>
       `;
@@ -1261,16 +1367,66 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
         if (e.target.id === "uni-modal-backdrop") close();
       });
 
-      modalContainer.querySelector(".resend-modal-inv-btn")?.addEventListener("click", async () => {
+      // Edit button handler
+      document.getElementById("view-modal-edit-btn")?.addEventListener("click", () => {
         close();
-        await handleResendInvitation(uni.id);
+        openEditUniModal(uni.id);
       });
+      document.getElementById("view-modal-reset-creds-btn")?.addEventListener("click", () => {
+        close();
+        openEditUniModal(uni.id, true);
+      });
+
+      // Copy Credential Buttons
+      modalContainer.querySelectorAll(".copy-cred-btn").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          const textToCopy = e.currentTarget.getAttribute("data-copy");
+          if (!textToCopy) return;
+          try {
+            if (navigator.clipboard) {
+              await navigator.clipboard.writeText(textToCopy);
+            } else {
+              const el = document.createElement("textarea");
+              el.value = textToCopy;
+              document.body.appendChild(el);
+              el.select();
+              document.execCommand("copy");
+              document.body.removeChild(el);
+            }
+            showAdminToast("Copied to clipboard!", "success");
+          } catch (_) {
+            showAdminToast("Copy failed", "error");
+          }
+        });
+      });
+
+      // Toggle Password Visibility Button
+      let isPwVisible = false;
+      const togglePwBtn = document.getElementById("toggle-pw-visibility-btn");
+      const pwDisplayContainer = document.getElementById("pw-display-container");
+      const pwEyeLabel = document.getElementById("pw-eye-label");
+
+      if (togglePwBtn && pwDisplayContainer) {
+        togglePwBtn.addEventListener("click", () => {
+          isPwVisible = !isPwVisible;
+          if (isPwVisible) {
+            pwDisplayContainer.textContent = adminPassword;
+            pwDisplayContainer.style.letterSpacing = "normal";
+            if (pwEyeLabel) pwEyeLabel.textContent = "Hide";
+          } else {
+            pwDisplayContainer.textContent = "••••••••";
+            pwDisplayContainer.style.letterSpacing = "0.1em";
+            if (pwEyeLabel) pwEyeLabel.textContent = "Show";
+          }
+        });
+      }
+
     } catch (e) {
       showAdminToast("Failed to load university details", "error");
     }
   }
 
-  async function openEditUniModal(uniId) {
+  async function openEditUniModal(uniId, focusCreds = false) {
     const modalContainer = document.getElementById("admin-uni-modal-container");
     if (!modalContainer) return;
 
@@ -1278,60 +1434,99 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
       const res = await fetchWithAuth(`/api/v1/admin/universities/${uniId}`);
       if (!res.ok) return;
       const uni = await res.json();
+      const currentAdminUsername = uni.initial_admin_username || `${uni.slug}admin`;
 
       modalContainer.innerHTML = `
-        <div class="admin-modal-overlay" id="edit-uni-backdrop">
-          <div class="admin-modal-container" style="max-width: 600px; padding: 1.75rem;">
-            <div class="admin-modal-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.85rem;">
+        <div class="admin-modal-overlay" id="edit-uni-backdrop" style="padding: 1rem; overflow-y: auto;">
+          <div class="admin-modal-container" style="max-width: 580px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 1.25rem 1.4rem; box-sizing: border-box;">
+            <div class="admin-modal-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.85rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.65rem;">
               <div>
-                <h3 style="font-size: 1.12rem; font-weight: 800; color: var(--text-main); margin: 0;">Edit University Parameters</h3>
-                <span style="font-size: 0.74rem; color: var(--text-light); font-family: monospace;">Partition #${uni.id}</span>
+                <h3 style="font-size: 1.06rem; font-weight: 800; color: #0f172a; margin: 0;">Edit University & Admin Credentials</h3>
+                <span style="font-size: 0.72rem; color: #475569; font-family: monospace;">Partition #${uni.id}</span>
               </div>
-              <button id="close-edit-x" style="background:none; border:none; font-size:1.4rem; color:var(--text-light); cursor:pointer;">&times;</button>
+              <button id="close-edit-x" style="background:none; border:none; font-size:1.4rem; color:#475569; cursor:pointer; line-height: 1;">&times;</button>
             </div>
 
-            <form id="edit-uni-form" style="display: flex; flex-direction: column; gap: 1.15rem;">
+            <form id="edit-uni-form" style="display: flex; flex-direction: column; gap: 0.72rem;">
               <div>
-                <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">University Name</label>
-                <input type="text" id="edit-uni-name" class="form-control" value="${escapeHtml(uni.name)}" style="width: 100%; padding: 0.5rem 0.8rem; font-size: 0.86rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: var(--text-main);" required />
+                <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">University Name</label>
+                <input type="text" id="edit-uni-name" class="form-control" value="${escapeHtml(uni.name)}" style="width: 100%; padding: 0.42rem 0.75rem; font-size: 0.84rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: #0f172a;" required />
               </div>
 
-              <div class="grid grid-2" style="gap: 1rem;">
+              <div class="grid grid-2" style="gap: 0.75rem;">
                 <div>
-                  <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">Slug</label>
-                  <input type="text" id="edit-uni-slug" class="form-control" value="${escapeHtml(uni.slug)}" style="width: 100%; padding: 0.5rem 0.8rem; font-size: 0.86rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: var(--text-main); font-family: monospace;" required />
+                  <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Slug</label>
+                  <input type="text" id="edit-uni-slug" class="form-control" value="${escapeHtml(uni.slug)}" style="width: 100%; padding: 0.42rem 0.75rem; font-size: 0.84rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: #0f172a; font-family: monospace;" required />
                 </div>
                 <div>
-                  <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">Email Domain</label>
-                  <input type="text" id="edit-uni-domain" class="form-control" value="${escapeHtml(uni.email_domain)}" style="width: 100%; padding: 0.5rem 0.8rem; font-size: 0.86rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: var(--text-main); font-family: monospace;" required />
+                  <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Email Domain</label>
+                  <input type="text" id="edit-uni-domain" class="form-control" value="${escapeHtml(uni.email_domain)}" style="width: 100%; padding: 0.42rem 0.75rem; font-size: 0.84rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: #0f172a; font-family: monospace;" required />
                 </div>
               </div>
 
-              <div class="grid grid-2" style="gap: 1rem;">
+              <div class="grid grid-2" style="gap: 0.75rem;">
                 <div>
-                  <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">Brand Color</label>
-                  <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <input type="color" id="edit-uni-color-picker" value="${uni.primary_color || "#16a34a"}" style="width: 36px; height: 36px; padding: 2px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); cursor: pointer;" />
-                    <input type="text" id="edit-uni-color" class="form-control" value="${uni.primary_color || "#16a34a"}" style="flex: 1; padding: 0.5rem 0.8rem; font-size: 0.86rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: var(--text-main); font-family: monospace;" />
+                  <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Brand Color</label>
+                  <div style="display: flex; align-items: center; gap: 0.45rem;">
+                    <input type="color" id="edit-uni-color-picker" value="${uni.primary_color || "#16a34a"}" style="width: 34px; height: 34px; padding: 2px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); cursor: pointer;" />
+                    <input type="text" id="edit-uni-color" class="form-control" value="${uni.primary_color || "#16a34a"}" style="flex: 1; padding: 0.42rem 0.75rem; font-size: 0.84rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: #0f172a; font-family: monospace;" />
                   </div>
                 </div>
                 <div>
-                  <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">Status</label>
-                  <select id="edit-uni-status" class="form-control" style="width: 100%; padding: 0.5rem 0.8rem; font-size: 0.86rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: var(--text-main);">
+                  <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Status</label>
+                  <select id="edit-uni-status" class="form-control" style="width: 100%; padding: 0.42rem 0.75rem; font-size: 0.84rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: #0f172a;">
                     <option value="true" ${uni.is_active ? "selected" : ""}>Active Operational</option>
                     <option value="false" ${!uni.is_active ? "selected" : ""}>Disabled / Standby</option>
                   </select>
                 </div>
               </div>
 
-              <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem; border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
-                <button type="button" id="close-edit-btn" class="btn btn-outline btn-sm">Cancel</button>
-                <button type="submit" id="save-edit-btn" class="btn btn-primary btn-sm">Save Changes</button>
+              <!-- University Admin Credentials (Reset / Change Anytime) -->
+              <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 0.75rem 0.9rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                  <div style="font-size: 0.76rem; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.03em;">University Admin Login (Reset / Update)</div>
+                  <span style="font-size: 0.66rem; font-weight: 600; color: #475569;">Super Admin Override</span>
+                </div>
+                <div class="grid grid-2" style="gap: 0.75rem;">
+                  <div>
+                    <label style="display: block; font-size: 0.74rem; font-weight: 700; color: #0f172a; margin-bottom: 0.22rem;">Admin Username</label>
+                    <input type="text" id="edit-uni-admin-username" class="form-control" value="${escapeHtml(currentAdminUsername)}" placeholder="e.g. diuadmin" style="width: 100%; padding: 0.4rem 0.7rem; font-size: 0.82rem; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; color: #0f172a; font-family: monospace;" />
+                  </div>
+                  <div>
+                    <label style="display: block; font-size: 0.74rem; font-weight: 700; color: #0f172a; margin-bottom: 0.22rem;">New Admin Password</label>
+                    <div style="position: relative; display: flex; align-items: center;">
+                      <input type="password" id="edit-uni-admin-password" class="form-control" value="" placeholder="Leave blank to keep current" style="width: 100%; padding: 0.4rem 3.1rem 0.4rem 0.7rem; font-size: 0.82rem; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; color: #0f172a;" />
+                      <button type="button" id="toggle-edit-admin-pw" style="position: absolute; right: 0.35rem; background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; font-size: 0.64rem; font-weight: 700; padding: 0.14rem 0.4rem; border-radius: 4px; cursor: pointer;">Show</button>
+                    </div>
+                  </div>
+                </div>
+                <div style="font-size: 0.68rem; color: #475569; margin-top: 0.35rem;">
+                  Enter a new username or password (min 6 characters) to reset login. Leave password blank to keep existing.
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; gap: 0.65rem; margin-top: 0.2rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem;">
+                <button type="button" id="close-edit-btn" class="btn btn-outline btn-sm" style="color: #0f172a;">Cancel</button>
+                <button type="submit" id="save-edit-btn" class="btn btn-primary btn-sm" style="background: #0f172a; color: #ffffff; border: none;">Save Changes</button>
               </div>
             </form>
           </div>
         </div>
       `;
+
+      const toggleEditPwBtn = document.getElementById("toggle-edit-admin-pw");
+      const editPwInput = document.getElementById("edit-uni-admin-password");
+      if (toggleEditPwBtn && editPwInput) {
+        toggleEditPwBtn.addEventListener("click", () => {
+          const isPw = editPwInput.type === "password";
+          editPwInput.type = isPw ? "text" : "password";
+          toggleEditPwBtn.textContent = isPw ? "Hide" : "Show";
+        });
+      }
+
+      if (focusCreds && editPwInput) {
+        setTimeout(() => editPwInput.focus(), 50);
+      }
 
       const colorPicker = document.getElementById("edit-uni-color-picker");
       const colorInput = document.getElementById("edit-uni-color");
@@ -1367,18 +1562,34 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
           const updatedDomain = document.getElementById("edit-uni-domain")?.value.trim().toLowerCase().replace(/^@+/, "");
           const updatedColor = document.getElementById("edit-uni-color")?.value.trim();
           const updatedStatus = document.getElementById("edit-uni-status")?.value === "true";
+          const updatedAdminUsername = document.getElementById("edit-uni-admin-username")?.value.trim().toLowerCase();
+          const updatedAdminPassword = document.getElementById("edit-uni-admin-password")?.value || "";
+
+          if (updatedAdminPassword && updatedAdminPassword.length < 6) {
+            showAdminToast("New admin password must be at least 6 characters.", "error");
+            if (saveBtn) saveBtn.disabled = false;
+            return;
+          }
 
           try {
+            const payload = {
+              name: updatedName,
+              slug: updatedSlug,
+              email_domain: updatedDomain,
+              primary_color: updatedColor,
+              is_active: updatedStatus,
+            };
+            if (updatedAdminUsername) {
+              payload.admin_username = updatedAdminUsername;
+            }
+            if (updatedAdminPassword) {
+              payload.admin_password = updatedAdminPassword;
+            }
+
             const updateRes = await fetchWithAuth(`/api/v1/admin/universities/${uniId}`, {
               method: "PUT",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                name: updatedName,
-                slug: updatedSlug,
-                email_domain: updatedDomain,
-                primary_color: updatedColor,
-                is_active: updatedStatus,
-              }),
+              body: JSON.stringify(payload),
             });
 
             if (updateRes.ok) {
@@ -1414,690 +1625,134 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
 
   /**
    * =========================================================================
-   * MODAL 1: ARCHIVE UNIVERSITY TENANT (Soft Archival with Recovery)
-   * =========================================================================
-   */
-  async function openArchiveUniModal(uniId) {
-    const modalContainer = document.getElementById("admin-uni-modal-container");
-    if (!modalContainer) return;
-
-    // Show initial loading skeleton modal
-    modalContainer.innerHTML = `
-      <div class="admin-modal-overlay" id="archive-uni-backdrop">
-        <div class="admin-modal-container" style="max-width: 580px; width: 95%; padding: 2rem; border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);">
-          <div style="text-align: center; padding: 2.5rem 1rem;">
-            <div style="display: inline-block; margin-bottom: 0.8rem;"><span class="pulse-dot"></span></div>
-            <div style="font-size: 0.92rem; color: var(--text-main); font-weight: 700;">Auditing university dependencies for archival...</div>
-            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Verifying active rides, bookings, and student isolation partitions</div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    try {
-      const res = await fetchWithAuth(`/api/v1/admin/universities/${uniId}/dependencies`);
-      if (!res.ok) {
-        showAdminToast("Failed to fetch university dependency telemetry", "error");
-        modalContainer.innerHTML = "";
-        return;
-      }
-      const dep = await res.json();
-      const canArchive = dep.can_archive;
-      const isBlocked = !canArchive;
-
-      modalContainer.innerHTML = `
-        <div class="admin-modal-overlay" id="archive-uni-backdrop">
-          <div class="admin-modal-container" style="max-width: 620px; width: 95%; max-height: 90vh; display: flex; flex-direction: column; padding: 0; border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25); overflow: hidden;">
-            <!-- Modal Header (Sticky) -->
-            <div class="admin-modal-header" style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: flex-start; justify-content: space-between; flex-shrink: 0; background: var(--bg-card);">
-              <div style="display: flex; align-items: center; gap: 0.75rem;">
-                <div style="width: 38px; height: 38px; border-radius: 8px; background: rgba(217, 119, 6, 0.12); color: #d97706; border: 1.5px solid rgba(217, 119, 6, 0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="21 8 21 21 3 21 3 8"></polyline>
-                    <rect x="1" y="3" width="22" height="5"></rect>
-                    <line x1="10" y1="12" x2="14" y2="12"></line>
-                  </svg>
-                </div>
-                <div>
-                  <div style="display: flex; align-items: center; gap: 0.45rem;">
-                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0; line-height: 1.2;">
-                      ${t("admin_uni_remove_modal_title") || "Archive University Tenant"}
-                    </h3>
-                    <span class="badge" style="background: rgba(217, 119, 6, 0.12); color: #d97706; font-size: 0.65rem; padding: 0.1rem 0.4rem; font-weight: 700; border-radius: 4px;">ARCHIVAL (REVERSIBLE)</span>
-                  </div>
-                  <div style="font-size: 0.74rem; color: var(--text-light); margin-top: 0.2rem; font-family: var(--font-mono, monospace);">
-                    Tenant ID #${dep.university_id} &bull; Slug: <code>${escapeHtml(dep.slug)}</code> &bull; Domain: <code>@${escapeHtml(dep.email_domain || dep.slug + '.edu')}</code>
-                  </div>
-                </div>
-              </div>
-              <button id="close-archive-x" style="background:none; border:none; font-size:1.4rem; color:var(--text-light); cursor:pointer; line-height: 1;" aria-label="Close modal">&times;</button>
-            </div>
-
-            <!-- Modal Body (Scrollable) -->
-            <div class="admin-modal-body" style="padding: 1.25rem 1.5rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1.15rem;">
-              <!-- University Identity & Status Overview -->
-              <div style="background: var(--bg-main); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.9rem 1.1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
-                <div>
-                  <div style="font-size: 0.68rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.05em;">University Full Name</div>
-                  <div style="font-size: 0.98rem; font-weight: 800; color: var(--text-main); margin-top: 0.15rem;" id="target-uni-name">${escapeHtml(dep.name)}</div>
-                </div>
-                <div style="text-align: right;">
-                  <div style="font-size: 0.68rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.05em;">Current Status</div>
-                  <div style="margin-top: 0.25rem;">
-                    ${
-                      dep.is_active
-                        ? `<span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); font-weight: 700; font-size: 0.72rem; padding: 0.18rem 0.55rem; border-radius: 9999px;">Operational (Active)</span>`
-                        : `<span class="badge" style="background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.3); font-weight: 700; font-size: 0.72rem; padding: 0.18rem 0.55rem; border-radius: 9999px;">Disabled / Standby</span>`
-                    }
-                  </div>
-                </div>
-              </div>
-
-              <!-- Dependency Metrics Grid (Students, Riders, Active Rides/Bookings, Admins) -->
-              <div>
-                <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between;">
-                  <span>Dependency Telemetry Audit</span>
-                  <span style="font-size: 0.7rem; color: var(--text-light); text-transform: none; font-weight: 500;">Zero data-loss safeguard</span>
-                </div>
-                <div class="grid grid-4" style="gap: 0.65rem;">
-                  <!-- Students -->
-                  <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
-                    <div style="font-size: 0.68rem; color: var(--text-light); font-weight: 600;">Registered Students</div>
-                    <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-top: 0.2rem;">${formatCount(dep.students_count ?? dep.registered_students_count)}</div>
-                  </div>
-                  <!-- Riders -->
-                  <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
-                    <div style="font-size: 0.68rem; color: var(--text-light); font-weight: 600;">Campus Riders</div>
-                    <div style="font-size: 1.15rem; font-weight: 800; color: #38b6ff; margin-top: 0.2rem;">${formatCount(dep.riders_count ?? dep.registered_riders_count)}</div>
-                  </div>
-                  <!-- Active Rides & Bookings -->
-                  <div style="background: var(--bg-card); border: 1px solid ${dep.active_rides_count > 0 || dep.active_bookings_count > 0 ? "rgba(239, 68, 68, 0.4)" : "var(--border-subtle)"}; border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
-                    <div style="font-size: 0.68rem; color: ${dep.active_rides_count > 0 || dep.active_bookings_count > 0 ? "#dc2626" : "var(--text-light)"}; font-weight: 600;">Active Rides/Trips</div>
-                    <div style="font-size: 1.15rem; font-weight: 800; color: ${dep.active_rides_count > 0 || dep.active_bookings_count > 0 ? "#dc2626" : "var(--primary)"}; margin-top: 0.2rem;">
-                      ${formatCount(dep.active_rides_count + dep.active_bookings_count)}
-                    </div>
-                  </div>
-                  <!-- Admins -->
-                  <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
-                    <div style="font-size: 0.68rem; color: var(--text-light); font-weight: 600;">Tenant Admins</div>
-                    <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-top: 0.2rem;">${formatCount(dep.administrators_count ?? dep.university_admins_count)}</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Blocking Conditions Alert OR Safe Archival Notice -->
-              ${
-                isBlocked
-                  ? `
-                <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.28); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
-                  <div style="display: flex; align-items: flex-start; gap: 0.6rem;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" style="flex-shrink: 0; margin-top: 0.1rem;">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <line x1="12" y1="8" x2="12" y2="12"></line>
-                      <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                    </svg>
-                    <div style="flex: 1;">
-                      <div style="font-size: 0.85rem; font-weight: 700; color: #b91c1c; margin-bottom: 0.35rem;">
-                        Archival Blocked by Operational Safeguards
-                      </div>
-                      <ul style="margin: 0; padding-left: 1.15rem; font-size: 0.78rem; color: #991b1b; display: flex; flex-direction: column; gap: 0.25rem;">
-                        ${dep.blocking_reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
-                      </ul>
-                      ${
-                        dep.is_active && dep.active_rides_count === 0 && dep.active_bookings_count === 0
-                          ? `
-                        <div style="margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid rgba(239, 68, 68, 0.2); display: flex; align-items: center; justify-content: space-between;">
-                          <span style="font-size: 0.74rem; color: #7f1d1d; font-weight: 500;">Deactivate this university to allow archival:</span>
-                          <button type="button" id="quick-deactivate-archive-btn" class="btn btn-sm" style="background: #dc2626; color: #fff; font-size: 0.75rem; font-weight: 600; padding: 0.28rem 0.65rem; border-radius: var(--radius-sm); border: none; cursor: pointer;">
-                            Disable Tenant Now
-                          </button>
-                        </div>
-                      `
-                          : ""
-                      }
-                    </div>
-                  </div>
-                </div>
-              `
-                  : `
-                <div style="background: rgba(217, 119, 6, 0.08); border: 1px solid rgba(217, 119, 6, 0.25); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
-                  <div style="display: flex; align-items: flex-start; gap: 0.6rem;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.5" style="flex-shrink: 0; margin-top: 0.1rem;">
-                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                      <line x1="12" y1="9" x2="12" y2="13"></line>
-                      <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
-                    <div style="font-size: 0.78rem; color: #92400e; line-height: 1.45;">
-                      <strong>Soft Archival Protection:</strong> Historical student registrations, campus rides, bookings, and audit logs are safely retained in the database. Active logins, ride matching, and new registrations under <code>@${escapeHtml(dep.email_domain || dep.slug)}</code> will be frozen. You can restore this university anytime.
-                    </div>
-                  </div>
-                </div>
-              `
-              }
-
-              <!-- Archival Reason & Exact Name Confirmation (Enabled only if canArchive) -->
-              ${
-                canArchive
-                  ? `
-                <div style="display: flex; flex-direction: column; gap: 0.85rem; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle);">
-                  <div>
-                    <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">
-                      Archival Reason <span style="font-weight: 500; color: var(--text-light);">(optional)</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="archive-reason-input"
-                      class="form-control"
-                      placeholder="e.g., Campus operations ceased / Tenant consolidation"
-                      style="width: 100%; padding: 0.5rem 0.8rem; font-size: 0.84rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: var(--text-main);"
-                    />
-                  </div>
-
-                  <div>
-                    <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #d97706; margin-bottom: 0.35rem;">
-                      Confirm University Name to Authorize Archival *
-                    </label>
-                    <div style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 0.4rem;">
-                      Please type <strong style="color: var(--text-main); user-select: all;" id="expected-confirm-name">${escapeHtml(dep.name)}</strong> to confirm.
-                    </div>
-                    <input
-                      type="text"
-                      id="confirm-archive-name-input"
-                      class="form-control"
-                      placeholder="${escapeHtml(dep.name)}"
-                      autocomplete="off"
-                      style="width: 100%; padding: 0.52rem 0.8rem; font-size: 0.86rem; border: 1.5px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: var(--text-main); font-weight: 600;"
-                    />
-                  </div>
-                </div>
-              `
-                  : ""
-              }
-            </div>
-
-            <!-- Modal Footer (Sticky Bottom) -->
-            <div class="admin-modal-footer" style="padding: 1rem 1.5rem; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-shrink: 0; background: var(--bg-card); position: sticky; bottom: 0; z-index: 10;">
-              <button type="button" id="cancel-archive-btn" class="btn btn-outline btn-sm" style="font-weight: 600; padding: 0.48rem 1rem;">
-                Cancel
-              </button>
-              <button
-                type="button"
-                id="submit-archive-btn"
-                class="btn btn-sm"
-                style="font-weight: 700; padding: 0.48rem 1.15rem; background: #d97706; color: #fff; border: 1px solid #b45309; border-radius: var(--radius-md); display: inline-flex; align-items: center; gap: 0.45rem; opacity: 0.5; cursor: not-allowed;"
-                disabled
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="21 8 21 21 3 21 3 8"></polyline>
-                  <rect x="1" y="3" width="22" height="5"></rect>
-                  <line x1="10" y1="12" x2="14" y2="12"></line>
-                </svg>
-                <span id="submit-archive-btn-label">Confirm & Archive University</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      // Event Listeners for Archive Modal
-      const close = () => {
-        modalContainer.innerHTML = "";
-      };
-      document.getElementById("close-archive-x")?.addEventListener("click", close);
-      document.getElementById("cancel-archive-btn")?.addEventListener("click", close);
-      document.getElementById("archive-uni-backdrop")?.addEventListener("click", (e) => {
-        if (e.target.id === "archive-uni-backdrop") close();
-      });
-
-      // Quick Deactivate Handler (if blocked solely by is_active)
-      const quickDeactivateBtn = document.getElementById("quick-deactivate-archive-btn");
-      if (quickDeactivateBtn) {
-        quickDeactivateBtn.addEventListener("click", async () => {
-          quickDeactivateBtn.disabled = true;
-          quickDeactivateBtn.textContent = "Disabling...";
-          await toggleUniversityStatus(uniId, false);
-          await openArchiveUniModal(uniId);
-        });
-      }
-
-      // Exact name matching validation
-      const confirmInput = document.getElementById("confirm-archive-name-input");
-      const submitBtn = document.getElementById("submit-archive-btn");
-      const reasonInput = document.getElementById("archive-reason-input");
-
-      if (confirmInput && submitBtn) {
-        confirmInput.addEventListener("input", () => {
-          const match = confirmInput.value.trim() === dep.name.trim();
-          if (match && canArchive) {
-            submitBtn.disabled = false;
-            submitBtn.style.opacity = "1";
-            submitBtn.style.cursor = "pointer";
-            confirmInput.style.borderColor = "#10b981";
-          } else {
-            submitBtn.disabled = true;
-            submitBtn.style.opacity = "0.5";
-            submitBtn.style.cursor = "not-allowed";
-            confirmInput.style.borderColor = "var(--border-subtle)";
-          }
-        });
-
-        submitBtn.addEventListener("click", async () => {
-          if (submitBtn.disabled) return;
-          submitBtn.disabled = true;
-          const labelSpan = document.getElementById("submit-archive-btn-label");
-          if (labelSpan) labelSpan.textContent = "Archiving...";
-
-          try {
-            const archiveRes = await fetchWithAuth(`/api/v1/admin/universities/${uniId}/archive`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                confirmation_name: confirmInput.value.trim(),
-                confirm_name: confirmInput.value.trim(),
-                reason: reasonInput?.value.trim() || undefined,
-              }),
-            });
-
-            if (archiveRes.ok) {
-              close();
-              showAdminToast(`University '${dep.name}' has been safely archived.`, "success");
-              await loadUniversities();
-            } else {
-              const err = await archiveRes.json().catch(() => ({}));
-              showAdminToast(err.detail || "Failed to archive university", "error");
-              submitBtn.disabled = false;
-              if (labelSpan) labelSpan.textContent = "Confirm & Archive University";
-            }
-          } catch (e) {
-            showAdminToast("Network error archiving university", "error");
-            submitBtn.disabled = false;
-            if (labelSpan) labelSpan.textContent = "Confirm & Archive University";
-          }
-        });
-      }
-    } catch (e) {
-      showAdminToast("Failed to inspect university dependencies", "error");
-      modalContainer.innerHTML = "";
-    }
-  }
-
-  // Alias for backward compatibility
-  const openRemoveUniModal = openArchiveUniModal;
-
-  /**
-   * =========================================================================
-   * MODAL 2: PERMANENTLY DELETE UNIVERSITY TENANT (Irreversible Purge)
+   * REMOVE / DELETE UNIVERSITY (Single-Step Alert with OK / Cancel)
    * =========================================================================
    */
   async function openPermanentDeleteModal(uniId) {
     const modalContainer = document.getElementById("admin-uni-modal-container");
     if (!modalContainer) return;
 
-    // Show initial loading skeleton modal
+    let uni = cachedUniversities.find((u) => u.id === uniId);
+    if (!uni) {
+      try {
+        const res = await fetchWithAuth(`/api/v1/admin/universities/${uniId}`);
+        if (res.ok) uni = await res.json();
+      } catch (_) { }
+    }
+
+    if (!uni) {
+      showAdminToast("University not found", "error");
+      return;
+    }
+
     modalContainer.innerHTML = `
-      <div class="admin-modal-overlay" id="perm-delete-backdrop">
-        <div class="admin-modal-container" style="max-width: 580px; width: 95%; padding: 2rem; border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);">
-          <div style="text-align: center; padding: 2.5rem 1rem;">
-            <div style="display: inline-block; margin-bottom: 0.8rem;"><span class="pulse-dot"></span></div>
-            <div style="font-size: 0.92rem; color: var(--text-main); font-weight: 700;">Running complete dependency audit for permanent deletion...</div>
-            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">Validating active trips, user partitions, and foreign key retention policies</div>
+      <div class="admin-modal-overlay" id="perm-delete-backdrop" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 9999;">
+        <div class="admin-modal-container" style="max-width: 440px; width: 92%; padding: 1.75rem; border-radius: var(--radius-lg, 12px); background: var(--bg-card, #ffffff); border: 1px solid var(--border-subtle, #e2e8f0); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); text-align: center; animation: adminModalFadeIn 0.2s ease-out;">
+          <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(239, 68, 68, 0.12); color: #dc2626; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.1rem auto;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              <line x1="10" y1="11" x2="10" y2="17"></line>
+              <line x1="14" y1="11" x2="14" y2="17"></line>
+            </svg>
+          </div>
+          <h3 style="font-size: 1.22rem; font-weight: 800; color: var(--text-main, #0f172a); margin: 0 0 0.5rem 0;">Remove University?</h3>
+          <p style="font-size: 0.92rem; color: var(--text-muted, #64748b); margin: 0 0 1.5rem 0; line-height: 1.5;">
+            Are you sure you want to permanently remove <strong style="color: var(--text-main, #0f172a); font-weight: 800;">${escapeHtml(uni.name)}</strong>?
+          </p>
+          <div style="display: flex; gap: 0.75rem; justify-content: center;">
+            <button type="button" id="cancel-perm-delete-btn" class="btn btn-outline btn-sm" style="min-width: 100px; padding: 0.55rem 1.25rem; font-weight: 600; font-size: 0.86rem; border-radius: var(--radius-md, 8px); cursor: pointer;">
+              Cancel
+            </button>
+            <button
+              type="button"
+              id="submit-perm-delete-btn"
+              class="btn btn-sm"
+              style="min-width: 100px; padding: 0.55rem 1.4rem; background: #dc2626; color: #ffffff; border: none; font-weight: 700; font-size: 0.86rem; border-radius: var(--radius-md, 8px); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;"
+            >
+              <span id="submit-perm-delete-btn-label">OK</span>
+            </button>
           </div>
         </div>
       </div>
     `;
 
-    try {
-      const res = await fetchWithAuth(`/api/v1/admin/universities/${uniId}/dependencies`);
-      if (!res.ok) {
-        showAdminToast("Failed to fetch university dependency telemetry", "error");
-        modalContainer.innerHTML = "";
-        return;
-      }
-      const dep = await res.json();
-
-      // Deletion Prerequisites
-      const isTenantDisabled = !dep.is_active;
-      const hasActiveRides = (dep.active_rides_count > 0 || dep.active_bookings_count > 0);
-      const canPermanentlyDelete = isTenantDisabled && !hasActiveRides;
-
-      modalContainer.innerHTML = `
-        <div class="admin-modal-overlay" id="perm-delete-backdrop">
-          <div class="admin-modal-container" style="max-width: 640px; width: 95%; max-height: 90vh; display: flex; flex-direction: column; padding: 0; border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: 0 25px 35px -5px rgba(220, 38, 38, 0.2); overflow: hidden;">
-            <!-- Modal Header (Sticky) -->
-            <div class="admin-modal-header" style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: flex-start; justify-content: space-between; flex-shrink: 0; background: var(--bg-card);">
-              <div style="display: flex; align-items: center; gap: 0.75rem;">
-                <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                    <line x1="10" y1="11" x2="10" y2="17"></line>
-                    <line x1="14" y1="11" x2="14" y2="17"></line>
-                  </svg>
-                </div>
-                <div>
-                  <div style="display: flex; align-items: center; gap: 0.45rem;">
-                    <h3 style="font-size: 1.15rem; font-weight: 800; color: #dc2626; margin: 0; line-height: 1.2;">
-                      ${t("admin_uni_delete_modal_title") || "Permanently Delete University Tenant"}
-                    </h3>
-                    <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #dc2626; font-size: 0.65rem; padding: 0.1rem 0.45rem; font-weight: 800; border-radius: 4px; border: 1px solid rgba(239, 68, 68, 0.3);">IRREVERSIBLE</span>
-                  </div>
-                  <div style="font-size: 0.74rem; color: var(--text-light); margin-top: 0.2rem; font-family: var(--font-mono, monospace);">
-                    Tenant ID #${dep.university_id} &bull; Slug: <code>${escapeHtml(dep.slug)}</code> &bull; Domain: <code>@${escapeHtml(dep.email_domain || dep.slug + '.edu')}</code>
-                  </div>
-                </div>
-              </div>
-              <button id="close-perm-delete-x" style="background:none; border:none; font-size:1.4rem; color:var(--text-light); cursor:pointer; line-height: 1;" aria-label="Close modal">&times;</button>
-            </div>
-
-            <!-- Modal Body (Scrollable) -->
-            <div class="admin-modal-body" style="padding: 1.25rem 1.5rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1.15rem;">
-              <!-- Danger Warning Banner -->
-              <div style="background: rgba(239, 68, 68, 0.08); border: 1.5px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
-                <div style="display: flex; align-items: flex-start; gap: 0.65rem;">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                  <div style="font-size: 0.78rem; color: #991b1b; line-height: 1.45;">
-                    <strong style="color: #b91c1c;">CRITICAL WARNING:</strong> Permanent deletion is completely <strong>irreversible</strong> and cannot be undone. This operation purges the university tenant, associated user accounts, rider vehicles, and operational records from the database. Financial audit trails are safely unlinked and retained for legal compliance.
-                    <div style="margin-top: 0.35rem; color: #7f1d1d; font-weight: 600;">If you only wish to halt university operations or retain recovery capabilities, use <em>Archive University</em> instead.</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- University Identity Card -->
-              <div style="background: var(--bg-main); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.9rem 1.1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
-                <div>
-                  <div style="font-size: 0.68rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.05em;">University Tenant</div>
-                  <div style="font-size: 1rem; font-weight: 800; color: var(--text-main); margin-top: 0.15rem;" id="target-delete-uni-name">${escapeHtml(dep.name)}</div>
-                  <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.1rem;">Domain Whitelist: <code>@${escapeHtml(dep.email_domain || dep.slug + '.edu')}</code></div>
-                </div>
-                <div style="text-align: right;">
-                  <div style="font-size: 0.68rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.05em;">Status</div>
-                  <div style="margin-top: 0.25rem;">
-                    ${
-                      dep.is_active
-                        ? `<span class="badge" style="background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); font-weight: 700; font-size: 0.72rem; padding: 0.18rem 0.55rem; border-radius: 9999px;">Operational (Active)</span>`
-                        : dep.is_archived
-                        ? `<span class="badge" style="background: rgba(217, 119, 6, 0.12); color: #d97706; border: 1px solid rgba(217, 119, 6, 0.3); font-weight: 700; font-size: 0.72rem; padding: 0.18rem 0.55rem; border-radius: 9999px;">Archived Partition</span>`
-                        : `<span class="badge" style="background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.3); font-weight: 700; font-size: 0.72rem; padding: 0.18rem 0.55rem; border-radius: 9999px;">Disabled / Standby</span>`
-                    }
-                  </div>
-                </div>
-              </div>
-
-              <!-- Dependency Telemetry Audit Grid -->
-              <div>
-                <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between;">
-                  <span>Associated Database Records</span>
-                  <span style="font-size: 0.7rem; color: var(--text-light); text-transform: none; font-weight: 500;">Comprehensive audit check</span>
-                </div>
-                <div class="grid grid-4" style="gap: 0.65rem;">
-                  <!-- Students -->
-                  <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
-                    <div style="font-size: 0.68rem; color: var(--text-light); font-weight: 600;">Registered Students</div>
-                    <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-top: 0.2rem;">${formatCount(dep.students_count ?? dep.registered_students_count)}</div>
-                  </div>
-                  <!-- Riders -->
-                  <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
-                    <div style="font-size: 0.68rem; color: var(--text-light); font-weight: 600;">Campus Riders</div>
-                    <div style="font-size: 1.15rem; font-weight: 800; color: #38b6ff; margin-top: 0.2rem;">${formatCount(dep.riders_count ?? dep.registered_riders_count)}</div>
-                  </div>
-                  <!-- Active Rides & Bookings -->
-                  <div style="background: var(--bg-card); border: 1.5px solid ${hasActiveRides ? "#dc2626" : "var(--border-subtle)"}; border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
-                    <div style="font-size: 0.68rem; color: ${hasActiveRides ? "#dc2626" : "var(--text-light)"}; font-weight: 600;">Active Rides/Trips</div>
-                    <div style="font-size: 1.15rem; font-weight: 800; color: ${hasActiveRides ? "#dc2626" : "var(--primary)"}; margin-top: 0.2rem;">
-                      ${formatCount(dep.active_rides_count + dep.active_bookings_count)}
-                    </div>
-                  </div>
-                  <!-- Admins -->
-                  <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
-                    <div style="font-size: 0.68rem; color: var(--text-light); font-weight: 600;">Tenant Admins</div>
-                    <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-top: 0.2rem;">${formatCount(dep.administrators_count ?? dep.university_admins_count)}</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Associated Records Details List -->
-              <div style="background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem 1rem; font-size: 0.76rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.35rem;">
-                <div style="font-weight: 700; color: var(--text-main); font-size: 0.8rem; margin-bottom: 0.15rem;">Explicit Controlled Deletion Policy:</div>
-                <div style="display: flex; align-items: center; gap: 0.4rem;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <span><strong>Activity Logs & Audit Trail:</strong> Preserved permanently for regulatory audit (tenant FK unlinked to NULL).</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.4rem;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> <span><strong>User & Vehicle Records:</strong> Student accounts, riders, motorcycle profiles, and campus credentials will be removed.</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.4rem;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> <span><strong>Campus Operations:</strong> Completed rides (${formatCount(dep.total_rides_count)} trips), requests, and administrator invitations will be purged.</span>
-                </div>
-              </div>
-
-              <!-- Blocking Conditions Alert -->
-              ${
-                !canPermanentlyDelete
-                  ? `
-                <div style="background: rgba(239, 68, 68, 0.08); border: 1.5px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
-                  <div style="display: flex; align-items: flex-start; gap: 0.6rem;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" style="flex-shrink: 0; margin-top: 0.1rem;">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <line x1="12" y1="8" x2="12" y2="12"></line>
-                      <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                    </svg>
-                    <div style="flex: 1;">
-                      <div style="font-size: 0.85rem; font-weight: 700; color: #b91c1c; margin-bottom: 0.35rem;">
-                        Permanent Deletion Blocked by Operational Invariants
-                      </div>
-                      <ul style="margin: 0; padding-left: 1.15rem; font-size: 0.78rem; color: #991b1b; display: flex; flex-direction: column; gap: 0.3rem;">
-                        ${
-                          !isTenantDisabled
-                            ? `<li>Tenant is currently <strong>Active</strong>. The university tenant must be disabled before permanent deletion can proceed.</li>`
-                            : ""
-                        }
-                        ${
-                          hasActiveRides
-                            ? `<li>There are <strong>${dep.active_rides_count + dep.active_bookings_count} active ride(s) or booking(s)</strong> in progress or scheduled. All trips must be completed or cancelled before deletion.</li>`
-                            : ""
-                        }
-                      </ul>
-                      ${
-                        !isTenantDisabled && !hasActiveRides
-                          ? `
-                        <div style="margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid rgba(239, 68, 68, 0.2); display: flex; align-items: center; justify-content: space-between;">
-                          <span style="font-size: 0.74rem; color: #7f1d1d; font-weight: 500;">Deactivate this tenant now to unlock permanent deletion:</span>
-                          <button type="button" id="quick-deactivate-delete-btn" class="btn btn-sm" style="background: #dc2626; color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.32rem 0.75rem; border-radius: var(--radius-sm); border: none; cursor: pointer;">
-                            Disable Tenant Now
-                          </button>
-                        </div>
-                      `
-                          : ""
-                      }
-                    </div>
-                  </div>
-                </div>
-              `
-                  : `
-                <!-- Confirmation Inputs (When All Operational Safeguards Pass) -->
-                <div style="display: flex; flex-direction: column; gap: 0.95rem; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle);">
-                  <!-- Optional Deletion Reason -->
-                  <div>
-                    <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">
-                      Deletion Audit Reason <span style="font-weight: 500; color: var(--text-light);">(optional)</span>
-                    </label>
-                    <input
-                      type="text"
-                      id="perm-delete-reason-input"
-                      class="form-control"
-                      placeholder="e.g., Institutional partnership dissolved / Test data cleanup"
-                      style="width: 100%; padding: 0.5rem 0.8rem; font-size: 0.84rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: var(--text-main);"
-                    />
-                  </div>
-
-                  <!-- 1. Exact Name Confirmation -->
-                  <div>
-                    <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #dc2626; margin-bottom: 0.35rem;">
-                      1. Confirm University Name *
-                    </label>
-                    <div style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 0.4rem;">
-                      Please type <strong style="color: var(--text-main); user-select: all;" id="expected-perm-delete-name">${escapeHtml(dep.name)}</strong> to verify tenant target:
-                    </div>
-                    <input
-                      type="text"
-                      id="confirm-delete-name-input"
-                      class="form-control"
-                      placeholder="${escapeHtml(dep.name)}"
-                      autocomplete="off"
-                      style="width: 100%; padding: 0.52rem 0.8rem; font-size: 0.86rem; border: 1.5px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: var(--text-main); font-weight: 600;"
-                    />
-                  </div>
-
-                  <!-- 2. Security Phrase Confirmation -->
-                  <div>
-                    <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #dc2626; margin-bottom: 0.35rem;">
-                      2. Confirm Irreversible Deletion Phrase *
-                    </label>
-                    <div style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 0.4rem;">
-                      Type <strong style="color: #dc2626; user-select: all;">DELETE PERMANENTLY</strong> to unlock deletion authorization:
-                    </div>
-                    <input
-                      type="text"
-                      id="confirm-delete-phrase-input"
-                      class="form-control"
-                      placeholder="DELETE PERMANENTLY"
-                      autocomplete="off"
-                      style="width: 100%; padding: 0.52rem 0.8rem; font-size: 0.86rem; border: 1.5px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-main); color: var(--text-main); font-weight: 700; font-family: monospace;"
-                    />
-                  </div>
-
-                  <!-- 3. Final Explicit Checkbox Confirmation -->
-                  <div style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-md); padding: 0.75rem 0.85rem;">
-                    <label style="display: flex; align-items: flex-start; gap: 0.65rem; cursor: pointer; user-select: none;">
-                      <input type="checkbox" id="confirm-delete-ack-checkbox" style="margin-top: 0.2rem; cursor: pointer; width: 16px; height: 16px; accent-color: #dc2626;" />
-                      <span style="font-size: 0.76rem; color: #991b1b; font-weight: 600; line-height: 1.4;">
-                        I explicitly confirm that I understand this deletion is permanent and irreversible. The university tenant and all non-audit database records will be permanently purged.
-                      </span>
-                    </label>
-                  </div>
-                </div>
-              `
-              }
-            </div>
-
-            <!-- Modal Footer (Sticky Bottom) -->
-            <div class="admin-modal-footer" style="padding: 1rem 1.5rem; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-shrink: 0; background: var(--bg-card); position: sticky; bottom: 0; z-index: 10;">
-              <button type="button" id="cancel-perm-delete-btn" class="btn btn-outline btn-sm" style="font-weight: 600; padding: 0.48rem 1rem;">
-                Cancel
-              </button>
-              <button
-                type="button"
-                id="submit-perm-delete-btn"
-                class="btn btn-sm"
-                style="font-weight: 700; padding: 0.48rem 1.15rem; background: #dc2626; color: #fff; border: 1px solid #b91c1c; border-radius: var(--radius-md); display: inline-flex; align-items: center; gap: 0.45rem; opacity: 0.5; cursor: not-allowed;"
-                disabled
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                </svg>
-                <span id="submit-perm-delete-btn-label">Permanently Delete University</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      // Event Listeners for Permanent Delete Modal
-      const close = () => {
-        modalContainer.innerHTML = "";
-      };
-      document.getElementById("close-perm-delete-x")?.addEventListener("click", close);
-      document.getElementById("cancel-perm-delete-btn")?.addEventListener("click", close);
-      document.getElementById("perm-delete-backdrop")?.addEventListener("click", (e) => {
-        if (e.target.id === "perm-delete-backdrop") close();
-      });
-
-      // Quick Deactivate Handler (if blocked solely by is_active)
-      const quickDeactivateBtn = document.getElementById("quick-deactivate-delete-btn");
-      if (quickDeactivateBtn) {
-        quickDeactivateBtn.addEventListener("click", async () => {
-          quickDeactivateBtn.disabled = true;
-          quickDeactivateBtn.textContent = "Disabling...";
-          await toggleUniversityStatus(uniId, false);
-          await openPermanentDeleteModal(uniId);
-        });
-      }
-
-      // Three-part confirmation validation: Name + Phrase + Checkbox
-      const nameInput = document.getElementById("confirm-delete-name-input");
-      const phraseInput = document.getElementById("confirm-delete-phrase-input");
-      const ackCheckbox = document.getElementById("confirm-delete-ack-checkbox");
-      const submitBtn = document.getElementById("submit-perm-delete-btn");
-      const reasonInput = document.getElementById("perm-delete-reason-input");
-
-      function validateDeleteInputs() {
-        if (!submitBtn) return;
-        const nameMatch = nameInput && nameInput.value.trim() === dep.name.trim();
-        const phraseMatch = phraseInput && phraseInput.value.trim().toUpperCase() === "DELETE PERMANENTLY";
-        const ackChecked = ackCheckbox && ackCheckbox.checked;
-
-        if (nameInput) {
-          nameInput.style.borderColor = nameMatch ? "#10b981" : "var(--border-subtle)";
-        }
-        if (phraseInput) {
-          phraseInput.style.borderColor = phraseMatch ? "#10b981" : "var(--border-subtle)";
-        }
-
-        if (nameMatch && phraseMatch && ackChecked && canPermanentlyDelete) {
-          submitBtn.disabled = false;
-          submitBtn.style.opacity = "1";
-          submitBtn.style.cursor = "pointer";
-        } else {
-          submitBtn.disabled = true;
-          submitBtn.style.opacity = "0.5";
-          submitBtn.style.cursor = "not-allowed";
-        }
-      }
-
-      if (nameInput) nameInput.addEventListener("input", validateDeleteInputs);
-      if (phraseInput) phraseInput.addEventListener("input", validateDeleteInputs);
-      if (ackCheckbox) ackCheckbox.addEventListener("change", validateDeleteInputs);
-
-      if (submitBtn) {
-        submitBtn.addEventListener("click", async () => {
-          if (submitBtn.disabled) return;
-          submitBtn.disabled = true;
-          const labelSpan = document.getElementById("submit-perm-delete-btn-label");
-          if (labelSpan) labelSpan.textContent = "Deleting permanently...";
-
-          try {
-            const deleteRes = await fetchWithAuth(`/api/v1/admin/universities/${uniId}/permanent`, {
-              method: "DELETE",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                confirmation_name: nameInput.value.trim(),
-                confirmation_text: phraseInput.value.trim().toUpperCase(),
-                reason: reasonInput?.value.trim() || undefined,
-              }),
-            });
-
-            if (deleteRes.ok) {
-              close();
-              showAdminToast(`University '${dep.name}' has been permanently deleted from database.`, "success");
-              await loadUniversities();
-            } else {
-              const err = await deleteRes.json().catch(() => ({}));
-              showAdminToast(err?.detail || err?.error?.message || "Failed to permanently delete university", "error");
-              submitBtn.disabled = false;
-              if (labelSpan) labelSpan.textContent = "Permanently Delete University";
-            }
-          } catch (e) {
-            showAdminToast("Network error executing permanent deletion", "error");
-            submitBtn.disabled = false;
-            if (labelSpan) labelSpan.textContent = "Permanently Delete University";
-          }
-        });
-      }
-    } catch (e) {
-      showAdminToast("Failed to inspect university dependencies", "error");
+    const close = () => {
       modalContainer.innerHTML = "";
+    };
+
+    document.getElementById("cancel-perm-delete-btn")?.addEventListener("click", close);
+    document.getElementById("perm-delete-backdrop")?.addEventListener("click", (e) => {
+      if (e.target.id === "perm-delete-backdrop") close();
+    });
+
+    const submitBtn = document.getElementById("submit-perm-delete-btn");
+    const labelSpan = document.getElementById("submit-perm-delete-btn-label");
+
+    if (submitBtn) {
+      submitBtn.addEventListener("click", async () => {
+        submitBtn.disabled = true;
+        if (labelSpan) labelSpan.textContent = "Removing...";
+
+        try {
+          // 1. Auto-deactivate tenant if active so backend allows permanent deletion
+          if (uni.is_active) {
+            await fetchWithAuth(`/api/v1/admin/universities/${uniId}/status`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ is_active: false }),
+            });
+          }
+
+          // 2. Try permanent deletion
+          const deleteRes = await fetchWithAuth(`/api/v1/admin/universities/${uniId}/permanent`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              confirmation_name: uni.name.trim(),
+              confirmation_text: "DELETE PERMANENTLY",
+              reason: "Admin 1-click removal",
+            }),
+          });
+
+          if (deleteRes.ok) {
+            close();
+            showAdminToast(`University '${uni.name}' removed permanently!`, "success");
+            await loadUniversities();
+            return;
+          }
+
+          // 3. Fallback to archive if active database foreign keys exist
+          const archiveRes = await fetchWithAuth(`/api/v1/admin/universities/${uniId}/archive`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              confirmation_name: uni.name.trim(),
+              reason: "Admin 1-click removal",
+            }),
+          });
+
+          if (archiveRes.ok) {
+            close();
+            showAdminToast(`University '${uni.name}' has been safely removed and archived.`, "success");
+            await loadUniversities();
+          } else {
+            const err = await deleteRes.json().catch(() => ({}));
+            showAdminToast(err?.detail || "Could not remove university.", "error");
+            submitBtn.disabled = false;
+            if (labelSpan) labelSpan.textContent = "OK";
+          }
+        } catch (e) {
+          showAdminToast("Network error removing university", "error");
+          submitBtn.disabled = false;
+          if (labelSpan) labelSpan.textContent = "OK";
+        }
+      });
     }
   }
+
+  const openArchiveUniModal = openPermanentDeleteModal;
+  const openRemoveUniModal = openPermanentDeleteModal;
 
   async function openRestoreUniModal(uniId) {
     const modalContainer = document.getElementById("admin-uni-modal-container");
@@ -2140,11 +1795,10 @@ export async function initAdminUniversitiesEvents(subpage = "all") {
                 <div style="font-size: 0.76rem; color: var(--text-light); margin-top: 0.25rem;">
                   Domain: <code style="color: var(--primary);">@${escapeHtml(uni.email_domain)}</code>
                 </div>
-                ${
-                  uni.archival_reason
-                    ? `<div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle);"><strong>Archival Reason:</strong> ${escapeHtml(uni.archival_reason)}</div>`
-                    : ""
-                }
+                ${uni.archival_reason
+          ? `<div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px dashed var(--border-subtle);"><strong>Archival Reason:</strong> ${escapeHtml(uni.archival_reason)}</div>`
+          : ""
+        }
               </div>
 
               <div style="background: rgba(2, 132, 199, 0.08); border: 1px solid rgba(2, 132, 199, 0.25); border-radius: var(--radius-md); padding: 0.85rem 1rem; font-size: 0.78rem; color: #0369a1; line-height: 1.45;">

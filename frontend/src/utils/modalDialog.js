@@ -41,7 +41,7 @@ function ensureStyles() {
       padding: 1.5rem;
       box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.04);
       animation: modernModalScaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-family: var(--font-sans);
       box-sizing: border-box;
     }
     [data-theme="dark"] .modern-modal-card,

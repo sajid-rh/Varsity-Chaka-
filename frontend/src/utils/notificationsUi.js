@@ -319,7 +319,7 @@ export function maybeShowNotifToast(sortedNotifs) {
     "border-radius: 14px",
     "overflow: hidden",
     "box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2)",
-    "font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+    "font-family: var(--font-sans)",
     "animation: vcNotifSlideIn 0.22s ease forwards",
   ].join("; ");
 

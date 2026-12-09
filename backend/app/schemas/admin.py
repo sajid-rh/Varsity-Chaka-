@@ -83,6 +83,11 @@ class AdminUserDetail(BaseModel):
     license_front_url: Optional[str] = None
     license_back_url: Optional[str] = None
     student_id_card_url: Optional[str] = None
+    nid_card_url: Optional[str] = None
+    uni_admin_approved: bool = False
+    super_admin_approved: bool = False
+    uni_admin_verified_at: Optional[datetime] = None
+    super_admin_verified_at: Optional[datetime] = None
     rider_rejection_reason: Optional[str] = None
     rider_applied_at: Optional[datetime] = None
     rider_verified_at: Optional[datetime] = None
@@ -152,11 +157,13 @@ class AdminRiderQueueDocumentItem(BaseModel):
     license_front_url: Optional[str] = None
     license_back_url: Optional[str] = None
     student_id_card_url: Optional[str] = None
+    nid_card_url: Optional[str] = None
     registration_doc_url: Optional[str] = None
     motorcycle_photo_url: Optional[str] = None
     license_front_stream: Optional[str] = None
     license_back_stream: Optional[str] = None
     student_id_card_stream: Optional[str] = None
+    nid_card_stream: Optional[str] = None
     registration_doc_stream: Optional[str] = None
     motorcycle_photo_stream: Optional[str] = None
 
@@ -172,6 +179,7 @@ class AdminRiderQueueMotorcycleItem(BaseModel):
     registration_number: Optional[str] = None
     registration_doc_url: Optional[str] = None
     motorcycle_photo_url: Optional[str] = None
+    motorcycle_photo_stream: Optional[str] = None
     rejection_reason: Optional[str] = None
 
 
@@ -189,7 +197,13 @@ class AdminRiderQueueItem(BaseModel):
     university_slug: Optional[str] = None
     role: str
     is_rider: bool
+    is_passenger: bool = True
+    account_type: str = "rider"
     rider_verification_status: str
+    uni_admin_approved: bool = False
+    super_admin_approved: bool = False
+    uni_admin_verified_at: Optional[datetime] = None
+    super_admin_verified_at: Optional[datetime] = None
     rider_applied_at: Optional[datetime] = None
     rider_verified_at: Optional[datetime] = None
     decision_date: Optional[datetime] = None
@@ -239,7 +253,9 @@ class AdminInitialAdminCreate(BaseModel):
     admin_full_name: str = Field(..., min_length=2, max_length=100, description="Full name of initial university administrator")
     admin_email: EmailStr = Field(..., description="Institutional email address matching university domain")
     admin_phone: Optional[str] = Field(None, max_length=20, description="Optional administrator phone number")
-    activation_method: str = Field(default="email_invite", description="'email_invite' or 'dev_link'")
+    admin_username: Optional[str] = Field(None, max_length=50, description="Administrator username for login")
+    admin_password: Optional[str] = Field(None, min_length=4, max_length=100, description="Administrator direct login password")
+    activation_method: str = Field(default="email_invite", description="'email_invite', 'dev_link', or 'direct_credentials'")
 
 
 class AdminUniversityListItem(BaseModel):
@@ -260,6 +276,8 @@ class AdminUniversityListItem(BaseModel):
     created_at: datetime
     initial_admin_name: Optional[str] = None
     initial_admin_email: Optional[str] = None
+    initial_admin_username: Optional[str] = None
+    initial_admin_password: Optional[str] = None
     initial_admin_status: Optional[str] = None
     invitation_token: Optional[str] = None
     activation_url: Optional[str] = None
@@ -287,6 +305,8 @@ class AdminUniversityDetail(BaseModel):
     created_at: datetime
     initial_admin_name: Optional[str] = None
     initial_admin_email: Optional[str] = None
+    initial_admin_username: Optional[str] = None
+    initial_admin_password: Optional[str] = None
     initial_admin_status: Optional[str] = None
     invitation_token: Optional[str] = None
     activation_url: Optional[str] = None
@@ -392,6 +412,8 @@ class AdminUniversityUpdate(BaseModel):
     logo_url: Optional[str] = None
     primary_color: Optional[str] = None
     is_active: Optional[bool] = None
+    admin_username: Optional[str] = None
+    admin_password: Optional[str] = None
 
 
 class AdminVerificationSummary(BaseModel):

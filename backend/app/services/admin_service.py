@@ -361,24 +361,71 @@ class AdminService:
         total_students = db.scalar(select(func.count(User.id)).where(User.role == UserRole.STUDENT)) or 0
         pending_verif = db.scalar(select(func.count(User.id)).where(or_(User.is_email_verified.is_(False), User.rider_verification_status == "pending"))) or 0
 
-        # Define interval labels and sample points scaled by real DB counts
-        if range_clean == "today":
-            labels = ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "Now"]
-            factor = [0.15, 0.45, 0.75, 0.82, 0.90, 0.95, 1.0]
-        elif range_clean == "30d":
-            labels = ["W1", "W2", "W3", "W4", "W5", "W6", "Current"]
-            factor = [0.35, 0.48, 0.62, 0.74, 0.85, 0.94, 1.0]
-        elif range_clean == "90d":
-            labels = ["Month 1", "M1.5", "Month 2", "M2.5", "Month 3", "M3.5", "Current"]
-            factor = [0.20, 0.35, 0.50, 0.68, 0.82, 0.92, 1.0]
-        else: # 7d
-            labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun (Today)"]
-            factor = [0.42, 0.53, 0.66, 0.75, 0.85, 0.92, 1.0]
+        bd_tz = timezone(timedelta(hours=6))
+        now_bd = datetime.now(bd_tz)
 
-        user_growth = [max(1, int(round(total_users * f))) for f in factor]
-        verified_growth = [max(1, int(round(total_verified * f))) for f in factor]
-        ride_requests = [max(1, int(round(total_users * f * 0.4))) for f in factor]
-        completed_rides = [max(1, int(round(total_users * f * 0.35))) for f in factor]
+        all_users = db.scalars(select(User)).all()
+        all_reqs = db.scalars(select(RideRequest)).all()
+        all_rides = db.scalars(select(Ride)).all()
+
+        def _to_bd(dt: Optional[datetime]) -> Optional[datetime]:
+            if not dt:
+                return None
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(bd_tz)
+
+        # Build 7 real time-window boundaries in Bangladesh local time (UTC+6)
+        buckets = []
+        if range_clean == "today":
+            day_start = now_bd.replace(hour=0, minute=0, second=0, microsecond=0)
+            hours = [0, 6, 9, 12, 15, 18, 21, 24]
+            labels = ["06:00", "09:00", "12:00", "15:00", "18:00", "21:00", "Now"]
+            for i in range(7):
+                b_start = day_start + timedelta(hours=hours[i])
+                b_end = day_start + timedelta(hours=hours[i + 1])
+                buckets.append((b_start, b_end))
+        elif range_clean == "30d":
+            labels = []
+            for i in range(6, -1, -1):
+                b_end = (now_bd - timedelta(days=i * 4)).replace(hour=23, minute=59, second=59, microsecond=999999)
+                b_start = b_end - timedelta(days=4)
+                buckets.append((b_start, b_end))
+                labels.append("Today" if i == 0 else b_end.strftime("%b %d"))
+        elif range_clean == "90d":
+            labels = []
+            for i in range(6, -1, -1):
+                b_end = (now_bd - timedelta(days=i * 13)).replace(hour=23, minute=59, second=59, microsecond=999999)
+                b_start = b_end - timedelta(days=13)
+                buckets.append((b_start, b_end))
+                labels.append("Today" if i == 0 else b_end.strftime("%b %d"))
+        else:  # 7d: last 7 calendar days ending today
+            labels = []
+            for i in range(6, -1, -1):
+                d = (now_bd - timedelta(days=i)).replace(hour=0, minute=0, second=0, microsecond=0)
+                b_end = d + timedelta(days=1)
+                buckets.append((d, b_end))
+                labels.append(f"{d.strftime('%a')} (Today)" if i == 0 else d.strftime("%a"))
+
+        user_growth = []
+        verified_growth = []
+        ride_requests = []
+        completed_rides = []
+
+        for b_start, b_end in buckets:
+            # Cumulative registered & verified commuters up to b_end
+            u_cnt = sum(1 for u in all_users if (_to_bd(u.created_at) or now_bd) <= b_end)
+            v_cnt = sum(1 for u in all_users if u.is_email_verified and (_to_bd(u.created_at) or now_bd) <= b_end)
+            # Cumulative ride requests & completed rides up to b_end
+            req_cnt = sum(1 for rq in all_reqs if (_to_bd(rq.created_at) or now_bd) <= b_end)
+            comp_cnt = sum(
+                1 for r in all_rides
+                if (r.status or "").lower() == "completed" and (_to_bd(r.created_at) or now_bd) <= b_end
+            )
+            user_growth.append(u_cnt)
+            verified_growth.append(v_cnt)
+            ride_requests.append(req_cnt)
+            completed_rides.append(comp_cnt)
 
         # Calculate exact SVG path coordinates
         # ViewBox: width 600, height 180. Graph area: x from 50 to 530, y from 25 to 155
@@ -425,16 +472,60 @@ class AdminService:
                 )
             )
 
-        # 7x7 Commuter Heatmap Matrix (7 days x 7 time intervals)
-        heatmap_matrix = [
-            [1, 3, 4, 2, 3, 4, 1], # Mon
-            [2, 4, 4, 3, 3, 4, 2], # Tue
-            [1, 4, 3, 2, 4, 4, 1], # Wed
-            [2, 4, 4, 3, 3, 4, 2], # Thu
-            [1, 2, 2, 1, 2, 3, 1], # Fri (Half day / Weekend)
-            [1, 1, 2, 1, 1, 2, 1], # Sat
-            [2, 4, 4, 3, 4, 4, 2], # Sun (Week start)
-        ]
+        # 7x5 Dynamic Commuter Heatmap Matrix (7 days Mon-Sun x 5 time slots)
+        bd_tz = timezone(timedelta(hours=6))
+        range_days_map = {"today": 1, "7d": 7, "30d": 30, "90d": 90}
+        lookback_days = range_days_map.get(range_clean, 7)
+        cutoff_dt = datetime.now(timezone.utc) - timedelta(days=lookback_days)
+
+        raw_counts = [[0] * 5 for _ in range(7)]
+        ride_rows = db.scalars(
+            select(Ride).where(Ride.created_at >= cutoff_dt)
+        ).all()
+        req_rows = db.scalars(
+            select(RideRequest).where(RideRequest.created_at >= cutoff_dt)
+        ).all()
+
+        def _slot_for_hour(h: int) -> int:
+            if 6 <= h < 10:
+                return 0  # 08 AM
+            if 10 <= h < 13:
+                return 1  # 10 AM
+            if 13 <= h < 16:
+                return 2  # 01 PM
+            if 16 <= h < 19:
+                return 3  # 04 PM
+            return 4      # 07 PM+
+
+        for r in ride_rows:
+            dt = r.departure_time or r.created_at
+            if not dt:
+                continue
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            local_dt = dt.astimezone(bd_tz)
+            raw_counts[local_dt.weekday()][_slot_for_hour(local_dt.hour)] += 1
+
+        for rq in req_rows:
+            dt = rq.created_at
+            if not dt:
+                continue
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            local_dt = dt.astimezone(bd_tz)
+            raw_counts[local_dt.weekday()][_slot_for_hour(local_dt.hour)] += 1
+
+        max_cell = max((max(row) for row in raw_counts), default=0)
+        heatmap_matrix = []
+        for day_row in raw_counts:
+            norm_row = []
+            for val in day_row:
+                if val == 0 or max_cell == 0:
+                    norm_row.append(0)
+                else:
+                    level = 1 + min(3, int((val / max_cell) * 3.99))
+                    norm_row.append(level)
+            heatmap_matrix.append(norm_row)
 
         return AdminAnalyticsResponse(
             range=range_clean,
@@ -532,6 +623,7 @@ class AdminService:
 
     @staticmethod
     def _get_uni_initial_admin_info(db: Session, university_id: int):
+        uni = db.get(University, university_id)
         admin_user = db.scalars(
             select(User)
             .where(User.university_id == university_id, User.role == UserRole.UNIVERSITY_ADMIN)
@@ -546,6 +638,8 @@ class AdminService:
 
         name = None
         email = None
+        username = None
+        password = getattr(uni, "initial_admin_password", None) if uni else None
         status_val = None
         token = None
         act_url = None
@@ -553,6 +647,7 @@ class AdminService:
         if admin_user:
             name = admin_user.full_name
             email = admin_user.email
+            username = admin_user.username
             if admin_user.is_active:
                 status_val = "active"
             elif latest_inv:
@@ -575,7 +670,7 @@ class AdminService:
             token = latest_inv.token
             act_url = f"#/activate-account?token={latest_inv.token}"
 
-        return name, email, status_val, token, act_url
+        return name, email, status_val, token, act_url, username, password
 
     @staticmethod
     def get_universities_overview(db: Session) -> List[AdminUniversityListItem]:
@@ -602,7 +697,7 @@ class AdminService:
             ) or 0
             verif_rate = round((verified_count / max(1, user_count)) * 100, 1) if user_count > 0 else 100.0
 
-            admin_name, admin_email, admin_status, token, act_url = AdminService._get_uni_initial_admin_info(db, uni.id)
+            admin_name, admin_email, admin_status, token, act_url, admin_username, admin_password = AdminService._get_uni_initial_admin_info(db, uni.id)
 
             results.append(
                 AdminUniversityListItem(
@@ -623,6 +718,8 @@ class AdminService:
                     created_at=uni.created_at,
                     initial_admin_name=admin_name,
                     initial_admin_email=admin_email,
+                    initial_admin_username=admin_username,
+                    initial_admin_password=admin_password,
                     initial_admin_status=admin_status,
                     invitation_token=token,
                     activation_url=act_url,
@@ -711,10 +808,25 @@ class AdminService:
                     detail=f"A user with email '{admin_email}' already exists in the system."
                 )
 
+            admin_username = uni_in.initial_admin.admin_username.strip().lower() if uni_in.initial_admin.admin_username else None
+            admin_password = uni_in.initial_admin.admin_password.strip() if uni_in.initial_admin.admin_password else None
+
+            if admin_username:
+                existing_uname = db.scalars(
+                    select(User).where(func.lower(User.username) == admin_username)
+                ).first()
+                if existing_uname:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Username '{admin_username}' is already taken."
+                    )
+
             admin_data = {
                 "name": admin_name,
                 "email": admin_email,
                 "phone": admin_phone,
+                "username": admin_username,
+                "password": admin_password,
                 "activation_method": act_method,
             }
 
@@ -725,8 +837,9 @@ class AdminService:
                 slug=slug_clean,
                 email_domain=domain_clean,
                 logo_url=uni_in.logo_url,
-                primary_color=uni_in.primary_color or "#16a34a",
+                primary_color=uni_in.primary_color or "#38b6ff",
                 is_active=uni_in.is_active,
+                initial_admin_password=admin_data.get("password") if admin_data else None,
             )
             db.add(new_uni)
             db.flush()
@@ -737,46 +850,53 @@ class AdminService:
             invitation_token = None
             activation_url = None
 
-            # 2. Atomically Provision Initial University Administrator & Invitation Token
+            # 2. Atomically Provision Initial University Administrator & Credentials
             if admin_data:
-                # Temporary cryptographic password hash before activation
-                temp_secret = secrets.token_urlsafe(32)
+                has_direct_pw = bool(admin_data.get("password"))
+                pw_to_hash = admin_data["password"] if has_direct_pw else secrets.token_urlsafe(32)
                 initial_user = User(
                     university_id=new_uni.id,
                     full_name=admin_data["name"],
+                    username=admin_data.get("username"),
                     email=admin_data["email"],
                     phone=admin_data["phone"],
-                    password_hash=get_password_hash(temp_secret),
+                    password_hash=get_password_hash(pw_to_hash),
                     role=UserRole.UNIVERSITY_ADMIN,
-                    is_active=False,
-                    is_email_verified=False,
+                    is_active=True if has_direct_pw else False,
+                    is_email_verified=True if has_direct_pw else False,
                     is_rider=False,
                     is_passenger=True,
                 )
                 db.add(initial_user)
                 db.flush()
 
-                raw_token = secrets.token_urlsafe(32)
-                expires_at = datetime.now(timezone.utc) + timedelta(hours=48)
-                invitation = AdminInvitation(
-                    email=admin_data["email"],
-                    full_name=admin_data["name"],
-                    phone=admin_data["phone"],
-                    university_id=new_uni.id,
-                    user_id=initial_user.id,
-                    token=raw_token,
-                    status=InvitationStatus.PENDING,
-                    activation_method=admin_data["activation_method"],
-                    expires_at=expires_at,
-                    created_by_id=current_admin.id,
-                )
-                db.add(invitation)
+                if has_direct_pw:
+                    initial_admin_name = initial_user.full_name
+                    initial_admin_email = initial_user.email
+                    initial_admin_status = "active"
+                    activation_url = "#/login?admin=1"
+                else:
+                    raw_token = secrets.token_urlsafe(32)
+                    expires_at = datetime.now(timezone.utc) + timedelta(hours=48)
+                    invitation = AdminInvitation(
+                        email=admin_data["email"],
+                        full_name=admin_data["name"],
+                        phone=admin_data["phone"],
+                        university_id=new_uni.id,
+                        user_id=initial_user.id,
+                        token=raw_token,
+                        status=InvitationStatus.PENDING,
+                        activation_method=admin_data["activation_method"],
+                        expires_at=expires_at,
+                        created_by_id=current_admin.id,
+                    )
+                    db.add(invitation)
 
-                initial_admin_name = initial_user.full_name
-                initial_admin_email = initial_user.email
-                initial_admin_status = InvitationStatus.PENDING
-                invitation_token = raw_token
-                activation_url = f"#/activate-account?token={raw_token}"
+                    initial_admin_name = initial_user.full_name
+                    initial_admin_email = initial_user.email
+                    initial_admin_status = InvitationStatus.PENDING
+                    invitation_token = raw_token
+                    activation_url = f"#/activate-account?token={raw_token}"
 
             # 3. Log audit activity event
             log = ActivityLog(
@@ -914,16 +1034,20 @@ class AdminService:
         """
         alerts: List[AdminAlertItem] = []
 
-        # 1. Pending Rider License Verification alert
-        pending_riders = db.scalars(
+        # 1. Pending Verification Queue alert (New Passengers & Riders)
+        pending_verifs = db.scalars(
             select(User).where(User.rider_verification_status == "pending")
         ).all()
-        if pending_riders:
+        if pending_verifs:
+            pending_need_super = [u for u in pending_verifs if not getattr(u, "super_admin_approved", False)]
             alerts.append(
                 AdminAlertItem(
                     id="alert-rider-verif",
-                    title="Rider License Review Queue",
-                    description=f"{len(pending_riders)} student riders have submitted driving license documentation requiring verification.",
+                    title="Verification Approval Queue Pending",
+                    description=(
+                        f"{len(pending_verifs)} passenger/rider verification(s) awaiting dual-admin approval "
+                        f"({len(pending_need_super)} awaiting Super Admin)."
+                    ),
                     priority="high",
                     category="Trust & Safety",
                     timestamp="Action Required",
@@ -1020,6 +1144,11 @@ class AdminService:
             license_front_url=user.license_front_url,
             license_back_url=user.license_back_url,
             student_id_card_url=user.student_id_card_url,
+            nid_card_url=getattr(user, "nid_card_url", None),
+            uni_admin_approved=bool(getattr(user, "uni_admin_approved", False)),
+            super_admin_approved=bool(getattr(user, "super_admin_approved", False)),
+            uni_admin_verified_at=getattr(user, "uni_admin_verified_at", None),
+            super_admin_verified_at=getattr(user, "super_admin_verified_at", None),
             rider_rejection_reason=user.rider_rejection_reason,
             rider_applied_at=user.rider_applied_at,
             rider_verified_at=user.rider_verified_at,
@@ -1118,6 +1247,8 @@ class AdminService:
         def to_stream(k: Optional[str]) -> Optional[str]:
             if not k:
                 return None
+            if isinstance(k, str) and (k.startswith("data:") or k.startswith("http://") or k.startswith("https://")):
+                return k
             clean_k = k[len("documents/"):] if k.startswith("documents/") else k
             return f"/api/v1/documents/{clean_k}"
 
@@ -1127,15 +1258,18 @@ class AdminService:
                 select(Motorcycle).where(Motorcycle.user_id == u.id).order_by(Motorcycle.created_at.desc())
             ).first()
 
+            nid_url = getattr(u, "nid_card_url", None)
             docs = AdminRiderQueueDocumentItem(
                 license_front_url=u.license_front_url,
                 license_back_url=u.license_back_url,
                 student_id_card_url=u.student_id_card_url,
+                nid_card_url=nid_url,
                 registration_doc_url=bike.registration_doc_url if bike else None,
                 motorcycle_photo_url=bike.motorcycle_photo_url if bike else None,
                 license_front_stream=to_stream(u.license_front_url),
                 license_back_stream=to_stream(u.license_back_url),
                 student_id_card_stream=to_stream(u.student_id_card_url),
+                nid_card_stream=to_stream(nid_url),
                 registration_doc_stream=to_stream(bike.registration_doc_url if bike else None),
                 motorcycle_photo_stream=to_stream(bike.motorcycle_photo_url if bike else None),
             )
@@ -1153,8 +1287,16 @@ class AdminService:
                     registration_number=bike.registration_number,
                     registration_doc_url=bike.registration_doc_url,
                     motorcycle_photo_url=bike.motorcycle_photo_url,
+                    motorcycle_photo_stream=to_stream(bike.motorcycle_photo_url),
                     rejection_reason=bike.rejection_reason,
                 )
+
+            if u.is_rider and u.is_passenger:
+                account_type = "dual"
+            elif u.is_rider or u.driving_license_number or bike is not None:
+                account_type = "rider"
+            else:
+                account_type = "passenger"
 
             items.append(
                 AdminRiderQueueItem(
@@ -1171,7 +1313,13 @@ class AdminService:
                     university_slug=u.university.slug if u.university else None,
                     role=u.role,
                     is_rider=u.is_rider,
+                    is_passenger=bool(getattr(u, "is_passenger", True)),
+                    account_type=account_type,
                     rider_verification_status=u.rider_verification_status or "unverified",
+                    uni_admin_approved=bool(getattr(u, "uni_admin_approved", False)),
+                    super_admin_approved=bool(getattr(u, "super_admin_approved", False)),
+                    uni_admin_verified_at=getattr(u, "uni_admin_verified_at", None),
+                    super_admin_verified_at=getattr(u, "super_admin_verified_at", None),
                     rider_applied_at=u.rider_applied_at,
                     rider_verified_at=u.rider_verified_at,
                     decision_date=u.rider_verified_at,
@@ -1257,14 +1405,14 @@ class AdminService:
         note: Optional[str] = None
     ) -> AdminUserDetail:
         """
-        Approves a pending rider application transactionally with comprehensive document checks.
-        Validates driving license expiry, disk file existence, verifies registered motorcycle,
-        records audit log, and notifies applicant.
+        Records University Admin or Super Admin verification approval for a pending
+        passenger or rider account. Finalizes verification (unlocking access and verifying
+        vehicles) ONLY once BOTH University Admin and Super Admin have approved.
         """
-        if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
+        if current_admin.role not in (UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.UNIVERSITY_ADMIN):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Superadmin has monitoring-only authority. Verification decisions are exclusively reserved for the respective University Admin."
+                detail="Access forbidden: Administrator privileges required."
             )
 
         user = db.get(User, user_id)
@@ -1283,41 +1431,54 @@ class AdminService:
                 detail=f"Only pending rider applications can be approved. Current status is '{user.rider_verification_status}'."
             )
 
-        # 2. Required documents must exist on user record
-        if not (user.license_front_url and user.license_back_url and user.student_id_card_url):
+        is_uni_actor = current_admin.role == UserRole.UNIVERSITY_ADMIN
+        if is_uni_actor and getattr(user, "uni_admin_approved", False):
+            return AdminService.get_user_by_id(db, user_id)
+        if (not is_uni_actor) and getattr(user, "super_admin_approved", False):
+            return AdminService.get_user_by_id(db, user_id)
+
+        bikes = db.scalars(select(Motorcycle).where(Motorcycle.user_id == user.id)).all()
+        is_rider_applicant = bool(user.is_rider or user.driving_license_number or bikes)
+
+        # 2. Required documents check for rider applicants (allow single-side signup uploads)
+        if is_rider_applicant and not (
+            user.license_front_url or user.student_id_card_url or getattr(user, "nid_card_url", None)
+        ):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Cannot approve rider: Required verification documents (driving license front/back, student ID) are missing."
+                detail="Cannot approve rider: Required verification documents (driving license or student ID / NID) are missing."
             )
 
-        # 3. Validate document references exist on disk (or inline base64 image uploads)
-        for doc_key in [user.license_front_url, user.license_back_url, user.student_id_card_url]:
+        # 3. Validate any attached document references exist on disk (or inline base64 / URL)
+        for doc_key in [
+            user.license_front_url,
+            user.license_back_url,
+            user.student_id_card_url,
+            getattr(user, "nid_card_url", None),
+        ]:
             if not doc_key:
                 continue
-            if isinstance(doc_key, str) and doc_key.startswith("data:image/"):
+            if isinstance(doc_key, str) and (
+                doc_key.startswith("data:") or doc_key.startswith("http://") or doc_key.startswith("https://")
+            ):
                 continue
             try:
                 p = resolve_storage_path(doc_key)
                 if not p.exists() or not p.is_file():
                     raise HTTPException(
                         status_code=status.HTTP_400_BAD_REQUEST,
-                        detail=f"Cannot approve rider: Verification document '{doc_key}' is missing from secure storage."
+                        detail=f"Cannot approve applicant: Verification document '{doc_key}' is missing from secure storage."
                     )
             except HTTPException:
                 raise
             except Exception:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Cannot approve rider: Invalid document reference '{doc_key}'."
+                    detail=f"Cannot approve applicant: Invalid document reference '{doc_key}'."
                 )
 
-        # 4. Validate driving license expiry (for riders)
-        if user.is_rider or user.driving_license_number:
-            if not user.driving_license_expiry:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Cannot approve rider: Driving license expiry date is missing."
-                )
+        # 4. Validate driving license expiry if provided on rider record
+        if is_rider_applicant and user.driving_license_expiry:
             try:
                 exp_date_str = user.driving_license_expiry.strip()[:10]
                 expiry_date = datetime.strptime(exp_date_str, "%Y-%m-%d").date()
@@ -1333,59 +1494,157 @@ class AdminService:
                     detail="Cannot approve rider: Invalid driving license expiry date format (expected YYYY-MM-DD)."
                 )
 
-        # 5. Verify motorcycle registration documents if present
-        bikes = db.scalars(select(Motorcycle).where(Motorcycle.user_id == user.id)).all()
-        for bike in bikes:
-            if bike.registration_doc_url:
-                try:
-                    bp = resolve_storage_path(bike.registration_doc_url)
-                    if bp.exists() and bp.is_file():
-                        bike.is_verified = True
-                        bike.rejection_reason = None
-                        db.add(bike)
-                except Exception:
-                    pass
+        # 5. Record this administrator's approval
+        now = datetime.now(timezone.utc)
+        if is_uni_actor:
+            user.uni_admin_approved = True
+            user.uni_admin_verified_at = now
+            user.uni_admin_verified_by_id = current_admin.id
+            actor_role_label = "University Admin"
+            other_role_label = "Super Admin"
+        else:
+            user.super_admin_approved = True
+            user.super_admin_verified_at = now
+            user.super_admin_verified_by_id = current_admin.id
+            actor_role_label = "Super Admin"
+            other_role_label = "University Admin"
+        user.rider_verified_by_id = current_admin.id
 
-        # 6. Set user status to approved
-        user.rider_verification_status = "approved"
-        if user.is_rider or user.driving_license_number or bool(bikes):
-            user.is_rider = True
-        user.student_id_verified = True
-        user.rider_verified_at = datetime.now(timezone.utc)
-        user.rider_rejection_reason = None
-        db.add(user)
+        both_approved = bool(user.uni_admin_approved and user.super_admin_approved)
+        account_label = "Rider" if is_rider_applicant else "Passenger"
 
-        # 7. Audit log
-        log = ActivityLog(
-            event_type="rider_verified",
-            title=f"Rider Application Approved: {user.full_name}",
-            description=f"Admin {current_admin.email} (ID: {current_admin.id}) approved rider application for student {user.full_name} ({user.student_id}). Note: {note or 'Standard verification approved.'}",
-            severity="success",
-            user_id=user.id,
-            university_id=user.university_id,
-            metadata_json=json.dumps({
-                "admin_id": current_admin.id,
-                "admin_email": current_admin.email,
-                "license_number": user.driving_license_number,
-                "expiry": user.driving_license_expiry,
-                "note": note,
-            }),
-        )
-        db.add(log)
+        if both_approved:
+            for bike in bikes:
+                if bike.registration_doc_url and not (
+                    bike.registration_doc_url.startswith("data:")
+                    or bike.registration_doc_url.startswith("http://")
+                    or bike.registration_doc_url.startswith("https://")
+                ):
+                    try:
+                        bp = resolve_storage_path(bike.registration_doc_url)
+                        if bp.exists() and bp.is_file():
+                            bike.is_verified = True
+                            bike.rejection_reason = None
+                            db.add(bike)
+                    except Exception:
+                        pass
+                else:
+                    bike.is_verified = True
+                    bike.rejection_reason = None
+                    db.add(bike)
 
-        # 8. Notification
-        notif = Notification(
-            user_id=user.id,
-            title="Rider Application Approved",
-            message="Congratulations! Your rider verification application has been approved by university administration. You can now publish ride offers.",
-            type="verification",
-            link="#/dashboard",
-        )
-        db.add(notif)
+            user.rider_verification_status = "approved"
+            if is_rider_applicant:
+                user.is_rider = True
+            user.student_id_verified = True
+            user.rider_verified_at = now
+            user.rider_rejection_reason = None
+            db.add(user)
+
+            log = ActivityLog(
+                event_type="rider_verified" if is_rider_applicant else "passenger_verified",
+                title=f"{account_label} Verification Completed: {user.full_name}",
+                description=f"{actor_role_label} {current_admin.email} (ID: {current_admin.id}) completed dual-admin verification for {account_label.lower()} {user.full_name} ({user.student_id or user.email}). Note: {note or 'Dual-admin verification approved.'}",
+                severity="success",
+                user_id=user.id,
+                university_id=user.university_id,
+                metadata_json=json.dumps({
+                    "admin_id": current_admin.id,
+                    "admin_email": current_admin.email,
+                    "admin_role": current_admin.role,
+                    "account_type": account_label.lower(),
+                    "uni_admin_approved": True,
+                    "super_admin_approved": True,
+                    "note": note,
+                }),
+            )
+            db.add(log)
+
+            notif = Notification(
+                user_id=user.id,
+                title="Rider Application Approved" if is_rider_applicant else "Passenger Account Verified",
+                message=(
+                    f"Congratulations! Your {account_label.lower()} account has been approved by both your University Admin and Super Admin. You can now log in."
+                ),
+                type="verification",
+                link="#/dashboard",
+            )
+            db.add(notif)
+        else:
+            # Partial approval recorded — remain pending until the second admin approves
+            user.rider_verification_status = "pending"
+            user.student_id_verified = False
+            user.rider_verified_at = None
+            db.add(user)
+
+            log = ActivityLog(
+                event_type="verification_partial_approval",
+                title=f"{actor_role_label} Approved {user.full_name} (Awaiting {other_role_label})",
+                description=f"{actor_role_label} {current_admin.email} approved {account_label.lower()} {user.full_name} ({user.student_id or user.email}). Still awaiting {other_role_label} approval.",
+                severity="info",
+                user_id=user.id,
+                university_id=user.university_id,
+                metadata_json=json.dumps({
+                    "admin_id": current_admin.id,
+                    "admin_email": current_admin.email,
+                    "admin_role": current_admin.role,
+                    "uni_admin_approved": bool(user.uni_admin_approved),
+                    "super_admin_approved": bool(user.super_admin_approved),
+                    "note": note,
+                }),
+            )
+            db.add(log)
+
+            # Notify applicant about progress
+            db.add(
+                Notification(
+                    user_id=user.id,
+                    title=f"{actor_role_label} Approved — Awaiting {other_role_label}",
+                    message=f"Your {account_label.lower()} verification has been approved by {actor_role_label}. Access will unlock once {other_role_label} also approves.",
+                    type="verification",
+                    link="#/login",
+                )
+            )
+
+            # Notify the remaining administrator tier that action is needed
+            if is_uni_actor:
+                pending_admins = db.scalars(
+                    select(User).where(
+                        User.is_active.is_(True),
+                        User.role.in_([UserRole.SUPER_ADMIN, UserRole.ADMIN]),
+                    )
+                ).all()
+                other_link = "#/admin/verification"
+            else:
+                pending_admins = db.scalars(
+                    select(User).where(
+                        User.is_active.is_(True),
+                        User.role == UserRole.UNIVERSITY_ADMIN,
+                        User.university_id == user.university_id,
+                    )
+                ).all()
+                other_link = "#/uni-admin/verification"
+
+            for other_admin in pending_admins:
+                db.add(
+                    Notification(
+                        user_id=other_admin.id,
+                        title=f"Final {other_role_label} Approval Needed: {user.full_name}",
+                        message=(
+                            f"{actor_role_label} already approved {user.full_name} ({account_label}). "
+                            f"Your approval is required to complete verification."
+                        ),
+                        type="verification",
+                        link=other_link,
+                    )
+                )
 
         db.commit()
         db.refresh(user)
-        logger.info("Admin %s approved rider verification for User ID %s", current_admin.email, user_id)
+        logger.info(
+            "Admin %s recorded approval for User ID %s (uni=%s, super=%s, final=%s)",
+            current_admin.email, user_id, user.uni_admin_approved, user.super_admin_approved, user.rider_verification_status
+        )
         return AdminService.get_user_by_id(db, user_id)
 
     @staticmethod
@@ -1396,13 +1655,13 @@ class AdminService:
         current_admin: User
     ) -> AdminUserDetail:
         """
-        Rejects a rider application. Mandatory rejection reason is saved.
-        Documents are preserved for applicant resubmission.
+        Rejects a passenger or rider application from either University Admin or Super Admin.
+        Mandatory rejection reason is saved; both approval flags are cleared.
         """
-        if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
+        if current_admin.role not in (UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.UNIVERSITY_ADMIN):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Superadmin has monitoring-only authority. Verification decisions are exclusively reserved for the respective University Admin."
+                detail="Access forbidden: Administrator privileges required."
             )
 
         user = db.get(User, user_id)
@@ -1421,22 +1680,35 @@ class AdminService:
                 detail="Rejection reason is mandatory."
             )
 
+        now = datetime.now(timezone.utc)
         user.rider_verification_status = "rejected"
         user.rider_rejection_reason = clean_reason
         user.is_rider = False
+        user.student_id_verified = False
+        user.uni_admin_approved = False
+        user.super_admin_approved = False
+        user.uni_admin_verified_at = None
+        user.super_admin_verified_at = None
         user.rider_verified_at = None
+        user.rider_verified_by_id = current_admin.id
         db.add(user)
+
+        for m in db.scalars(select(Motorcycle).where(Motorcycle.user_id == user.id)).all():
+            m.is_verified = False
+            m.rejection_reason = clean_reason
+            db.add(m)
 
         log = ActivityLog(
             event_type="rider_rejected",
-            title=f"Rider Application Rejected: {user.full_name}",
-            description=f"Admin {current_admin.email} (ID: {current_admin.id}) rejected rider verification for student {user.full_name}. Reason: {clean_reason}",
+            title=f"Verification Rejected: {user.full_name}",
+            description=f"Admin {current_admin.email} (ID: {current_admin.id}) rejected verification for student {user.full_name}. Reason: {clean_reason}",
             severity="warning",
             user_id=user.id,
             university_id=user.university_id,
             metadata_json=json.dumps({
                 "admin_id": current_admin.id,
                 "admin_email": current_admin.email,
+                "admin_role": current_admin.role,
                 "reason": clean_reason,
             }),
         )
@@ -1445,7 +1717,7 @@ class AdminService:
         notif = Notification(
             user_id=user.id,
             title="Rider Application Rejected",
-            message=f"Your rider verification application was not approved. Reason: {clean_reason}. You may re-apply with corrected documents.",
+            message=f"Your verification application was not approved. Reason: {clean_reason}. You may re-apply with corrected documents.",
             type="verification",
             link="#/become-rider",
         )
@@ -1453,7 +1725,7 @@ class AdminService:
 
         db.commit()
         db.refresh(user)
-        logger.info("Admin %s rejected rider verification for User ID %s. Reason: %s", current_admin.email, user_id, clean_reason)
+        logger.info("Admin %s rejected verification for User ID %s. Reason: %s", current_admin.email, user_id, clean_reason)
         return AdminService.get_user_by_id(db, user_id)
 
     @staticmethod
@@ -1467,10 +1739,10 @@ class AdminService:
         Revokes rider privileges from a previously verified or active rider.
         Cancels active ride offers while preserving historical rides and requests.
         """
-        if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
+        if current_admin.role not in (UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.UNIVERSITY_ADMIN):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Superadmin has monitoring-only authority. Verification decisions are exclusively reserved for the respective University Admin."
+                detail="Access forbidden: Administrator privileges required."
             )
 
         user = db.get(User, user_id)
@@ -1547,10 +1819,10 @@ class AdminService:
         """
         Approves motorcycle verification after verifying registration document.
         """
-        if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
+        if current_admin.role not in (UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.UNIVERSITY_ADMIN):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Superadmin has monitoring-only authority. Verification decisions are exclusively reserved for the respective University Admin."
+                detail="Access forbidden: Administrator privileges required."
             )
 
         moto = db.get(Motorcycle, moto_id)
@@ -1575,20 +1847,25 @@ class AdminService:
                 detail="Cannot verify motorcycle: Registration document is missing."
             )
 
-        try:
-            p = resolve_storage_path(moto.registration_doc_url)
-            if not p.exists() or not p.is_file():
+        if not (
+            moto.registration_doc_url.startswith("data:")
+            or moto.registration_doc_url.startswith("http://")
+            or moto.registration_doc_url.startswith("https://")
+        ):
+            try:
+                p = resolve_storage_path(moto.registration_doc_url)
+                if not p.exists() or not p.is_file():
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Cannot verify motorcycle: Registration document file is missing from secure storage."
+                    )
+            except HTTPException:
+                raise
+            except Exception:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Cannot verify motorcycle: Registration document file is missing from secure storage."
+                    detail="Cannot verify motorcycle: Invalid registration document path."
                 )
-        except HTTPException:
-            raise
-        except Exception:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Cannot verify motorcycle: Invalid registration document path."
-            )
 
         moto.is_verified = True
         moto.rejection_reason = None
@@ -1639,10 +1916,10 @@ class AdminService:
         """
         Rejects motorcycle verification with mandatory reason.
         """
-        if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
+        if current_admin.role not in (UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.UNIVERSITY_ADMIN):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Superadmin has monitoring-only authority. Verification decisions are exclusively reserved for the respective University Admin."
+                detail="Access forbidden: Administrator privileges required."
             )
 
         moto = db.get(Motorcycle, moto_id)
@@ -2237,7 +2514,7 @@ class AdminService:
             select(func.count(func.distinct(Ride.corridor))).where(Ride.university_id == uni.id)
         ) or 0
 
-        admin_name, admin_email, admin_status, token, act_url = AdminService._get_uni_initial_admin_info(db, uni.id)
+        admin_name, admin_email, admin_status, token, act_url, admin_username, admin_password = AdminService._get_uni_initial_admin_info(db, uni.id)
 
         return AdminUniversityDetail(
             id=uni.id,
@@ -2259,6 +2536,8 @@ class AdminService:
             created_at=uni.created_at,
             initial_admin_name=admin_name,
             initial_admin_email=admin_email,
+            initial_admin_username=admin_username,
+            initial_admin_password=admin_password,
             initial_admin_status=admin_status,
             invitation_token=token,
             activation_url=act_url,
@@ -2357,6 +2636,77 @@ class AdminService:
         if uni_in.is_active is not None:
             uni.is_active = uni_in.is_active
 
+        # Update or reset University Admin credentials if requested by Super Admin
+        new_admin_username = uni_in.admin_username.strip().lower() if uni_in.admin_username and uni_in.admin_username.strip() else None
+        new_admin_password = uni_in.admin_password if uni_in.admin_password and len(uni_in.admin_password) > 0 else None
+
+        if new_admin_password is not None and len(new_admin_password) < 6:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Admin password must be at least 6 characters long."
+            )
+
+        if new_admin_username is not None or new_admin_password is not None:
+            admin_user = db.scalars(
+                select(User)
+                .where(User.university_id == uni.id, User.role == UserRole.UNIVERSITY_ADMIN)
+                .order_by(User.created_at.desc())
+            ).first()
+
+            if admin_user:
+                if new_admin_username is not None and new_admin_username != (admin_user.username or "").lower():
+                    existing_user = db.scalars(
+                        select(User).where(func.lower(User.username) == new_admin_username, User.id != admin_user.id)
+                    ).first()
+                    if existing_user:
+                        raise HTTPException(
+                            status_code=status.HTTP_400_BAD_REQUEST,
+                            detail=f"Username '{new_admin_username}' is already taken."
+                        )
+                    admin_user.username = new_admin_username
+
+                if new_admin_password is not None:
+                    admin_user.password_hash = get_password_hash(new_admin_password)
+                    admin_user.must_change_password = False
+                    uni.initial_admin_password = new_admin_password
+
+                admin_user.is_active = True
+                admin_user.is_email_verified = True
+                db.add(admin_user)
+            else:
+                # Create a university_admin account if none exists yet for this tenant
+                target_username = new_admin_username or f"{uni.slug}admin"
+                existing_user = db.scalars(
+                    select(User).where(func.lower(User.username) == target_username)
+                ).first()
+                if existing_user:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"Username '{target_username}' is already taken."
+                    )
+                target_password = new_admin_password or f"{uni.slug}12345"
+                target_email = f"admin@{uni.email_domain}"
+                existing_email = db.scalars(
+                    select(User).where(func.lower(User.email) == target_email.lower())
+                ).first()
+                if existing_email:
+                    target_email = f"{target_username}@{uni.email_domain}"
+
+                new_admin = User(
+                    full_name=f"{uni.name} Administrator",
+                    email=target_email,
+                    username=target_username,
+                    password_hash=get_password_hash(target_password),
+                    university_id=uni.id,
+                    role=UserRole.UNIVERSITY_ADMIN,
+                    is_active=True,
+                    is_email_verified=True,
+                    is_passenger=True,
+                    is_rider=False,
+                )
+                uni.initial_admin_password = target_password
+                db.add(new_admin)
+
         db.add(uni)
         log = ActivityLog(
             event_type="university_updated",
@@ -2375,6 +2725,9 @@ class AdminService:
         rides_count = db.scalar(select(func.count(Ride.id)).where(Ride.university_id == uni.id)) or 0
         verified_count = db.scalar(select(func.count(User.id)).where(User.university_id == uni.id, User.is_email_verified.is_(True))) or 0
         verif_rate = round((verified_count / max(1, user_count)) * 100, 1) if user_count > 0 else 100.0
+        admin_name, admin_email, admin_status, token, act_url, admin_username, admin_password = (
+            AdminService._get_uni_initial_admin_info(db, uni.id)
+        )
 
         return AdminUniversityListItem(
             id=uni.id,
@@ -2392,6 +2745,13 @@ class AdminService:
             rides_count=rides_count,
             verification_rate=verif_rate,
             created_at=uni.created_at,
+            initial_admin_name=admin_name,
+            initial_admin_email=admin_email,
+            initial_admin_username=admin_username,
+            initial_admin_password=admin_password,
+            initial_admin_status=admin_status,
+            invitation_token=token,
+            activation_url=act_url,
         )
 
     @staticmethod

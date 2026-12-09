@@ -38,22 +38,23 @@ export function initRiderAnimation() {
   const updatePositions = () => {
     const cardRect = card.getBoundingClientRect();
     const wrapWidth = wrap.offsetWidth || 170;
+    const transparentEdgePad = Math.round(wrapWidth * 0.3);
 
     if (isRiderMode) {
-      // Rider mode: start before CTA divider and stop before user info block
+      // Rider mode: start right at the Offer a Ride vertical divider and stop after user info block
       let startX;
       if (divider) {
         const divRect = divider.getBoundingClientRect();
         const dividerX = divRect.left - cardRect.left;
-        startX = Math.round(dividerX - wrapWidth + 26);
+        startX = Math.round(dividerX - wrapWidth + transparentEdgePad);
       } else {
-        startX = Math.round(cardRect.width - wrapWidth - 180);
+        startX = Math.round(cardRect.width - wrapWidth - 150);
       }
 
       if (startX > 0) {
         wrap.style.setProperty("--rider-start-x", `${startX}px`);
       } else {
-        wrap.style.setProperty("--rider-start-x", "calc(100cqw - 380px)");
+        wrap.style.setProperty("--rider-start-x", "calc(100cqw - 340px)");
       }
 
       const infoBlock = avatar?.parentElement;
@@ -61,7 +62,7 @@ export function initRiderAnimation() {
       if (infoBlock) {
         const infoRect = infoBlock.getBoundingClientRect();
         const infoRightX = infoRect.right - cardRect.left;
-        stopX = Math.max(10, Math.round(infoRightX - 12));
+        stopX = Math.max(10, Math.round(infoRightX - Math.round(wrapWidth * 0.24)));
       } else if (avatar) {
         const avatarRect = avatar.getBoundingClientRect();
         stopX = Math.max(10, Math.round(avatarRect.right - cardRect.left + 12));
@@ -70,7 +71,7 @@ export function initRiderAnimation() {
       }
 
       if (startX > 0 && stopX > startX) {
-        stopX = Math.max(10, startX);
+        stopX = Math.max(10, startX - 8);
       }
       wrap.style.setProperty("--rider-stop-x", `${stopX}px`);
     } else {
@@ -101,6 +102,19 @@ export function initRiderAnimation() {
   };
 
   updatePositions();
+
+  const startSlide = () => {
+    updatePositions();
+    if (!wrap.classList.contains("is-animating")) {
+      wrap.classList.add("is-animating");
+    }
+  };
+
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(startSlide);
+  } else {
+    startSlide();
+  }
 
   // Ensure dotlottie player plays only once and does not loop
   const player = wrap.querySelector("dotlottie-wc");

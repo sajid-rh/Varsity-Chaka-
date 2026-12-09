@@ -343,3 +343,168 @@ export class LiveRideMap {
     }
   }
 }
+
+/**
+ * Renders a shared Mapbox GL network map for Super Admin and University Admin dashboards,
+ * plotting campus hubs, transit endpoints, and active mobility corridors.
+ */
+export function renderCampusMapboxNetwork({
+  containerId,
+  existingMap = null,
+  center = [90.375, 23.8103],
+  zoom = 12,
+  markers = [],
+  corridors = [],
+}) {
+  if (existingMap) {
+    try {
+      existingMap.remove();
+    } catch (e) {}
+  }
+
+  const el = document.getElementById(containerId);
+  if (!el) return null;
+  el.innerHTML = "";
+
+  const token = import.meta.env.VITE_MAPBOX_TOKEN;
+  if (!token || token.trim() === "" || token.includes("your_token_here")) {
+    el.innerHTML = `
+      <div style="height: 100%; min-height: 290px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-subtle, #f8fafc); color: var(--text-muted); font-size: 13px; padding: 1.5rem; text-align: center; border-radius: 12px; border: 1px solid var(--border-subtle);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="margin-bottom: 8px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <p style="margin: 0 0 4px; font-weight: 700; color: var(--text-main);">Mapbox Access Token Required</p>
+        <p style="margin: 0; font-size: 12px;">Configure <code>VITE_MAPBOX_TOKEN</code> in <code>frontend/.env.local</code> to load the Mapbox campus map.</p>
+      </div>
+    `;
+    return null;
+  }
+
+  mapboxgl.accessToken = token.trim();
+
+  try {
+    const map = new mapboxgl.Map({
+      container: containerId,
+      style: "mapbox://styles/mapbox/streets-v12",
+      center,
+      zoom,
+      attributionControl: true,
+    });
+
+    map.addControl(new mapboxgl.NavigationControl({ showCompass: true }), "top-right");
+
+    const bounds = new mapboxgl.LngLatBounds();
+    let hasBounds = false;
+
+    const escapePopup = (val) =>
+      String(val || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    markers.forEach((m) => {
+      if (!Array.isArray(m.coords) || m.coords.length < 2) return;
+      const lngLat = [m.coords[1], m.coords[0]];
+      bounds.extend(lngLat);
+      hasBounds = true;
+
+      const pinEl = document.createElement("div");
+      pinEl.className = "mapbox-custom-marker";
+      pinEl.style.cssText = "display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;";
+      pinEl.innerHTML = `
+        <div style="width:13px;height:13px;border-radius:50%;background:${escapePopup(m.color || "#0284c7")};border:2.5px solid #ffffff;box-shadow:0 2px 6px rgba(15,23,42,0.35);flex-shrink:0;"></div>
+        <span style="background:rgba(255,255,255,0.95);color:#0f172a;font-size:10px;font-weight:700;padding:1px 6px;border-radius:9999px;border:1px solid #cbd5e1;box-shadow:0 1px 4px rgba(0,0,0,0.12);">${escapePopup(m.label || "")}</span>
+      `;
+
+      const popupHtml = m.popupHtml
+        || `<strong style="color:#0f172a;">${escapePopup(m.title)}</strong>${m.subtitle ? `<br><span style="color:#0284c7;font-size:11px;font-weight:600;">${escapePopup(m.subtitle)}</span>` : ""}`;
+
+      new mapboxgl.Marker({ element: pinEl, anchor: "left" })
+        .setLngLat(lngLat)
+        .setPopup(new mapboxgl.Popup({ offset: 18 }).setHTML(popupHtml))
+        .addTo(map);
+    });
+
+    const lineFeatures = corridors
+      .filter((c) => Array.isArray(c.start) && Array.isArray(c.end))
+      .map((c) => {
+        const p1 = [c.start[1], c.start[0]];
+        const p2 = [c.end[1], c.end[0]];
+        bounds.extend(p1);
+        bounds.extend(p2);
+        hasBounds = true;
+        return {
+          type: "Feature",
+          properties: {
+            title: c.title || "",
+            subtitle: c.subtitle || "",
+            color: c.color || "#10b981",
+          },
+          geometry: {
+            type: "LineString",
+            coordinates: [p1, p2],
+          },
+        };
+      });
+
+    map.on("load", () => {
+      map.resize();
+
+      if (lineFeatures.length > 0 && !map.getSource("campus-corridors")) {
+        map.addSource("campus-corridors", {
+          type: "geojson",
+          data: {
+            type: "FeatureCollection",
+            features: lineFeatures,
+          },
+        });
+
+        map.addLayer({
+          id: "campus-corridors-layer",
+          type: "line",
+          source: "campus-corridors",
+          layout: {
+            "line-join": "round",
+            "line-cap": "round",
+          },
+          paint: {
+            "line-color": ["coalesce", ["get", "color"], "#10b981"],
+            "line-width": 3.5,
+            "line-dasharray": [2, 1.5],
+            "line-opacity": 0.9,
+          },
+        });
+
+        map.on("mouseenter", "campus-corridors-layer", () => {
+          map.getCanvas().style.cursor = "pointer";
+        });
+        map.on("mouseleave", "campus-corridors-layer", () => {
+          map.getCanvas().style.cursor = "";
+        });
+        map.on("click", "campus-corridors-layer", (e) => {
+          const feature = e.features && e.features[0];
+          if (!feature) return;
+          const props = feature.properties || {};
+          new mapboxgl.Popup({ offset: 12 })
+            .setLngLat(e.lngLat)
+            .setHTML(`<strong style="color:#0f172a;">${escapePopup(props.title)}</strong>${props.subtitle ? `<br><span style="color:#475569;font-size:12px;">${escapePopup(props.subtitle)}</span>` : ""}`)
+            .addTo(map);
+        });
+      }
+
+      if (hasBounds) {
+        map.fitBounds(bounds, { padding: 48, maxZoom: 13.5 });
+      }
+    });
+
+    setTimeout(() => {
+      try {
+        map.resize();
+      } catch (e) {}
+    }, 150);
+
+    return map;
+  } catch (err) {
+    console.warn("[renderCampusMapboxNetwork] Failed to initialize Mapbox instance:", err);
+    return null;
+  }
+}

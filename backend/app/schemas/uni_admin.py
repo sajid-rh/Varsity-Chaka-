@@ -165,6 +165,7 @@ class UniUserItem(BaseModel):
     rider_verification_status: str
     student_id_verified: bool
     is_active: bool
+    profile_photo: Optional[str] = None
     created_at: str
 
 class UniRiderItem(BaseModel):
@@ -178,16 +179,28 @@ class UniRiderItem(BaseModel):
     student_id: Optional[str] = None
     department: Optional[str] = None
     batch: Optional[str] = None
+    is_rider: bool = False
+    is_passenger: bool = True
+    account_type: str = "rider"
+    student_id_verified: bool = False
     driving_license_number: Optional[str] = None
     driving_license_expiry: Optional[str] = None
     rider_verification_status: str
+    uni_admin_approved: bool = False
+    super_admin_approved: bool = False
+    uni_admin_verified_at: Optional[str] = None
+    super_admin_verified_at: Optional[str] = None
     motorcycle_brand: Optional[str] = None
     motorcycle_model: Optional[str] = None
     license_plate: Optional[str] = None
     motorcycle_color: Optional[str] = None
+    motorcycle_cc: Optional[int] = None
+    registration_number: Optional[str] = None
+    motorcycle_photo_url: Optional[str] = None
     license_front_url: Optional[str] = None
     license_back_url: Optional[str] = None
     student_id_card_url: Optional[str] = None
+    nid_card_url: Optional[str] = None
     registration_document_url: Optional[str] = None
     rider_rejection_reason: Optional[str] = None
     applied_at: Optional[str] = None

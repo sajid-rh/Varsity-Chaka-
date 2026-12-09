@@ -147,6 +147,7 @@ def stream_document(
                 User.license_front_url.in_([key_with_prefix, key_without_prefix]),
                 User.license_back_url.in_([key_with_prefix, key_without_prefix]),
                 User.student_id_card_url.in_([key_with_prefix, key_without_prefix]),
+                User.nid_card_url.in_([key_with_prefix, key_without_prefix]),
             )
         )
     ).first()

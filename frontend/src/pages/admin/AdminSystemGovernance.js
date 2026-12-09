@@ -1,5 +1,5 @@
 import { renderAdminLayout, initAdminLayoutEvents } from "../../components/AdminLayout.js";
-import { getUser, fetchWithAuth } from "../../utils/auth.js";
+import { getUser, setAuth, fetchWithAuth } from "../../utils/auth.js";
 import { showAdminToast } from "../../utils/adminToast.js";
 import { checkBackendHealth } from "../../utils/api.js";
 import { setCachedBranding, updateDomBranding, DEFAULT_BRANDING } from "../../utils/branding.js";
@@ -150,113 +150,353 @@ export function renderAdminSettingsPage(subpage = "general") {
               ? "Security & Cryptographic Settings"
               : "Platform System Settings";
 
-  const headerHtml = renderPageHeader({
-    title,
-    subtitle: "Configure runtime parameters, authentication policies, and commuter safety boundaries.",
-    breadcrumbs: [
-      { label: "Settings", href: "#/admin/settings" },
-      { label: title },
-    ],
-    actionBtnHtml: `<button id="save-settings-btn" class="btn btn-primary btn-sm">Save Changes</button>`,
-  });
+  const currentAdmin = getUser() || {};
+  const adminInitials = (currentAdmin.full_name || currentAdmin.username || "TA")
+    .split(" ")
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
-  const filterBarHtml = renderFilterBar({
-    tabs: [
-      { id: "general", label: "General", href: "#/admin/settings" },
-      { id: "platform", label: "Platform", href: "#/admin/settings/platform" },
-      { id: "auth", label: "Authentication", href: "#/admin/settings/auth" },
-      { id: "university", label: "Universities", href: "#/admin/settings/university" },
-      { id: "ride", label: "Rides", href: "#/admin/settings/ride" },
-      { id: "security", label: "Security", href: "#/admin/settings/security" },
-    ],
-    activeTab: subpage,
-  });
+  const topBarHtml = `
+    <div class="admin-users-filter-toolbar" style="margin-top: 0; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <button
+          id="settings-toolbar-back-btn"
+          class="admin-toolbar-back-btn"
+          title="Go Back"
+          aria-label="Go Back"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <div>
+          <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--text-main, #0f172a); letter-spacing: -0.01em;">${title}</h3>
+          <p style="font-size: 0.84rem; color: var(--text-muted, #64748b); margin: 0.15rem 0 0 0;">
+            Manage system parameters, Super Admin account security, and global platform branding.
+          </p>
+        </div>
+      </div>
+    </div>
+  `;
 
   const content = `
-    ${headerHtml}
-    ${filterBarHtml}
+    <style>
+      .sa-settings-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+      .sa-settings-card {
+        background: var(--bg-card, #ffffff);
+        border: 1px solid var(--border-subtle, #e2e8f0);
+        border-radius: 14px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      .sa-settings-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        margin-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border-subtle, #e2e8f0);
+        flex-wrap: wrap;
+      }
+      .sa-settings-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.65rem;
+        border-radius: 9999px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        background: var(--bg-subtle, #f8fafc);
+        color: var(--text-muted, #475569);
+        border: 1px solid var(--border-subtle, #cbd5e1);
+      }
+      .sa-policy-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.85rem;
+      }
+      .sa-policy-tile {
+        background: var(--bg-subtle, #f8fafc);
+        border: 1px solid var(--border-subtle, #e2e8f0);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+      }
+      .sa-policy-k {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-muted, #64748b);
+      }
+      .sa-policy-v {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-main, #0f172a);
+        margin-top: 0.25rem;
+      }
+      .sa-split-layout {
+        display: grid;
+        grid-template-columns: 230px 1fr;
+        gap: 1.5rem;
+        align-items: start;
+      }
+      .sa-branding-split {
+        display: grid;
+        grid-template-columns: 310px 1fr;
+        gap: 1.5rem;
+        align-items: start;
+      }
+      .sa-drop-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        background: var(--bg-subtle, #f8fafc);
+        padding: 1.15rem;
+        border-radius: 12px;
+        border: 1px dashed var(--border-subtle, #cbd5e1);
+      }
+      .sa-two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      .sa-field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+      .sa-field-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-main, #0f172a);
+      }
+      .sa-field-input {
+        width: 100%;
+        height: 40px;
+        padding: 0 0.75rem;
+        font-size: 0.85rem;
+        color: var(--text-main, #0f172a);
+        background: var(--bg-subtle, #f8fafc);
+        border: 1px solid var(--border-subtle, #cbd5e1);
+        border-radius: 8px;
+        outline: none;
+        box-sizing: border-box;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      }
+      .sa-field-input:focus {
+        background: var(--bg-card, #ffffff);
+        border-color: #0284c7;
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+      }
+      .sa-btn-primary {
+        height: 40px;
+        padding: 0 1.15rem;
+        border: none;
+        border-radius: 8px;
+        background: #0284c7;
+        color: #ffffff;
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: background-color 0.15s ease;
+      }
+      .sa-btn-primary:hover {
+        background: #0369a1;
+      }
+      .sa-btn-secondary {
+        height: 40px;
+        padding: 0 1rem;
+        border-radius: 8px;
+        background: var(--bg-card, #ffffff);
+        color: var(--text-main, #0f172a);
+        border: 1px solid var(--border-subtle, #cbd5e1);
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sa-btn-secondary:hover {
+        background: var(--bg-subtle, #f8fafc);
+      }
+      @media (max-width: 960px) {
+        .sa-policy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sa-split-layout, .sa-branding-split { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 640px) {
+        .sa-policy-grid, .sa-two-col { grid-template-columns: 1fr; }
+      }
+    </style>
 
-    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-      <div class="card" style="padding: 1.75rem;">
-        <h4 style="font-size: 1.1rem; margin: 0 0 1.25rem 0; color: var(--secondary);">${title}</h4>
-        <div class="admin-detail-grid">
-          <div class="admin-detail-item">
-            <span class="admin-detail-label">Application Name</span>
-            <span class="admin-detail-val">Varsity Chaka (ভার্সিটি চাকা)</span>
+    ${topBarHtml}
+
+    <div class="sa-settings-stack">
+      <!-- 1. SYSTEM CONFIGURATION -->
+      <div class="sa-settings-card">
+        <div class="sa-settings-card-header">
+          <div>
+            <h4 style="font-size: 1rem; font-weight: 700; margin: 0; color: var(--text-main, #0f172a);">System Configuration</h4>
+            <p style="font-size: 0.78rem; color: var(--text-muted, #64748b); margin: 0.2rem 0 0 0;">Platform-wide runtime policies and governance safeguards.</p>
           </div>
-          <div class="admin-detail-item">
-            <span class="admin-detail-label">Initial Tenant</span>
-            <span class="admin-detail-val">Daffodil International University (DIU)</span>
+          <span class="sa-settings-badge">Runtime Policy</span>
+        </div>
+        <div class="sa-policy-grid">
+          <div class="sa-policy-tile">
+            <div class="sa-policy-k">Application Name</div>
+            <div class="sa-policy-v">Varsity Chaka</div>
           </div>
-          <div class="admin-detail-item">
-            <span class="admin-detail-label">Domain Lock Policy</span>
-            <span class="admin-detail-val" style="color: #059669;">Strictly Enforced (@diu.edu.bd)</span>
+          <div class="sa-policy-tile">
+            <div class="sa-policy-k">Initial Tenant</div>
+            <div class="sa-policy-v">Daffodil International University (DIU)</div>
           </div>
-          <div class="admin-detail-item">
-            <span class="admin-detail-label">Password Cryptography</span>
-            <span class="admin-detail-val">BCrypt Work Factor 12</span>
+          <div class="sa-policy-tile">
+            <div class="sa-policy-k">Domain Lock Policy</div>
+            <div class="sa-policy-v">Strictly Enforced</div>
           </div>
-          <div class="admin-detail-item">
-            <span class="admin-detail-label">Motorcycle Seat Constraint</span>
-            <span class="admin-detail-val" style="color: #059669; font-weight:700;">1 Seat Maximum</span>
+          <div class="sa-policy-tile">
+            <div class="sa-policy-k">Password Cryptography</div>
+            <div class="sa-policy-v">BCrypt Work Factor 12</div>
           </div>
-          <div class="admin-detail-item">
-            <span class="admin-detail-label">Commercial Taxi Mode</span>
-            <span class="admin-detail-val" style="color: #dc2626;">Disabled (Strict Fare-Sharing)</span>
+          <div class="sa-policy-tile">
+            <div class="sa-policy-k">Motorcycle Seat Limit</div>
+            <div class="sa-policy-v">1 Passenger Maximum</div>
+          </div>
+          <div class="sa-policy-tile">
+            <div class="sa-policy-k">Commercial Taxi Mode</div>
+            <div class="sa-policy-v">Disabled (Cost-Sharing Only)</div>
           </div>
         </div>
       </div>
 
-      <!-- DYNAMIC CENTRAL BRANDING & LOGO MANAGEMENT (Super Admin) -->
-      <div class="card" style="padding: 1.75rem;" id="super-admin-branding-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+      <!-- 2. SUPER ADMIN ACCOUNT, PROFILE PHOTO & CREDENTIALS -->
+      <div class="sa-settings-card" id="super-admin-account-card">
+        <div class="sa-settings-card-header">
           <div>
-            <h4 style="font-size: 1.1rem; margin: 0; color: var(--secondary);">Platform Branding & Global Logo (Super Admin)</h4>
-            <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0.25rem 0 0 0;">
-              Manage the central Varsity Chaka logo and visual branding rendered across all university tenants and the login portal.
-            </p>
+            <h4 style="font-size: 1rem; font-weight: 700; margin: 0; color: var(--text-main, #0f172a);">Super Admin Account &amp; Credentials</h4>
+            <p style="font-size: 0.78rem; color: var(--text-muted, #64748b); margin: 0.2rem 0 0 0;">Update your profile photo, display name, login username, and password.</p>
           </div>
-          <span class="badge badge-accent">Super Admin Controlled</span>
+          <span class="sa-settings-badge">Account Security</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; align-items: start;">
-          <!-- Logo Preview Box -->
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 0.65rem; background: var(--bg-surface); padding: 1.25rem; border-radius: 14px; border: 1.5px dashed var(--border-color);">
-            <span style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Active Central Logo</span>
-            <div style="width: 160px; height: 100px; display: flex; align-items: center; justify-content: center; background: var(--bg-card); border-radius: 10px; padding: 0.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
-              <img id="admin-logo-preview-img" src="/images/varsity-chaka-logo.svg" alt="Active Central Logo" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
+        <div class="sa-split-layout">
+          <div class="sa-drop-tile">
+            <span style="font-size: 0.74rem; font-weight: 600; color: var(--text-muted, #64748b);">Profile Photo</span>
+            <div id="settings-profile-avatar-box" style="width: 84px; height: 84px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #0284c7; color: #ffffff; font-weight: 700; font-size: 1.35rem; border: 2px solid var(--border-subtle, #cbd5e1);">
+              ${currentAdmin.profile_photo ? `<img id="settings-profile-preview-img" src="${currentAdmin.profile_photo}" alt="Admin Profile" style="width: 100%; height: 100%; object-fit: cover;" />` : `<span id="settings-profile-initials">${adminInitials}</span>`}
             </div>
-            <label class="btn btn-outline btn-xs" style="cursor: pointer; margin-top: 0.25rem;">
-              <span>Upload New Logo</span>
-              <input type="file" id="admin-logo-file-input" accept="image/svg+xml,image/png,image/jpeg,image/webp" style="display: none;" />
+            <label class="sa-btn-secondary" style="height: 34px; font-size: 0.78rem; padding: 0 0.85rem; width: 100%; box-sizing: border-box;">
+              <span>Upload Photo</span>
+              <input type="file" id="settings-profile-file-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display: none;" />
             </label>
           </div>
 
-          <!-- Branding Controls -->
           <div style="display: flex; flex-direction: column; gap: 1rem;">
-            <div>
-              <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">Central Logo URL / Data URI</label>
-              <input type="text" id="admin-branding-logo-url" class="form-input" style="width: 100%; font-size: 0.85rem;" placeholder="/images/varsity-chaka-logo.svg" />
-              <span style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.25rem; display: block;">Supports relative paths, external HTTPS links, or uploaded base64 data URIs.</span>
+            <div class="sa-two-col">
+              <div class="sa-field-group">
+                <label for="settings-admin-fullname" class="sa-field-label">Full Name</label>
+                <input type="text" id="settings-admin-fullname" autocomplete="off" class="sa-field-input" value="${currentAdmin.full_name || "Tarek Administrator"}" />
+              </div>
+              <div class="sa-field-group">
+                <label for="settings-admin-username" class="sa-field-label">Login Username</label>
+                <input type="text" id="settings-admin-username" autocomplete="off" class="sa-field-input" style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;" value="${currentAdmin.username || ""}" placeholder="e.g. tarek" />
+              </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-              <div>
-                <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">Platform Brand Name</label>
-                <input type="text" id="admin-branding-name" class="form-input" style="width: 100%; font-size: 0.85rem;" value="Varsity Chaka" />
+            <div class="sa-two-col">
+              <div class="sa-field-group">
+                <label for="settings-admin-current-pw" class="sa-field-label">Current Password</label>
+                <input type="password" id="settings-admin-current-pw" autocomplete="new-password" class="sa-field-input" placeholder="Enter current password" />
               </div>
-              <div>
-                <label style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.35rem;">Primary Brand Color</label>
-                <div style="display: flex; gap: 0.5rem; align-items: center;">
-                  <input type="color" id="admin-branding-color-picker" value="#0c66e4" style="width: 38px; height: 38px; border: none; border-radius: 6px; cursor: pointer;" />
-                  <input type="text" id="admin-branding-color-text" class="form-input" style="flex: 1; font-size: 0.85rem; font-family: monospace;" value="#0c66e4" />
+              <div class="sa-field-group">
+                <label for="settings-admin-new-pw" class="sa-field-label">New Password (min 8 chars)</label>
+                <div style="position: relative; display: flex; align-items: center;">
+                  <input type="password" id="settings-admin-new-pw" autocomplete="new-password" class="sa-field-input" style="padding-right: 3.6rem;" placeholder="Leave blank to keep current" />
+                  <button type="button" id="toggle-settings-admin-pw" style="position: absolute; right: 0.45rem; background: var(--bg-card, #ffffff); border: 1px solid var(--border-subtle, #cbd5e1); color: var(--text-muted, #475569); font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 6px; cursor: pointer;">Show</button>
                 </div>
               </div>
             </div>
 
-            <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap;">
-              <button type="button" id="admin-reset-branding-btn" class="btn btn-outline btn-sm">Reset to Default Logo</button>
-              <button type="button" id="admin-save-branding-btn" class="btn btn-primary btn-sm">Save & Broadcast Logo</button>
+            <div style="display: flex; justify-content: flex-end; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle, #e2e8f0);">
+              <button type="button" id="admin-save-account-btn" class="sa-btn-primary">Update Account &amp; Password</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. DYNAMIC CENTRAL BRANDING, LOGO & FAVICON MANAGEMENT (Super Admin) -->
+      <div class="sa-settings-card" id="super-admin-branding-card">
+        <div class="sa-settings-card-header">
+          <div>
+            <h4 style="font-size: 1rem; font-weight: 700; margin: 0; color: var(--text-main, #0f172a);">Platform Branding, Logo &amp; Favicon</h4>
+            <p style="font-size: 0.78rem; color: var(--text-muted, #64748b); margin: 0.2rem 0 0 0;">Customize the central logo, browser tab favicon, and accent identity across all portals.</p>
+          </div>
+          <span class="sa-settings-badge">Global Branding</span>
+        </div>
+
+        <div class="sa-branding-split">
+          <div class="sa-two-col" style="gap: 0.85rem;">
+            <div class="sa-drop-tile" style="padding: 0.9rem;">
+              <span style="font-size: 0.72rem; font-weight: 600; color: var(--text-muted, #64748b);">Central Logo</span>
+              <div style="width: 100%; height: 72px; display: flex; align-items: center; justify-content: center; background: var(--bg-card, #ffffff); border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 8px; padding: 0.4rem; box-sizing: border-box;">
+                <img id="admin-logo-preview-img" src="/images/varsity-chaka-logo.svg" alt="Active Central Logo" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
+              </div>
+              <label class="sa-btn-secondary" style="height: 32px; font-size: 0.76rem; width: 100%; box-sizing: border-box;">
+                <span>Upload Logo</span>
+                <input type="file" id="admin-logo-file-input" accept="image/svg+xml,image/png,image/jpeg,image/webp" style="display: none;" />
+              </label>
+            </div>
+
+            <div class="sa-drop-tile" style="padding: 0.9rem;">
+              <span style="font-size: 0.72rem; font-weight: 600; color: var(--text-muted, #64748b);">Tab Favicon</span>
+              <div style="width: 100%; height: 72px; display: flex; align-items: center; justify-content: center; background: var(--bg-card, #ffffff); border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 8px; padding: 0.4rem; box-sizing: border-box;">
+                <img id="admin-favicon-preview-img" src="/images/varsity-chaka-mark.svg" alt="Active Favicon" style="width: 36px; height: 36px; object-fit: contain;" />
+              </div>
+              <label class="sa-btn-secondary" style="height: 32px; font-size: 0.76rem; width: 100%; box-sizing: border-box;">
+                <span>Upload Favicon</span>
+                <input type="file" id="admin-favicon-file-input" accept="image/x-icon,image/svg+xml,image/png,image/jpeg,image/webp" style="display: none;" />
+              </label>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div class="sa-two-col">
+              <div class="sa-field-group">
+                <label for="admin-branding-logo-url" class="sa-field-label">Central Logo URL / Data URI</label>
+                <input type="text" id="admin-branding-logo-url" class="sa-field-input" placeholder="/images/varsity-chaka-logo.svg" />
+              </div>
+              <div class="sa-field-group">
+                <label for="admin-branding-favicon-url" class="sa-field-label">Favicon URL / Data URI</label>
+                <input type="text" id="admin-branding-favicon-url" class="sa-field-input" placeholder="/images/varsity-chaka-mark.svg" />
+              </div>
+            </div>
+
+            <div class="sa-two-col">
+              <div class="sa-field-group">
+                <label for="admin-branding-name" class="sa-field-label">Platform Brand Name</label>
+                <input type="text" id="admin-branding-name" class="sa-field-input" value="Varsity Chaka" />
+              </div>
+              <div class="sa-field-group">
+                <label for="admin-branding-color-text" class="sa-field-label">Primary Brand Color</label>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                  <input type="color" id="admin-branding-color-picker" value="#0c66e4" style="width: 40px; height: 40px; padding: 2px; background: var(--bg-subtle, #f8fafc); border: 1px solid var(--border-subtle, #cbd5e1); border-radius: 8px; cursor: pointer; flex-shrink: 0;" />
+                  <input type="text" id="admin-branding-color-text" class="sa-field-input" style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;" value="#0c66e4" />
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.65rem; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle, #e2e8f0); flex-wrap: wrap;">
+              <button type="button" id="admin-reset-branding-btn" class="sa-btn-secondary">Reset to Default</button>
+              <button type="button" id="admin-save-branding-btn" class="sa-btn-primary">Save &amp; Broadcast Branding</button>
             </div>
           </div>
         </div>
@@ -533,11 +773,121 @@ export function initAdminSettingsEvents() {
   const logoPreview = document.getElementById("admin-logo-preview-img");
   const logoUrlInput = document.getElementById("admin-branding-logo-url");
   const logoFileInput = document.getElementById("admin-logo-file-input");
+  const faviconPreview = document.getElementById("admin-favicon-preview-img");
+  const faviconUrlInput = document.getElementById("admin-branding-favicon-url");
+  const faviconFileInput = document.getElementById("admin-favicon-file-input");
   const brandNameInput = document.getElementById("admin-branding-name");
   const colorPicker = document.getElementById("admin-branding-color-picker");
   const colorText = document.getElementById("admin-branding-color-text");
   const saveBtn = document.getElementById("admin-save-branding-btn");
   const resetBtn = document.getElementById("admin-reset-branding-btn");
+
+  // Super Admin Account & Profile Inputs
+  const profileFileInput = document.getElementById("settings-profile-file-input");
+  const profileAvatarBox = document.getElementById("settings-profile-avatar-box");
+  const adminFullnameInput = document.getElementById("settings-admin-fullname");
+  const adminUsernameInput = document.getElementById("settings-admin-username");
+  const adminCurrentPwInput = document.getElementById("settings-admin-current-pw");
+  const adminNewPwInput = document.getElementById("settings-admin-new-pw");
+  const toggleAdminPwBtn = document.getElementById("toggle-settings-admin-pw");
+  const saveAccountBtn = document.getElementById("admin-save-account-btn");
+  let pendingProfilePhotoData = null;
+
+  if (toggleAdminPwBtn && adminNewPwInput) {
+    toggleAdminPwBtn.addEventListener("click", () => {
+      const isPw = adminNewPwInput.type === "password";
+      adminNewPwInput.type = isPw ? "text" : "password";
+      toggleAdminPwBtn.textContent = isPw ? "Hide" : "Show";
+    });
+  }
+
+  profileFileInput?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        pendingProfilePhotoData = reader.result;
+        if (profileAvatarBox) {
+          profileAvatarBox.innerHTML = `<img id="settings-profile-preview-img" src="${pendingProfilePhotoData}" alt="Admin Profile" style="width: 100%; height: 100%; object-fit: cover;" />`;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  saveAccountBtn?.addEventListener("click", async () => {
+    const fullName = adminFullnameInput?.value?.trim();
+    const username = adminUsernameInput?.value?.trim().toLowerCase();
+    const currentPw = adminCurrentPwInput?.value || "";
+    const newPw = adminNewPwInput?.value || "";
+
+    if (newPw && !currentPw) {
+      showAdminToast("Please enter your current password to set a new password.", "error");
+      return;
+    }
+    if (newPw && newPw.length < 8) {
+      showAdminToast("New password must be at least 8 characters long.", "error");
+      return;
+    }
+
+    saveAccountBtn.disabled = true;
+    saveAccountBtn.innerText = "Saving...";
+
+    try {
+      const profilePayload = {};
+      if (fullName) profilePayload.full_name = fullName;
+      if (username) profilePayload.username = username;
+      if (pendingProfilePhotoData) profilePayload.profile_photo = pendingProfilePhotoData;
+
+      const profRes = await fetchWithAuth("/api/v1/users/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(profilePayload),
+      });
+
+      if (!profRes.ok) {
+        const err = await profRes.json().catch(() => ({}));
+        throw new Error(err.detail || "Failed to update profile");
+      }
+
+      const updatedUser = await profRes.json();
+
+      if (newPw) {
+        const pwRes = await fetchWithAuth("/api/v1/users/change-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            current_password: currentPw,
+            new_password: newPw,
+          }),
+        });
+        if (!pwRes.ok) {
+          const pwErr = await pwRes.json().catch(() => ({}));
+          throw new Error(pwErr.detail || "Profile saved, but password change failed");
+        }
+        if (adminCurrentPwInput) adminCurrentPwInput.value = "";
+        if (adminNewPwInput) adminNewPwInput.value = "";
+      }
+
+      // Sync varsity_chaka_user in localStorage & topbar avatar
+      const existingObj = getUser() || {};
+      const merged = { ...existingObj, ...updatedUser };
+      setAuth(null, merged);
+
+      const topbarAvatarBtn = document.getElementById("admin-profile-btn");
+      if (topbarAvatarBtn && updatedUser.profile_photo) {
+        topbarAvatarBtn.innerHTML = `<img src="${updatedUser.profile_photo}" alt="${updatedUser.full_name}" style="width: 100%; height: 100%; object-fit: cover;">`;
+      }
+
+      pendingProfilePhotoData = null;
+      showAdminToast("Super Admin profile & credentials updated successfully!", "success");
+    } catch (err) {
+      showAdminToast(err.message || "Error updating account", "error");
+    } finally {
+      saveAccountBtn.disabled = false;
+      saveAccountBtn.innerText = "Update Account & Password";
+    }
+  });
 
   // Load existing branding
   const loadBranding = async () => {
@@ -547,6 +897,8 @@ export function initAdminSettingsEvents() {
         const data = await res.json();
         if (logoPreview && data.platform_logo_url) logoPreview.src = data.platform_logo_url;
         if (logoUrlInput && data.platform_logo_url) logoUrlInput.value = data.platform_logo_url;
+        if (faviconPreview && data.platform_favicon_url) faviconPreview.src = data.platform_favicon_url;
+        if (faviconUrlInput && data.platform_favicon_url) faviconUrlInput.value = data.platform_favicon_url;
         if (brandNameInput && data.platform_name) brandNameInput.value = data.platform_name;
         if (colorPicker && data.primary_color) colorPicker.value = data.primary_color;
         if (colorText && data.primary_color) colorText.value = data.primary_color;
@@ -586,15 +938,38 @@ export function initAdminSettingsEvents() {
     if (logoPreview) logoPreview.src = url;
   });
 
-  // Reset to default logo
+  // Favicon file selection
+  faviconFileInput?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64 = reader.result;
+        if (faviconPreview) faviconPreview.src = base64;
+        if (faviconUrlInput) faviconUrlInput.value = base64;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Favicon URL text change
+  faviconUrlInput?.addEventListener("input", (e) => {
+    const url = e.target.value.trim() || "/images/varsity-chaka-mark.svg";
+    if (faviconPreview) faviconPreview.src = url;
+  });
+
+  // Reset to default logo & favicon
   resetBtn?.addEventListener("click", () => {
     const defaultUrl = DEFAULT_BRANDING.platform_logo_url;
+    const defaultFav = DEFAULT_BRANDING.platform_favicon_url;
     if (logoPreview) logoPreview.src = defaultUrl;
     if (logoUrlInput) logoUrlInput.value = defaultUrl;
+    if (faviconPreview) faviconPreview.src = defaultFav;
+    if (faviconUrlInput) faviconUrlInput.value = defaultFav;
     if (brandNameInput) brandNameInput.value = DEFAULT_BRANDING.platform_name;
     if (colorPicker) colorPicker.value = DEFAULT_BRANDING.primary_color;
     if (colorText) colorText.value = DEFAULT_BRANDING.primary_color;
-    showAdminToast("Reset values to system default. Click 'Save & Broadcast Logo' to persist.", "info");
+    showAdminToast("Reset values to system default. Click 'Save & Broadcast Branding' to persist.", "info");
   });
 
   // Save branding (Super Admin)
@@ -605,6 +980,7 @@ export function initAdminSettingsEvents() {
       const payload = {
         platform_name: brandNameInput?.value?.trim() || "Varsity Chaka",
         platform_logo_url: logoUrlInput?.value?.trim() || "/images/varsity-chaka-logo.svg",
+        platform_favicon_url: faviconUrlInput?.value?.trim() || "/images/varsity-chaka-mark.svg",
         primary_color: colorPicker?.value || "#0c66e4",
       };
 
@@ -628,6 +1004,14 @@ export function initAdminSettingsEvents() {
     } finally {
       saveBtn.disabled = false;
       saveBtn.innerText = "Save & Broadcast Logo";
+    }
+  });
+
+  document.getElementById("settings-toolbar-back-btn")?.addEventListener("click", () => {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.hash = "#/admin/dashboard";
     }
   });
 

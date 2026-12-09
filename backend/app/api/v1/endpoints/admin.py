@@ -1,14 +1,17 @@
 from typing import List, Optional, Dict, Any
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, Query, status, Response, Body
+from fastapi import APIRouter, Depends, Query, status, Response, Body, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import select
+import uuid
 
 from app.api.deps import get_current_admin, get_current_super_admin
 from app.api.v1.endpoints.auth import build_user_response
 from app.core.security import create_access_token
 from app.db.session import get_db
 from app.models.user import User
+from app.models.university import University
+from app.models.university_billing import UniversityBilling
 from app.schemas.admin import (
     AdminLogin,
     AdminDashboardStats,
@@ -354,8 +357,8 @@ def scan_license_expiries(
 @router.patch(
     "/users/{user_id}/verify-rider",
     response_model=AdminUserDetail,
-    summary="Approve Rider Application (University Admin Only)",
-    description="Approves a pending rider application. Superadmin has monitoring-only authority.",
+    summary="Approve User / Rider Verification (Dual-Admin Approval)",
+    description="Records University Admin or Super Admin approval for a pending passenger/rider account. Finalizes verification once both admins approve.",
 )
 def verify_rider(
     user_id: int,
@@ -363,11 +366,6 @@ def verify_rider(
     current_admin: User = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Superadmin has monitoring-only authority. Rider verification decisions must be made exclusively by the corresponding University Admin."
-        )
     if action_in and action_in.status.strip().lower() == "rejected":
         return AdminService.reject_rider(
             db, user_id=user_id, reason=action_in.note or "Document criteria unfulfilled.", current_admin=current_admin
@@ -384,8 +382,8 @@ def verify_rider(
 @router.patch(
     "/users/{user_id}/reject-rider",
     response_model=AdminUserDetail,
-    summary="Reject Rider Application (University Admin Only)",
-    description="Rejects a rider application with mandatory reason. Superadmin has monitoring-only authority.",
+    summary="Reject User / Rider Verification",
+    description="Rejects a pending passenger or rider verification application with a mandatory reason.",
 )
 def reject_rider(
     user_id: int,
@@ -393,11 +391,6 @@ def reject_rider(
     current_admin: User = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Superadmin has monitoring-only authority. Rider verification decisions must be made exclusively by the corresponding University Admin."
-        )
     return AdminService.reject_rider(
         db,
         user_id=user_id,
@@ -409,8 +402,8 @@ def reject_rider(
 @router.post(
     "/users/{user_id}/revoke-rider",
     response_model=AdminUserDetail,
-    summary="Revoke Rider Privileges (University Admin Only)",
-    description="Revokes verified rider status. Superadmin has monitoring-only authority.",
+    summary="Revoke Rider Privileges",
+    description="Revokes verified rider status.",
 )
 def revoke_rider(
     user_id: int,
@@ -418,11 +411,6 @@ def revoke_rider(
     current_admin: User = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Superadmin has monitoring-only authority. Rider verification decisions must be made exclusively by the corresponding University Admin."
-        )
     return AdminService.revoke_rider(
         db,
         user_id=user_id,
@@ -434,19 +422,14 @@ def revoke_rider(
 @router.patch(
     "/motorcycles/{moto_id}/verify",
     response_model=AdminMotorcycleVerifyResponse,
-    summary="Verify Registered Motorcycle (University Admin Only)",
-    description="Verifies a student motorcycle. Superadmin has monitoring-only authority.",
+    summary="Verify Registered Motorcycle",
+    description="Verifies a student motorcycle.",
 )
 def verify_motorcycle(
     moto_id: int,
     current_admin: User = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Superadmin has monitoring-only authority. Motorcycle verification decisions must be made exclusively by the corresponding University Admin."
-        )
     return AdminService.verify_motorcycle(
         db,
         moto_id=moto_id,
@@ -457,8 +440,8 @@ def verify_motorcycle(
 @router.patch(
     "/motorcycles/{moto_id}/reject",
     response_model=AdminMotorcycleVerifyResponse,
-    summary="Reject Registered Motorcycle (University Admin Only)",
-    description="Rejects motorcycle verification. Superadmin has monitoring-only authority.",
+    summary="Reject Registered Motorcycle",
+    description="Rejects motorcycle verification.",
 )
 def reject_motorcycle(
     moto_id: int,
@@ -466,11 +449,6 @@ def reject_motorcycle(
     current_admin: User = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Superadmin has monitoring-only authority. Motorcycle verification decisions must be made exclusively by the corresponding University Admin."
-        )
     return AdminService.reject_motorcycle(
         db,
         moto_id=moto_id,
@@ -1117,6 +1095,156 @@ def list_cost_sharing_transactions(
     db: Session = Depends(get_db),
 ):
     return AdminPhaseBService.get_cost_sharing_transactions(db, skip=skip, limit=limit)
+
+
+@router.get(
+    "/finance/university-billing",
+    summary="List University SaaS Subscriptions & Invoices",
+)
+def get_university_billing_ledger(
+    current_admin: User = Depends(get_current_super_admin),
+    db: Session = Depends(get_db),
+):
+    unis = db.scalars(
+        select(University).where(University.is_archived == False).order_by(University.name.asc())
+    ).all()
+    uni_map = {u.id: u for u in unis}
+
+    rows = db.scalars(
+        select(UniversityBilling).order_by(UniversityBilling.created_at.desc())
+    ).all()
+
+    total_revenue = sum(r.amount_bdt for r in rows if r.status == "Paid")
+    pending_amount = sum(r.amount_bdt for r in rows if r.status in ("Pending", "Overdue"))
+    paid_count = sum(1 for r in rows if r.status == "Paid")
+    pending_count = sum(1 for r in rows if r.status in ("Pending", "Overdue"))
+
+    invoices = []
+    for r in rows:
+        u = uni_map.get(r.university_id) or db.get(University, r.university_id)
+        invoices.append({
+            "id": r.id,
+            "university_id": r.university_id,
+            "university_name": u.name if u else f"University #{r.university_id}",
+            "university_slug": u.slug if u else "",
+            "invoice_no": r.invoice_no,
+            "plan_name": r.plan_name,
+            "billing_cycle": r.billing_cycle,
+            "amount_bdt": r.amount_bdt,
+            "status": r.status,
+            "payment_method": r.payment_method or "Bank Transfer",
+            "due_date": r.due_date.isoformat() if r.due_date else None,
+            "paid_at": r.paid_at.isoformat() if r.paid_at else None,
+            "notes": r.notes or "",
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        })
+
+    return {
+        "summary": {
+            "total_revenue_bdt": total_revenue,
+            "pending_amount_bdt": pending_amount,
+            "paid_invoices": paid_count,
+            "pending_invoices": pending_count,
+            "total_universities": len(unis),
+        },
+        "invoices": invoices,
+        "universities": [
+            {"id": u.id, "name": u.name, "slug": u.slug, "is_active": u.is_active}
+            for u in unis
+        ],
+    }
+
+
+@router.post(
+    "/finance/university-billing",
+    status_code=status.HTTP_201_CREATED,
+    summary="Create University SaaS Subscription Invoice",
+)
+def create_university_billing_invoice(
+    payload: Dict[str, Any] = Body(...),
+    current_admin: User = Depends(get_current_super_admin),
+    db: Session = Depends(get_db),
+):
+    university_id = payload.get("university_id")
+    if not university_id:
+        raise HTTPException(status_code=400, detail="university_id is required")
+    uni = db.get(University, int(university_id))
+    if not uni:
+        raise HTTPException(status_code=404, detail="University not found")
+
+    plan_name = str(payload.get("plan_name") or "Standard").strip()
+    billing_cycle = str(payload.get("billing_cycle") or "Monthly").strip()
+    amount_bdt = float(payload.get("amount_bdt") or 15000.0)
+    inv_status = str(payload.get("status") or "Pending").strip()
+    payment_method = str(payload.get("payment_method") or "Bank Transfer").strip()
+    notes = str(payload.get("notes") or "").strip() or None
+
+    due_date = None
+    if payload.get("due_date"):
+        try:
+            due_date = datetime.fromisoformat(str(payload["due_date"]).replace("Z", "+00:00"))
+        except Exception:
+            due_date = None
+
+    now_utc = datetime.now(timezone.utc)
+    slug_code = (uni.slug or "UNI").upper()[:6]
+    inv_no = f"INV-{slug_code}-{now_utc.strftime('%y%m')}-{uuid.uuid4().hex[:4].upper()}"
+
+    record = UniversityBilling(
+        university_id=uni.id,
+        invoice_no=inv_no,
+        plan_name=plan_name,
+        billing_cycle=billing_cycle,
+        amount_bdt=amount_bdt,
+        status=inv_status,
+        payment_method=payment_method,
+        due_date=due_date,
+        paid_at=now_utc if inv_status == "Paid" else None,
+        notes=notes,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+    return {"id": record.id, "invoice_no": record.invoice_no, "status": record.status}
+
+
+@router.patch(
+    "/finance/university-billing/{billing_id}/mark-paid",
+    summary="Mark University Invoice as Paid",
+)
+def mark_university_invoice_paid(
+    billing_id: int,
+    payload: Optional[Dict[str, Any]] = Body(default=None),
+    current_admin: User = Depends(get_current_super_admin),
+    db: Session = Depends(get_db),
+):
+    record = db.get(UniversityBilling, billing_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    record.status = "Paid"
+    record.paid_at = datetime.now(timezone.utc)
+    if payload and payload.get("payment_method"):
+        record.payment_method = str(payload["payment_method"]).strip()
+    db.commit()
+    db.refresh(record)
+    return {"id": record.id, "invoice_no": record.invoice_no, "status": record.status}
+
+
+@router.delete(
+    "/finance/university-billing/{billing_id}",
+    summary="Delete University Billing Invoice",
+)
+def delete_university_invoice(
+    billing_id: int,
+    current_admin: User = Depends(get_current_super_admin),
+    db: Session = Depends(get_db),
+):
+    record = db.get(UniversityBilling, billing_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    db.delete(record)
+    db.commit()
+    return {"deleted": True, "id": billing_id}
 
 
 @router.get(

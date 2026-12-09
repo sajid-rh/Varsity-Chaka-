@@ -12,11 +12,13 @@
 export const DEFAULT_BRANDING = {
   platform_name: "Varsity Chaka",
   platform_logo_url: "/images/varsity-chaka-logo.svg",
+  platform_favicon_url: "/images/varsity-chaka-mark.svg",
   primary_color: "#38b6ff",
   tagline: "University Motorcycle Ride-Sharing Platform",
 };
 
 const STORAGE_KEY_LOGO = "varsity_platform_logo_url";
+const STORAGE_KEY_FAVICON = "varsity_platform_favicon_url";
 const STORAGE_KEY_NAME = "varsity_platform_name";
 const STORAGE_KEY_COLOR = "varsity_primary_color";
 
@@ -30,6 +32,10 @@ let currentBranding = {
     localStorage.getItem(STORAGE_KEY_LOGO) ||
     sessionStorage.getItem("platform_logo_url") ||
     DEFAULT_BRANDING.platform_logo_url,
+  platform_favicon_url:
+    localStorage.getItem(STORAGE_KEY_FAVICON) ||
+    sessionStorage.getItem("platform_favicon_url") ||
+    DEFAULT_BRANDING.platform_favicon_url,
   primary_color:
     localStorage.getItem(STORAGE_KEY_COLOR) ||
     sessionStorage.getItem("primary_color") ||
@@ -62,6 +68,7 @@ export function getPlatformBranding() {
 export function setCachedBranding(data) {
   if (!data) return;
   const newLogo = data.platform_logo_url || currentBranding.platform_logo_url || DEFAULT_BRANDING.platform_logo_url;
+  const newFavicon = data.platform_favicon_url || currentBranding.platform_favicon_url || DEFAULT_BRANDING.platform_favicon_url;
   const newName = data.platform_name || currentBranding.platform_name || DEFAULT_BRANDING.platform_name;
   const newColor = data.primary_color || currentBranding.primary_color || DEFAULT_BRANDING.primary_color;
 
@@ -69,16 +76,19 @@ export function setCachedBranding(data) {
     ...currentBranding,
     ...data,
     platform_logo_url: newLogo,
+    platform_favicon_url: newFavicon,
     platform_name: newName,
     primary_color: newColor,
   };
 
   try {
     localStorage.setItem(STORAGE_KEY_LOGO, newLogo);
+    localStorage.setItem(STORAGE_KEY_FAVICON, newFavicon);
     localStorage.setItem(STORAGE_KEY_NAME, newName);
     localStorage.setItem(STORAGE_KEY_COLOR, newColor);
 
     sessionStorage.setItem("platform_logo_url", newLogo);
+    sessionStorage.setItem("platform_favicon_url", newFavicon);
     sessionStorage.setItem("platform_name", newName);
   } catch (e) {
     // ignore quota/storage errors
@@ -91,6 +101,7 @@ export function setCachedBranding(data) {
 export function updateDomBranding(branding) {
   const data = branding || currentBranding;
   const logoUrl = data.platform_logo_url || DEFAULT_BRANDING.platform_logo_url;
+  const faviconUrl = data.platform_favicon_url || DEFAULT_BRANDING.platform_favicon_url;
   const name = data.platform_name || DEFAULT_BRANDING.platform_name;
 
   // 1. Update all dynamic logo images
@@ -101,6 +112,19 @@ export function updateDomBranding(branding) {
       img.alt = name;
     }
   });
+
+  // 2. Update dynamic browser favicon
+  if (faviconUrl) {
+    let iconLink = document.querySelector("link[rel='icon']") || document.querySelector("link[rel='shortcut icon']");
+    if (!iconLink) {
+      iconLink = document.createElement("link");
+      iconLink.rel = "icon";
+      document.head.appendChild(iconLink);
+    }
+    if (iconLink.getAttribute("href") !== faviconUrl) {
+      iconLink.setAttribute("href", faviconUrl);
+    }
+  }
 
   // 2. Update brand name text elements if present
   const nameElements = document.querySelectorAll("[data-brand-name]");

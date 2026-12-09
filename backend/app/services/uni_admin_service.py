@@ -154,7 +154,6 @@ class UniAdminService:
         pending_riders = db.scalar(
             select(func.count(User.id)).where(
                 User.university_id == uni_id,
-                User.is_rider == True,
                 User.rider_verification_status == "pending"
             )
         ) or 0
@@ -165,7 +164,7 @@ class UniAdminService:
                 User.student_id_verified == False
             )
         ) or 0
-        pending_verifications = pending_riders + pending_students
+        pending_verifications = pending_riders if pending_riders > 0 else pending_students
 
         kpi_cards = UniKPICards(
             total_students=total_students,
@@ -533,6 +532,7 @@ class UniAdminService:
                 rider_verification_status=u.rider_verification_status or "unverified",
                 student_id_verified=bool(u.student_id_verified),
                 is_active=bool(u.is_active),
+                profile_photo=u.profile_photo,
                 created_at=u.created_at.strftime("%Y-%m-%d %H:%M") if u.created_at else "",
             )
             for u in users
@@ -591,6 +591,7 @@ class UniAdminService:
             rider_verification_status=new_user.rider_verification_status or "unverified",
             student_id_verified=new_user.student_id_verified,
             is_active=new_user.is_active,
+            profile_photo=new_user.profile_photo,
             created_at=new_user.created_at.strftime("%Y-%m-%d %H:%M") if new_user.created_at else "",
         )
 
@@ -625,6 +626,7 @@ class UniAdminService:
             rider_verification_status=user.rider_verification_status or "unverified",
             student_id_verified=user.student_id_verified,
             is_active=user.is_active,
+            profile_photo=user.profile_photo,
             created_at=user.created_at.strftime("%Y-%m-%d %H:%M") if user.created_at else "",
         )
 
@@ -668,6 +670,13 @@ class UniAdminService:
         results = []
         for r in riders:
             moto = r.motorcycles[0] if r.motorcycles else None
+            if r.is_rider and r.is_passenger:
+                account_type = "dual"
+            elif r.is_rider or r.driving_license_number or moto is not None:
+                account_type = "rider"
+            else:
+                account_type = "passenger"
+
             results.append(
                 UniRiderItem(
                     id=r.id,
@@ -680,16 +689,34 @@ class UniAdminService:
                     student_id=r.student_id,
                     department=r.department,
                     batch=r.batch,
+                    is_rider=bool(r.is_rider),
+                    is_passenger=bool(getattr(r, "is_passenger", True)),
+                    account_type=account_type,
+                    student_id_verified=bool(r.student_id_verified),
                     driving_license_number=r.driving_license_number,
                     driving_license_expiry=r.driving_license_expiry,
                     rider_verification_status=r.rider_verification_status or "unverified",
+                    uni_admin_approved=bool(getattr(r, "uni_admin_approved", False)),
+                    super_admin_approved=bool(getattr(r, "super_admin_approved", False)),
+                    uni_admin_verified_at=(
+                        r.uni_admin_verified_at.strftime("%Y-%m-%d %H:%M")
+                        if getattr(r, "uni_admin_verified_at", None) else None
+                    ),
+                    super_admin_verified_at=(
+                        r.super_admin_verified_at.strftime("%Y-%m-%d %H:%M")
+                        if getattr(r, "super_admin_verified_at", None) else None
+                    ),
                     motorcycle_brand=moto.brand if moto else None,
                     motorcycle_model=moto.model if moto else None,
                     license_plate=moto.license_plate if moto else None,
                     motorcycle_color=moto.color if moto else None,
+                    motorcycle_cc=moto.cc if moto else None,
+                    registration_number=moto.registration_number if moto else None,
+                    motorcycle_photo_url=moto.motorcycle_photo_url if moto else None,
                     license_front_url=r.license_front_url,
                     license_back_url=r.license_back_url,
                     student_id_card_url=r.student_id_card_url,
+                    nid_card_url=getattr(r, "nid_card_url", None),
                     registration_document_url=moto.registration_doc_url if moto else None,
                     rider_rejection_reason=r.rider_rejection_reason,
                     applied_at=r.rider_applied_at.strftime("%Y-%m-%d %H:%M") if r.rider_applied_at else (r.created_at.strftime("%Y-%m-%d") if r.created_at else None),
@@ -709,15 +736,9 @@ class UniAdminService:
     @classmethod
     def verify_rider(cls, db: Session, current_admin: User, user_id: int) -> Dict[str, Any]:
         """
-        Exclusive University Admin verification approval.
-        Enforces tenant containment: Superadmins are blocked from approval decisions;
-        University Admins may only approve riders registered under their own institution.
+        University Admin approval step in the dual-admin verification workflow.
+        Delegates transition, validation, audit logging, and notifications to AdminService.verify_rider.
         """
-        if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Superadmin has monitoring-only authority. Verification decisions are exclusively reserved for the respective University Admin."
-            )
         if current_admin.role != UserRole.UNIVERSITY_ADMIN:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -730,86 +751,38 @@ class UniAdminService:
                 detail="University Administrator is not bound to a university tenant."
             )
 
-        user = db.get(User, user_id)
-        if not user:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Rider application not found.")
-
-        if user.university_id != uni_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Access forbidden: You are not authorized to verify riders belonging to another university."
-            )
-
-        if user.is_rider or user.driving_license_number or bool(user.motorcycles):
-            user.is_rider = True
-        user.rider_verification_status = "approved"
-        user.rider_verified_at = datetime.now(timezone.utc)
-        user.rider_verified_by_id = current_admin.id
-        user.student_id_verified = True
-        user.rider_rejection_reason = None
-
-        for m in user.motorcycles:
-            m.is_verified = True
-            m.rejection_reason = None
-
-        # Audit trail logging
+        from app.services.admin_service import AdminService
+        updated = AdminService.verify_rider(db, user_id=user_id, current_admin=current_admin)
         admin_uni_name = current_admin.university.name if current_admin.university else "University"
-        log = ActivityLog(
-            event_type="rider_verified",
-            title=f"Rider Verified: {user.full_name}",
-            description=f"University Admin {current_admin.full_name} ({current_admin.email}) from {admin_uni_name} approved rider verification for student {user.full_name}.",
-            severity="success",
-            user_id=current_admin.id,
-            university_id=user.university_id,
-            metadata_json=json.dumps({
-                "action": "approved",
-                "admin_id": current_admin.id,
-                "admin_name": current_admin.full_name,
-                "admin_email": current_admin.email,
-                "university_id": user.university_id,
-                "university_name": admin_uni_name,
-                "rider_id": user.id,
-                "rider_name": user.full_name,
-                "rider_email": user.email,
-                "license_number": user.driving_license_number,
-                "decision_date": user.rider_verified_at.isoformat(),
-            })
-        )
-        db.add(log)
 
-        # In-app notification to the rider
-        notif = Notification(
-            user_id=user.id,
-            title="Rider Application Approved",
-            message=f"Congratulations! Your rider verification request has been approved by {admin_uni_name} administration. You are now authorized to offer campus rides.",
-            type="verification",
-            link="#/dashboard",
+        both_done = updated.rider_verification_status == "approved"
+        msg = (
+            f"{updated.full_name} has been verified and approved by both {admin_uni_name} and Super Admin."
+            if both_done
+            else f"{admin_uni_name} approval recorded for {updated.full_name}. Awaiting Super Admin approval."
         )
-        db.add(notif)
-
-        db.commit()
-        db.refresh(user)
-        logger.info("University Admin %s approved rider User ID %s for University ID %s", current_admin.email, user_id, uni_id)
+        decision_iso = (
+            updated.rider_verified_at.isoformat()
+            if updated.rider_verified_at
+            else (updated.uni_admin_verified_at.isoformat() if updated.uni_admin_verified_at else None)
+        )
         return {
             "success": True,
-            "message": f"Rider {user.full_name} has been verified and approved by {admin_uni_name}.",
-            "rider_id": user.id,
-            "status": "approved",
-            "decision_date": user.rider_verified_at.isoformat(),
+            "message": msg,
+            "rider_id": updated.id,
+            "status": updated.rider_verification_status,
+            "uni_admin_approved": updated.uni_admin_approved,
+            "super_admin_approved": updated.super_admin_approved,
+            "decision_date": decision_iso,
             "reviewed_by": current_admin.full_name,
         }
 
     @classmethod
     def reject_rider(cls, db: Session, current_admin: User, user_id: int, reason: str) -> Dict[str, Any]:
         """
-        Exclusive University Admin verification rejection.
+        University Admin verification rejection.
         Requires mandatory rejection reason and enforces tenant isolation.
         """
-        if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Superadmin has monitoring-only authority. Verification decisions are exclusively reserved for the respective University Admin."
-            )
         if current_admin.role != UserRole.UNIVERSITY_ADMIN:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -822,74 +795,15 @@ class UniAdminService:
                 detail="University Administrator is not bound to a university tenant."
             )
 
-        user = db.get(User, user_id)
-        if not user:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Rider application not found.")
-
-        if user.university_id != uni_id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Access forbidden: You are not authorized to reject riders belonging to another university."
-            )
-
-        clean_reason = (reason or "").strip()
-        if len(clean_reason) < 3:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="A valid rejection reason (minimum 3 characters) is required."
-            )
-
-        user.is_rider = False
-        user.rider_verification_status = "rejected"
-        user.rider_verified_at = datetime.now(timezone.utc)
-        user.rider_verified_by_id = current_admin.id
-        user.rider_rejection_reason = clean_reason
-
-        for m in user.motorcycles:
-            m.is_verified = False
-
-        admin_uni_name = current_admin.university.name if current_admin.university else "University"
-        log = ActivityLog(
-            event_type="rider_rejected",
-            title=f"Rider Rejected: {user.full_name}",
-            description=f"University Admin {current_admin.full_name} ({current_admin.email}) from {admin_uni_name} rejected rider verification for student {user.full_name}. Reason: {clean_reason}",
-            severity="warning",
-            user_id=current_admin.id,
-            university_id=user.university_id,
-            metadata_json=json.dumps({
-                "action": "rejected",
-                "admin_id": current_admin.id,
-                "admin_name": current_admin.full_name,
-                "admin_email": current_admin.email,
-                "university_id": user.university_id,
-                "university_name": admin_uni_name,
-                "rider_id": user.id,
-                "rider_name": user.full_name,
-                "reason": clean_reason,
-                "decision_date": user.rider_verified_at.isoformat(),
-            })
-        )
-        db.add(log)
-
-        notif = Notification(
-            user_id=user.id,
-            title="Rider Application Decision",
-            message=f"Your rider verification application was reviewed by {admin_uni_name} administration and rejected. Reason: {clean_reason}. You may re-apply with corrected documents.",
-            type="verification",
-            link="#/account",
-        )
-        db.add(notif)
-
-        db.commit()
-        db.refresh(user)
-        logger.info("University Admin %s rejected rider User ID %s for University ID %s (Reason: %s)", current_admin.email, user_id, uni_id, clean_reason)
+        from app.services.admin_service import AdminService
+        updated = AdminService.reject_rider(db, user_id=user_id, reason=reason, current_admin=current_admin)
         return {
             "success": True,
-            "message": f"Rider application for {user.full_name} has been rejected.",
-            "rider_id": user.id,
+            "message": f"Application for {updated.full_name} has been rejected.",
+            "rider_id": updated.id,
             "status": "rejected",
-            "reason": clean_reason,
-            "decision_date": user.rider_verified_at.isoformat(),
+            "reason": updated.rider_rejection_reason,
+            "decision_date": datetime.now(timezone.utc).isoformat(),
             "reviewed_by": current_admin.full_name,
         }
 

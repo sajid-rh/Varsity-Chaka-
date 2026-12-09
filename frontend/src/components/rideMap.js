@@ -346,16 +346,7 @@ export function initRideMap(containerOrSelector) {
     updateSimToggleButtonUI(existingSim);
   } else {
     renderedSimTripKey = null;
-    if (getAppMode() === "rider") {
-      if (!selectedPickup && DEFAULT_CAMPUS_POINTS[0]) {
-        setPickupLocation(DEFAULT_CAMPUS_POINTS[0].coordinates, DEFAULT_CAMPUS_POINTS[0].name);
-      }
-      if (!selectedDropoff) {
-        setDropoffLocation([90.3984, 23.8759], "Uttara, Dhaka");
-      }
-    } else {
-      emitRouteSelectionEvent();
-    }
+    emitRouteSelectionEvent();
   }
 
   // Subscribe UI marker/controls to global simulation engine (never stops background sim on unmount)

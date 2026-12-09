@@ -16,6 +16,7 @@ router = APIRouter()
 DEFAULT_BRANDING = {
     "platform_name": "Varsity Chaka",
     "platform_logo_url": "/images/varsity-chaka-logo.svg",
+    "platform_favicon_url": "/images/varsity-chaka-mark.svg",
     "primary_color": "#38b6ff",
     "tagline": "University Motorcycle Ride-Sharing Platform",
 }
@@ -23,6 +24,7 @@ DEFAULT_BRANDING = {
 class PlatformBranding(BaseModel):
     platform_name: str
     platform_logo_url: str
+    platform_favicon_url: str = "/images/varsity-chaka-mark.svg"
     primary_color: str
     tagline: str
     updated_at: Optional[str] = None
@@ -30,6 +32,7 @@ class PlatformBranding(BaseModel):
 class PlatformBrandingUpdate(BaseModel):
     platform_name: Optional[str] = None
     platform_logo_url: Optional[str] = None
+    platform_favicon_url: Optional[str] = None
     primary_color: Optional[str] = None
     tagline: Optional[str] = None
 
@@ -42,6 +45,7 @@ def get_branding_dict(db: Session) -> dict:
         return {
             "platform_name": data.get("platform_name", DEFAULT_BRANDING["platform_name"]),
             "platform_logo_url": data.get("platform_logo_url", DEFAULT_BRANDING["platform_logo_url"]),
+            "platform_favicon_url": data.get("platform_favicon_url", DEFAULT_BRANDING["platform_favicon_url"]),
             "primary_color": data.get("primary_color", DEFAULT_BRANDING["primary_color"]),
             "tagline": data.get("tagline", DEFAULT_BRANDING["tagline"]),
             "updated_at": row.updated_at.isoformat() if row.updated_at else None,
@@ -76,6 +80,8 @@ def update_platform_branding(
         current_data["platform_name"] = update_in.platform_name.strip()
     if update_in.platform_logo_url is not None:
         current_data["platform_logo_url"] = update_in.platform_logo_url.strip()
+    if update_in.platform_favicon_url is not None:
+        current_data["platform_favicon_url"] = update_in.platform_favicon_url.strip()
     if update_in.primary_color is not None:
         current_data["primary_color"] = update_in.primary_color.strip()
     if update_in.tagline is not None:
@@ -84,6 +90,7 @@ def update_platform_branding(
     payload_json = json.dumps({
         "platform_name": current_data["platform_name"],
         "platform_logo_url": current_data["platform_logo_url"],
+        "platform_favicon_url": current_data["platform_favicon_url"],
         "primary_color": current_data["primary_color"],
         "tagline": current_data["tagline"],
     })

@@ -53,7 +53,8 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
 
   // Navigation Group Structure based on active operational mode
   const isAdminUser = ["admin", "superadmin", "super_admin"].includes(role);
-  const isRiderActive = Boolean(user.is_rider || (isAdminUser && currentMode === "rider"));
+  const isRiderActive = Boolean(currentMode === "rider" && (user.is_rider || isAdminUser));
+  const isPassengerRestricted = Boolean(!isAdminUser && user.is_rider && !user.is_passenger);
 
   const navSvgIcons = {
     dashboard: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
@@ -351,8 +352,9 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
             
             <!-- Prominent Dual Mode Switcher Pill in Top App Header -->
             <div class="user-header-mode-toggle" id="user-header-mode-toggle" role="group" aria-label="Operational Mode Switcher">
-              <button type="button" class="mode-pill-btn ${currentMode === 'passenger' ? 'active passenger' : ''}" data-mode="passenger" title="Switch to Passenger Commuter Mode">
+              <button type="button" class="mode-pill-btn ${currentMode === 'passenger' && !isPassengerRestricted ? 'active passenger' : ''}" data-mode="passenger" title="${isPassengerRestricted ? 'Passenger mode restricted for Rider-only accounts' : 'Switch to Passenger Commuter Mode'}">
                 <span class="mode-label">${t("dash_mode_passenger") || "Passenger"}</span>
+                ${isPassengerRestricted ? `<span class="mode-lock-icon" title="Passenger registration required" style="display: inline-flex; align-items: center; margin-left: 4px; vertical-align: middle;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>` : ''}
               </button>
               <button type="button" class="mode-pill-btn ${currentMode === 'rider' && isApprovedRider ? 'active rider' : ''}" data-mode="rider" title="${isApprovedRider ? 'Switch to Rider Driver Mode' : 'Apply to become a rider'}">
                 <span class="mode-label">${t("dash_mode_rider") || "Rider"}</span>
@@ -562,9 +564,6 @@ export function renderUserLayout(activeRoute = "dashboard", contentHtml = "", pa
         <!-- Universal Passenger Restricted Modal (Accessible when Rider attempts to switch to Passenger) -->
         <div id="user-passenger-restricted-modal" class="dash-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="user-passenger-restricted-title">
           <div class="dash-modal-card">
-            <div style="width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: rgba(85, 180, 240, 0.12); color: #55B4F0; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-            </div>
             <h3 id="user-passenger-restricted-title" style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem;">
               Passenger Mode Restricted
             </h3>
@@ -838,8 +837,7 @@ export function initUserLayoutEvents() {
 
   const checkPassengerTripStarted = (data) => {
     if (!data || !isAuthenticated()) return;
-    const u = getUser() || {};
-    if (getAppMode() === "rider" || u.is_rider) return;
+    if (getAppMode() === "rider") return;
 
     const booked = data.booked_rides || data.passenger_requests || [];
     const startedTrip = booked.find((b) => {

@@ -48,7 +48,7 @@ export function renderSummaryCards(cards = []) {
           (c) => `
         <div class="admin-stat-card">
           <div>
-            <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.05em;">
+            <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);">
               ${c.title}
             </div>
             <div style="font-size: 1.85rem; font-weight: 800; color: ${c.color || "var(--text-main)"}; margin-top: 0.25rem;">
@@ -138,10 +138,10 @@ export function renderStatusBadge(status, customLabel = null) {
     return `<span class="badge badge-live" style="font-size: 0.72rem;">${label}</span>`;
   }
   if (["pending", "needs review", "scheduled", "in_review"].includes(s)) {
-    return `<span class="badge" style="background: #fef3c7; color: #b45309; font-size: 0.72rem;">${label}</span>`;
+    return `<span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #d97706; font-size: 0.72rem; font-weight: 600;">${label}</span>`;
   }
   if (["suspended", "inactive", "cancelled", "rejected", "blocked", "archived", "disabled"].includes(s)) {
-    return `<span class="badge" style="background: #fee2e2; color: #b91c1c; font-size: 0.72rem;">${label}</span>`;
+    return `<span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; font-size: 0.72rem; font-weight: 600;">${label}</span>`;
   }
   if (["admin", "super_admin"].includes(s)) {
     return `<span class="badge badge-accent" style="font-size: 0.72rem;">${label}</span>`;
@@ -174,13 +174,13 @@ export function renderEmptyState({
 
 export function renderFutureNotice(title, phase = "Phase 4", description = "") {
   return `
-    <div style="background-color: #ffffff; border: 1px solid var(--border-subtle); border-left: 4px solid var(--primary); border-radius: var(--radius-md); padding: 1.25rem 1.5rem; margin-bottom: 1.75rem; display: flex; align-items: flex-start; gap: 1rem;">
+    <div style="background-color: var(--bg-card); border: 1px solid var(--border-subtle); border-left: 4px solid var(--primary); border-radius: var(--radius-md); padding: 1.25rem 1.5rem; margin-bottom: 1.75rem; display: flex; align-items: flex-start; gap: 1rem;">
       <div style="width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
       </div>
       <div>
         <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-          <h4 style="font-size: 0.95rem; margin: 0; color: var(--secondary);">${title}</h4>
+          <h4 style="font-size: 0.95rem; margin: 0; color: var(--text-main);">${title}</h4>
           <span class="badge" style="background: var(--bg-subtle); color: var(--text-muted); font-size: 0.7rem;">Scheduled for ${phase}</span>
         </div>
         <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0; line-height: 1.5;">
