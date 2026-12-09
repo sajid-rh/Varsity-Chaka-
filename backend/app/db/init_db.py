@@ -1,6 +1,6 @@
 import logging
 from sqlalchemy.orm import Session
-from sqlalchemy import select, or_, inspect, text
+from sqlalchemy import select, or_, inspect, text, func
 from app.db.base import Base
 from app.db.session import engine, SessionLocal
 from app.models.university import University
@@ -109,6 +109,45 @@ def init_db(db: Session = None) -> None:
                 with engine.begin() as conn:
                     conn.execute(text("ALTER TABLE universities ADD COLUMN initial_admin_password VARCHAR(100)"))
                 logger.info("Added missing column universities.initial_admin_password.")
+
+        if inspector.has_table("users"):
+            user_cols = {col["name"] for col in inspector.get_columns("users")}
+            added_dual_approval = False
+            user_migrations = [
+                ("nid_card_url", "VARCHAR(512)"),
+                ("uni_admin_approved", "BOOLEAN NOT NULL DEFAULT 0"),
+                ("super_admin_approved", "BOOLEAN NOT NULL DEFAULT 0"),
+                ("uni_admin_verified_at", "DATETIME"),
+                ("uni_admin_verified_by_id", "INTEGER"),
+                ("super_admin_verified_at", "DATETIME"),
+                ("super_admin_verified_by_id", "INTEGER"),
+            ]
+            with engine.begin() as conn:
+                for col_name, col_def in user_migrations:
+                    if col_name not in user_cols:
+                        conn.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}"))
+                        logger.info("Added missing column users.%s.", col_name)
+                        if col_name in ("uni_admin_approved", "super_admin_approved"):
+                            added_dual_approval = True
+
+                # Preserve already-verified/existing accounts created before dual-admin approval existed
+                conn.execute(
+                    text(
+                        "UPDATE users "
+                        "SET uni_admin_approved = 1, "
+                        "    super_admin_approved = 1, "
+                        "    uni_admin_verified_at = COALESCE(uni_admin_verified_at, rider_verified_at, created_at), "
+                        "    super_admin_verified_at = COALESCE(super_admin_verified_at, rider_verified_at, created_at) "
+                        "WHERE (uni_admin_approved = 0 OR super_admin_approved = 0) "
+                        "  AND ( "
+                        "    student_id_verified = 1 "
+                        "    OR rider_verification_status = 'approved' "
+                        "    OR (is_email_verified = 1 AND rider_verification_status = 'unverified') "
+                        "  )"
+                    )
+                )
+                if added_dual_approval:
+                    logger.info("Backfilled dual-approval flags for existing verified accounts.")
     except Exception as exc:
         logger.warning("Schema column verification notice: %s", exc)
 
@@ -169,7 +208,7 @@ def init_db(db: Session = None) -> None:
                 email=admin_email,
                 password_hash=get_password_hash(settings.ADMIN_PASSWORD),
                 student_id="ADMIN-001",
-                role=UserRole.ADMIN,
+                role=UserRole.SUPER_ADMIN,
                 is_rider=False,
                 is_passenger=True,
                 is_email_verified=True,
@@ -179,12 +218,22 @@ def init_db(db: Session = None) -> None:
             db.commit()
             logger.info("Successfully created default development admin account: %s", admin_username)
         else:
+            changed_admin = False
             if not verify_password(settings.ADMIN_PASSWORD, existing_admin.password_hash):
                 existing_admin.password_hash = get_password_hash(settings.ADMIN_PASSWORD)
-                db.commit()
+                changed_admin = True
                 logger.info("Synchronized password hash for admin user '%s'.", admin_username)
+            if not existing_admin.is_active or not existing_admin.is_email_verified:
+                existing_admin.is_active = True
+                existing_admin.is_email_verified = True
+                changed_admin = True
+            if changed_admin:
+                db.commit()
             else:
                 logger.info("Admin user '%s' already exists in database.", admin_username)
+
+        # 2b. Ensure every university tenant has a working University Admin login matching initial credentials
+        _ensure_university_admins(db)
 
         # 3. Demo students, sample rides, and multi-university test ecosystem seeding disabled per user request.
         logger.info("Demo user and ride auto-seeding is disabled.")
@@ -196,6 +245,76 @@ def init_db(db: Session = None) -> None:
     finally:
         if close_session:
             db.close()
+
+
+def _ensure_university_admins(db: Session) -> None:
+    """
+    Ensures every active non-archived university tenant has a verified, active
+    university_admin account whose credentials match its initial_admin_password
+    (defaulting to '<slug>12345' when initial_admin_password has not yet been recorded).
+    """
+    universities = db.scalars(
+        select(University).where(University.is_archived == False)
+    ).all()
+
+    dirty = False
+    for uni in universities:
+        slug = (uni.slug or f"uni{uni.id}").strip().lower()
+        default_pw = f"{slug}12345"
+
+        uni_admin = db.scalars(
+            select(User)
+            .where(User.university_id == uni.id, User.role == UserRole.UNIVERSITY_ADMIN)
+            .order_by(User.created_at.desc())
+        ).first()
+
+        if uni_admin:
+            if not uni_admin.is_active or not uni_admin.is_email_verified:
+                uni_admin.is_active = True
+                uni_admin.is_email_verified = True
+                dirty = True
+
+            if not uni.initial_admin_password:
+                if not verify_password(default_pw, uni_admin.password_hash):
+                    uni_admin.password_hash = get_password_hash(default_pw)
+                    uni_admin.must_change_password = False
+                    logger.info("Synchronized university admin password for '%s' (%s).", uni_admin.username, slug)
+                uni.initial_admin_password = default_pw
+                dirty = True
+            elif verify_password(uni.initial_admin_password, uni_admin.password_hash) is False and uni_admin.must_change_password:
+                uni_admin.password_hash = get_password_hash(uni.initial_admin_password)
+                dirty = True
+        else:
+            target_pw = uni.initial_admin_password or default_pw
+            target_username = f"{slug}admin"
+            if db.scalars(select(User).where(func.lower(User.username) == target_username)).first():
+                target_username = f"uniadmin.{slug}"
+
+            target_email = f"admin@{uni.email_domain}"
+            if db.scalars(select(User).where(func.lower(User.email) == target_email.lower())).first():
+                target_email = f"{target_username}@{uni.email_domain}"
+
+            new_uni_admin = User(
+                university_id=uni.id,
+                full_name=f"{uni.name} Administrator",
+                username=target_username,
+                email=target_email,
+                password_hash=get_password_hash(target_pw),
+                role=UserRole.UNIVERSITY_ADMIN,
+                is_rider=False,
+                is_passenger=True,
+                is_email_verified=True,
+                is_active=True,
+                must_change_password=False,
+            )
+            db.add(new_uni_admin)
+            if not uni.initial_admin_password:
+                uni.initial_admin_password = target_pw
+            dirty = True
+            logger.info("Seeded university admin '%s' for tenant '%s'.", target_username, slug)
+
+    if dirty:
+        db.commit()
 
 
 def _seed_multi_university_ecosystem(db: Session) -> None:

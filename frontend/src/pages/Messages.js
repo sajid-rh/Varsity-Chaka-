@@ -107,7 +107,7 @@ export function renderMessagesPage() {
   }
 
   const user = getUser() || {};
-  const isRider = Boolean(user.is_rider || getAppMode() === "rider");
+  const isRider = Boolean(getAppMode() === "rider");
   const accent = isRider ? "#f97316" : "#0ea5e9";
   const accentDark = isRider ? "#ea580c" : "#0284c7";
   const accentSoft = isRider ? "rgba(249, 115, 22, 0.1)" : "rgba(14, 165, 233, 0.1)";

@@ -22,7 +22,7 @@ export function renderProfilePage() {
 
   const completionPct = (user && user.profile_completion_percentage) || 60;
   const currentMode = getAppMode();
-  const isRider = Boolean(user && (user.is_rider || currentMode === "rider"));
+  const isRider = Boolean(user && currentMode === "rider");
   const riderStatus = (user && user.rider_verification_status) || "unverified";
   const university = user?.university_name || "Daffodil International University (DIU)";
 

@@ -324,35 +324,51 @@ export function initUniAdminVerificationEvents() {
       }
 
       const isExpired = r.driving_license_expiry && new Date(r.driving_license_expiry) < new Date();
+      const isPassengerOnly = r.account_type === "passenger";
+      const roleLabel = r.account_type === "dual" ? "Rider & Passenger" : isPassengerOnly ? "Passenger" : "Rider";
+      const roleChipStyle = isPassengerOnly
+        ? "background: rgba(56, 182, 255, 0.12); color: #0284c7; border: 1px solid rgba(56, 182, 255, 0.3);"
+        : "background: rgba(249, 115, 22, 0.12); color: #ea580c; border: 1px solid rgba(249, 115, 22, 0.3);";
+      const dualTrack = isPending
+        ? `<div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; white-space: nowrap;">Uni: ${r.uni_admin_approved ? "✓" : "Pending"} &bull; Super: ${r.super_admin_approved ? "✓" : "Pending"}</div>`
+        : "";
 
       return `
         <tr class="uni-verif-row ${isSelected ? 'uni-verif-row-active' : ''}" data-id="${r.id}" style="cursor: pointer;">
           <td style="padding: 0.85rem 1rem;">
-            <div style="font-weight: 700; color: #0f172a; font-size: 0.88rem;">${escapeHtml(r.full_name || "Applicant")}</div>
+            <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+              <span style="font-weight: 700; color: #0f172a; font-size: 0.88rem;">${escapeHtml(r.full_name || "Applicant")}</span>
+              <span style="font-size: 0.65rem; font-weight: 700; padding: 1px 6px; border-radius: 999px; ${roleChipStyle}">${roleLabel}</span>
+            </div>
             <div style="font-size: 0.76rem; color: var(--text-muted); white-space: nowrap;">${escapeHtml(r.email)}</div>
             <div style="font-size: 0.72rem; color: var(--primary); font-family: monospace; margin-top: 0.1rem; white-space: nowrap;">
               ID: ${escapeHtml(r.student_id || "N/A")} ${r.department ? `&bull; ${escapeHtml(r.department)}` : ""}
             </div>
           </td>
           <td style="white-space: nowrap;">
-            <div style="font-family: monospace; font-weight: 700; color: #0f172a; font-size: 0.82rem;">
-              ${escapeHtml(r.driving_license_number || "Not on file")}
-            </div>
-            <div style="font-size: 0.72rem; color: ${isExpired ? '#ef4444' : 'var(--text-muted)'}; font-weight: ${isExpired ? '700' : 'normal'};">
-              ${r.driving_license_expiry ? `Exp: ${escapeHtml(r.driving_license_expiry)}` : "No expiry date"}
-              ${isExpired ? " (Expired)" : ""}
-            </div>
+            ${isPassengerOnly ? `<div style="font-size: 0.78rem; color: var(--text-muted);">Passenger Only</div><div style="font-size: 0.72rem; color: var(--text-light);">Student ID / NID</div>` : `
+              <div style="font-family: monospace; font-weight: 700; color: #0f172a; font-size: 0.82rem;">
+                ${escapeHtml(r.driving_license_number || "Not on file")}
+              </div>
+              <div style="font-size: 0.72rem; color: ${isExpired ? '#ef4444' : 'var(--text-muted)'}; font-weight: ${isExpired ? '700' : 'normal'};">
+                ${r.driving_license_expiry ? `Exp: ${escapeHtml(r.driving_license_expiry)}` : "No expiry date"}
+                ${isExpired ? " (Expired)" : ""}
+              </div>
+            `}
           </td>
           <td>
-            <div style="font-weight: 600; color: #0f172a;">
-              ${escapeHtml(r.motorcycle_brand || "")} ${escapeHtml(r.motorcycle_model || "Motorcycle")}
-            </div>
-            <div style="font-size: 0.72rem; font-family: monospace; color: var(--text-muted);">
-              Plate: ${escapeHtml(r.license_plate || "N/A")} ${r.motorcycle_color ? `(${escapeHtml(r.motorcycle_color)})` : ""}
-            </div>
+            ${isPassengerOnly ? `<div style="font-size: 0.78rem; color: var(--text-muted);">No Vehicle</div>` : `
+              <div style="font-weight: 600; color: #0f172a;">
+                ${escapeHtml(r.motorcycle_brand || "")} ${escapeHtml(r.motorcycle_model || "Motorcycle")}
+              </div>
+              <div style="font-size: 0.72rem; font-family: monospace; color: var(--text-muted);">
+                Plate: ${escapeHtml(r.license_plate || "N/A")} ${r.motorcycle_color ? `(${escapeHtml(r.motorcycle_color)})` : ""}
+              </div>
+            `}
           </td>
           <td style="white-space: nowrap;">
             ${statusBadge}
+            ${dualTrack}
           </td>
           <td style="text-align: right; padding-right: 1.25rem; white-space: nowrap;">
             <button class="btn btn-outline btn-sm btn-select-rider" data-id="${r.id}" style="font-size: 0.75rem; padding: 0.35rem 0.75rem; font-weight: 600; white-space: nowrap;">
@@ -384,11 +400,14 @@ export function initUniAdminVerificationEvents() {
     const isPending = r.rider_verification_status === "pending";
     const isApproved = r.rider_verification_status === "approved";
     const isRejected = r.rider_verification_status === "rejected";
+    const isPassengerOnly = r.account_type === "passenger";
 
     const frontStream = getDocStreamUrl(r.license_front_url);
     const backStream = getDocStreamUrl(r.license_back_url);
     const idStream = getDocStreamUrl(r.student_id_card_url);
+    const nidStream = getDocStreamUrl(r.nid_card_url);
     const bikeDocStream = getDocStreamUrl(r.registration_document_url);
+    const bikePhotoStream = getDocStreamUrl(r.motorcycle_photo_url);
 
     let statusPill = `
       <span style="background: rgba(100, 116, 139, 0.1); color: #64748b; border: 1px solid rgba(100, 116, 139, 0.25); padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">
@@ -462,46 +481,73 @@ export function initUniAdminVerificationEvents() {
             </div>
           </div>
           <button id="btn-open-full-dossier" class="btn btn-outline btn-sm" style="font-size: 0.72rem; padding: 0.25rem 0.5rem; white-space: nowrap;">
-            Full Dossier
+            Full Info Card
           </button>
         </div>
 
-        <!-- Vehicle & License Snapshot -->
-        <div style="background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.75rem 0.85rem; margin-bottom: 1rem; font-size: 0.8rem;">
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-            <div>
-              <span style="font-size: 0.68rem; color: var(--text-light); text-transform: uppercase; font-weight: 700; display: block;">Vehicle</span>
-              <strong style="color: var(--text-main);">${escapeHtml(r.motorcycle_brand || "")} ${escapeHtml(r.motorcycle_model || "Motorcycle")}</strong>
-              <div style="font-size: 0.72rem; color: var(--text-muted);">${escapeHtml(r.motorcycle_color || "Color not specified")}</div>
-            </div>
-            <div>
-              <span style="font-size: 0.68rem; color: var(--text-light); text-transform: uppercase; font-weight: 700; display: block;">License Plate</span>
-              <strong style="font-family: monospace; color: var(--primary);">${escapeHtml(r.license_plate || "N/A")}</strong>
-              <div style="font-size: 0.72rem; color: var(--text-muted);">License: ${escapeHtml(r.driving_license_number || "N/A")}</div>
-            </div>
+        <!-- Dual-Admin Progress + Vehicle Snapshot -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.85rem;">
+          <div style="background: var(--bg-subtle); border: 1px solid ${r.uni_admin_approved ? 'rgba(16, 185, 129, 0.35)' : 'var(--border-subtle)'}; border-radius: 8px; padding: 0.55rem 0.75rem;">
+            <span style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); display: block;">1. University Admin</span>
+            <strong style="font-size: 0.78rem; color: ${r.uni_admin_approved ? '#10b981' : '#d97706'};">${r.uni_admin_approved ? '✓ Approved' : 'Pending Approval'}</strong>
+          </div>
+          <div style="background: var(--bg-subtle); border: 1px solid ${r.super_admin_approved ? 'rgba(16, 185, 129, 0.35)' : 'var(--border-subtle)'}; border-radius: 8px; padding: 0.55rem 0.75rem;">
+            <span style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--text-light); display: block;">2. Super Admin</span>
+            <strong style="font-size: 0.78rem; color: ${r.super_admin_approved ? '#10b981' : '#d97706'};">${r.super_admin_approved ? '✓ Approved' : 'Pending Approval'}</strong>
           </div>
         </div>
 
-        <!-- Document Inspection 2x2 Grid -->
+        ${isPassengerOnly ? `
+          <div style="background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.75rem 0.85rem; margin-bottom: 1rem; font-size: 0.8rem;">
+            <span style="font-size: 0.68rem; color: var(--text-light); text-transform: uppercase; font-weight: 700; display: block;">Account Type</span>
+            <strong style="color: var(--text-main);">Passenger Account</strong>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">Requires Student ID &amp; NID inspection and both Uni Admin + Super Admin approvals.</div>
+          </div>
+        ` : `
+          <div style="background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.75rem 0.85rem; margin-bottom: 1rem; font-size: 0.8rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+              <div>
+                <span style="font-size: 0.68rem; color: var(--text-light); text-transform: uppercase; font-weight: 700; display: block;">Vehicle</span>
+                <strong style="color: var(--text-main);">${escapeHtml(r.motorcycle_brand || "")} ${escapeHtml(r.motorcycle_model || "Motorcycle")}</strong>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">${escapeHtml(r.motorcycle_color || "Color N/A")} ${r.motorcycle_cc ? `• ${r.motorcycle_cc} CC` : ""}</div>
+              </div>
+              <div>
+                <span style="font-size: 0.68rem; color: var(--text-light); text-transform: uppercase; font-weight: 700; display: block;">License Plate &amp; Reg #</span>
+                <strong style="font-family: monospace; color: var(--primary);">${escapeHtml(r.license_plate || "N/A")}</strong>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">License: ${escapeHtml(r.driving_license_number || "N/A")} ${r.registration_number ? `• Reg: ${escapeHtml(r.registration_number)}` : ""}</div>
+              </div>
+            </div>
+          </div>
+        `}
+
+        <!-- Document Inspection Grid -->
         <div style="margin-bottom: 1.15rem;">
           <div style="font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
-            <span>Credentials &amp; Inspection (4)</span>
+            <span>Credentials &amp; Inspection</span>
             <span style="font-size: 0.7rem; color: var(--primary); font-weight: 600;">Zoomable</span>
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
-            ${renderThumb("License Front", frontStream, r.license_front_url)}
-            ${renderThumb("License Back", backStream, r.license_back_url)}
             ${renderThumb("Student ID", idStream, r.student_id_card_url)}
-            ${renderThumb("Blue Book", bikeDocStream, r.registration_document_url)}
+            ${renderThumb("NID Card", nidStream, r.nid_card_url)}
+            ${isPassengerOnly ? "" : renderThumb("License Front", frontStream, r.license_front_url)}
+            ${isPassengerOnly ? "" : renderThumb("License Back", backStream, r.license_back_url)}
+            ${isPassengerOnly ? "" : renderThumb("Blue Book", bikeDocStream, r.registration_document_url)}
+            ${isPassengerOnly ? "" : renderThumb("Bike Photo", bikePhotoStream, r.motorcycle_photo_url)}
           </div>
         </div>
 
         <!-- Quick One-Click Actions -->
         <div style="border-top: 1px solid var(--border-subtle); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
           ${isPending ? `
-            <button id="btn-quick-approve" class="btn btn-primary" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); width: 100%; font-size: 0.85rem; padding: 0.55rem; justify-content: center; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);">
-              Approve Rider
-            </button>
+            ${!r.uni_admin_approved ? `
+              <button id="btn-quick-approve" class="btn btn-primary" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); width: 100%; font-size: 0.85rem; padding: 0.55rem; justify-content: center; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);">
+                ${isPassengerOnly ? "Approve Passenger (Uni Admin)" : "Approve Rider (Uni Admin)"}
+              </button>
+            ` : `
+              <div style="text-align: center; font-size: 0.8rem; font-weight: 700; color: #10b981; background: rgba(16, 185, 129, 0.1); border-radius: 8px; padding: 0.55rem;">
+                ✓ University Admin Approved — Awaiting Super Admin Final Approval
+              </div>
+            `}
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
               <button id="btn-quick-reject" class="btn btn-outline" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.35); font-size: 0.8rem; padding: 0.45rem; justify-content: center;">
                 Reject with Reason
@@ -579,13 +625,13 @@ export function initUniAdminVerificationEvents() {
 
   // Quick Approval Handler
   async function confirmAndApproveRider(userId, name) {
-    if (!confirm(`Are you sure you want to approve and verify ${name} as an authorized campus rider?`)) {
+    if (!confirm(`Record University Admin approval for ${name}? Both University Admin and Super Admin approvals are required to activate the account.`)) {
       return;
     }
     try {
       showAdminToast(`Processing approval for ${name}...`, "info");
       const res = await UniAdminService.verifyRider(userId);
-      showAdminToast(res.message || `Rider ${name} verified successfully!`, "success");
+      showAdminToast(res.message || `Approval recorded for ${name}.`, "success");
       await fetchAndRenderQueue();
     } catch (err) {
       showAdminToast(err.message, "error");
@@ -793,11 +839,14 @@ export function initUniAdminVerificationEvents() {
     const isPending = r.rider_verification_status === "pending";
     const isApproved = r.rider_verification_status === "approved";
     const isRejected = r.rider_verification_status === "rejected";
+    const isPassengerOnly = r.account_type === "passenger";
 
     const frontStream = getDocStreamUrl(r.license_front_url);
     const backStream = getDocStreamUrl(r.license_back_url);
     const idStream = getDocStreamUrl(r.student_id_card_url);
+    const nidStream = getDocStreamUrl(r.nid_card_url);
     const bikeDocStream = getDocStreamUrl(r.registration_document_url);
+    const bikePhotoStream = getDocStreamUrl(r.motorcycle_photo_url);
 
     // Document Card Component
     const renderDocCard = (label, streamUrl, rawUrl) => {
@@ -942,14 +991,19 @@ export function initUniAdminVerificationEvents() {
         </div>
       `;
     } else {
+      const pendingDetail = r.uni_admin_approved
+        ? "University Admin has approved this application. Final activation awaits Super Admin approval."
+        : r.super_admin_approved
+          ? "Super Admin has approved this application. Your University Admin approval will finalize verification."
+          : `Application submitted on <strong>${escapeHtml(r.applied_at || "Recent")}</strong>. Approval from both <strong>${escapeHtml(uniName)}</strong> University Admin and Super Admin is required.`;
       decisionPanelHtml = `
         <div style="background: rgba(217, 119, 6, 0.08); border: 1px solid rgba(217, 119, 6, 0.25); border-radius: 10px; padding: 1.15rem 1.35rem;">
           <div style="display: flex; align-items: center; gap: 0.5rem; color: #d97706; font-weight: 800; font-size: 0.96rem; margin-bottom: 0.35rem;">
             <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #d97706; color: #ffffff; font-size: 0.75rem;">⏳</span>
-            Pending Institutional Verification
+            Pending Dual-Admin Verification (Uni Admin: ${r.uni_admin_approved ? "✓" : "Pending"} &bull; Super Admin: ${r.super_admin_approved ? "✓" : "Pending"})
           </div>
           <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
-            Application submitted on <strong>${escapeHtml(r.applied_at || "Recent")}</strong>. Awaiting official review by <strong>${escapeHtml(uniName)}</strong> campus administration.
+            ${pendingDetail}
           </div>
         </div>
       `;
@@ -1009,16 +1063,19 @@ export function initUniAdminVerificationEvents() {
                 <span style="font-size: 0.74rem; color: var(--text-light);">Click any preview to inspect high resolution</span>
               </div>
 
-              <!-- 4 Consistent Document Cards -->
-              <div class="uni-documents-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
-                ${renderDocCard("License Front", frontStream, r.license_front_url)}
-                ${renderDocCard("License Back", backStream, r.license_back_url)}
+              <!-- Consistent Document Cards -->
+              <div class="uni-documents-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem;">
                 ${renderDocCard("Student ID Card", idStream, r.student_id_card_url)}
-                ${renderDocCard("Motorcycle Blue Book", bikeDocStream, r.registration_document_url)}
+                ${renderDocCard("National ID (NID)", nidStream, r.nid_card_url)}
+                ${isPassengerOnly ? "" : renderDocCard("License Front", frontStream, r.license_front_url)}
+                ${isPassengerOnly ? "" : renderDocCard("License Back", backStream, r.license_back_url)}
+                ${isPassengerOnly ? "" : renderDocCard("Motorcycle Blue Book", bikeDocStream, r.registration_document_url)}
+                ${isPassengerOnly ? "" : renderDocCard("Bike with Number Plate", bikePhotoStream, r.motorcycle_photo_url)}
               </div>
             </div>
 
             <!-- SECTION D: MOTORCYCLE & FLEET SPECIFICATIONS -->
+            ${isPassengerOnly ? "" : `
             <div style="background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 1.25rem 1.5rem;">
               <h4 style="font-size: 0.85rem; font-weight: 800; color: var(--text-main); margin: 0 0 1rem 0; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; gap: 0.45rem;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"></circle><circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="15" cy="5" r="1"></circle><path d="M12 17.5V14l-3-3 4-3 2 3h2"></path></svg>
@@ -1041,9 +1098,9 @@ export function initUniAdminVerificationEvents() {
                 </div>
 
                 <div>
-                  <div style="font-size: 0.72rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; margin-bottom: 0.2rem;">Color</div>
+                  <div style="font-size: 0.72rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; margin-bottom: 0.2rem;">Color &amp; Engine CC</div>
                   <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-muted);">
-                    ${escapeHtml(r.motorcycle_color || "Not specified")}
+                    ${escapeHtml(r.motorcycle_color || "Not specified")}${r.motorcycle_cc ? ` • ${r.motorcycle_cc} CC` : ""}
                   </div>
                 </div>
 
@@ -1055,9 +1112,9 @@ export function initUniAdminVerificationEvents() {
                 </div>
 
                 <div>
-                  <div style="font-size: 0.72rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; margin-bottom: 0.2rem;">License Expiry</div>
+                  <div style="font-size: 0.72rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; margin-bottom: 0.2rem;">Registration #</div>
                   <div style="font-size: 0.92rem; font-weight: 600; color: var(--text-muted);">
-                    ${escapeHtml(r.driving_license_expiry || "Not on file")}
+                    ${escapeHtml(r.registration_number || "Not on file")}
                   </div>
                 </div>
 
@@ -1069,6 +1126,7 @@ export function initUniAdminVerificationEvents() {
                 </div>
               </div>
             </div>
+            `}
 
           </div>
 
@@ -1078,7 +1136,7 @@ export function initUniAdminVerificationEvents() {
               Close
             </button>
 
-            <div style="display: flex; gap: 0.6rem;">
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
               ${
                 isPending
                   ? `
@@ -1088,9 +1146,15 @@ export function initUniAdminVerificationEvents() {
                     <button id="btn-modal-reject" class="btn btn-outline btn-sm" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.35); font-weight: 700;">
                       Reject Application
                     </button>
-                    <button id="btn-modal-approve" class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); font-weight: 700;">
-                      Approve &amp; Verify Rider
-                    </button>
+                    ${!r.uni_admin_approved ? `
+                      <button id="btn-modal-approve" class="btn btn-primary btn-sm" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); font-weight: 700;">
+                        ${isPassengerOnly ? "Approve Passenger (Uni Admin)" : "Approve &amp; Verify Rider (Uni Admin)"}
+                      </button>
+                    ` : `
+                      <span style="font-size: 0.78rem; font-weight: 700; color: #10b981; padding: 0.4rem 0.75rem; background: rgba(16, 185, 129, 0.1); border-radius: 6px;">
+                        ✓ Uni Admin Approved (Awaiting Super Admin)
+                      </span>
+                    `}
                   `
                   : ""
               }

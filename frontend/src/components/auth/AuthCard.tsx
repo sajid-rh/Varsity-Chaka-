@@ -667,9 +667,17 @@ export const AuthCard: React.FC<AuthCardProps> = ({
           authUser.role === "university_admin" ||
           authUser.role === "enterprise_admin";
 
-        // Strict Role Separation: A rider account uses rider mode, passenger account uses passenger mode
+        // Respect chosen portal mode for dual-role students while keeping single-role separation
         if (authUser.role === "student" && !isAdminLogin) {
-          const modeToSet = authUser.is_rider ? "rider" : "passenger";
+          const intendedMode = result.data.active_mode || loginRole;
+          const modeToSet =
+            intendedMode === "passenger" && authUser.is_passenger
+              ? "passenger"
+              : intendedMode === "rider" && authUser.is_rider
+              ? "rider"
+              : authUser.is_rider && !authUser.is_passenger
+              ? "rider"
+              : "passenger";
           localStorage.setItem("varsity_chaka_mode", modeToSet);
           setAppMode(modeToSet);
         } else if (isAdministrativeUser) {

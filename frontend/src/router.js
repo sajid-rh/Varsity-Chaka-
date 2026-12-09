@@ -2349,8 +2349,8 @@ export function renderApp() {
     if (isAuthenticated()) {
       const currentUser = getUser();
       const isAdminUser = currentUser && ["admin", "superadmin", "super_admin"].includes(currentUser.role);
-      if (currentUser && currentUser.is_rider && !isAdminUser) {
-        // A rider account has no access to passenger journeys/booking portal
+      if (currentUser && currentUser.is_rider && !currentUser.is_passenger && !isAdminUser) {
+        // A rider-only account has no access to passenger journeys/booking portal
         window.location.hash = "#/dashboard";
         return;
       }

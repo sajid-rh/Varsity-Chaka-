@@ -71,3 +71,10 @@ backend/*.backup*
 backend/*.db.backup*
 backend/*.json
 
+# Local toolchains, agent skills, and QA reports
+backend/venv-mac/
+.agents/
+.gemini/
+qa_report/
+
+

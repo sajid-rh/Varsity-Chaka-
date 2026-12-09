@@ -33,6 +33,7 @@ from app.schemas.user import (
     UserBlockItem,
 )
 from app.schemas.common import MessageResponse
+from app.services.user_service import UserService
 
 logger = logging.getLogger("varsity_chaka.users_endpoint")
 router = APIRouter()
@@ -284,8 +285,15 @@ async def apply_for_rider_status(
         current_user.student_id_card_url = key_id
         current_user.rider_verification_status = "pending"
         current_user.is_rider = False
+        current_user.uni_admin_approved = False
+        current_user.super_admin_approved = False
+        current_user.uni_admin_verified_at = None
+        current_user.uni_admin_verified_by_id = None
+        current_user.super_admin_verified_at = None
+        current_user.super_admin_verified_by_id = None
         current_user.rider_applied_at = datetime.now(timezone.utc)
         current_user.rider_verified_at = None
+        current_user.rider_verified_by_id = None
         current_user.rider_rejection_reason = None
 
         # Register Primary Motorcycle (Unverified by default)
@@ -327,15 +335,26 @@ async def apply_for_rider_status(
         )
         db.add(log)
 
-        # In-app Notification
+        # In-app Notification for applicant
         notification = Notification(
             user_id=current_user.id,
             title="Rider Application Submitted",
-            message="Your rider verification application and documents have been received and are pending administrative review.",
+            message="Your rider verification application and documents have been received and are pending approval from both your University Admin and Super Admin.",
             type="verification",
             link="#/account",
         )
         db.add(notification)
+
+        # Notify both University Admin and Super Admin
+        UserService.notify_admins_of_pending_verification(
+            db=db,
+            user=current_user,
+            is_rider=True,
+            bike=new_bike,
+            is_resubmission=is_resubmission,
+            log_activity=False,
+            commit=False,
+        )
 
         db.commit()
         db.refresh(current_user)

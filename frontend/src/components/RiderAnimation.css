@@ -43,10 +43,18 @@
   width: 170px !important;
   z-index: 2 !important;
   pointer-events: none !important;
+  opacity: 0;
+  transform: translateX(var(--rider-start-x, 0px));
+  animation: none !important;
+}
+
+.dash-rider-lottie-wrap.is-animating {
+  opacity: 1;
   animation: riderSlideIn 3.8s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
 }
 
-.dash-rider-lottie-wrap.is-passenger-mode {
+.dash-rider-lottie-wrap.is-passenger-mode.is-animating {
+  opacity: 1;
   animation: riderSlideInPassenger 3.8s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
 }
 

@@ -1,6 +1,4 @@
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-import { resolveCoordinates } from "../../components/LiveRideMap.js";
+import { resolveCoordinates, renderCampusMapboxNetwork } from "../../components/LiveRideMap.js";
 import { renderAdminLayout, initAdminLayoutEvents } from "../../components/AdminLayout.js";
 import { AdminService } from "../../services/adminService.js";
 import { showAdminToast } from "../../utils/adminToast.js";
@@ -195,10 +193,10 @@ export function renderAdminDashboardPage() {
           </a>
         </div>
 
-        <!-- Real Interactive Dhaka Campus Network Map (Leaflet + OpenStreetMap) -->
+        <!-- Real Interactive Dhaka Campus Network Map (Mapbox GL) -->
         <div style="position: relative; flex: 1; min-height: 310px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-subtle); background: #f8fafc;">
-          <div id="admin-dashboard-leaflet-map" style="width: 100%; height: 100%; min-height: 310px; z-index: 1;"></div>
-          <div style="position: absolute; bottom: 10px; left: 10px; z-index: 400; display: flex; gap: 0.65rem; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); padding: 0.35rem 0.75rem; border-radius: 9999px; border: 1px solid #cbd5e1; box-shadow: 0 2px 8px rgba(15,23,42,0.08); font-size: 0.68rem; color: #0f172a; font-weight: 600; pointer-events: none;">
+          <div id="admin-dashboard-mapbox-map" style="width: 100%; height: 100%; min-height: 310px; z-index: 1;"></div>
+          <div style="position: absolute; bottom: 10px; left: 10px; z-index: 5; display: flex; gap: 0.65rem; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); padding: 0.35rem 0.75rem; border-radius: 9999px; border: 1px solid #cbd5e1; box-shadow: 0 2px 8px rgba(15,23,42,0.08); font-size: 0.68rem; color: #0f172a; font-weight: 600; pointer-events: none;">
             <span><span style="color: #0284c7;">●</span> University Hub</span>
             <span><span style="color: #10b981;">●</span> Active Corridor</span>
             <span><span style="color: #f59e0b;">●</span> Transit Junction</span>
@@ -438,6 +436,12 @@ export async function initAdminDashboardEvents() {
     if (telemetryPollingTimer) {
       clearInterval(telemetryPollingTimer);
       telemetryPollingTimer = null;
+    }
+    if (dashboardMapboxMap) {
+      try {
+        dashboardMapboxMap.remove();
+      } catch (e) {}
+      dashboardMapboxMap = null;
     }
     window.removeEventListener("hashchange", onHashChange);
   };
@@ -1014,70 +1018,47 @@ function renderTrustDonut(dist, stats) {
   }
 }
 
-let dashboardLeafletMap = null;
+let dashboardMapboxMap = null;
 
 function renderCorridorCards(corridors, universities = []) {
-  const mapEl = document.getElementById("admin-dashboard-leaflet-map");
+  const mapEl = document.getElementById("admin-dashboard-mapbox-map");
   if (mapEl) {
-    if (dashboardLeafletMap) {
-      dashboardLeafletMap.remove();
-      dashboardLeafletMap = null;
-    }
-    dashboardLeafletMap = L.map(mapEl, {
-      center: [23.8103, 90.375],
-      zoom: 12,
-      zoomControl: true,
-      attributionControl: false,
-    });
-
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-    }).addTo(dashboardLeafletMap);
-
-    const allBoundsPts = [];
     const seenPins = new Set();
+    const markers = [];
+    const mapCorridors = [];
 
-    const addHubMarker = (short, title, coords, color, subtitle) => {
+    const addHubMarker = (label, title, coords, color, subtitle) => {
       const key = `${coords[0].toFixed(3)},${coords[1].toFixed(3)}`;
       if (seenPins.has(key)) return;
       seenPins.add(key);
-      allBoundsPts.push(coords);
-      const icon = L.divIcon({
-        className: "",
-        html: `<div style="display:flex;align-items:center;gap:4px;white-space:nowrap;">
-          <div style="width:13px;height:13px;border-radius:50%;background:${color};border:2.5px solid #ffffff;box-shadow:0 2px 6px rgba(15,23,42,0.35);flex-shrink:0;"></div>
-          <span style="background:rgba(255,255,255,0.95);color:#0f172a;font-size:10px;font-weight:700;padding:1px 6px;border-radius:9999px;border:1px solid #cbd5e1;box-shadow:0 1px 4px rgba(0,0,0,0.12);">${short}</span>
-        </div>`,
-        iconSize: [110, 20],
-        iconAnchor: [7, 10],
-      });
-      L.marker(coords, { icon })
-        .bindPopup(`<strong style="color:#0f172a;">${title}</strong><br><span style="color:#0284c7;font-size:11px;font-weight:600;">${subtitle}</span>`)
-        .addTo(dashboardLeafletMap);
+      markers.push({ label, title, coords, color, subtitle });
     };
 
-    // 1. Dynamic Active Corridors from PostgreSQL
+    // 1. Dynamic Active Corridors
     (corridors || []).forEach((c) => {
       const parts = String(c.name || "").split(/\s*(?:-|–|↔|to)\s*/i).filter(Boolean);
       if (parts.length >= 2) {
         const p1 = resolveCoordinates(parts[0]);
         const p2 = resolveCoordinates(parts[parts.length - 1]);
         if (p1[0] !== p2[0] || p1[1] !== p2[1]) {
-          L.polyline([p1, p2], { color: "#10b981", weight: 3.5, opacity: 0.9, dashArray: "6, 6" })
-            .bindPopup(`<strong style="color:#0f172a;">${c.name}</strong><br><span style="color:#475569;font-size:12px;">${c.active_rides} Active • ${c.completed_rides} Completed • ৳${c.avg_fare} avg</span>`)
-            .addTo(dashboardLeafletMap);
+          mapCorridors.push({
+            start: p1,
+            end: p2,
+            color: "#10b981",
+            title: c.name,
+            subtitle: `${c.active_rides} Active • ${c.completed_rides} Completed • ৳${c.avg_fare} avg`,
+          });
           addHubMarker(parts[0], parts[0], p1, "#f59e0b", "Corridor Endpoint");
           addHubMarker(parts[parts.length - 1], parts[parts.length - 1], p2, "#f59e0b", "Corridor Endpoint");
         }
       }
     });
 
-    // 2. Dynamic University Hubs from PostgreSQL
+    // 2. Dynamic University Hubs
     (universities || []).forEach((u) => {
       if (!u.is_active) return;
       const lookup = `${u.slug || ""} ${u.name || ""}`;
       const coords = resolveCoordinates(lookup);
-      // Only plot universities that resolve to a specific campus coordinate (not generic fallback)
       if (coords[0] !== 23.7771 || coords[1] !== 90.3994) {
         const short = (u.slug || u.name || "UNI").toUpperCase();
         addHubMarker(
@@ -1090,10 +1071,14 @@ function renderCorridorCards(corridors, universities = []) {
       }
     });
 
-    if (allBoundsPts.length > 0) {
-      dashboardLeafletMap.fitBounds(L.latLngBounds(allBoundsPts), { padding: [36, 48] });
-    }
-    setTimeout(() => dashboardLeafletMap && dashboardLeafletMap.invalidateSize(), 150);
+    dashboardMapboxMap = renderCampusMapboxNetwork({
+      containerId: "admin-dashboard-mapbox-map",
+      existingMap: dashboardMapboxMap,
+      center: [90.375, 23.8103],
+      zoom: 12,
+      markers,
+      corridors: mapCorridors,
+    });
   }
 
   const container = document.getElementById("dashboard-corridor-cards-container");

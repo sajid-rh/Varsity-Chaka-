@@ -29,7 +29,7 @@ export function renderPassengerLiveMapPage() {
   }
 
   const user = getUser() || {};
-  const isRider = Boolean(getAppMode() === "rider" || user.is_rider);
+  const isRider = Boolean(getAppMode() === "rider" && (user.is_rider || ["admin", "superadmin", "super_admin"].includes(user.role)));
 
   return `
     <div class="passenger-live-map-page" style="padding: 0.25rem 0 2.5rem; font-family: 'Inter', sans-serif;">
@@ -90,7 +90,7 @@ export async function initPassengerLiveMapEvents() {
     if (res.ok) {
       const data = await res.json();
       const user = getUser() || {};
-      const isRider = Boolean(getAppMode() === "rider" || user.is_rider);
+      const isRider = Boolean(getAppMode() === "rider" && (user.is_rider || ["admin", "superadmin", "super_admin"].includes(user.role)));
       const requests = data.passenger_requests || data.booked_rides || [];
       const offered = data.offered_rides || [];
 

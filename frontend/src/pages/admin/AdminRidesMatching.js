@@ -420,10 +420,10 @@ function renderPaginatedRidesRows() {
               <button
                 class="btn btn-sm btn-outline view-ride-detail-btn"
                 data-ride-id="${r.id}"
-                title="View Complete Ride Dossier"
+                title="View Full Info Card"
                 style="color: #0f172a; border-color: #cbd5e1; font-weight: 600;"
               >
-                View Dossier
+                Full Info Card
               </button>
               ${
                 r.status !== "cancelled" && r.status !== "completed"
@@ -526,10 +526,10 @@ async function showRideDetailModal(rideId) {
     <div class="admin-modal-overlay" id="ride-detail-backdrop" style="position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 1rem;">
       <div class="admin-modal-container" style="max-width: 660px; width: 100%; max-height: 90vh; overflow-y: auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.2); padding: 1.5rem; box-sizing: border-box;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.75rem;">
-          <h3 style="margin:0; font-size: 1.15rem; font-weight: 800; color: #0f172a;">Commuter Ride Dossier &bull; #${rideId}</h3>
+          <h3 style="margin:0; font-size: 1.15rem; font-weight: 800; color: #0f172a;">Commuter Ride Info Card &bull; #${rideId}</h3>
           <button id="close-ride-modal-btn" style="background:none; border:none; font-size:1.5rem; color: #475569; cursor:pointer; line-height: 1;">&times;</button>
         </div>
-        <div id="ride-modal-body" style="color:#0f172a; padding: 0.5rem 0;">Loading dossier...</div>
+        <div id="ride-modal-body" style="color:#0f172a; padding: 0.5rem 0;">Loading info card...</div>
       </div>
     </div>
   `;

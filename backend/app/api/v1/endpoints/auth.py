@@ -80,11 +80,16 @@ def build_user_response(user: User, message: Optional[str] = None) -> UserRespon
         license_front_url=getattr(user, "license_front_url", None),
         license_back_url=getattr(user, "license_back_url", None),
         student_id_card_url=getattr(user, "student_id_card_url", None),
+        nid_card_url=getattr(user, "nid_card_url", None),
         rider_rejection_reason=getattr(user, "rider_rejection_reason", None),
         rider_applied_at=getattr(user, "rider_applied_at", None),
         rider_verified_at=getattr(user, "rider_verified_at", None),
         rider_verified_by_id=getattr(user, "rider_verified_by_id", None),
         rider_verified_by_name=(user.rider_verified_by.full_name if getattr(user, "rider_verified_by", None) else None),
+        uni_admin_approved=bool(getattr(user, "uni_admin_approved", False)),
+        super_admin_approved=bool(getattr(user, "super_admin_approved", False)),
+        uni_admin_verified_at=getattr(user, "uni_admin_verified_at", None),
+        super_admin_verified_at=getattr(user, "super_admin_verified_at", None),
         rating_avg=getattr(user, "rating_avg", 5.0),
         rating_count=getattr(user, "rating_count", 0),
         is_email_verified=user.is_email_verified,
@@ -201,34 +206,52 @@ def login(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="This account is registered as a Passenger. You cannot log in as a Rider. If you want to use the Rider dashboard, please register as a Rider.",
             )
-        if active_mode == "rider" and (user.rider_verification_status != "approved" or not user.student_id_verified):
+        uni_ok = bool(getattr(user, "uni_admin_approved", False))
+        sup_ok = bool(getattr(user, "super_admin_approved", False))
+
+        def _dual_pending_detail(account_label: str) -> str:
+            if uni_ok and not sup_ok:
+                return f"Your {account_label} account is approved by your University Admin and awaiting Super Admin approval."
+            if sup_ok and not uni_ok:
+                return f"Your {account_label} account is approved by Super Admin and awaiting University Admin approval."
+            return f"Your {account_label} account is pending verification and approval by both your University Admin and Super Admin. You will get access once both approve."
+
+        if active_mode == "rider" and (
+            user.rider_verification_status != "approved"
+            or not user.student_id_verified
+            or not uni_ok
+            or not sup_ok
+        ):
             if user.rider_verification_status == "rejected":
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
-                    detail=user.rider_rejection_reason or "Your Rider verification was rejected by the University Admin / Superadmin.",
+                    detail=user.rider_rejection_reason or "Your Rider verification was rejected by an administrator.",
                 )
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Your Rider account is pending verification and approval by your University Admin & Superadmin. You will get access once approved.",
+                detail=_dual_pending_detail("Rider"),
             )
         if active_mode == "passenger" and not user.is_passenger:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="This account is registered as a Rider. You cannot log in as a Passenger. If you want to use the Passenger dashboard, please register as a Passenger.",
             )
-        if active_mode == "passenger" and not user.student_id_verified and (
-            getattr(user, "student_id_card_url", None)
-            or getattr(user, "nid_card_url", None)
-            or user.rider_verification_status in ("pending", "rejected")
+        has_docs = bool(getattr(user, "student_id_card_url", None) or getattr(user, "nid_card_url", None))
+        if active_mode == "passenger" and (
+            user.rider_verification_status in ("pending", "rejected")
+            or (
+                not user.student_id_verified
+                and (has_docs or not uni_ok or not sup_ok)
+            )
         ):
             if user.rider_verification_status == "rejected":
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
-                    detail=user.rider_rejection_reason or "Your Passenger verification was rejected by the University Admin / Superadmin.",
+                    detail=user.rider_rejection_reason or "Your Passenger verification was rejected by an administrator.",
                 )
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Your Passenger account is pending verification and approval by your University Admin & Superadmin. You will get access once approved.",
+                detail=_dual_pending_detail("Passenger"),
             )
 
     extra_claims = {"mode": active_mode} if active_mode else None

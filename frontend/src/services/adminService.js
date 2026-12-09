@@ -154,6 +154,7 @@ export const AdminService = {
     }
     const res = await fetchWithAuth(`/api/v1/admin/users/${userId}/verify-rider`, {
       method: "PATCH",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: "approved" }),
     });
     if (!res.ok) {

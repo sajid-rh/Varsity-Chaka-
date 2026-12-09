@@ -74,6 +74,20 @@ class User(Base):
         ForeignKey("users.id", ondelete="SET NULL", use_alter=True, name="fk_users_rider_verified_by_id"),
         nullable=True
     )
+    uni_admin_approved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    super_admin_approved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    uni_admin_verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    uni_admin_verified_by_id: Mapped[Optional[int]] = mapped_column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL", use_alter=True, name="fk_users_uni_admin_verified_by_id"),
+        nullable=True
+    )
+    super_admin_verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    super_admin_verified_by_id: Mapped[Optional[int]] = mapped_column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL", use_alter=True, name="fk_users_super_admin_verified_by_id"),
+        nullable=True
+    )
 
     # Community Ratings & Reviews stats
     rating_avg: Mapped[float] = mapped_column(Float, default=5.0, nullable=False)

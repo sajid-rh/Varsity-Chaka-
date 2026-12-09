@@ -83,6 +83,11 @@ class AdminUserDetail(BaseModel):
     license_front_url: Optional[str] = None
     license_back_url: Optional[str] = None
     student_id_card_url: Optional[str] = None
+    nid_card_url: Optional[str] = None
+    uni_admin_approved: bool = False
+    super_admin_approved: bool = False
+    uni_admin_verified_at: Optional[datetime] = None
+    super_admin_verified_at: Optional[datetime] = None
     rider_rejection_reason: Optional[str] = None
     rider_applied_at: Optional[datetime] = None
     rider_verified_at: Optional[datetime] = None
@@ -152,11 +157,13 @@ class AdminRiderQueueDocumentItem(BaseModel):
     license_front_url: Optional[str] = None
     license_back_url: Optional[str] = None
     student_id_card_url: Optional[str] = None
+    nid_card_url: Optional[str] = None
     registration_doc_url: Optional[str] = None
     motorcycle_photo_url: Optional[str] = None
     license_front_stream: Optional[str] = None
     license_back_stream: Optional[str] = None
     student_id_card_stream: Optional[str] = None
+    nid_card_stream: Optional[str] = None
     registration_doc_stream: Optional[str] = None
     motorcycle_photo_stream: Optional[str] = None
 
@@ -172,6 +179,7 @@ class AdminRiderQueueMotorcycleItem(BaseModel):
     registration_number: Optional[str] = None
     registration_doc_url: Optional[str] = None
     motorcycle_photo_url: Optional[str] = None
+    motorcycle_photo_stream: Optional[str] = None
     rejection_reason: Optional[str] = None
 
 
@@ -189,7 +197,13 @@ class AdminRiderQueueItem(BaseModel):
     university_slug: Optional[str] = None
     role: str
     is_rider: bool
+    is_passenger: bool = True
+    account_type: str = "rider"
     rider_verification_status: str
+    uni_admin_approved: bool = False
+    super_admin_approved: bool = False
+    uni_admin_verified_at: Optional[datetime] = None
+    super_admin_verified_at: Optional[datetime] = None
     rider_applied_at: Optional[datetime] = None
     rider_verified_at: Optional[datetime] = None
     decision_date: Optional[datetime] = None

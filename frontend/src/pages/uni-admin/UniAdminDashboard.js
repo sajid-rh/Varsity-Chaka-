@@ -1,6 +1,4 @@
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-import { resolveCoordinates } from "../../components/LiveRideMap.js";
+import { resolveCoordinates, renderCampusMapboxNetwork } from "../../components/LiveRideMap.js";
 import { renderUniAdminLayout, initUniAdminLayoutEvents } from "../../components/UniAdminLayout.js";
 import { UniAdminService } from "../../services/uniAdminService.js";
 import { getUser } from "../../utils/auth.js";
@@ -141,17 +139,28 @@ export function renderUniAdminDashboardPage() {
         </div>
         <a href="#/uni-admin/rides" class="btn btn-outline btn-sm" style="font-weight: 600; font-size: 0.72rem; padding: 0.25rem 0.6rem; border-radius: var(--radius-md); text-decoration: none;">View Rides →</a>
       </div>
-      <div id="uni-dashboard-leaflet-map" style="width: 100%; height: 290px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); z-index: 1;"></div>
+      <div id="uni-dashboard-mapbox-map" style="width: 100%; height: 290px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); overflow: hidden; z-index: 1;"></div>
     </div>
   `;
 
   return renderUniAdminLayout("uni-dashboard", content, "Dashboard");
 }
 
-let uniLeafletMap = null;
+let uniMapboxMap = null;
 
 export function initUniAdminDashboardEvents() {
   initUniAdminLayoutEvents();
+
+  const onHashChange = () => {
+    if (uniMapboxMap) {
+      try {
+        uniMapboxMap.remove();
+      } catch (e) {}
+      uniMapboxMap = null;
+    }
+    window.removeEventListener("hashchange", onHashChange);
+  };
+  window.addEventListener("hashchange", onHashChange);
 
   const user = getUser() || {};
   const uniName = user.university_name || (user.university && user.university.name) || "University Campus";
@@ -302,51 +311,44 @@ export function initUniAdminDashboardEvents() {
   }
 
   function renderUniMap(rides) {
-    const mapEl = document.getElementById("uni-dashboard-leaflet-map");
+    const mapEl = document.getElementById("uni-dashboard-mapbox-map");
     if (!mapEl) return;
-    if (uniLeafletMap) {
-      uniLeafletMap.remove();
-      uniLeafletMap = null;
-    }
 
     const campusCoords = resolveCoordinates(`${uniSlug} ${uniName}`);
-    uniLeafletMap = L.map(mapEl, {
-      center: campusCoords,
-      zoom: 12,
-      zoomControl: true,
-      attributionControl: false,
-    });
+    const markers = [
+      {
+        coords: campusCoords,
+        label: (uniSlug || uniName).toUpperCase(),
+        title: uniName,
+        subtitle: "Campus Hub",
+        color: "#0284c7",
+      },
+    ];
 
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(uniLeafletMap);
-
-    const pts = [campusCoords];
-    const campusIcon = L.divIcon({
-      className: "",
-      html: `<div style="display:flex;align-items:center;gap:4px;white-space:nowrap;">
-        <div style="width:14px;height:14px;border-radius:50%;background:#0284c7;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,0.35);"></div>
-        <span style="background:#fff;color:#0f172a;font-size:10px;font-weight:700;padding:1px 6px;border-radius:9999px;border:1px solid #cbd5e1;">${(uniSlug || uniName).toUpperCase()}</span>
-      </div>`,
-      iconSize: [110, 20],
-      iconAnchor: [7, 10],
-    });
-    L.marker(campusCoords, { icon: campusIcon }).bindPopup(`<strong>${uniName}</strong>`).addTo(uniLeafletMap);
-
+    const mapCorridors = [];
     rides.slice(0, 12).forEach((r) => {
       if (!r.origin || !r.destination) return;
       const p1 = resolveCoordinates(r.origin);
       const p2 = resolveCoordinates(r.destination);
       if (p1[0] !== p2[0] || p1[1] !== p2[1]) {
-        pts.push(p1, p2);
-        L.polyline([p1, p2], { color: "#10b981", weight: 3, opacity: 0.85, dashArray: "6, 6" })
-          .bindPopup(`<strong>${r.origin} ➔ ${r.destination}</strong><br>Rider: ${r.rider_name || "Campus Rider"}`)
-          .addTo(uniLeafletMap);
+        mapCorridors.push({
+          start: p1,
+          end: p2,
+          color: "#10b981",
+          title: `${r.origin} ➔ ${r.destination}`,
+          subtitle: `Rider: ${r.rider_name || "Campus Rider"}`,
+        });
       }
     });
 
-    if (pts.length > 1) {
-      uniLeafletMap.fitBounds(L.latLngBounds(pts), { padding: [32, 32] });
-    }
-    setTimeout(() => uniLeafletMap && uniLeafletMap.invalidateSize(), 150);
+    uniMapboxMap = renderCampusMapboxNetwork({
+      containerId: "uni-dashboard-mapbox-map",
+      existingMap: uniMapboxMap,
+      center: [campusCoords[1], campusCoords[0]],
+      zoom: 12,
+      markers,
+      corridors: mapCorridors,
+    });
   }
 
   document.getElementById("uni-dashboard-retry-btn")?.addEventListener("click", loadDashboardTelemetry);

@@ -95,13 +95,6 @@ export function renderAdminLayout(activeTab, contentHtml, pageTitle = "Dashboard
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>`,
           items: [],
         },
-        {
-          id: "settings",
-          label: "System Settings",
-          href: "#/admin/settings",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`,
-          items: [],
-        },
       ],
     },
   ];
@@ -917,7 +910,23 @@ export function initAdminLayoutEvents() {
     const markReadBtn = document.getElementById("admin-mark-all-read-btn");
 
     try {
-      const alerts = await AdminService.getAlerts();
+      const [alerts, dbNotifRes] = await Promise.all([
+        AdminService.getAlerts().catch(() => []),
+        fetchWithAuth("/api/v1/notifications?limit=25").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
+      const rawDbNotifs = Array.isArray(dbNotifRes) ? dbNotifRes : (dbNotifRes?.notifications || []);
+      const dbItems = rawDbNotifs.map((n) => ({
+        _dbId: n.id,
+        _dbRead: Boolean(n.is_read),
+        id: `notif-${n.id}`,
+        title: n.title || "Notification",
+        description: n.message || "",
+        priority: n.type === "verification" ? "high" : n.type === "alert" ? "critical" : "medium",
+        timestamp: n.created_at ? new Date(n.created_at).toLocaleString() : "New",
+        action_label: "Review",
+        action_href: n.link || "#/admin/verification",
+      }));
+      const combined = [...dbItems, ...(alerts || [])];
       const readKeys = (() => {
         try {
           return JSON.parse(localStorage.getItem("varsity_admin_read_alerts") || "[]");
@@ -926,7 +935,7 @@ export function initAdminLayoutEvents() {
         }
       })();
 
-      if (!alerts || alerts.length === 0) {
+      if (!combined || combined.length === 0) {
         if (badge) badge.style.display = "none";
         if (statusBadge) statusBadge.textContent = "0 Active";
         if (listContainer) {
@@ -940,8 +949,9 @@ export function initAdminLayoutEvents() {
         return;
       }
 
-      const alertKey = (a) => `${a.title || ""}|${a.timestamp || ""}`;
-      const unreadCount = alerts.filter((a) => !readKeys.includes(alertKey(a))).length;
+      const alertKey = (a) => (a._dbId ? `db-${a._dbId}` : `${a.title || ""}|${a.timestamp || ""}`);
+      const isAlertRead = (a) => (a._dbId ? a._dbRead || readKeys.includes(alertKey(a)) : readKeys.includes(alertKey(a)));
+      const unreadCount = combined.filter((a) => !isAlertRead(a)).length;
 
       if (badge) {
         badge.style.display = unreadCount > 0 ? "inline-flex" : "none";
@@ -952,9 +962,9 @@ export function initAdminLayoutEvents() {
       }
 
       if (listContainer) {
-        listContainer.innerHTML = alerts.map((a) => {
+        listContainer.innerHTML = combined.map((a) => {
           const level = a.priority || a.type || "low";
-          const isRead = readKeys.includes(alertKey(a));
+          const isRead = isAlertRead(a);
           const icon = (level === "high" || level === "critical")
             ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`
             : (level === "medium" || level === "warning")
@@ -966,27 +976,37 @@ export function initAdminLayoutEvents() {
           const href = a.action_href || a.action_url || "";
           const actionLabel = a.action_label || "Take Action";
           return `
-            <div class="admin-notif-item" style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-subtle); display: flex; gap: 0.65rem; background: ${bgTint}; border-left: 3px solid ${borderTint};">
+            <div class="admin-notif-item" data-db-id="${a._dbId || ""}" style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-subtle); display: flex; gap: 0.65rem; background: ${bgTint}; border-left: 3px solid ${borderTint};">
               <span style="font-size: 1.1rem; line-height: 1;">${icon}</span>
               <div style="flex: 1; min-width: 0;">
                 <div style="font-weight: 700; font-size: 0.82rem; color: var(--text-main);">${a.title || "System Notice"}</div>
                 <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.15rem; line-height: 1.35;">${msg}</div>
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 0.35rem;">
                   <span style="font-size: 0.68rem; color: var(--text-light);">${a.timestamp || 'Live'}</span>
-                  ${href ? `<a href="${href}" style="font-size: 0.72rem; font-weight: 700; color: var(--primary); text-decoration: none;">${actionLabel} →</a>` : ""}
+                  ${href ? `<a href="${href}" class="admin-notif-link" data-db-id="${a._dbId || ""}" style="font-size: 0.72rem; font-weight: 700; color: var(--primary); text-decoration: none;">${actionLabel} →</a>` : ""}
                 </div>
               </div>
             </div>
           `;
         }).join("");
+
+        listContainer.querySelectorAll(".admin-notif-link[data-db-id]").forEach((lnk) => {
+          const nid = lnk.getAttribute("data-db-id");
+          if (nid) {
+            lnk.addEventListener("click", () => {
+              fetchWithAuth(`/api/v1/notifications/${nid}/read`, { method: "POST" }).catch(() => {});
+            });
+          }
+        });
       }
 
       if (markReadBtn) {
-        markReadBtn.onclick = (e) => {
+        markReadBtn.onclick = async (e) => {
           e.preventDefault();
           e.stopPropagation();
           try {
-            const keys = alerts.map((a) => alertKey(a));
+            await fetchWithAuth("/api/v1/notifications/read-all", { method: "POST" }).catch(() => {});
+            const keys = combined.map((a) => alertKey(a));
             localStorage.setItem("varsity_admin_read_alerts", JSON.stringify(keys));
           } catch {}
           if (badge) badge.style.display = "none";

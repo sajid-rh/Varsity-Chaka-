@@ -357,8 +357,8 @@ def scan_license_expiries(
 @router.patch(
     "/users/{user_id}/verify-rider",
     response_model=AdminUserDetail,
-    summary="Approve Rider Application (University Admin Only)",
-    description="Approves a pending rider application. Superadmin has monitoring-only authority.",
+    summary="Approve User / Rider Verification (Dual-Admin Approval)",
+    description="Records University Admin or Super Admin approval for a pending passenger/rider account. Finalizes verification once both admins approve.",
 )
 def verify_rider(
     user_id: int,
@@ -366,11 +366,6 @@ def verify_rider(
     current_admin: User = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Superadmin has monitoring-only authority. Rider verification decisions must be made exclusively by the corresponding University Admin."
-        )
     if action_in and action_in.status.strip().lower() == "rejected":
         return AdminService.reject_rider(
             db, user_id=user_id, reason=action_in.note or "Document criteria unfulfilled.", current_admin=current_admin
@@ -387,8 +382,8 @@ def verify_rider(
 @router.patch(
     "/users/{user_id}/reject-rider",
     response_model=AdminUserDetail,
-    summary="Reject Rider Application (University Admin Only)",
-    description="Rejects a rider application with mandatory reason. Superadmin has monitoring-only authority.",
+    summary="Reject User / Rider Verification",
+    description="Rejects a pending passenger or rider verification application with a mandatory reason.",
 )
 def reject_rider(
     user_id: int,
@@ -396,11 +391,6 @@ def reject_rider(
     current_admin: User = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Superadmin has monitoring-only authority. Rider verification decisions must be made exclusively by the corresponding University Admin."
-        )
     return AdminService.reject_rider(
         db,
         user_id=user_id,
@@ -412,8 +402,8 @@ def reject_rider(
 @router.post(
     "/users/{user_id}/revoke-rider",
     response_model=AdminUserDetail,
-    summary="Revoke Rider Privileges (University Admin Only)",
-    description="Revokes verified rider status. Superadmin has monitoring-only authority.",
+    summary="Revoke Rider Privileges",
+    description="Revokes verified rider status.",
 )
 def revoke_rider(
     user_id: int,
@@ -421,11 +411,6 @@ def revoke_rider(
     current_admin: User = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Superadmin has monitoring-only authority. Rider verification decisions must be made exclusively by the corresponding University Admin."
-        )
     return AdminService.revoke_rider(
         db,
         user_id=user_id,
@@ -437,19 +422,14 @@ def revoke_rider(
 @router.patch(
     "/motorcycles/{moto_id}/verify",
     response_model=AdminMotorcycleVerifyResponse,
-    summary="Verify Registered Motorcycle (University Admin Only)",
-    description="Verifies a student motorcycle. Superadmin has monitoring-only authority.",
+    summary="Verify Registered Motorcycle",
+    description="Verifies a student motorcycle.",
 )
 def verify_motorcycle(
     moto_id: int,
     current_admin: User = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Superadmin has monitoring-only authority. Motorcycle verification decisions must be made exclusively by the corresponding University Admin."
-        )
     return AdminService.verify_motorcycle(
         db,
         moto_id=moto_id,
@@ -460,8 +440,8 @@ def verify_motorcycle(
 @router.patch(
     "/motorcycles/{moto_id}/reject",
     response_model=AdminMotorcycleVerifyResponse,
-    summary="Reject Registered Motorcycle (University Admin Only)",
-    description="Rejects motorcycle verification. Superadmin has monitoring-only authority.",
+    summary="Reject Registered Motorcycle",
+    description="Rejects motorcycle verification.",
 )
 def reject_motorcycle(
     moto_id: int,
@@ -469,11 +449,6 @@ def reject_motorcycle(
     current_admin: User = Depends(get_current_admin),
     db: Session = Depends(get_db)
 ):
-    if current_admin.role in (UserRole.SUPER_ADMIN, UserRole.ADMIN):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Superadmin has monitoring-only authority. Motorcycle verification decisions must be made exclusively by the corresponding University Admin."
-        )
     return AdminService.reject_motorcycle(
         db,
         moto_id=moto_id,

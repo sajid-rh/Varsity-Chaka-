@@ -64,10 +64,10 @@ export function renderDashboardPage() {
   const userUniversity = user.university_name || 'Daffodil International University';
   const userCampus = user.campus || 'Smart City, Ashulia';
 
-  // Active mode check: Rider accounts are strictly in rider mode
+  // Active mode check: respect current app mode while keeping rider-only accounts in rider mode
   const isAdminUser = ['admin', 'superadmin', 'super_admin'].includes(role);
   const currentMode = getAppMode();
-  const isRiderActive = Boolean(user.is_rider || (isAdminUser && currentMode === 'rider'));
+  const isRiderActive = Boolean(currentMode === 'rider' && (user.is_rider || isAdminUser));
 
   return `
     <style>
@@ -350,11 +350,6 @@ export function renderDashboardPage() {
 
         </div>
 
-        <!-- Page Footer -->
-        <div style="text-align: center; padding: 2.5rem 0 1rem; color: #94A3B8; font-size: 0.82rem;">
-          © 2024 Varsity Chaka. All rights reserved.
-        </div>
-
       </div>
 
       <!-- ========================================================
@@ -538,7 +533,8 @@ async function loadDashboardData() {
         if (items.length === 0) {
           const currentMode = getAppMode();
           const currentUser = getUser() || {};
-          const isRider = Boolean(currentMode === "rider" || currentUser.is_rider);
+          const isAdminUser = ['admin', 'superadmin', 'super_admin'].includes((currentUser.role || '').toLowerCase());
+          const isRider = Boolean(currentMode === "rider" && (currentUser.is_rider || isAdminUser));
 
           ridesContainer.innerHTML = `
             <div style="flex: 1; background: var(--bg-card, #ffffff); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1.5rem 1.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.75rem;">
@@ -554,7 +550,7 @@ async function loadDashboardData() {
           const activeUser = getUser() || {};
           const activeRole = (activeUser.role || '').toLowerCase();
           const isAdminUser = ['admin', 'superadmin', 'super_admin'].includes(activeRole);
-          const isRiderActive = Boolean(activeUser.is_rider || (isAdminUser && getAppMode() === 'rider'));
+          const isRiderActive = Boolean(getAppMode() === 'rider' && (activeUser.is_rider || isAdminUser));
           ridesContainer.innerHTML = items.map(ride => {
             const isQaRecord = Boolean(
               (ride.origin && /test|qa|mock/i.test(ride.origin)) ||
@@ -579,12 +575,9 @@ async function loadDashboardData() {
                     ${isQaRecord ? `<span class="meta-tag" style="font-size: 10px; padding: 1px 5px;">QA RECORD</span>` : ''}
                   </div>
                   <div style="display: flex; align-items: center; gap: 0.65rem; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; flex-wrap: wrap;">
-                    <span style="display: inline-flex; align-items: center; gap: 3px;">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                      ${formatDate(ride.departure_time)}
-                    </span>
+                    <span>${formatDate(ride.departure_time)}</span>
                     <span>•</span>
-                    <span style="color: #55B4F0; font-weight: 600; display: inline-flex; align-items: center; gap: 3px;">
+                    <span style="color: var(--text-main, #000000); font-weight: 600; display: inline-flex; align-items: center; gap: 3px;">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                       ${ride.rider_name || 'DIU Captain'}
                     </span>

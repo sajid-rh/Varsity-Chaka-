@@ -77,13 +77,6 @@ export function renderUniAdminLayout(activeTab, contentHtml, pageTitle = "Univer
           icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`,
           items: [],
         },
-        {
-          id: "uni-settings",
-          label: "University Settings",
-          href: "#/uni-admin/settings",
-          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`,
-          items: [],
-        },
       ],
     },
   ];
@@ -481,24 +474,46 @@ export function initUniAdminLayoutEvents() {
     if (!listEl) return;
 
     try {
-      const resp = await fetchWithAuth("/api/v1/uni-admin/dashboard");
+      const [resp, dbNotifRes] = await Promise.all([
+        fetchWithAuth("/api/v1/uni-admin/dashboard"),
+        fetchWithAuth("/api/v1/notifications?limit=25").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
       const dash = resp.ok ? await resp.json() : {};
       const alerts = [];
 
-      if ((dash.pending_verifications || 0) > 0) {
+      const rawDbNotifs = Array.isArray(dbNotifRes) ? dbNotifRes : (dbNotifRes?.notifications || []);
+      if (rawDbNotifs.length) {
+        rawDbNotifs.forEach((n) => {
+          alerts.push({
+            _dbId: n.id,
+            _dbRead: Boolean(n.is_read),
+            key: `db-${n.id}`,
+            title: n.title || "Campus Notification",
+            desc: n.message || "",
+            href: n.link || "#/uni-admin/verification",
+            color: n.type === "verification" ? "#d97706" : "#0284c7",
+            bg: n.type === "verification" ? "rgba(245, 158, 11, 0.06)" : "rgba(56, 182, 255, 0.06)",
+          });
+        });
+      }
+
+      const kpiPending = dash?.kpi_cards?.pending_verifications ?? dash.pending_verifications ?? 0;
+      const kpiSafety = dash?.kpi_cards?.safety_incidents ?? dash.safety_incidents ?? 0;
+
+      if (kpiPending > 0) {
         alerts.push({
-          key: `verif-${dash.pending_verifications}`,
-          title: `${dash.pending_verifications} Pending Verification(s)`,
+          key: `verif-${kpiPending}`,
+          title: `${kpiPending} Pending Verification(s)`,
           desc: "Students or riders awaiting campus ID & license approval.",
           href: "#/uni-admin/verification",
           color: "#d97706",
           bg: "rgba(245, 158, 11, 0.06)",
         });
       }
-      if ((dash.safety_incidents || 0) > 0) {
+      if (kpiSafety > 0) {
         alerts.push({
-          key: `safety-${dash.safety_incidents}`,
-          title: `${dash.safety_incidents} Campus Safety Alert(s)`,
+          key: `safety-${kpiSafety}`,
+          title: `${kpiSafety} Campus Safety Alert(s)`,
           desc: "Open safety incidents require campus admin review.",
           href: "#/uni-admin/safety",
           color: "#ef4444",
@@ -522,7 +537,8 @@ export function initUniAdminLayoutEvents() {
         return;
       }
 
-      const unread = alerts.filter((a) => !readKeys.includes(a.key)).length;
+      const isAlertRead = (a) => (a._dbId ? a._dbRead || readKeys.includes(a.key) : readKeys.includes(a.key));
+      const unread = alerts.filter((a) => !isAlertRead(a)).length;
       if (badge) {
         badge.style.display = unread > 0 ? "inline-flex" : "none";
         badge.textContent = unread;
@@ -530,20 +546,30 @@ export function initUniAdminLayoutEvents() {
       if (statusBadge) statusBadge.textContent = `${unread} Unread`;
 
       listEl.innerHTML = alerts.map((a) => {
-        const isRead = readKeys.includes(a.key);
+        const isRead = isAlertRead(a);
         return `
-          <div class="uni-notif-item" style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-subtle); background: ${isRead ? "transparent" : a.bg}; border-left: 3px solid ${isRead ? "var(--border-subtle)" : a.color};">
+          <div class="uni-notif-item" data-db-id="${a._dbId || ""}" style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-subtle); background: ${isRead ? "transparent" : a.bg}; border-left: 3px solid ${isRead ? "var(--border-subtle)" : a.color};">
             <div style="font-weight: 700; font-size: 0.82rem; color: var(--text-main);">${a.title}</div>
             <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.15rem;">${a.desc}</div>
-            <a href="${a.href}" style="display: inline-block; margin-top: 0.35rem; font-size: 0.72rem; font-weight: 700; color: var(--primary); text-decoration: none;">Take Action →</a>
+            <a href="${a.href}" class="uni-notif-link" data-db-id="${a._dbId || ""}" style="display: inline-block; margin-top: 0.35rem; font-size: 0.72rem; font-weight: 700; color: var(--primary); text-decoration: none;">Take Action →</a>
           </div>
         `;
       }).join("");
 
+      listEl.querySelectorAll(".uni-notif-link[data-db-id]").forEach((lnk) => {
+        const nid = lnk.getAttribute("data-db-id");
+        if (nid) {
+          lnk.addEventListener("click", () => {
+            fetchWithAuth(`/api/v1/notifications/${nid}/read`, { method: "POST" }).catch(() => {});
+          });
+        }
+      });
+
       if (markReadBtn) {
-        markReadBtn.onclick = (e) => {
+        markReadBtn.onclick = async (e) => {
           e.preventDefault();
           e.stopPropagation();
+          await fetchWithAuth("/api/v1/notifications/read-all", { method: "POST" }).catch(() => {});
           try { localStorage.setItem("varsity_uni_read_alerts", JSON.stringify(alerts.map((a) => a.key))); } catch {}
           if (badge) badge.style.display = "none";
           if (statusBadge) statusBadge.textContent = "0 Unread";

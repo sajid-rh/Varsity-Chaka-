@@ -17,6 +17,8 @@ from app.core.mail import MailerService
 from app.models.university import University
 from app.models.user import User, UserRole
 from app.models.motorcycle import Motorcycle
+from app.models.notification import Notification
+from app.models.activity_log import ActivityLog
 from app.schemas.user import UserRegister, UserLogin
 
 logger = logging.getLogger("varsity_chaka.user_service")
@@ -24,12 +26,12 @@ logger = logging.getLogger("varsity_chaka.user_service")
 
 class UserService:
     @staticmethod
-    def _attach_signup_motorcycle(db: Session, user_id: int, reg_in: UserRegister) -> None:
+    def _attach_signup_motorcycle(db: Session, user_id: int, reg_in: UserRegister) -> Optional[Motorcycle]:
         brand = (getattr(reg_in, "bike_brand", None) or "").strip()
         model = (getattr(reg_in, "bike_model", None) or "").strip()
         plate = (getattr(reg_in, "bike_plate", None) or "").strip()
         if not (brand and model and plate):
-            return
+            return None
         existing_bike = db.scalars(
             select(Motorcycle).where(
                 Motorcycle.user_id == user_id,
@@ -37,7 +39,18 @@ class UserService:
             )
         ).first()
         if existing_bike:
-            return
+            if getattr(reg_in, "bike_registration_photo_url", None):
+                existing_bike.registration_doc_url = reg_in.bike_registration_photo_url
+            if getattr(reg_in, "bike_with_plate_photo_url", None):
+                existing_bike.motorcycle_photo_url = reg_in.bike_with_plate_photo_url
+            if getattr(reg_in, "bike_cc", None) is not None:
+                existing_bike.cc = reg_in.bike_cc
+            if getattr(reg_in, "bike_reg_doc_no", None):
+                existing_bike.registration_number = reg_in.bike_reg_doc_no.strip()[:50]
+            existing_bike.is_verified = False
+            db.commit()
+            db.refresh(existing_bike)
+            return existing_bike
         bike_year = getattr(reg_in, "bike_year", None)
         full_model = f"{model} ({bike_year})" if bike_year and str(bike_year) not in model else model
         bike = Motorcycle(
@@ -55,6 +68,99 @@ class UserService:
         )
         db.add(bike)
         db.commit()
+        db.refresh(bike)
+        return bike
+
+    @staticmethod
+    def notify_admins_of_pending_verification(
+        db: Session,
+        user: User,
+        university: Optional[University] = None,
+        is_rider: Optional[bool] = None,
+        bike: Optional[Motorcycle] = None,
+        is_resubmission: bool = False,
+        log_activity: bool = True,
+        commit: bool = False,
+    ) -> int:
+        """
+        Creates persistent verification notifications for BOTH University Admins (within the
+        user's institution) and platform Super Admins whenever a new passenger or rider
+        registers or submits/resubmits verification credentials.
+        """
+        if university is None and user.university_id:
+            university = db.get(University, user.university_id)
+        uni_label = university.name if university else "Campus Tenant"
+
+        rider_flag = bool(is_rider if is_rider is not None else user.is_rider)
+        role_label = "Rider" if rider_flag else "Passenger"
+        action_prefix = f"{role_label} Re-Verification Pending" if is_resubmission else f"New {role_label} Verification Pending"
+        title = f"{action_prefix}: {user.full_name}"
+
+        if bike is None and rider_flag:
+            bike = db.scalars(
+                select(Motorcycle).where(Motorcycle.user_id == user.id).order_by(Motorcycle.id.desc())
+            ).first()
+
+        bike_clause = ""
+        if bike:
+            bike_clause = f" Vehicle: {bike.brand} {bike.model} (Plate: {bike.license_plate})."
+
+        ident = user.student_id or user.email
+        message = (
+            f"{user.full_name} ({ident}) submitted a {role_label} account verification under {uni_label}.{bike_clause} "
+            f"Approval from both University Admin and Super Admin is required."
+        )
+
+        admin_query = select(User).where(
+            User.is_active.is_(True),
+            or_(
+                User.role.in_([UserRole.SUPER_ADMIN, UserRole.ADMIN]),
+                (
+                    (User.role == UserRole.UNIVERSITY_ADMIN)
+                    & (User.university_id == user.university_id)
+                ),
+            ),
+        )
+        recipients = db.scalars(admin_query).all()
+
+        seen_ids = set()
+        sent = 0
+        for admin in recipients:
+            if admin.id in seen_ids or admin.id == user.id:
+                continue
+            seen_ids.add(admin.id)
+            target_link = (
+                "#/uni-admin/verification"
+                if admin.role == UserRole.UNIVERSITY_ADMIN
+                else "#/admin/verification"
+            )
+            db.add(
+                Notification(
+                    user_id=admin.id,
+                    title=title,
+                    message=message,
+                    type="verification",
+                    link=target_link,
+                )
+            )
+            sent += 1
+
+        if log_activity:
+            db.add(
+                ActivityLog(
+                    event_type="verification_pending",
+                    title=title,
+                    description=message,
+                    severity="info",
+                    user_id=user.id,
+                    university_id=user.university_id,
+                )
+            )
+
+        if commit:
+            db.commit()
+
+        return sent
 
     @staticmethod
     def get_by_id(db: Session, user_id: int) -> Optional[User]:
@@ -164,14 +270,24 @@ class UserService:
                 existing_user.is_passenger = True
             if can_add_rider:
                 existing_user.is_rider = True
-                if existing_user.rider_verification_status in (None, "", "unverified", "rejected"):
-                    existing_user.rider_verification_status = "pending"
-                if not existing_user.rider_applied_at:
-                    existing_user.rider_applied_at = datetime.now(timezone.utc)
                 if license_num and str(license_num).strip():
                     existing_user.driving_license_number = str(license_num).strip()
                 if getattr(reg_in, "license_front_url", None):
                     existing_user.license_front_url = reg_in.license_front_url
+
+            # Any new passenger/rider signup triggers dual-admin approval cycle
+            existing_user.rider_verification_status = "pending"
+            existing_user.student_id_verified = False
+            existing_user.uni_admin_approved = False
+            existing_user.super_admin_approved = False
+            existing_user.uni_admin_verified_at = None
+            existing_user.uni_admin_verified_by_id = None
+            existing_user.super_admin_verified_at = None
+            existing_user.super_admin_verified_by_id = None
+            existing_user.rider_applied_at = datetime.now(timezone.utc)
+            existing_user.rider_verified_at = None
+            existing_user.rider_verified_by_id = None
+            existing_user.rider_rejection_reason = None
 
             if reg_in.phone and not existing_user.phone:
                 existing_user.phone = reg_in.phone.strip()
@@ -185,9 +301,9 @@ class UserService:
                 existing_user.gender = reg_in.gender.strip()
             if reg_in.profile_photo and not existing_user.profile_photo:
                 existing_user.profile_photo = reg_in.profile_photo
-            if getattr(reg_in, "student_id_card_url", None) and not existing_user.student_id_card_url:
+            if getattr(reg_in, "student_id_card_url", None):
                 existing_user.student_id_card_url = reg_in.student_id_card_url
-            if getattr(reg_in, "nid_card_url", None) and not existing_user.nid_card_url:
+            if getattr(reg_in, "nid_card_url", None):
                 existing_user.nid_card_url = reg_in.nid_card_url
 
             existing_user.verification_token_hash = token_hash
@@ -198,8 +314,19 @@ class UserService:
             db.commit()
             db.refresh(existing_user)
 
+            attached_bike = None
             if can_add_rider:
-                UserService._attach_signup_motorcycle(db, existing_user.id, reg_in)
+                attached_bike = UserService._attach_signup_motorcycle(db, existing_user.id, reg_in)
+
+            UserService.notify_admins_of_pending_verification(
+                db=db,
+                user=existing_user,
+                university=university,
+                is_rider=can_add_rider,
+                bike=attached_bike,
+                is_resubmission=False,
+                commit=True,
+            )
 
             frontend_base = getattr(settings, "FRONTEND_BASE_URL", "http://localhost:5173").rstrip("/")
             verification_link = f"{frontend_base}/#/verify-email?token={raw_token}&email={existing_user.email}"
@@ -244,10 +371,9 @@ class UserService:
             hours=settings.VERIFICATION_CODE_EXPIRE_HOURS
         )
 
-        has_verification_docs = bool(
-            getattr(reg_in, "student_id_card_url", None) or getattr(reg_in, "nid_card_url", None)
-        )
-        needs_admin_approval = is_rider_selected or has_verification_docs
+        # Every new passenger or rider account requires verification approval from
+        # BOTH the University Admin and the Super Admin.
+        needs_admin_approval = True
 
         user = User(
             university_id=university.id,
@@ -271,6 +397,8 @@ class UserService:
             student_id_card_url=getattr(reg_in, "student_id_card_url", None),
             nid_card_url=getattr(reg_in, "nid_card_url", None),
             student_id_verified=False,
+            uni_admin_approved=False,
+            super_admin_approved=False,
             rider_verification_status="pending" if needs_admin_approval else "unverified",
             rider_applied_at=datetime.now(timezone.utc) if needs_admin_approval else None,
             rider_verified_at=None,
@@ -289,8 +417,19 @@ class UserService:
         db.commit()
         db.refresh(user)
 
+        attached_bike = None
         if is_rider_selected:
-            UserService._attach_signup_motorcycle(db, user.id, reg_in)
+            attached_bike = UserService._attach_signup_motorcycle(db, user.id, reg_in)
+
+        UserService.notify_admins_of_pending_verification(
+            db=db,
+            user=user,
+            university=university,
+            is_rider=is_rider_selected,
+            bike=attached_bike,
+            is_resubmission=False,
+            commit=True,
+        )
 
         # Build verification URL
         frontend_base = getattr(settings, "FRONTEND_BASE_URL", "http://localhost:5173").rstrip("/")

@@ -134,11 +134,16 @@ class UserResponse(BaseModel):
     license_front_url: Optional[str] = None
     license_back_url: Optional[str] = None
     student_id_card_url: Optional[str] = None
+    nid_card_url: Optional[str] = None
     rider_rejection_reason: Optional[str] = None
     rider_applied_at: Optional[datetime] = None
     rider_verified_at: Optional[datetime] = None
     rider_verified_by_id: Optional[int] = None
     rider_verified_by_name: Optional[str] = None
+    uni_admin_approved: bool = False
+    super_admin_approved: bool = False
+    uni_admin_verified_at: Optional[datetime] = None
+    super_admin_verified_at: Optional[datetime] = None
     rating_avg: float = 5.0
     rating_count: int = 0
     is_email_verified: bool
